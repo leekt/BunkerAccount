@@ -2,6 +2,7 @@
 pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
+import {AccountBase, ACCOUNT_BASE_STORAGE_SLOT} from "../src/AccountBase.sol";
 import {BunkerAccount, BUNKER_ACCOUNT_STORAGE_SLOT} from "../src/BunkerAccount.sol";
 import {OnchainSignature, ONCHAIN_SIG_STORAGE_SLOT} from "../src/OnchainSignature.sol";
 import {Account as OZAccount} from "@openzeppelin/contracts/account/Account.sol";
@@ -140,10 +141,13 @@ contract BunkerAccountTest is Test {
     }
 
     function test_storageSlotsMatchERC7201() public pure {
+        bytes32 expectedBase =
+            keccak256(abi.encode(uint256(keccak256("bunker.storage.AccountBase")) - 1)) & ~bytes32(uint256(0xff));
         bytes32 expectedBunker =
             keccak256(abi.encode(uint256(keccak256("bunker.storage.BunkerAccount")) - 1)) & ~bytes32(uint256(0xff));
         bytes32 expectedOnchain =
             keccak256(abi.encode(uint256(keccak256("bunker.storage.OnchainSig")) - 1)) & ~bytes32(uint256(0xff));
+        assertEq(ACCOUNT_BASE_STORAGE_SLOT, expectedBase);
         assertEq(BUNKER_ACCOUNT_STORAGE_SLOT, expectedBunker);
         assertEq(ONCHAIN_SIG_STORAGE_SLOT, expectedOnchain);
     }
@@ -152,6 +156,7 @@ contract BunkerAccountTest is Test {
         assertEq(account.signer(), vm.addr(key0));
         assertEq(account.bootstrapSigner(), vm.addr(key0));
         assertEq(account.postBunkerSigner().length, 0);
+        assertEq(uint8(account.authMode()), uint8(AccountBase.AuthMode.Primary));
 
         BunkerAccount impl = new BunkerAccount();
         vm.expectRevert(Initializable.InvalidInitialization.selector);
@@ -284,10 +289,10 @@ contract BunkerAccountTest is Test {
         bytes memory zeroSig = _bunkerSig(account, key0, h, abi.encodePacked(address(0), hex"01"));
         bytes memory eoaSig = _bunkerSig(account, key0, h, abi.encodePacked(address(0xCAFE), hex"01"));
 
-        vm.expectRevert(BunkerAccount.InvalidPostBunkerSigner.selector);
+        vm.expectRevert(AccountBase.InvalidPostBunkerSigner.selector);
         _validateOp(MIGRATION_NONCE, zeroSig, h);
 
-        vm.expectRevert(BunkerAccount.InvalidPostBunkerSigner.selector);
+        vm.expectRevert(AccountBase.InvalidPostBunkerSigner.selector);
         _validateOp(MIGRATION_NONCE, eoaSig, h);
     }
 
@@ -393,7 +398,7 @@ contract BunkerAccountTest is Test {
         account.updatePostBunkerSigner(cred);
 
         vm.prank(ep);
-        vm.expectRevert(BunkerAccount.NotMigrated.selector);
+        vm.expectRevert(AccountBase.NotMigrated.selector);
         account.updatePostBunkerSigner(cred);
 
         // UUPS upgrade authorized only via EntryPoint or self

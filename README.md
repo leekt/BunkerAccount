@@ -4,6 +4,11 @@ Minimal ERC-4337 (v0.9) + ERC-7821 smart account in **ECDSA Bunker Mode**: every
 
 ## Architecture & Wire Format (Wallet Integration)
 
+### Shared Dual-Mode Base (`src/AccountBase.sol`)
+Both `BunkerAccount` and `LeanSphincsAccount` inherit [`AccountBase`](src/AccountBase.sol) (`OnchainSignature` + `ERC7821` + `Initializable` + `UUPSUpgradeable`), which defines the dual authentication mode (`authMode()`):
+- **`AuthMode.Primary`** (`postBunkerSigner.length == 0`): delegates UserOp validation to `_validatePrimaryUserOp` and raw signature validation to `_validatePrimarySignature` (`BunkerAccount`: rotating Bunker ECDSA + hash-only ERC-1271; `LeanSphincsAccount`: direct `ILeanSphincsVerifier`).
+- **`AuthMode.ERC7913`** (`postBunkerSigner.length > 20`): delegates both UserOp validation (over bare `userOpHash`) and ERC-1271 message verification exclusively to `postBunkerSigner` (`verifier(20) || non-empty key`) stored in ERC-7201 `ACCOUNT_BASE_STORAGE_SLOT` via OpenZeppelin `SignatureChecker.isValidSignatureNow`.
+
 ### Execution Calldata (`UserOp.callData`)
 - `UserOp.callData` is for **execution only**—ordinary ERC-7821 `execute(BATCH_MODE, abi.encode(calls))` (`BATCH_MODE = 0x0100000000000000000000000000000000000000000000000000000000000000`), direct self-calls (e.g., `addSignedHash`), or empty calldata.
 - There is no `opData` mode, no custom execution wrapper, and no duplicate transition copy in `callData`.
@@ -36,7 +41,7 @@ where `userOpHash` is the EntryPoint-supplied canonical `UserOperation` hash (`e
 ### Post-Bunker Mode (`postBunkerSigner`) & `updatePostBunkerSigner()` Boundary
 - ERC-7913 is algorithm-agnostic; once migrated, the account enters **post-Bunker mode** (which becomes PQ-authenticated when the configured verifier implements a PQ scheme).
 - After migration (`postBunkerSigner.length > 20`), `userOp.signature` is an **ordinary verifier-defined signature over bare `userOpHash`**—no Bunker suffix parsing or EIP-712 wrapper is applied.
-- The account stores `bytes postBunkerSigner` (`verifier(20) || non-empty key`) in ERC-7201 storage (`BUNKER_ACCOUNT_STORAGE_SLOT`).
+- The account stores `bytes postBunkerSigner` (`verifier(20) || non-empty key`) in ERC-7201 storage (`ACCOUNT_BASE_STORAGE_SLOT`).
 - Both post-Bunker `validateUserOp` and ERC-1271 `isValidSignature` verify against `postBunkerSigner` via OpenZeppelin's `SignatureChecker.isValidSignatureNow(bytes, bytes32, bytes)`.
 - Post-Bunker credentials must have `length > 20` and a deployed `verifier` at both installation and every subsequent update—rejecting 20-byte empty-key credentials so post-Bunker mode never falls back to an address-based (EOA or ERC-1271) signer, and there is **no ECDSA fallback**.
 - There is only **one** Bunker-to-7913 entry path (the `nextAuth.length > 20` transition on `MIGRATION_NONCE_KEY`).
@@ -73,18 +78,18 @@ where `userOpHash` is the EntryPoint-supplied canonical `UserOperation` hash (`e
 ## Native Frames (EIP-8141) Non-Goals & Future Migration Path
 
 - This patch intentionally omits draft EIP-8141 opcodes, generic `delegatecall` hooks, and signature aggregation.
-- Credential state (`postBunkerSigner` in ERC-7201 `BunkerStorage`) is stored independently of ERC-4337 transaction transport so a future audited Frames adapter can reuse the exact same ERC-7913 credential.
-- **Important**: ERC-7913 standardizes the credential encoding (`verifier || key`) and verifier call (`IERC7913SignatureVerifier.verify`); it does **not** provide a native Frames validation entrypoint. The upgrade-free Bunker-to-7913 transition covers authentication under ERC-4337 v0.9 only—migrating to native EIP-8141 Frames once finalized will still require an audited UUPS implementation upgrade (`upgradeToAndCall`) that implements the finalized Frames entrypoint while reading `BunkerStorage.postBunkerSigner`.
+- Credential state (`postBunkerSigner` in ERC-7201 `AccountBaseStorage`) is stored independently of ERC-4337 transaction transport so a future audited Frames adapter can reuse the exact same ERC-7913 credential.
+- **Important**: ERC-7913 standardizes the credential encoding (`verifier || key`) and verifier call (`IERC7913SignatureVerifier.verify`); it does **not** provide a native Frames validation entrypoint. The upgrade-free Bunker-to-7913 transition covers authentication under ERC-4337 v0.9 only—migrating to native EIP-8141 Frames once finalized will still require an audited UUPS implementation upgrade (`upgradeToAndCall`) that implements the finalized Frames entrypoint while reading `AccountBaseStorage.postBunkerSigner`.
 
 ## Standalone `LeanSphincsAccount` & Verifiers
 
-Alongside `BunkerAccount`, this repo includes a standalone post-quantum account and the Keccak-256 **leanSPHINCS** (7,740-byte signature, 32-byte public key) verifiers adapted from [`zerodevapp/kernel-7579-plugins` PR #65](https://github.com/zerodevapp/kernel-7579-plugins/pull/65):
+Alongside `BunkerAccount`, this repo includes a standalone post-quantum account built on the same [`AccountBase`](src/AccountBase.sol) and the Keccak-256 **leanSPHINCS** (7,740-byte signature, 32-byte public key) verifiers adapted from [`zerodevapp/kernel-7579-plugins` PR #65](https://github.com/zerodevapp/kernel-7579-plugins/pull/65):
 
-- [`src/LeanSphincsAccount.sol`](src/LeanSphincsAccount.sol): Minimal ERC-4337 v0.9 + ERC-7821 + ERC-1271 + UUPS smart account storing `(bytes32 publicKey, ILeanSphincsVerifier verifier)` in ERC-7201 storage (`LEAN_SPHINCS_ACCOUNT_STORAGE_SLOT`), with `updatePublicKey` and `updateVerifier` (`onlyEntryPointOrSelf`). Signs canonical EntryPoint `userOpHash` and ERC-1271 message hashes directly.
+- [`src/LeanSphincsAccount.sol`](src/LeanSphincsAccount.sol): Inherits `AccountBase`, storing `(bytes32 publicKey, ILeanSphincsVerifier verifier)` in ERC-7201 storage (`LEAN_SPHINCS_ACCOUNT_STORAGE_SLOT`), with `updatePublicKey`, `updateVerifier`, and `migrateToERC7913` (`onlyEntryPointOrSelf`). Signs canonical EntryPoint `userOpHash` and ERC-1271 message hashes directly in `AuthMode.Primary`, and can transition to `AuthMode.ERC7913` without upgrading the implementation.
 - [`src/interfaces/ILeanSphincsVerifier.sol`](src/interfaces/ILeanSphincsVerifier.sol): Direct verifier interface `verify(bytes32 publicKey, bytes32 digest, bytes calldata signature) returns (bool)`.
 - [`src/verifiers/LeanSphincsVerifierUnrolled.sol`](src/verifiers/LeanSphincsVerifierUnrolled.sol): Unrolled Solidity verifier (~80k gas per `verify`).
 - [`src/verifiers/LeanSphincsVerifierEVM.sol`](src/verifiers/LeanSphincsVerifierEVM.sol): Compact reference Solidity verifier (~152k gas per `verify`).
-- [`src/verifiers/ERC7913LeanSphincsVerifier.sol`](src/verifiers/ERC7913LeanSphincsVerifier.sol): `IERC7913SignatureVerifier` adapter wrapping any `ILeanSphincsVerifier` so `BunkerAccount` can migrate directly to leanSPHINCS via `nextAuth = abi.encodePacked(address(erc7913Verifier), publicKey)` (52 bytes).
+- [`src/verifiers/ERC7913LeanSphincsVerifier.sol`](src/verifiers/ERC7913LeanSphincsVerifier.sol): `IERC7913SignatureVerifier` adapter wrapping any `ILeanSphincsVerifier` so `BunkerAccount` (or `LeanSphincsAccount`) can migrate to leanSPHINCS via `abi.encodePacked(address(erc7913Verifier), publicKey)` (52 bytes).
 
 ## Gas Benchmarks (Like-for-Like on Real EntryPoint v0.9)
 
@@ -95,20 +100,20 @@ From [`test_gasBenchmark_entryPointNonceVsLocalMapping`](test/BunkerAccountEntry
 
 | Implementation | Steady-state `handleOps` gas | Notes |
 | --- | ---: | --- |
-| `BunkerAccount` (EntryPoint 2D incoming-signer nonce key) | **129,856** | Cold EntryPoint nonce slot (`0 -> 1`); no account-local mapping; also reads `postBunkerSigner` + `bootstrapSigner` |
+| `BunkerAccount` (EntryPoint 2D incoming-signer nonce key) | **129,932** | Cold EntryPoint nonce slot (`0 -> 1`); no account-local mapping; also reads `postBunkerSigner` + `bootstrapSigner` |
 | `LocalMappingBunkerAccount` (account `mapping(address => bool)` + EP seq key `0`) | **129,693** | Cold account mapping slot (`0 -> 1`) + warm EntryPoint nonce slot (`1 -> 2`) |
 
-A fresh EntryPoint 2D nonce slot still pays the cold `0 -> 1` state write, so runtime gas is effectively parity (+163 gas, ~0.13%) rather than cheaper; the benefit is eliminating per-key account storage and anchoring admission directly to EntryPoint nonce consumption.
+A fresh EntryPoint 2D nonce slot still pays the cold `0 -> 1` state write, so runtime gas is effectively parity (+239 gas, ~0.18%) rather than cheaper; the benefit is eliminating per-key account storage and anchoring admission directly to EntryPoint nonce consumption.
 
 ### Bunker Mode vs. Plain `LeanSphincsAccount` vs. Migrated `BunkerAccount`
 From [`test_gasBenchmark_bunkerVsPlainLeanSphincsVsMigratedBunker`](test/LeanSphincsEntryPoint.t.sol) (real 7,740-byte leanSPHINCS signatures):
 
 | Account / Auth Path | Steady-state `handleOps` gas | Notes |
 | --- | ---: | --- |
-| `BunkerAccount` (ECDSA Bunker rotation) | **129,861** | Cold EntryPoint 2D nonce slot (`0 -> 1`) |
-| `LeanSphincsAccount` (`LeanSphincsVerifierUnrolled`) | **312,510** | Direct `ILeanSphincsVerifier` call; warm seq nonce `key = 0` (0 new slots) |
-| `BunkerAccount` post-migration (`ERC7913LeanSphincsVerifier` + unrolled) | **346,628** | Adds ERC-7913 adapter hop + `SignatureChecker` memory copy of 7,740B sig |
-| `LeanSphincsAccount` (`LeanSphincsVerifierEVM`) | **391,936** | Loop-based reference verifier |
+| `BunkerAccount` (ECDSA Bunker rotation) | **129,937** | Cold EntryPoint 2D nonce slot (`0 -> 1`) |
+| `LeanSphincsAccount` (`LeanSphincsVerifierUnrolled`) | **315,108** | Direct `ILeanSphincsVerifier` call; warm seq nonce `key = 0` (0 new slots) |
+| `BunkerAccount` post-migration (`ERC7913LeanSphincsVerifier` + unrolled) | **346,593** | Adds ERC-7913 adapter hop + `SignatureChecker` memory copy of 7,740B sig |
+| `LeanSphincsAccount` (`LeanSphincsVerifierEVM`) | **394,534** | Loop-based reference verifier |
 
 ## Intentional Differences from Yoav's Design (Follow-Ups) & Operational Notes
 

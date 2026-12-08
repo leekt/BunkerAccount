@@ -2,6 +2,7 @@
 pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
+import {AccountBase} from "../src/AccountBase.sol";
 import {LeanSphincsAccount, LEAN_SPHINCS_ACCOUNT_STORAGE_SLOT} from "../src/LeanSphincsAccount.sol";
 import {ILeanSphincsVerifier} from "../src/interfaces/ILeanSphincsVerifier.sol";
 import {LeanSphincsVerifierEVM} from "../src/verifiers/LeanSphincsVerifierEVM.sol";
@@ -216,5 +217,54 @@ contract LeanSphincsAccountTest is Test {
         acc.upgradeToAndCall(newImpl, "");
         _execSingle(acc, address(acc), 0, abi.encodeCall(acc.upgradeToAndCall, (newImpl, "")));
         assertEq(address(uint160(uint256(vm.load(address(acc), ERC1967Utils.IMPLEMENTATION_SLOT)))), newImpl);
+    }
+
+    function test_dualMode_migrateToERC7913AndOnchainHashes() public {
+        (bytes32 pk1, bytes memory first,) = _endToEnd();
+        (bytes32 pk2, bytes memory katSig) = _kat();
+        LeanSphincsAccount acc = _deployAccount(pk1, address(unrolled));
+
+        assertEq(uint8(acc.authMode()), uint8(AccountBase.AuthMode.Primary));
+        assertEq(acc.postBunkerSigner().length, 0);
+
+        // On-chain approved hash works in Primary mode and survives migration to ERC7913 mode
+        bytes32 approvedHash = keccak256("approved-before-migration");
+        _execSingle(
+            acc, address(acc), 0, abi.encodeCall(acc.addSignedHash, (approvedHash, uint48(block.timestamp + 100)))
+        );
+        assertEq(acc.isValidSignature(approvedHash, ""), IERC1271.isValidSignature.selector);
+
+        // Rejects unauthorized / empty-key / EOA migration
+        bytes memory cred2 = abi.encodePacked(address(erc7913Verifier), pk2);
+        vm.expectRevert(abi.encodeWithSelector(OZAccount.AccountUnauthorized.selector, address(this)));
+        acc.migrateToERC7913(cred2);
+
+        vm.prank(ep);
+        vm.expectRevert(AccountBase.InvalidPostBunkerSigner.selector);
+        acc.migrateToERC7913(abi.encodePacked(address(erc7913Verifier)));
+
+        // Migrate LeanSphincsAccount from Primary -> ERC7913 mode
+        _execSingle(acc, address(acc), 0, abi.encodeCall(acc.migrateToERC7913, (cred2)));
+        assertEq(uint8(acc.authMode()), uint8(AccountBase.AuthMode.ERC7913));
+        assertEq(acc.publicKey(), bytes32(0));
+        assertEq(acc.verifier(), address(0));
+        assertEq(acc.postBunkerSigner(), cred2);
+
+        // Primary-mode setters & re-migration now revert AlreadyMigrated
+        vm.prank(ep);
+        vm.expectRevert(AccountBase.AlreadyMigrated.selector);
+        acc.updatePublicKey(pk1);
+        vm.prank(ep);
+        vm.expectRevert(AccountBase.AlreadyMigrated.selector);
+        acc.updateVerifier(address(evmVerifier));
+        vm.prank(ep);
+        vm.expectRevert(AccountBase.AlreadyMigrated.selector);
+        acc.migrateToERC7913(cred2);
+
+        // Old primary key rejected; ERC-7913 credential validates both validateUserOp and ERC-1271; approved hash survives
+        assertEq(_validate(acc, first, DIGEST_1), ERC4337Utils.SIG_VALIDATION_FAILED);
+        assertEq(_validate(acc, katSig, KAT_MESSAGE), ERC4337Utils.SIG_VALIDATION_SUCCESS);
+        assertEq(acc.isValidSignature(KAT_MESSAGE, katSig), IERC1271.isValidSignature.selector);
+        assertEq(acc.isValidSignature(approvedHash, ""), IERC1271.isValidSignature.selector);
     }
 }

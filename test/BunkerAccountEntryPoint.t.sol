@@ -2,6 +2,7 @@
 pragma solidity ^0.8.24;
 
 import {Test, console2} from "forge-std/Test.sol";
+import {AccountBase} from "../src/AccountBase.sol";
 import {BunkerAccount} from "../src/BunkerAccount.sol";
 import {EntryPoint} from "account-abstraction-0.9.0/contracts/core/EntryPoint.sol";
 import {IEntryPoint} from "account-abstraction-0.9.0/contracts/interfaces/IEntryPoint.sol";
@@ -479,6 +480,7 @@ contract BunkerAccountEntryPointTest is Test {
         assertEq(address(account), accountAddrBefore);
         assertEq(account.signer(), address(0));
         assertEq(account.postBunkerSigner(), cred1);
+        assertEq(uint8(account.authMode()), uint8(AccountBase.AuthMode.ERC7913));
         assertEq(recipient.balance, 0.2 ether);
         assertEq(uint64(entryPoint.getNonce(address(account), account.MIGRATION_NONCE_KEY())), 1);
 
@@ -516,7 +518,7 @@ contract BunkerAccountEntryPointTest is Test {
                 badUpdateHash,
                 address(account),
                 badUpdate.nonce,
-                abi.encodeWithSelector(BunkerAccount.InvalidPostBunkerSigner.selector)
+                abi.encodeWithSelector(AccountBase.InvalidPostBunkerSigner.selector)
             );
             _handleSingle(badUpdate);
             assertEq(account.postBunkerSigner(), cred1);
@@ -621,7 +623,7 @@ contract BunkerAccountEntryPointTest is Test {
             op0Hash,
             address(account),
             op0.nonce,
-            abi.encodeWithSelector(BunkerAccount.PostBunkerUpdateNotAuthorized.selector)
+            abi.encodeWithSelector(AccountBase.PostBunkerUpdateNotAuthorized.selector)
         );
         _handleTwo(op0, op1);
 
@@ -657,7 +659,7 @@ contract BunkerAccountEntryPointTest is Test {
             migOpHash,
             address(account),
             migOp.nonce,
-            abi.encodeWithSelector(BunkerAccount.PostBunkerUpdateNotAuthorized.selector)
+            abi.encodeWithSelector(AccountBase.PostBunkerUpdateNotAuthorized.selector)
         );
         _handleTwo(migOp, pbUpdateOp);
 
