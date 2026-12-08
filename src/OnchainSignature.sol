@@ -2,13 +2,15 @@
 pragma solidity ^0.8.24;
 
 import {Account} from "@openzeppelin/contracts/account/Account.sol";
+import {IERC1271} from "@openzeppelin/contracts/interfaces/IERC1271.sol";
 
 /// @dev ERC-7201 slot: keccak256(abi.encode(uint256(keccak256("bunker.storage.OnchainSig")) - 1)) & ~bytes32(uint256(0xff))
 bytes32 constant ONCHAIN_SIG_STORAGE_SLOT = 0x5b8066e29a201fd410a0e485b955c252a822e92d492337d3a6e4953224d1d500;
 
 /// @dev ERC-1271 for a bunker account: off-chain ECDSA signatures would expose the signer's pubkey outside a userOp,
-/// so hashes are approved on-chain (via a userOp) instead.
-abstract contract OnchainSignature is Account {
+/// so hashes are approved on-chain (via a userOp) instead. After migrating to a post-bunker validator, non-empty
+/// signatures fall back to `_rawSignatureValidation`.
+abstract contract OnchainSignature is Account, IERC1271 {
     /// @custom:storage-location erc7201:bunker.storage.OnchainSig
     struct OnchainSig {
         /// @dev hash => block.timestamp until which the hash is valid (inclusive)
@@ -37,11 +39,17 @@ abstract contract OnchainSignature is Account {
         emit SignedHashRemoved(_hash);
     }
 
-    /// @dev only on-chain approved hashes: an off-chain ECDSA signature would leak the signer's pubkey
-    function isValidSignature(bytes32 _hash, bytes calldata) external view returns (bytes4) {
-        return
-            _onchainSigStorage().validUntil[_hash] >= block.timestamp
-                ? this.isValidSignature.selector
-                : bytes4(0xffffffff);
+    /// @dev checks on-chain approved hashes first; falls back to `_rawSignatureValidation` for non-empty signatures
+    /// (which returns false in bunker mode so off-chain ECDSA signatures cannot leak the signer's pubkey, and
+    /// delegates to the migrated validator afterwards).
+    function isValidSignature(bytes32 _hash, bytes calldata _signature) external view virtual returns (bytes4) {
+        uint48 validUntil = _onchainSigStorage().validUntil[_hash];
+        if (validUntil != 0 && validUntil >= block.timestamp) {
+            return this.isValidSignature.selector;
+        }
+        if (_signature.length > 0 && _rawSignatureValidation(_hash, _signature)) {
+            return this.isValidSignature.selector;
+        }
+        return bytes4(0xffffffff);
     }
 }
