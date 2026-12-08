@@ -21,3 +21,6 @@ docs/
 
 # Soldeer
 /dependencies/
+
+# Editor
+*.swp
