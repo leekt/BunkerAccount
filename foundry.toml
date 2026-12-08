@@ -5,6 +5,7 @@ libs = ["dependencies"]
 evm_version = "cancun"
 optimizer = true
 optimizer_runs = 200
+fs_permissions = [{ access = "read", path = "./test/fixtures" }]
 
 [soldeer]
 remappings_location = "txt"

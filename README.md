@@ -76,9 +76,22 @@ where `userOpHash` is the EntryPoint-supplied canonical `UserOperation` hash (`e
 - Credential state (`postBunkerSigner` in ERC-7201 `BunkerStorage`) is stored independently of ERC-4337 transaction transport so a future audited Frames adapter can reuse the exact same ERC-7913 credential.
 - **Important**: ERC-7913 standardizes the credential encoding (`verifier || key`) and verifier call (`IERC7913SignatureVerifier.verify`); it does **not** provide a native Frames validation entrypoint. The upgrade-free Bunker-to-7913 transition covers authentication under ERC-4337 v0.9 only—migrating to native EIP-8141 Frames once finalized will still require an audited UUPS implementation upgrade (`upgradeToAndCall`) that implements the finalized Frames entrypoint while reading `BunkerStorage.postBunkerSigner`.
 
-## Gas Benchmark (Like-for-Like)
+## Standalone `LeanSphincsAccount` & Verifiers
 
-Measured in [`test_gasBenchmark_entryPointNonceVsLocalMapping`](test/BunkerAccountEntryPoint.t.sol) on real EntryPoint v0.9 (`solc 0.8.34`, `evm_version = "cancun"`, `optimizer = true`, `optimizer_runs = 200`; `handleOps` steady-state rotation #2 transferring 1 wei to a warm recipient via plain ERC-7821 `BATCH_MODE`, identical EIP-712 `ecdsaSignature[65] || nextAuth` format):
+Alongside `BunkerAccount`, this repo includes a standalone post-quantum account and the Keccak-256 **leanSPHINCS** (7,740-byte signature, 32-byte public key) verifiers adapted from [`zerodevapp/kernel-7579-plugins` PR #65](https://github.com/zerodevapp/kernel-7579-plugins/pull/65):
+
+- [`src/LeanSphincsAccount.sol`](src/LeanSphincsAccount.sol): Minimal ERC-4337 v0.9 + ERC-7821 + ERC-1271 + UUPS smart account storing `(bytes32 publicKey, ILeanSphincsVerifier verifier)` in ERC-7201 storage (`LEAN_SPHINCS_ACCOUNT_STORAGE_SLOT`), with `updatePublicKey` and `updateVerifier` (`onlyEntryPointOrSelf`). Signs canonical EntryPoint `userOpHash` and ERC-1271 message hashes directly.
+- [`src/interfaces/ILeanSphincsVerifier.sol`](src/interfaces/ILeanSphincsVerifier.sol): Direct verifier interface `verify(bytes32 publicKey, bytes32 digest, bytes calldata signature) returns (bool)`.
+- [`src/verifiers/LeanSphincsVerifierUnrolled.sol`](src/verifiers/LeanSphincsVerifierUnrolled.sol): Unrolled Solidity verifier (~80k gas per `verify`).
+- [`src/verifiers/LeanSphincsVerifierEVM.sol`](src/verifiers/LeanSphincsVerifierEVM.sol): Compact reference Solidity verifier (~152k gas per `verify`).
+- [`src/verifiers/ERC7913LeanSphincsVerifier.sol`](src/verifiers/ERC7913LeanSphincsVerifier.sol): `IERC7913SignatureVerifier` adapter wrapping any `ILeanSphincsVerifier` so `BunkerAccount` can migrate directly to leanSPHINCS via `nextAuth = abi.encodePacked(address(erc7913Verifier), publicKey)` (52 bytes).
+
+## Gas Benchmarks (Like-for-Like on Real EntryPoint v0.9)
+
+Measured on real EntryPoint v0.9 (`solc 0.8.34`, `evm_version = "cancun"`, `optimizer = true`, `optimizer_runs = 200`; steady-state `handleOps` transferring 1 wei to a warm recipient via plain ERC-7821 `BATCH_MODE`, excluding outer tx intrinsic calldata gas):
+
+### Bunker Rotation: EntryPoint 2D Nonce vs. Local Account Mapping
+From [`test_gasBenchmark_entryPointNonceVsLocalMapping`](test/BunkerAccountEntryPoint.t.sol):
 
 | Implementation | Steady-state `handleOps` gas | Notes |
 | --- | ---: | --- |
@@ -86,6 +99,16 @@ Measured in [`test_gasBenchmark_entryPointNonceVsLocalMapping`](test/BunkerAccou
 | `LocalMappingBunkerAccount` (account `mapping(address => bool)` + EP seq key `0`) | **129,693** | Cold account mapping slot (`0 -> 1`) + warm EntryPoint nonce slot (`1 -> 2`) |
 
 A fresh EntryPoint 2D nonce slot still pays the cold `0 -> 1` state write, so runtime gas is effectively parity (+163 gas, ~0.13%) rather than cheaper; the benefit is eliminating per-key account storage and anchoring admission directly to EntryPoint nonce consumption.
+
+### Bunker Mode vs. Plain `LeanSphincsAccount` vs. Migrated `BunkerAccount`
+From [`test_gasBenchmark_bunkerVsPlainLeanSphincsVsMigratedBunker`](test/LeanSphincsEntryPoint.t.sol) (real 7,740-byte leanSPHINCS signatures):
+
+| Account / Auth Path | Steady-state `handleOps` gas | Notes |
+| --- | ---: | --- |
+| `BunkerAccount` (ECDSA Bunker rotation) | **129,861** | Cold EntryPoint 2D nonce slot (`0 -> 1`) |
+| `LeanSphincsAccount` (`LeanSphincsVerifierUnrolled`) | **312,510** | Direct `ILeanSphincsVerifier` call; warm seq nonce `key = 0` (0 new slots) |
+| `BunkerAccount` post-migration (`ERC7913LeanSphincsVerifier` + unrolled) | **346,628** | Adds ERC-7913 adapter hop + `SignatureChecker` memory copy of 7,740B sig |
+| `LeanSphincsAccount` (`LeanSphincsVerifierEVM`) | **391,936** | Loop-based reference verifier |
 
 ## Intentional Differences from Yoav's Design (Follow-Ups) & Operational Notes
 
