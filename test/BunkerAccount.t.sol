@@ -4,8 +4,9 @@ pragma solidity ^0.8.24;
 import {Test} from "forge-std/Test.sol";
 import {BunkerAccount, BUNKER_ACCOUNT_STORAGE_SLOT} from "../src/BunkerAccount.sol";
 import {OnchainSignature, ONCHAIN_SIG_STORAGE_SLOT} from "../src/OnchainSignature.sol";
-import {IBunkerValidator} from "../src/interfaces/IBunkerValidator.sol";
 import {Account as OZAccount} from "@openzeppelin/contracts/account/Account.sol";
+import {IERC7913SignatureVerifier} from "@openzeppelin/contracts/interfaces/IERC7913.sol";
+import {IERC1271} from "@openzeppelin/contracts/interfaces/IERC1271.sol";
 import {PackedUserOperation} from "@openzeppelin/contracts/interfaces/IERC4337.sol";
 import {Execution} from "@openzeppelin/contracts/interfaces/draft-IERC7579.sol";
 import {ERC4337Utils} from "@openzeppelin/contracts/account/utils/ERC4337Utils.sol";
@@ -13,9 +14,17 @@ import {Initializable} from "@openzeppelin/contracts/proxy/utils/Initializable.s
 import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 import {ERC1967Utils} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol";
 
-contract MockValidator is IBunkerValidator {
-    function validateSignature(bytes calldata data, bytes32 hash, bytes calldata sig) external pure returns (bool) {
-        return keccak256(abi.encode(data, hash)) == keccak256(sig);
+contract MockERC7913Verifier is IERC7913SignatureVerifier {
+    function verify(bytes calldata key, bytes32 hash, bytes calldata sig) external pure returns (bytes4) {
+        return keccak256(abi.encode(key, hash)) == keccak256(sig)
+            ? IERC7913SignatureVerifier.verify.selector
+            : bytes4(0xffffffff);
+    }
+}
+
+contract MockERC1271Signer is IERC1271 {
+    function isValidSignature(bytes32 hash, bytes calldata sig) external pure returns (bytes4) {
+        return keccak256(abi.encode(hash)) == keccak256(sig) ? IERC1271.isValidSignature.selector : bytes4(0xffffffff);
     }
 }
 
@@ -45,7 +54,7 @@ contract BunkerAccountTest is Test {
     address ep = address(ERC4337Utils.ENTRYPOINT_V09);
     bytes32 constant BATCH_MODE = bytes32(bytes1(0x01));
     uint8 constant MODE_ROTATE_SIGNER = 0x00;
-    uint8 constant MODE_UPDATE_VALIDATION = 0x01;
+    uint8 constant MODE_UPDATE_VALIDATOR = 0x01;
 
     BunkerAccount account;
     uint256 key0 = 0xA11CE;
@@ -83,20 +92,13 @@ contract BunkerAccountTest is Test {
         return abi.encodePacked(_sign(key, sh), MODE_ROTATE_SIGNER, newSigner);
     }
 
-    function _migrateSig(uint256 key, bytes32 opHash, address newValidation, bytes memory data)
-        internal
-        view
-        returns (bytes memory)
-    {
+    function _migrateSig(uint256 key, bytes32 opHash, bytes memory newValidator) internal view returns (bytes memory) {
         bytes32 sh = keccak256(
             abi.encode(
-                keccak256("UpdateValidation(bytes32 userOpHash,address validation,bytes validationData)"),
-                opHash,
-                newValidation,
-                keccak256(data)
+                keccak256("UpdateValidator(bytes32 userOpHash,bytes validator)"), opHash, keccak256(newValidator)
             )
         );
-        return abi.encodePacked(_sign(key, sh), MODE_UPDATE_VALIDATION, newValidation, data);
+        return abi.encodePacked(_sign(key, sh), MODE_UPDATE_VALIDATOR, newValidator);
     }
 
     function _validate(bytes memory sig, bytes32 opHash) internal returns (uint256) {
@@ -174,11 +176,11 @@ contract BunkerAccountTest is Test {
 
         // short extData for migrate mode & dummy sig migrating to address(0)
         assertEq(
-            _validate(abi.encodePacked(dummy65, MODE_UPDATE_VALIDATION, hex"1234"), opHash),
+            _validate(abi.encodePacked(dummy65, MODE_UPDATE_VALIDATOR, hex"1234"), opHash),
             ERC4337Utils.SIG_VALIDATION_FAILED
         );
         assertEq(
-            _validate(abi.encodePacked(dummy65, MODE_UPDATE_VALIDATION, address(0)), opHash),
+            _validate(abi.encodePacked(dummy65, MODE_UPDATE_VALIDATOR, address(0)), opHash),
             ERC4337Utils.SIG_VALIDATION_FAILED
         );
 
@@ -188,82 +190,92 @@ contract BunkerAccountTest is Test {
         );
     }
 
-    function test_migrateValidation() public {
-        MockValidator v = new MockValidator();
-        bytes memory data = hex"c0ffee";
+    function test_migrateERC7913Verifier() public {
+        MockERC7913Verifier v = new MockERC7913Verifier();
+        bytes memory key = hex"c0ffee";
+        bytes memory val = abi.encodePacked(address(v), key);
         bytes32 opHash = bytes32(uint256(9));
 
-        assertEq(_validate(_migrateSig(key0, opHash, address(v), data), opHash), 0);
-        assertEq(account.validation(), address(v));
-        assertEq(account.validationData(), data);
+        assertEq(_validate(_migrateSig(key0, opHash, val), opHash), 0);
+        assertEq(account.validator(), val);
         assertEq(account.signer(), address(0));
 
         // cannot re-initialize after migration
         vm.expectRevert(Initializable.InvalidInitialization.selector);
         account.initialize(address(this));
 
-        // delegated
-        assertEq(_validate(abi.encode(data, opHash), opHash), 0);
+        // delegated through ERC-7913 verifier
+        assertEq(_validate(abi.encode(key, opHash), opHash), 0);
         assertEq(_validate(hex"00", opHash), 1);
     }
 
-    function test_migrateValidationWithEmptyData() public {
-        MockValidator v = new MockValidator();
+    function test_migrateERC7913AddressSigner() public {
+        // 20-byte ERC-7913 signer delegates via ERC-1271 (or ECDSA for EOA)
+        MockERC1271Signer s = new MockERC1271Signer();
+        bytes memory val = abi.encodePacked(address(s));
         bytes32 opHash = bytes32(uint256(10));
 
-        assertEq(_validate(_migrateSig(key0, opHash, address(v), ""), opHash), 0);
-        assertEq(account.validation(), address(v));
-        assertEq(account.validationData(), "");
+        assertEq(_validate(_migrateSig(key0, opHash, val), opHash), 0);
+        assertEq(account.validator(), val);
         assertEq(account.signer(), address(0));
-        assertEq(_validate(abi.encode(bytes(""), opHash), opHash), 0);
+        assertEq(_validate(abi.encode(opHash), opHash), 0);
+        assertEq(_validate(hex"dead", opHash), 1);
     }
 
-    function test_rejectsBadValidationMigration() public {
+    function test_rejectsBadValidatorMigration() public {
         bytes32 opHash = bytes32(uint256(11));
-        bytes memory zeroVal = _migrateSig(key0, opHash, address(0), hex"01");
-        bytes memory eoaVal = _migrateSig(key0, opHash, address(0xCAFE), hex"01");
+        bytes memory zeroVal = _migrateSig(key0, opHash, abi.encodePacked(address(0), hex"01"));
+        bytes memory zeroAddr = _migrateSig(key0, opHash, abi.encodePacked(address(0)));
+        bytes memory eoaVerifier = _migrateSig(key0, opHash, abi.encodePacked(address(0xCAFE), hex"01"));
 
-        vm.expectRevert(BunkerAccount.InvalidValidation.selector);
+        vm.expectRevert(BunkerAccount.InvalidValidator.selector);
         _validate(zeroVal, opHash);
-        vm.expectRevert(BunkerAccount.InvalidValidation.selector);
-        _validate(eoaVal, opHash);
+        vm.expectRevert(BunkerAccount.InvalidValidator.selector);
+        _validate(zeroAddr, opHash);
+        vm.expectRevert(BunkerAccount.InvalidValidator.selector);
+        _validate(eoaVerifier, opHash);
 
         // signer remains intact
         assertEq(account.signer(), vm.addr(key0));
-        assertEq(account.validation(), address(0));
+        assertEq(account.validator().length, 0);
     }
 
-    function test_updateValidationPostMigration() public {
-        MockValidator v1 = new MockValidator();
-        MockValidator v2 = new MockValidator();
+    function test_updateValidatorPostMigration() public {
+        MockERC7913Verifier v1 = new MockERC7913Verifier();
+        MockERC7913Verifier v2 = new MockERC7913Verifier();
+        bytes memory val1 = abi.encodePacked(address(v1), hex"aa");
+        bytes memory val2 = abi.encodePacked(address(v2), hex"bb");
         bytes32 opHash = bytes32(uint256(12));
 
-        assertEq(_validate(_migrateSig(key0, opHash, address(v1), hex"aa"), opHash), 0);
+        assertEq(_validate(_migrateSig(key0, opHash, val1), opHash), 0);
 
         // unauthorized caller rejected
         vm.expectRevert(abi.encodeWithSelector(OZAccount.AccountUnauthorized.selector, address(this)));
-        account.updateValidation(address(v2), hex"bb");
+        account.updateValidator(val2);
 
-        // invalid targets rejected
-        vm.expectRevert(BunkerAccount.InvalidValidation.selector);
-        _call(address(account), 0, abi.encodeCall(account.updateValidation, (address(0), hex"bb")));
-        vm.expectRevert(BunkerAccount.InvalidValidation.selector);
-        _call(address(account), 0, abi.encodeCall(account.updateValidation, (address(0xCAFE), hex"bb")));
+        // invalid validators rejected
+        vm.expectRevert(BunkerAccount.InvalidValidator.selector);
+        _call(address(account), 0, abi.encodeCall(account.updateValidator, (hex"1234")));
+        vm.expectRevert(BunkerAccount.InvalidValidator.selector);
+        _call(address(account), 0, abi.encodeCall(account.updateValidator, (abi.encodePacked(address(0), hex"bb"))));
+        vm.expectRevert(BunkerAccount.InvalidValidator.selector);
+        _call(
+            address(account), 0, abi.encodeCall(account.updateValidator, (abi.encodePacked(address(0xCAFE), hex"bb")))
+        );
 
-        // rotate validator & validationData without UUPS upgrade
-        _call(address(account), 0, abi.encodeCall(account.updateValidation, (address(v2), hex"bb")));
-        assertEq(account.validation(), address(v2));
-        assertEq(account.validationData(), hex"bb");
+        // rotate ERC-7913 validator & key without UUPS upgrade
+        _call(address(account), 0, abi.encodeCall(account.updateValidator, (val2)));
+        assertEq(account.validator(), val2);
         assertEq(_validate(abi.encode(bytes(hex"aa"), opHash), opHash), 1);
         assertEq(_validate(abi.encode(bytes(hex"bb"), opHash), opHash), 0);
     }
 
-    function test_updateValidationFromBunkerModeClearsSigner() public {
-        MockValidator v = new MockValidator();
-        _call(address(account), 0, abi.encodeCall(account.updateValidation, (address(v), hex"1234")));
+    function test_updateValidatorFromBunkerModeClearsSigner() public {
+        MockERC7913Verifier v = new MockERC7913Verifier();
+        bytes memory val = abi.encodePacked(address(v), hex"1234");
+        _call(address(account), 0, abi.encodeCall(account.updateValidator, (val)));
         assertEq(account.signer(), address(0));
-        assertEq(account.validation(), address(v));
-        assertEq(account.validationData(), hex"1234");
+        assertEq(account.validator(), val);
     }
 
     function test_isValidSignature_onchainAndPostMigration() public {
@@ -298,11 +310,12 @@ contract BunkerAccountTest is Test {
         vm.warp(t0 + 11);
         assertEq(account.isValidSignature(h, ""), bytes4(0xffffffff));
 
-        // after migration, isValidSignature delegates non-empty signatures to the validator
-        MockValidator v = new MockValidator();
-        bytes memory data = hex"beef";
-        assertEq(_validate(_migrateSig(key0, bytes32(uint256(13)), address(v), data), bytes32(uint256(13))), 0);
-        assertEq(account.isValidSignature(h, abi.encode(data, h)), account.isValidSignature.selector);
+        // after migration, isValidSignature delegates non-empty signatures to the ERC-7913 validator
+        MockERC7913Verifier v = new MockERC7913Verifier();
+        bytes memory key = hex"beef";
+        bytes memory val = abi.encodePacked(address(v), key);
+        assertEq(_validate(_migrateSig(key0, bytes32(uint256(13)), val), bytes32(uint256(13))), 0);
+        assertEq(account.isValidSignature(h, abi.encode(key, h)), account.isValidSignature.selector);
         assertEq(account.isValidSignature(h, hex"dead"), bytes4(0xffffffff));
         assertEq(account.isValidSignature(h, ""), bytes4(0xffffffff));
 
