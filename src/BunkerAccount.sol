@@ -3,13 +3,11 @@ pragma solidity ^0.8.24;
 
 import {OnchainSignature} from "./OnchainSignature.sol";
 import {PackedUserOperation} from "@openzeppelin/contracts/interfaces/IERC4337.sol";
-import {Execution} from "@openzeppelin/contracts/interfaces/draft-IERC7579.sol";
 import {ERC4337Utils} from "@openzeppelin/contracts/account/utils/ERC4337Utils.sol";
 import {ERC7821} from "@openzeppelin/contracts/account/extensions/draft-ERC7821.sol";
-import {ERC7579Utils} from "@openzeppelin/contracts/account/utils/draft-ERC7579Utils.sol";
 import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+import {EIP712} from "@openzeppelin/contracts/utils/cryptography/EIP712.sol";
 import {SignatureChecker} from "@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol";
-import {Address} from "@openzeppelin/contracts/utils/Address.sol";
 import {Initializable} from "@openzeppelin/contracts/proxy/utils/Initializable.sol";
 import {UUPSUpgradeable} from "@openzeppelin/contracts/proxy/utils/UUPSUpgradeable.sol";
 
@@ -23,32 +21,31 @@ bytes32 constant BUNKER_ACCOUNT_STORAGE_SLOT = 0x1f51ac9109d9e1e60571f13a2a1c7f8
 
 /// @dev ERC-4337 v0.9 + ERC-7821 Bunker Mode smart account with ERC-7913 post-Bunker migration.
 ///
+/// `userOp.callData` is for execution only (ordinary ERC-7821 `execute(BATCH_MODE, abi.encode(calls))`).
+///
 /// In Bunker Mode (`postBunkerSigner.length == 0`):
-/// - The CURRENT ECDSA signer signs the canonical EntryPoint v0.9 `userOpHash` directly (`userOp.signature` carries
-///   only the raw 65-byte ECDSA signature).
-/// - `userOp.callData` must be a canonical ERC-7821 `execute(BATCH_OPDATA_MODE, abi.encode(calls, nextSigner))` call,
-///   so execution intent and the `bytes nextSigner` transition field share one signed envelope parsed identically by
-///   validation and execution.
-/// - `bytes nextSigner` wire format:
-///     * `length == 20`: ordinary Bunker rotation to ECDSA `address(bytes20(nextSigner))`. Requires
+/// - Signature wire format: `ecdsaSignature[65] || nextAuth`
+/// - The CURRENT ECDSA signer signs the EIP-712 digest of:
+///     `BunkerAuthorization(bytes32 userOpHash,bytes nextAuth)`
+/// - `nextAuth` is interpreted strictly by length (no mode byte or tag):
+///     * `length == 20`: ordinary Bunker rotation to ECDSA `address(bytes20(nextAuth))`. Requires
 ///       `uint192(userOp.nonce >> 64) == uint192(uint160(nextAddr))` and `uint64(userOp.nonce) == 0`.
 ///       EntryPoint v0.9 consumes sequence 0 for `nextAddr` in the same accepted UserOp, enforcing one-time
 ///       on-chain key admission without a per-key account storage mapping.
 ///     * `length > 20`: terminal Bunker-to-ERC-7913 transition (`verifier(20) || non-empty key`) on the dedicated
 ///       non-colliding nonce lane (`MIGRATION_NONCE_KEY`, sequence 0). Installs `postBunkerSigner` and permanently
 ///       clears `signer` (no ECDSA fallback and no 20-byte address fallback).
-///     * `length < 20`: invalid (`InvalidNextSigner`).
+///     * `length < 20`: invalid (`InvalidNextAuth`).
 ///
 /// In post-Bunker Mode (`postBunkerSigner.length > 20`):
+/// - UserOps use ordinary verifier-defined signatures directly over `userOpHash` (no Bunker suffix parsing).
 /// - UserOps and ERC-1271 message signatures are authenticated exclusively by the registered ERC-7913 credential via
 ///   OpenZeppelin `SignatureChecker.isValidSignatureNow(postBunkerSigner, hash, signature)`.
 /// - `updatePostBunkerSigner` is restricted to UserOps authenticated by the active post-Bunker verifier (verified via
 ///   transient storage keyed by EntryPoint v0.9's `getCurrentUserOpHash()` so multi-op bundles cannot bridge a
 ///   Bunker-authorized op into `updatePostBunkerSigner`).
 /// - Credential state (`postBunkerSigner`) is stored independently of ERC-4337 transport structs.
-contract BunkerAccount is OnchainSignature, ERC7821, Initializable, UUPSUpgradeable {
-    using ERC7579Utils for bytes;
-
+contract BunkerAccount is OnchainSignature, ERC7821, EIP712, Initializable, UUPSUpgradeable {
     /// @custom:storage-location erc7201:bunker.storage.BunkerAccount
     struct BunkerStorage {
         /// @dev active ECDSA signer in Bunker Mode (cleared to address(0) once migrated to `postBunkerSigner`)
@@ -61,11 +58,9 @@ contract BunkerAccount is OnchainSignature, ERC7821, Initializable, UUPSUpgradea
         bytes postBunkerSigner;
     }
 
-    /// @dev Standard ERC-7821 single-batch mode without `opData`.
-    bytes32 public constant BATCH_MODE = 0x0100000000000000000000000000000000000000000000000000000000000000;
-
-    /// @dev Standard ERC-7821 single-batch mode with `opData`: `abi.encode(Execution[] calls, bytes nextSigner)`.
-    bytes32 public constant BATCH_OPDATA_MODE = 0x0100000000007821000100000000000000000000000000000000000000000000;
+    /// @dev EIP-712 typehash binding EntryPoint's `userOpHash` to the trailing `nextAuth` bytes in `userOp.signature`.
+    bytes32 public constant BUNKER_AUTHORIZATION_TYPEHASH =
+        keccak256("BunkerAuthorization(bytes32 userOpHash,bytes nextAuth)");
 
     /// @dev Dedicated EntryPoint 2D nonce key for terminal Bunker-to-7913 migration.
     /// Bit 191 is set, so it lies strictly outside the 160-bit address space used for successor admission.
@@ -78,9 +73,8 @@ contract BunkerAccount is OnchainSignature, ERC7821, Initializable, UUPSUpgradea
     bytes32 internal constant POST_BUNKER_AUTHORIZED_PREFIX = keccak256("bunker.transient.PostBunkerAuthorized");
 
     error InvalidNewSigner();
-    error InvalidNextSigner();
+    error InvalidNextAuth();
     error InvalidPostBunkerSigner();
-    error InvalidExecutionData();
     error InvalidNonce();
     error NotMigrated();
     error PostBunkerUpdateNotAuthorized();
@@ -88,7 +82,7 @@ contract BunkerAccount is OnchainSignature, ERC7821, Initializable, UUPSUpgradea
     event SignerUpdated(address indexed newSigner);
     event PostBunkerSignerUpdated(bytes postBunkerSigner);
 
-    constructor() {
+    constructor() EIP712("BunkerAccount", "1") {
         _disableInitializers();
     }
 
@@ -123,29 +117,6 @@ contract BunkerAccount is OnchainSignature, ERC7821, Initializable, UUPSUpgradea
         _setPostBunkerSigner(newPostBunkerSigner);
     }
 
-    /// @inheritdoc ERC7821
-    function execute(bytes32 mode, bytes calldata executionData) public payable virtual override {
-        if (!_erc7821AuthorizedExecutor(msg.sender, mode, executionData)) {
-            revert AccountUnauthorized(msg.sender);
-        }
-        if (mode == BATCH_MODE) {
-            executionData.execBatch(ERC7579Utils.EXECTYPE_DEFAULT);
-        } else if (mode == BATCH_OPDATA_MODE) {
-            (Execution[] memory calls, bytes memory nextSigner) = _decodeBatchWithNextSigner(executionData);
-            if (nextSigner.length != 0) {
-                _validateNextSignerFormat(nextSigner);
-            }
-            _execCalls(calls);
-        } else {
-            revert UnsupportedExecutionMode();
-        }
-    }
-
-    /// @inheritdoc ERC7821
-    function supportsExecutionMode(bytes32 mode) public view virtual override returns (bool) {
-        return mode == BATCH_MODE || mode == BATCH_OPDATA_MODE;
-    }
-
     function _bunkerStorage() internal pure returns (BunkerStorage storage strg) {
         assembly ("memory-safe") {
             strg.slot := BUNKER_ACCOUNT_STORAGE_SLOT
@@ -159,7 +130,7 @@ contract BunkerAccount is OnchainSignature, ERC7821, Initializable, UUPSUpgradea
     {
         BunkerStorage storage $ = _bunkerStorage();
 
-        // Post-Bunker mode: delegate exclusively to the registered ERC-7913 credential (no ECDSA fallback).
+        // Post-Bunker mode: delegate exclusively to the registered ERC-7913 credential over bare `userOpHash`.
         if ($.postBunkerSigner.length > 20) {
             uint256 res = super._validateUserOp(userOp, userOpHash, signature);
             if (res == ERC4337Utils.SIG_VALIDATION_SUCCESS) {
@@ -168,19 +139,24 @@ contract BunkerAccount is OnchainSignature, ERC7821, Initializable, UUPSUpgradea
             return res;
         }
 
-        // Bunker Mode: parse the canonical ERC-7821 opData envelope from signed userOp.callData.
-        bytes calldata executionData = _extractBatchOpDataExecution(userOp.callData);
-        (, bytes memory nextSigner) = _decodeBatchWithNextSigner(executionData);
-        _validateNextSignerFormat(nextSigner);
+        // Bunker Mode: `userOp.signature = ecdsaSignature[65] || nextAuth`.
+        if (signature.length < 65) return ERC4337Utils.SIG_VALIDATION_FAILED;
+
+        bytes calldata ecdsaSig = signature[0:65];
+        bytes calldata nextAuth = signature[65:];
+
+        // Authenticate `userOpHash` + `nextAuth` via EIP-712 before enforcing structural/nonce checks,
+        // so dummy signatures and tampered `nextAuth` suffixes return SIG_VALIDATION_FAILED cleanly.
+        bytes32 structHash = keccak256(abi.encode(BUNKER_AUTHORIZATION_TYPEHASH, userOpHash, keccak256(nextAuth)));
+        if (!_isSignerSig(structHash, ecdsaSig)) return ERC4337Utils.SIG_VALIDATION_FAILED;
+
+        if (nextAuth.length < 20) revert InvalidNextAuth();
 
         uint192 nonceKey = uint192(userOp.nonce >> 64);
         uint64 nonceSeq = uint64(userOp.nonce);
 
-        if (nextSigner.length == 20) {
-            address nextAddr;
-            assembly ("memory-safe") {
-                nextAddr := shr(96, mload(add(nextSigner, 32)))
-            }
+        if (nextAuth.length == 20) {
+            address nextAddr = address(bytes20(nextAuth));
             // Reject zero, current, or bootstrap signer.
             // NOTE (multichain / off-chain): the on-chain EntryPoint nonce invariant is scoped to this account on
             // this chain and EntryPoint. Wallets MUST derive disjoint signer streams per chainId and MUST NOT
@@ -190,15 +166,13 @@ contract BunkerAccount is OnchainSignature, ERC7821, Initializable, UUPSUpgradea
             // sequence 0 after validateUserOp returns (and rolls back this write if AA25 fails).
             require(nonceKey == uint192(uint160(nextAddr)) && nonceSeq == 0, InvalidNonce());
 
-            if (!_isSignerSig(userOpHash, signature)) return ERC4337Utils.SIG_VALIDATION_FAILED;
             _updateSigner(nextAddr);
         } else {
             // Terminal Bunker-to-ERC-7913 transition (`verifier(20) || non-empty key`) on dedicated nonce lane.
             require(nonceKey == MIGRATION_NONCE_KEY && nonceSeq == 0, InvalidNonce());
-            _checkPostBunkerSigner(nextSigner);
+            _checkPostBunkerSigner(nextAuth);
 
-            if (!_isSignerSig(userOpHash, signature)) return ERC4337Utils.SIG_VALIDATION_FAILED;
-            _setPostBunkerSigner(nextSigner);
+            _setPostBunkerSigner(nextAuth);
             _updateSigner(address(0));
         }
 
@@ -214,67 +188,18 @@ contract BunkerAccount is OnchainSignature, ERC7821, Initializable, UUPSUpgradea
             $.postBunkerSigner.length > 20 && SignatureChecker.isValidSignatureNow($.postBunkerSigner, hash, signature);
     }
 
-    function _isSignerSig(bytes32 hash, bytes calldata sig) internal view returns (bool) {
+    function _isSignerSig(bytes32 structHash, bytes calldata sig) internal view returns (bool) {
         address currentSigner = _bunkerStorage().signer;
         if (currentSigner == address(0)) return false;
-        (address recovered, ECDSA.RecoverError err,) = ECDSA.tryRecoverCalldata(hash, sig);
+        (address recovered, ECDSA.RecoverError err,) = ECDSA.tryRecoverCalldata(_hashTypedDataV4(structHash), sig);
         return err == ECDSA.RecoverError.NoError && recovered == currentSigner;
     }
 
     /// @dev Requires a non-empty key (`length > 20`, rejecting 20-byte address credentials) and a deployed verifier.
-    function _checkPostBunkerSigner(bytes memory credential) internal view {
+    function _checkPostBunkerSigner(bytes calldata credential) internal view {
         require(credential.length > 20, InvalidPostBunkerSigner());
-        address verifier;
-        assembly ("memory-safe") {
-            verifier := shr(96, mload(add(credential, 32)))
-        }
+        address verifier = address(bytes20(credential[0:20]));
         require(verifier != address(0) && verifier.code.length > 0, InvalidPostBunkerSigner());
-    }
-
-    /// @dev Strictly extracts `executionData` from a canonical `execute(BATCH_OPDATA_MODE, executionData)` callData.
-    function _extractBatchOpDataExecution(bytes calldata callData) internal pure returns (bytes calldata) {
-        if (callData.length < 100) revert InvalidNextSigner();
-        if (bytes4(callData[0:4]) != this.execute.selector) revert InvalidNextSigner();
-        if (bytes32(callData[4:36]) != BATCH_OPDATA_MODE) revert InvalidNextSigner();
-        if (uint256(bytes32(callData[36:68])) != 0x40) revert InvalidNextSigner();
-
-        uint256 execLen = uint256(bytes32(callData[68:100]));
-        if (execLen > callData.length - 100) revert InvalidNextSigner();
-        uint256 paddedLen = (execLen + 31) & ~uint256(31);
-        if (callData.length != 100 + paddedLen) revert InvalidNextSigner();
-
-        for (uint256 i = 100 + execLen; i < callData.length; ++i) {
-            if (callData[i] != 0) revert InvalidNextSigner();
-        }
-        return callData[100:100 + execLen];
-    }
-
-    /// @dev Canonical parser for ERC-7821 `BATCH_OPDATA_MODE` `executionData = abi.encode(Execution[], bytes)`.
-    /// Shared by validation and execution so both interpret the exact same envelope and reject ambiguous encodings.
-    function _decodeBatchWithNextSigner(bytes calldata executionData)
-        internal
-        pure
-        returns (Execution[] memory calls, bytes memory nextSigner)
-    {
-        (calls, nextSigner) = abi.decode(executionData, (Execution[], bytes));
-        require(keccak256(abi.encode(calls, nextSigner)) == keccak256(executionData), InvalidExecutionData());
-    }
-
-    /// @dev Validates the `bytes nextSigner` transition field:
-    /// - `< 20` bytes: invalid
-    /// - `== 20` bytes: ECDSA successor address
-    /// - `> 20` bytes: ERC-7913 credential (`verifier(20) || non-empty key`)
-    function _validateNextSignerFormat(bytes memory nextSigner) internal pure {
-        if (nextSigner.length < 20) revert InvalidNextSigner();
-    }
-
-    function _execCalls(Execution[] memory calls) internal {
-        uint256 len = calls.length;
-        for (uint256 i; i < len; ++i) {
-            address target = calls[i].target == address(0) ? address(this) : calls[i].target;
-            (bool success, bytes memory returndata) = target.call{value: calls[i].value}(calls[i].callData);
-            Address.verifyCallResult(success, returndata);
-        }
     }
 
     function _postBunkerAuthorizedSlot(bytes32 userOpHash) internal pure returns (bytes32 slot) {
@@ -305,7 +230,7 @@ contract BunkerAccount is OnchainSignature, ERC7821, Initializable, UUPSUpgradea
         emit SignerUpdated(newSigner);
     }
 
-    function _setPostBunkerSigner(bytes memory newPostBunkerSigner) internal {
+    function _setPostBunkerSigner(bytes calldata newPostBunkerSigner) internal {
         _bunkerStorage().postBunkerSigner = newPostBunkerSigner;
         emit PostBunkerSignerUpdated(newPostBunkerSigner);
     }
