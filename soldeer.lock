@@ -8,6 +8,12 @@ checksum = "fe08a24bc34334b2976c6ad69a0d74bdfa63de8a5c8528579060f25a11fb5cd5"
 integrity = "3e13bc4d96bdef6e35f6b1e0dc0e455843a958edc597750dff20ca50295b767d"
 
 [[dependencies]]
+name = "account-abstraction"
+version = "0.9.0"
+git = "https://github.com/eth-infinitism/account-abstraction.git"
+rev = "b36a1ed52ae00da6f8a4c8d50181e2877e4fa410"
+
+[[dependencies]]
 name = "forge-std"
 version = "1.17.0"
 url = "https://soldeer-revisions.s3.amazonaws.com/forge-std/1_17_0_01-10-2026_10:59:49_forge-std-1.17.zip"

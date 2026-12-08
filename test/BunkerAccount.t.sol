@@ -5,6 +5,7 @@ import {Test} from "forge-std/Test.sol";
 import {BunkerAccount, BUNKER_ACCOUNT_STORAGE_SLOT} from "../src/BunkerAccount.sol";
 import {OnchainSignature, ONCHAIN_SIG_STORAGE_SLOT} from "../src/OnchainSignature.sol";
 import {Account as OZAccount} from "@openzeppelin/contracts/account/Account.sol";
+import {ERC7821} from "@openzeppelin/contracts/account/extensions/draft-ERC7821.sol";
 import {IERC7913SignatureVerifier} from "@openzeppelin/contracts/interfaces/IERC7913.sol";
 import {IERC1271} from "@openzeppelin/contracts/interfaces/IERC1271.sol";
 import {PackedUserOperation} from "@openzeppelin/contracts/interfaces/IERC4337.sol";
@@ -16,45 +17,55 @@ import {ERC1967Utils} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.s
 
 contract MockERC7913Verifier is IERC7913SignatureVerifier {
     function verify(bytes calldata key, bytes32 hash, bytes calldata sig) external pure returns (bytes4) {
+        if (key.length == 0) return bytes4(0xffffffff);
         return keccak256(abi.encode(key, hash)) == keccak256(sig)
             ? IERC7913SignatureVerifier.verify.selector
             : bytes4(0xffffffff);
     }
 }
 
-contract MockERC1271Signer is IERC1271 {
-    function isValidSignature(bytes32 hash, bytes calldata sig) external pure returns (bytes4) {
-        return keccak256(abi.encode(hash)) == keccak256(sig) ? IERC1271.isValidSignature.selector : bytes4(0xffffffff);
+contract WrongMagicERC7913Verifier is IERC7913SignatureVerifier {
+    function verify(bytes calldata, bytes32, bytes calldata) external pure returns (bytes4) {
+        // Returns ERC-1271 magic instead of IERC7913SignatureVerifier.verify.selector
+        return IERC1271.isValidSignature.selector;
     }
 }
 
-contract RevertingTarget {
-    error Boom();
+contract RevertingERC7913Verifier is IERC7913SignatureVerifier {
+    error VerifierBoom();
 
-    function fail() external pure {
-        revert Boom();
+    function verify(bytes calldata, bytes32, bytes calldata) external pure returns (bytes4) {
+        revert VerifierBoom();
     }
 }
 
-/// @dev Minimal two-phase EntryPoint harness (validate -> execute, catching execution reverts)
-contract MiniEntryPoint {
-    function handleOp(PackedUserOperation calldata op, bytes32 opHash, uint256 missingFunds)
-        external
-        returns (uint256 validationData, bool execSuccess)
-    {
-        validationData = BunkerAccount(payable(op.sender)).validateUserOp(op, opHash, missingFunds);
-        if (validationData != ERC4337Utils.SIG_VALIDATION_SUCCESS) return (validationData, false);
-        (execSuccess,) = op.sender.call(op.callData);
+contract MalformedShortReturnVerifier {
+    fallback() external {
+        // Returns only 4 bytes (< 32-byte ABI word)
+        bytes4 sel = IERC7913SignatureVerifier.verify.selector;
+        assembly ("memory-safe") {
+            mstore(0x00, sel)
+            return(0x00, 4)
+        }
     }
+}
 
-    receive() external payable {}
+contract MalformedDirtyBitsReturnVerifier {
+    fallback() external {
+        // Returns 32 bytes with valid selector in top 4 bytes but non-zero dirty low bit
+        bytes32 dirty = bytes32(IERC7913SignatureVerifier.verify.selector) | bytes32(uint256(1));
+        assembly ("memory-safe") {
+            mstore(0x00, dirty)
+            return(0x00, 32)
+        }
+    }
 }
 
 contract BunkerAccountTest is Test {
     address ep = address(ERC4337Utils.ENTRYPOINT_V09);
-    bytes32 constant BATCH_MODE = bytes32(bytes1(0x01));
-    uint8 constant MODE_ROTATE_SIGNER = 0x00;
-    uint8 constant MODE_UPDATE_VALIDATOR = 0x01;
+    bytes32 constant BATCH_MODE = 0x0100000000000000000000000000000000000000000000000000000000000000;
+    bytes32 constant BATCH_OPDATA_MODE = 0x0100000000007821000100000000000000000000000000000000000000000000;
+    uint256 constant MIGRATION_NONCE = uint256(uint192(1) << 191) << 64;
 
     BunkerAccount account;
     uint256 key0 = 0xA11CE;
@@ -67,52 +78,60 @@ contract BunkerAccountTest is Test {
         vm.deal(address(account), 1 ether);
     }
 
-    function _domainSeparator() internal view returns (bytes32) {
-        (, string memory name, string memory version, uint256 chainId, address verifying,,) = account.eip712Domain();
-        return keccak256(
-            abi.encode(
-                keccak256("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"),
-                keccak256(bytes(name)),
-                keccak256(bytes(version)),
-                chainId,
-                verifying
-            )
-        );
-    }
-
-    function _sign(uint256 key, bytes32 structHash) internal view returns (bytes memory) {
-        (uint8 v, bytes32 r, bytes32 s) =
-            vm.sign(key, keccak256(abi.encodePacked("\x19\x01", _domainSeparator(), structHash)));
+    function _signRaw(uint256 key, bytes32 hash) internal pure returns (bytes memory) {
+        (uint8 v, bytes32 r, bytes32 s) = vm.sign(key, hash);
         return abi.encodePacked(r, s, v);
     }
 
-    function _rotateSig(uint256 key, bytes32 opHash, address newSigner) internal view returns (bytes memory) {
-        bytes32 sh =
-            keccak256(abi.encode(keccak256("BunkerMode(bytes32 userOpHash,address newSigner)"), opHash, newSigner));
-        return abi.encodePacked(_sign(key, sh), MODE_ROTATE_SIGNER, newSigner);
+    function _nextSignerCallData(Execution[] memory calls, bytes memory nextSigner)
+        internal
+        pure
+        returns (bytes memory)
+    {
+        return abi.encodeCall(ERC7821.execute, (BATCH_OPDATA_MODE, abi.encode(calls, nextSigner)));
     }
 
-    function _migrateSig(uint256 key, bytes32 opHash, bytes memory newValidator) internal view returns (bytes memory) {
-        bytes32 sh = keccak256(
-            abi.encode(
-                keccak256("UpdateValidator(bytes32 userOpHash,bytes validator)"), opHash, keccak256(newValidator)
-            )
-        );
-        return abi.encodePacked(_sign(key, sh), MODE_UPDATE_VALIDATOR, newValidator);
+    function _rotateCallData(Execution[] memory calls, address nextSigner) internal pure returns (bytes memory) {
+        return _nextSignerCallData(calls, abi.encodePacked(nextSigner));
     }
 
-    function _validate(bytes memory sig, bytes32 opHash) internal returns (uint256) {
+    function _migrateCallData(Execution[] memory calls, address verifier, bytes memory key)
+        internal
+        pure
+        returns (bytes memory)
+    {
+        return _nextSignerCallData(calls, abi.encodePacked(verifier, key));
+    }
+
+    function _rotateNonce(address nextSigner, uint64 seq) internal pure returns (uint256) {
+        return (uint256(uint160(nextSigner)) << 64) | uint256(seq);
+    }
+
+    function _validateOp(bytes memory callData, uint256 nonce, bytes memory sig, bytes32 opHash)
+        internal
+        returns (uint256)
+    {
         PackedUserOperation memory op;
+        op.sender = address(account);
+        op.nonce = nonce;
+        op.callData = callData;
         op.signature = sig;
         vm.prank(ep);
         return account.validateUserOp(op, opHash, 0);
     }
 
-    function _call(address target, uint256 value, bytes memory data) internal {
-        Execution[] memory calls = new Execution[](1);
-        calls[0] = Execution(target, value, data);
+    function _execBatch(Execution[] memory calls) internal {
         vm.prank(ep);
         account.execute(BATCH_MODE, abi.encode(calls));
+    }
+
+    function _singleCall(address target, uint256 value, bytes memory data)
+        internal
+        pure
+        returns (Execution[] memory calls)
+    {
+        calls = new Execution[](1);
+        calls[0] = Execution(target, value, data);
     }
 
     function test_storageSlotsMatchERC7201() public pure {
@@ -124,255 +143,373 @@ contract BunkerAccountTest is Test {
         assertEq(ONCHAIN_SIG_STORAGE_SLOT, expectedOnchain);
     }
 
-    function test_rotateSigner() public {
-        address s1 = vm.addr(1);
-        assertEq(_validate(_rotateSig(key0, bytes32(uint256(7)), s1), bytes32(uint256(7))), 0);
-        assertEq(account.signer(), s1);
-        // old key is dead
-        assertEq(_validate(_rotateSig(key0, bytes32(uint256(8)), vm.addr(2)), bytes32(uint256(8))), 1);
-        // sig is bound to newSigner: swapping it fails
-        bytes memory sig = _rotateSig(1, bytes32(uint256(8)), vm.addr(2));
-        assertEq(_validate(abi.encodePacked(_slice65(sig), MODE_ROTATE_SIGNER, vm.addr(3)), bytes32(uint256(8))), 1);
-        assertEq(_validate(sig, bytes32(uint256(8))), 0);
-        assertEq(account.signer(), vm.addr(2));
-    }
-
-    function test_rejectsBadNewSigner() public {
-        bytes memory sameSigner = _rotateSig(key0, bytes32(0), vm.addr(key0));
-        bytes memory zeroSigner = _rotateSig(key0, bytes32(0), address(0));
-        vm.expectRevert(BunkerAccount.InvalidNewSigner.selector);
-        _validate(sameSigner, bytes32(0));
-        vm.expectRevert(BunkerAccount.InvalidNewSigner.selector);
-        _validate(zeroSigner, bytes32(0));
-    }
-
-    function test_malformedAndDummySignaturesReturnFailed() public {
-        bytes32 opHash = bytes32(uint256(42));
-        // short / standard 65-byte dummy signatures return SIG_VALIDATION_FAILED instead of panicking or reverting
-        assertEq(_validate("", opHash), ERC4337Utils.SIG_VALIDATION_FAILED);
-        assertEq(_validate(hex"deadbeef", opHash), ERC4337Utils.SIG_VALIDATION_FAILED);
-        assertEq(_validate(new bytes(65), opHash), ERC4337Utils.SIG_VALIDATION_FAILED);
-
-        // 86-byte dummy sig with zero or current signer returns SIG_VALIDATION_FAILED (safe for gas estimation)
-        bytes memory dummy65 = new bytes(65);
-        assertEq(
-            _validate(abi.encodePacked(dummy65, MODE_ROTATE_SIGNER, address(0)), opHash),
-            ERC4337Utils.SIG_VALIDATION_FAILED
-        );
-        assertEq(
-            _validate(abi.encodePacked(dummy65, MODE_ROTATE_SIGNER, vm.addr(key0)), opHash),
-            ERC4337Utils.SIG_VALIDATION_FAILED
-        );
-
-        // wrong extData length for rotate mode
-        assertEq(
-            _validate(abi.encodePacked(dummy65, MODE_ROTATE_SIGNER, hex"1234"), opHash),
-            ERC4337Utils.SIG_VALIDATION_FAILED
-        );
-        assertEq(
-            _validate(abi.encodePacked(dummy65, MODE_ROTATE_SIGNER, vm.addr(1), hex"ff"), opHash),
-            ERC4337Utils.SIG_VALIDATION_FAILED
-        );
-
-        // short extData for migrate mode & dummy sig migrating to address(0)
-        assertEq(
-            _validate(abi.encodePacked(dummy65, MODE_UPDATE_VALIDATOR, hex"1234"), opHash),
-            ERC4337Utils.SIG_VALIDATION_FAILED
-        );
-        assertEq(
-            _validate(abi.encodePacked(dummy65, MODE_UPDATE_VALIDATOR, address(0)), opHash),
-            ERC4337Utils.SIG_VALIDATION_FAILED
-        );
-
-        // unknown mode
-        assertEq(
-            _validate(abi.encodePacked(dummy65, uint8(0x02), vm.addr(1)), opHash), ERC4337Utils.SIG_VALIDATION_FAILED
-        );
-    }
-
-    function test_migrateERC7913Verifier() public {
+    function test_legacyIBunkerValidatorSlotsNotTreatedAsERC7913() public {
+        // Simulate an upgraded legacy deployment that had signer=0, validation=v at slot+1, validationData at slot+2
         MockERC7913Verifier v = new MockERC7913Verifier();
-        bytes memory key = hex"c0ffee";
-        bytes memory val = abi.encodePacked(address(v), key);
-        bytes32 opHash = bytes32(uint256(9));
+        uint256 base = uint256(BUNKER_ACCOUNT_STORAGE_SLOT);
+        vm.store(address(account), bytes32(base), bytes32(0)); // signer = 0
+        vm.store(address(account), bytes32(base + 1), bytes32(uint256(uint160(address(v))))); // legacy validation
+        vm.store(address(account), bytes32(base + 2), bytes32(uint256(0x04))); // legacy validationData short bytes
 
-        assertEq(_validate(_migrateSig(key0, opHash, val), opHash), 0);
-        assertEq(account.validator(), val);
-        assertEq(account.signer(), address(0));
-
-        // cannot re-initialize after migration
-        vm.expectRevert(Initializable.InvalidInitialization.selector);
-        account.initialize(address(this));
-
-        // delegated through ERC-7913 verifier
-        assertEq(_validate(abi.encode(key, opHash), opHash), 0);
-        assertEq(_validate(hex"00", opHash), 1);
+        // Must NOT be interpreted as a registered ERC-7913 postBunkerSigner
+        assertEq(account.postBunkerSigner().length, 0);
+        bytes32 h = keccak256("legacy-check");
+        assertEq(account.isValidSignature(h, abi.encode(bytes(hex"0000"), h)), bytes4(0xffffffff));
+        assertEq(
+            _validateOp(
+                _rotateCallData(new Execution[](0), vm.addr(1)), _rotateNonce(vm.addr(1), 0), _signRaw(key0, h), h
+            ),
+            ERC4337Utils.SIG_VALIDATION_FAILED
+        );
     }
 
-    function test_migrateERC7913AddressSigner() public {
-        // 20-byte ERC-7913 signer delegates via ERC-1271 (or ECDSA for EOA)
-        MockERC1271Signer s = new MockERC1271Signer();
-        bytes memory val = abi.encodePacked(address(s));
-        bytes32 opHash = bytes32(uint256(10));
-
-        assertEq(_validate(_migrateSig(key0, opHash, val), opHash), 0);
-        assertEq(account.validator(), val);
-        assertEq(account.signer(), address(0));
-        assertEq(_validate(abi.encode(opHash), opHash), 0);
-        assertEq(_validate(hex"dead", opHash), 1);
-    }
-
-    function test_rejectsBadValidatorMigration() public {
-        bytes32 opHash = bytes32(uint256(11));
-        bytes memory zeroVal = _migrateSig(key0, opHash, abi.encodePacked(address(0), hex"01"));
-        bytes memory zeroAddr = _migrateSig(key0, opHash, abi.encodePacked(address(0)));
-        bytes memory eoaVerifier = _migrateSig(key0, opHash, abi.encodePacked(address(0xCAFE), hex"01"));
-
-        vm.expectRevert(BunkerAccount.InvalidValidator.selector);
-        _validate(zeroVal, opHash);
-        vm.expectRevert(BunkerAccount.InvalidValidator.selector);
-        _validate(zeroAddr, opHash);
-        vm.expectRevert(BunkerAccount.InvalidValidator.selector);
-        _validate(eoaVerifier, opHash);
-
-        // signer remains intact
+    function test_initializeAndImplementationLocked() public {
         assertEq(account.signer(), vm.addr(key0));
-        assertEq(account.validator().length, 0);
+        assertEq(account.bootstrapSigner(), vm.addr(key0));
+        assertEq(account.postBunkerSigner().length, 0);
+
+        BunkerAccount impl = new BunkerAccount();
+        vm.expectRevert(Initializable.InvalidInitialization.selector);
+        impl.initialize(address(this));
+
+        vm.expectRevert(BunkerAccount.InvalidNewSigner.selector);
+        new ERC1967Proxy(address(impl), abi.encodeCall(BunkerAccount.initialize, (address(0))));
     }
 
-    function test_updateValidatorPostMigration() public {
-        MockERC7913Verifier v1 = new MockERC7913Verifier();
-        MockERC7913Verifier v2 = new MockERC7913Verifier();
-        bytes memory val1 = abi.encodePacked(address(v1), hex"aa");
-        bytes memory val2 = abi.encodePacked(address(v2), hex"bb");
-        bytes32 opHash = bytes32(uint256(12));
+    function test_supportsExecutionMode() public view {
+        assertTrue(account.supportsExecutionMode(BATCH_MODE));
+        assertTrue(account.supportsExecutionMode(BATCH_OPDATA_MODE));
+        assertFalse(account.supportsExecutionMode(bytes32(uint256(BATCH_MODE) | 1)));
+        assertFalse(account.supportsExecutionMode(bytes32(uint256(BATCH_OPDATA_MODE) | 1)));
+        assertFalse(account.supportsExecutionMode(bytes32(0)));
+    }
 
-        assertEq(_validate(_migrateSig(key0, opHash, val1), opHash), 0);
+    function test_unitRotateAndRejectsBadSigners() public {
+        Execution[] memory empty = new Execution[](0);
+        address s1 = vm.addr(1);
+        bytes32 h1 = keccak256("op1");
 
-        // unauthorized caller rejected
-        vm.expectRevert(abi.encodeWithSelector(OZAccount.AccountUnauthorized.selector, address(this)));
-        account.updateValidator(val2);
-
-        // invalid validators rejected
-        vm.expectRevert(BunkerAccount.InvalidValidator.selector);
-        _call(address(account), 0, abi.encodeCall(account.updateValidator, (hex"1234")));
-        vm.expectRevert(BunkerAccount.InvalidValidator.selector);
-        _call(address(account), 0, abi.encodeCall(account.updateValidator, (abi.encodePacked(address(0), hex"bb"))));
-        vm.expectRevert(BunkerAccount.InvalidValidator.selector);
-        _call(
-            address(account), 0, abi.encodeCall(account.updateValidator, (abi.encodePacked(address(0xCAFE), hex"bb")))
+        assertEq(
+            _validateOp(_rotateCallData(empty, s1), _rotateNonce(s1, 0), _signRaw(key0, h1), h1),
+            ERC4337Utils.SIG_VALIDATION_SUCCESS
         );
+        assertEq(account.signer(), s1);
+        assertEq(account.bootstrapSigner(), vm.addr(key0));
 
-        // rotate ERC-7913 validator & key without UUPS upgrade
-        _call(address(account), 0, abi.encodeCall(account.updateValidator, (val2)));
-        assertEq(account.validator(), val2);
-        assertEq(_validate(abi.encode(bytes(hex"aa"), opHash), opHash), 1);
-        assertEq(_validate(abi.encode(bytes(hex"bb"), opHash), opHash), 0);
+        // Zero, current (s1), and bootstrap (key0) are rejected as nextSigner
+        bytes32 h2 = keccak256("op2");
+        bytes memory zeroCd = _rotateCallData(empty, address(0));
+        bytes memory currCd = _rotateCallData(empty, s1);
+        bytes memory bootCd = _rotateCallData(empty, vm.addr(key0));
+        bytes memory sig1 = _signRaw(1, h2);
+
+        vm.expectRevert(BunkerAccount.InvalidNewSigner.selector);
+        _validateOp(zeroCd, _rotateNonce(address(0), 0), sig1, h2);
+
+        vm.expectRevert(BunkerAccount.InvalidNewSigner.selector);
+        _validateOp(currCd, _rotateNonce(s1, 0), sig1, h2);
+
+        vm.expectRevert(BunkerAccount.InvalidNewSigner.selector);
+        _validateOp(bootCd, _rotateNonce(vm.addr(key0), 0), sig1, h2);
     }
 
-    function test_updateValidatorFromBunkerModeClearsSigner() public {
+    function test_unitRejectsBadNoncesAndEmptyKeyMigration() public {
+        Execution[] memory empty = new Execution[](0);
+        address s1 = vm.addr(1);
+        address s2 = vm.addr(2);
+        bytes32 h = keccak256("nonce-op");
+        bytes memory sig = _signRaw(key0, h);
+        bytes memory rotCd = _rotateCallData(empty, s1);
+
+        // Mismatched nonce key & nonzero sequence for rotation
+        vm.expectRevert(BunkerAccount.InvalidNonce.selector);
+        _validateOp(rotCd, _rotateNonce(s2, 0), sig, h);
+
+        vm.expectRevert(BunkerAccount.InvalidNonce.selector);
+        _validateOp(rotCd, _rotateNonce(s1, 1), sig, h);
+
+        // Migration using rotation nonce key or nonzero seq rejected
         MockERC7913Verifier v = new MockERC7913Verifier();
-        bytes memory val = abi.encodePacked(address(v), hex"1234");
-        _call(address(account), 0, abi.encodeCall(account.updateValidator, (val)));
-        assertEq(account.signer(), address(0));
-        assertEq(account.validator(), val);
+        bytes memory migCd = _migrateCallData(empty, address(v), hex"aa");
+        vm.expectRevert(BunkerAccount.InvalidNonce.selector);
+        _validateOp(migCd, _rotateNonce(address(v), 0), sig, h);
+
+        vm.expectRevert(BunkerAccount.InvalidNonce.selector);
+        _validateOp(migCd, MIGRATION_NONCE | 1, sig, h);
+
+        // Empty-key (20-byte) credential on MIGRATION_NONCE is parsed as 20-byte rotation -> InvalidNonce
+        bytes memory emptyKeyMigCd = _migrateCallData(empty, address(v), "");
+        vm.expectRevert(BunkerAccount.InvalidNonce.selector);
+        _validateOp(emptyKeyMigCd, MIGRATION_NONCE, sig, h);
     }
 
-    function test_isValidSignature_onchainAndPostMigration() public {
+    function test_rejectsMalformedAndAmbiguousEncodings() public {
+        Execution[] memory empty = new Execution[](0);
+        address s1 = vm.addr(1);
+        bytes32 h = keccak256("bad-enc");
+        bytes memory sig = _signRaw(key0, h);
+        uint256 nonce = _rotateNonce(s1, 0);
+
+        {
+            // 1. Short callData / wrong selector / plain BATCH_MODE
+            vm.expectRevert(BunkerAccount.InvalidNextSigner.selector);
+            _validateOp(hex"deadbeef", nonce, sig, h);
+
+            bytes memory addHashCd = abi.encodeCall(account.addSignedHash, (h, uint48(block.timestamp + 10)));
+            vm.expectRevert(BunkerAccount.InvalidNextSigner.selector);
+            _validateOp(addHashCd, nonce, sig, h);
+
+            bytes memory plainBatchCd = abi.encodeCall(ERC7821.execute, (BATCH_MODE, abi.encode(empty)));
+            vm.expectRevert(BunkerAccount.InvalidNextSigner.selector);
+            _validateOp(plainBatchCd, nonce, sig, h);
+        }
+
+        {
+            // 2. Trailing bytes, non-canonical offset (!= 0x40), and non-zero padding in outer execute callData
+            bytes memory trailingOuter = abi.encodePacked(_rotateCallData(empty, s1), bytes32(0));
+            vm.expectRevert(BunkerAccount.InvalidNextSigner.selector);
+            _validateOp(trailingOuter, nonce, sig, h);
+
+            bytes memory badOffset =
+                abi.encodePacked(ERC7821.execute.selector, BATCH_OPDATA_MODE, uint256(0x60), uint256(0), uint256(0));
+            vm.expectRevert(BunkerAccount.InvalidNextSigner.selector);
+            _validateOp(badOffset, nonce, sig, h);
+
+            bytes memory paddedCallData = abi.encodePacked(
+                ERC7821.execute.selector,
+                BATCH_OPDATA_MODE,
+                uint256(0x40),
+                uint256(1),
+                bytes1(0xaa),
+                bytes31(uint248(1))
+            );
+            vm.expectRevert(BunkerAccount.InvalidNextSigner.selector);
+            _validateOp(paddedCallData, nonce, sig, h);
+        }
+
+        {
+            // 3. Non-canonical executionData (trailing bytes inside executionData)
+            bytes memory execData = abi.encode(empty, abi.encodePacked(s1));
+            bytes memory trailingExecData = abi.encodePacked(execData, bytes32(0));
+            bytes memory trailingExecCd = abi.encodeCall(ERC7821.execute, (BATCH_OPDATA_MODE, trailingExecData));
+            vm.expectRevert(BunkerAccount.InvalidExecutionData.selector);
+            _validateOp(trailingExecCd, nonce, sig, h);
+
+            // Same non-canonical executionData is also rejected by execute() directly
+            vm.prank(ep);
+            vm.expectRevert(BunkerAccount.InvalidExecutionData.selector);
+            account.execute(BATCH_OPDATA_MODE, trailingExecData);
+        }
+
+        {
+            // 4. Fewer than 20 bytes in nextSigner rejected by both validateUserOp and execute (when non-empty)
+            bytes[] memory shortNextSigners = new bytes[](3);
+            shortNextSigners[0] = "";
+            shortNextSigners[1] = hex"1234";
+            shortNextSigners[2] = new bytes(19);
+
+            for (uint256 i; i < shortNextSigners.length; ++i) {
+                bytes memory badExec = abi.encode(empty, shortNextSigners[i]);
+                bytes memory cd = abi.encodeCall(ERC7821.execute, (BATCH_OPDATA_MODE, badExec));
+                vm.expectRevert(BunkerAccount.InvalidNextSigner.selector);
+                _validateOp(cd, nonce, sig, h);
+
+                if (shortNextSigners[i].length != 0) {
+                    vm.prank(ep);
+                    vm.expectRevert(BunkerAccount.InvalidNextSigner.selector);
+                    account.execute(BATCH_OPDATA_MODE, badExec);
+                }
+            }
+        }
+    }
+
+    function test_dummyAndMalformedSignaturesReturnFailed() public {
+        Execution[] memory empty = new Execution[](0);
+        address s1 = vm.addr(1);
+        MockERC7913Verifier v = new MockERC7913Verifier();
+        bytes32 h = keccak256("dummy-sig");
+
+        bytes memory rotCd = _rotateCallData(empty, s1);
+        uint256 rotNonce = _rotateNonce(s1, 0);
+        assertEq(_validateOp(rotCd, rotNonce, "", h), ERC4337Utils.SIG_VALIDATION_FAILED);
+        assertEq(_validateOp(rotCd, rotNonce, hex"deadbeef", h), ERC4337Utils.SIG_VALIDATION_FAILED);
+        assertEq(_validateOp(rotCd, rotNonce, new bytes(65), h), ERC4337Utils.SIG_VALIDATION_FAILED);
+        assertEq(account.signer(), vm.addr(key0));
+
+        bytes memory migCd = _migrateCallData(empty, address(v), hex"c0ffee");
+        assertEq(_validateOp(migCd, MIGRATION_NONCE, new bytes(65), h), ERC4337Utils.SIG_VALIDATION_FAILED);
+        assertEq(account.postBunkerSigner().length, 0);
+    }
+
+    function test_rejectsBadPostBunkerVerifierOnMigration() public {
+        Execution[] memory empty = new Execution[](0);
+        bytes32 h = keccak256("bad-val");
+        bytes memory sig = _signRaw(key0, h);
+        bytes memory zeroCd = _migrateCallData(empty, address(0), hex"01");
+        bytes memory eoaCd = _migrateCallData(empty, address(0xCAFE), hex"01");
+
+        vm.expectRevert(BunkerAccount.InvalidPostBunkerSigner.selector);
+        _validateOp(zeroCd, MIGRATION_NONCE, sig, h);
+
+        vm.expectRevert(BunkerAccount.InvalidPostBunkerSigner.selector);
+        _validateOp(eoaCd, MIGRATION_NONCE, sig, h);
+    }
+
+    function test_erc7913VerifierReturnEdgeCases() public {
+        Execution[] memory empty = new Execution[](0);
+        bytes32 opHash = keccak256("check-7913");
+
+        // 1. Wrong magic value rejected
+        {
+            BunkerAccount acc = _freshAccount();
+            WrongMagicERC7913Verifier v = new WrongMagicERC7913Verifier();
+            _migrateAccount(acc, address(v), hex"aa");
+            assertEq(_validateOn(acc, "", 0, hex"1234", opHash), ERC4337Utils.SIG_VALIDATION_FAILED);
+            assertEq(acc.isValidSignature(opHash, hex"1234"), bytes4(0xffffffff));
+        }
+
+        // 2. Reverting verifier rejected cleanly (returns SIG_VALIDATION_FAILED / 0xffffffff, no revert)
+        {
+            BunkerAccount acc = _freshAccount();
+            RevertingERC7913Verifier v = new RevertingERC7913Verifier();
+            _migrateAccount(acc, address(v), hex"aa");
+            assertEq(_validateOn(acc, "", 0, hex"1234", opHash), ERC4337Utils.SIG_VALIDATION_FAILED);
+            assertEq(acc.isValidSignature(opHash, hex"1234"), bytes4(0xffffffff));
+        }
+
+        // 3. Malformed short return (< 32 bytes) rejected
+        {
+            BunkerAccount acc = _freshAccount();
+            MalformedShortReturnVerifier v = new MalformedShortReturnVerifier();
+            _migrateAccount(acc, address(v), hex"aa");
+            assertEq(_validateOn(acc, "", 0, hex"1234", opHash), ERC4337Utils.SIG_VALIDATION_FAILED);
+            assertEq(acc.isValidSignature(opHash, hex"1234"), bytes4(0xffffffff));
+        }
+
+        // 4. Malformed 32-byte return with dirty trailing bits rejected
+        {
+            BunkerAccount acc = _freshAccount();
+            MalformedDirtyBitsReturnVerifier v = new MalformedDirtyBitsReturnVerifier();
+            _migrateAccount(acc, address(v), hex"aa");
+            assertEq(_validateOn(acc, "", 0, hex"1234", opHash), ERC4337Utils.SIG_VALIDATION_FAILED);
+            assertEq(acc.isValidSignature(opHash, hex"1234"), bytes4(0xffffffff));
+        }
+
+        // 5. Correct magic value accepted (and empty-signature/wrong-sig rejected)
+        {
+            BunkerAccount acc = _freshAccount();
+            MockERC7913Verifier v = new MockERC7913Verifier();
+            bytes memory key = hex"c0ffee";
+            _migrateAccount(acc, address(v), key);
+            assertEq(_validateOn(acc, "", 0, abi.encode(key, opHash), opHash), ERC4337Utils.SIG_VALIDATION_SUCCESS);
+            assertEq(acc.isValidSignature(opHash, abi.encode(key, opHash)), acc.isValidSignature.selector);
+            assertEq(_validateOn(acc, "", 0, hex"bad0", opHash), ERC4337Utils.SIG_VALIDATION_FAILED);
+            assertEq(acc.isValidSignature(opHash, hex"bad0"), bytes4(0xffffffff));
+            // Old ECDSA signature rejected
+            assertEq(_validateOn(acc, "", 0, _signRaw(key0, opHash), opHash), ERC4337Utils.SIG_VALIDATION_FAILED);
+            assertEq(acc.isValidSignature(opHash, _signRaw(key0, opHash)), bytes4(0xffffffff));
+        }
+        empty; // silence unused warning if any
+    }
+
+    function _freshAccount() internal returns (BunkerAccount acc) {
+        BunkerAccount impl = new BunkerAccount();
+        acc = BunkerAccount(
+            payable(new ERC1967Proxy(address(impl), abi.encodeCall(BunkerAccount.initialize, (vm.addr(key0)))))
+        );
+    }
+
+    function _migrateAccount(BunkerAccount acc, address verifier, bytes memory key) internal {
+        bytes32 h = keccak256(abi.encode("mig", address(acc), verifier, key));
+        assertEq(
+            _validateOn(
+                acc, _migrateCallData(new Execution[](0), verifier, key), MIGRATION_NONCE, _signRaw(key0, h), h
+            ),
+            ERC4337Utils.SIG_VALIDATION_SUCCESS
+        );
+    }
+
+    function _validateOn(BunkerAccount acc, bytes memory callData, uint256 nonce, bytes memory sig, bytes32 opHash)
+        internal
+        returns (uint256)
+    {
+        PackedUserOperation memory op;
+        op.sender = address(acc);
+        op.nonce = nonce;
+        op.callData = callData;
+        op.signature = sig;
+        vm.prank(ep);
+        return acc.validateUserOp(op, opHash, 0);
+    }
+
+    function test_executePreservesERC7821AndUUPS() public {
+        bytes memory emptyBatch = abi.encode(new Execution[](0));
+        vm.expectRevert(abi.encodeWithSelector(OZAccount.AccountUnauthorized.selector, address(this)));
+        account.execute(BATCH_MODE, emptyBatch);
+
+        vm.prank(ep);
+        vm.expectRevert(ERC7821.UnsupportedExecutionMode.selector);
+        account.execute(bytes32(uint256(1)), "");
+
+        _execBatch(_singleCall(address(0xBEEF), 0.25 ether, ""));
+        assertEq(address(0xBEEF).balance, 0.25 ether);
+
+        // BATCH_OPDATA_MODE with empty opData and target == address(0) self-call works
+        bytes32 hashToApprove = keccak256("self-call");
+        Execution[] memory calls = _singleCall(
+            address(0), 0, abi.encodeCall(account.addSignedHash, (hashToApprove, uint48(block.timestamp + 100)))
+        );
+        vm.prank(ep);
+        account.execute(BATCH_OPDATA_MODE, abi.encode(calls, ""));
+        assertEq(account.isValidSignature(hashToApprove, ""), account.isValidSignature.selector);
+
+        // updatePostBunkerSigner rejected in Bunker Mode & for unauthorized callers
+        MockERC7913Verifier v = new MockERC7913Verifier();
+        bytes memory cred = abi.encodePacked(address(v), hex"01");
+        vm.expectRevert(abi.encodeWithSelector(OZAccount.AccountUnauthorized.selector, address(this)));
+        account.updatePostBunkerSigner(cred);
+
+        vm.prank(ep);
+        vm.expectRevert(BunkerAccount.NotMigrated.selector);
+        account.updatePostBunkerSigner(cred);
+
+        // UUPS upgrade authorized only via EntryPoint or self
+        address newImpl = address(new BunkerAccount());
+        vm.expectRevert(abi.encodeWithSelector(OZAccount.AccountUnauthorized.selector, address(this)));
+        account.upgradeToAndCall(newImpl, "");
+
+        _execBatch(_singleCall(address(account), 0, abi.encodeCall(account.upgradeToAndCall, (newImpl, ""))));
+        assertEq(address(uint160(uint256(vm.load(address(account), ERC1967Utils.IMPLEMENTATION_SLOT)))), newImpl);
+    }
+
+    function test_isValidSignature_bunkerHashOnlyExpiryRevocation() public {
         bytes32 h = keccak256("msg");
 
-        // timestamp == 0 edge case must not treat unset entries as valid
         vm.warp(0);
         assertEq(account.isValidSignature(h, ""), bytes4(0xffffffff));
         vm.warp(100);
         uint48 t0 = uint48(vm.getBlockTimestamp());
 
-        // unauthorized calls revert
         vm.expectRevert(abi.encodeWithSelector(OZAccount.AccountUnauthorized.selector, address(this)));
         account.addSignedHash(h, t0 + 10);
         vm.expectRevert(abi.encodeWithSelector(OZAccount.AccountUnauthorized.selector, address(this)));
         account.removeSignedHash(h);
 
-        // expired validUntil reverts
+        Execution[] memory expiredCall =
+            _singleCall(address(account), 0, abi.encodeCall(account.addSignedHash, (h, t0 - 1)));
         vm.expectRevert(OnchainSignature.ExpiredSignature.selector);
-        _call(address(account), 0, abi.encodeCall(account.addSignedHash, (h, t0 - 1)));
+        _execBatch(expiredCall);
 
-        // in bunker mode, non-empty signatures still fail for unapproved hashes
-        assertEq(account.isValidSignature(h, hex"1234"), bytes4(0xffffffff));
+        // In Bunker Mode, even a valid ECDSA signature from current signer MUST be rejected by ERC-1271
+        assertEq(account.isValidSignature(h, _signRaw(key0, h)), bytes4(0xffffffff));
 
-        // approve, verify, remove, re-approve and expire
-        _call(address(account), 0, abi.encodeCall(account.addSignedHash, (h, t0 + 10)));
+        _execBatch(_singleCall(address(account), 0, abi.encodeCall(account.addSignedHash, (h, t0 + 10))));
         assertEq(account.isValidSignature(h, ""), account.isValidSignature.selector);
-        _call(address(account), 0, abi.encodeCall(account.removeSignedHash, (h)));
+        _execBatch(_singleCall(address(account), 0, abi.encodeCall(account.removeSignedHash, (h))));
         assertEq(account.isValidSignature(h, ""), bytes4(0xffffffff));
 
-        _call(address(account), 0, abi.encodeCall(account.addSignedHash, (h, t0 + 10)));
+        _execBatch(_singleCall(address(account), 0, abi.encodeCall(account.addSignedHash, (h, t0 + 10))));
         vm.warp(t0 + 11);
         assertEq(account.isValidSignature(h, ""), bytes4(0xffffffff));
-
-        // after migration, isValidSignature delegates non-empty signatures to the ERC-7913 validator
-        MockERC7913Verifier v = new MockERC7913Verifier();
-        bytes memory key = hex"beef";
-        bytes memory val = abi.encodePacked(address(v), key);
-        assertEq(_validate(_migrateSig(key0, bytes32(uint256(13)), val), bytes32(uint256(13))), 0);
-        assertEq(account.isValidSignature(h, abi.encode(key, h)), account.isValidSignature.selector);
-        assertEq(account.isValidSignature(h, hex"dead"), bytes4(0xffffffff));
-        assertEq(account.isValidSignature(h, ""), bytes4(0xffffffff));
-
-        // on-chain approved hashes still work post-migration
-        _call(address(account), 0, abi.encodeCall(account.addSignedHash, (h, uint48(vm.getBlockTimestamp()) + 10)));
-        assertEq(account.isValidSignature(h, ""), account.isValidSignature.selector);
-    }
-
-    function test_executeAndUpgrade() public {
-        vm.expectRevert(abi.encodeWithSelector(OZAccount.AccountUnauthorized.selector, address(this)));
-        account.execute(BATCH_MODE, abi.encode(new Execution[](0)));
-
-        _call(address(0xBEEF), 0.5 ether, "");
-        assertEq(address(0xBEEF).balance, 0.5 ether);
-
-        address newImpl = address(new BunkerAccount());
-        vm.expectRevert(abi.encodeWithSelector(OZAccount.AccountUnauthorized.selector, address(this)));
-        account.upgradeToAndCall(newImpl, "");
-        _call(address(account), 0, abi.encodeCall(account.upgradeToAndCall, (newImpl, "")));
-        assertEq(address(uint160(uint256(vm.load(address(account), ERC1967Utils.IMPLEMENTATION_SLOT)))), newImpl);
-    }
-
-    function test_entryPointFlow_rotatesSignerEvenWhenExecutionReverts() public {
-        MiniEntryPoint miniEp = new MiniEntryPoint();
-        vm.etch(ep, address(miniEp).code);
-
-        RevertingTarget target = new RevertingTarget();
-        Execution[] memory calls = new Execution[](1);
-        calls[0] = Execution(address(target), 0, abi.encodeCall(RevertingTarget.fail, ()));
-
-        address s1 = vm.addr(1);
-        bytes32 opHash = keccak256("failing-exec-op");
-        PackedUserOperation memory op;
-        op.sender = address(account);
-        op.callData = abi.encodeCall(account.execute, (BATCH_MODE, abi.encode(calls)));
-        op.signature = _rotateSig(key0, opHash, s1);
-
-        (uint256 validationData, bool execSuccess) = MiniEntryPoint(payable(ep)).handleOp(op, opHash, 0.01 ether);
-        assertEq(validationData, ERC4337Utils.SIG_VALIDATION_SUCCESS);
-        assertFalse(execSuccess);
-        // signer rotated during validation even though execution reverted, and prefund was paid
-        assertEq(account.signer(), s1);
-        assertEq(ep.balance, 0.01 ether);
-        // key0 is burned
-        assertEq(_validate(_rotateSig(key0, bytes32(uint256(99)), vm.addr(2)), bytes32(uint256(99))), 1);
-    }
-
-    function test_implementationLocked() public {
-        BunkerAccount impl = new BunkerAccount();
-        vm.expectRevert(Initializable.InvalidInitialization.selector);
-        impl.initialize(address(this));
-    }
-
-    function _slice65(bytes memory sig) internal pure returns (bytes memory out) {
-        out = new bytes(65);
-        for (uint256 i; i < 65; i++) {
-            out[i] = sig[i];
-        }
     }
 }

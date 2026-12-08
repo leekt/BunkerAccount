@@ -2,6 +2,9 @@
 src = "src"
 out = "out"
 libs = ["dependencies"]
+evm_version = "cancun"
+optimizer = true
+optimizer_runs = 200
 
 [soldeer]
 remappings_location = "txt"
@@ -10,5 +13,6 @@ recursive_deps = false
 [dependencies]
 "@openzeppelin-contracts" = "5.7.0"
 forge-std = "1.17.0"
+account-abstraction = { version = "0.9.0", git = "https://github.com/eth-infinitism/account-abstraction.git", tag = "v0.9.0" }
 
 # See more config options https://github.com/foundry-rs/foundry/blob/master/crates/config/README.md#all-options

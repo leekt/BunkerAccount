@@ -1,33 +1,96 @@
 # BunkerAccount
 
-Minimal ERC-4337 (v0.9) + ERC-7821 smart account in **ECDSA bunker mode**: every ECDSA key signs at most one `UserOperation` and rotates to a fresh signer address during validation, with a clean migration path to an **ERC-7913** validator (`verifier(20) || key`, e.g. leanSPHINCS / P-256 / WebAuthn / ERC-1271) or a UUPS implementation upgrade.
+Minimal ERC-4337 (v0.9) + ERC-7821 smart account in **ECDSA Bunker Mode**: every ECDSA rotation consumes EntryPoint sequence `0` under the **incoming signer's** 2D nonce key—enforcing on-chain one-time ECDSA key admission without a per-key account storage mapping—while letting the user migrate later at the same account address to an **ERC-7913** credential (`verifier(20) || non-empty key`, e.g. a PQ verifier or any algorithm-agnostic `IERC7913SignatureVerifier`) without upgrading the implementation.
 
-## Design
+## Architecture & Wire Format (Wallet Integration)
 
-- **Per-UserOp ECDSA rotation ([`src/BunkerAccount.sol`](src/BunkerAccount.sol))**: While `validator` is empty, every valid UserOp must either rotate `signer` to a new address or migrate to an ERC-7913 `validator`. Both transitions are EIP-712 typed (`BunkerMode` / `UpdateValidator`) so bundlers cannot tamper with `newSigner` or `validator` inside `userOp.signature`.
-- **ERC-7913 validator migration**: Once migrated, validation delegates to OpenZeppelin's `SignatureChecker.isValidSignatureNow(validator, hash, signature)` — supporting both `IERC7913SignatureVerifier` contracts (`verifier(20) || key`) and 20-byte address signers (ERC-1271 / EOA).
-- **On-chain ERC-1271 ([`src/OnchainSignature.sol`](src/OnchainSignature.sol))**: Off-chain ECDSA signatures would expose the active signer's public key outside a UserOp. In bunker mode, `isValidSignature` only accepts hashes approved on-chain with a `validUntil` timestamp via `addSignedHash`. After migrating to an ERC-7913 `validator`, non-empty signatures fall back to `_rawSignatureValidation`.
-- **Upgrade & migration safety**: Both `BunkerAccount` and `OnchainSignature` use ERC-7201 namespaced storage behind UUPS (`UUPSUpgradeable`). Post-migration validator/key rotation is supported directly via `updateValidator` without requiring an implementation upgrade.
+### Signing Target
+- There is **no** Bunker-specific EIP-712 wrapper.
+- Both Bunker Mode ECDSA signers and post-Bunker ERC-7913 verifiers authenticate the **canonical EntryPoint v0.9 `userOpHash`** (`entryPoint.getUserOpHash(userOp)`).
+- `userOp.signature` carries **only the signature itself** (a raw 65-byte ECDSA signature in Bunker Mode; verifier-defined bytes in post-Bunker mode).
 
-### Bunker-Mode Signature Layout
+### Bunker Mode Calldata Envelope (`UserOp.callData`)
+In Bunker Mode (`postBunkerSigner.length == 0`), every `UserOp.callData` must be the canonical ABI encoding of ERC-7821 `execute(BATCH_OPDATA_MODE, executionData)`:
 
-```text
-ecdsaSig (65 bytes) || mode (1 byte) || extData
-  mode = 0x00: extData = newSigner (20 bytes)
-  mode = 0x01: extData = validator (ERC-7913: verifier(20) || key)
-```
+- `selector`: `IERC7821.execute.selector` (`0xe9ae5c53`)
+- `mode`: `BATCH_OPDATA_MODE` = `0x0100000000007821000100000000000000000000000000000000000000000000`
+- `executionData`: canonical `abi.encode(Execution[] calls, bytes nextSigner)`
 
-Malformed or dummy signatures (including `< 66` bytes, unknown modes, or invalid ECDSA signatures with zero/current `newSigner` or invalid `validator`) return `SIG_VALIDATION_FAILED` (`1`) instead of reverting so ERC-4337 gas estimation works cleanly.
+Validation (`_validateUserOp`) and execution (`execute`) both pass `executionData` through the same canonical parser (`_decodeBatchWithNextSigner` + `_validateNextSignerFormat`), rejecting non-canonical ABI offsets, trailing bytes, dirty padding, and malformed `nextSigner` lengths. Standard ERC-7821 `BATCH_MODE` (`0x0100...0000`) and `BATCH_OPDATA_MODE` remain supported for post-Bunker operations and self-calls.
 
-## Security & Threat Model
+### `bytes nextSigner` & EntryPoint 2D Nonces
 
-- **What this protects against**: At-rest exposure (an unused Ethereum address only reveals the Keccak hash of its public key) and *harvest-now, crack-later* adversaries (a slow CRQC that takes hours/days to break previously exposed ECDSA pubkeys).
-- **What this does *not* protect against**: A *fast* CRQC capable of recovering a secp256k1 private key within mempool/block-inclusion latency (~seconds) and front-running the active UserOp with a competing UserOp at the same nonce. Full spend-time quantum resistance requires migrating `validator` to a post-quantum ERC-7913 verifier (or hash-based OTS).
-- **Wallet key hygiene**:
-  - Derive one-time signers monotonically and **never reuse** a key that previously signed a UserOp or off-chain message (the contract only enforces `newSigner != signer` to save gas).
-  - **Note (multichain)**: Wallets must derive disjoint signer streams per `chainId` (e.g., include `chainId` in the HD path). Reusing the same key sequence across chains leaks the active signer's public key on every other chain still holding that signer.
-  - **Dropped UserOps**: If a signed UserOp is broadcast to a mempool/bundler and never lands on-chain, that key's pubkey is already exposed off-chain—replace and rotate promptly.
-  - **Parallel UserOps (2D nonces)**: Concurrent ops must be chained (`s0 -> s1 -> s2`) and executed in order.
+| `nextSigner.length` | Meaning | Required `userOp.nonce` | Effect during validation |
+| --- | --- | --- | --- |
+| **`< 20` bytes** | Invalid | — | Reverts `InvalidNextSigner()` |
+| **`== 20` bytes** | Ordinary Bunker rotation to ECDSA `address(bytes20(nextSigner))` | `nonceKey = uint192(uint160(nextAddr))`, `seq = 0` | Rejects `0`, current `signer`, and `bootstrapSigner`; sets `signer = nextAddr`; EntryPoint v0.9 consumes sequence `0` for `nextAddr` |
+| **`> 20` bytes** | Terminal Bunker-to-ERC-7913 transition (`verifier(20) \|\| non-empty key`, no scheme byte) | `nonceKey = MIGRATION_NONCE_KEY` (`1 << 191`), `seq = 0` | Requires `verifier != address(0)` with deployed code and non-empty key (`length > 20`); installs `postBunkerSigner` and sets `signer = address(0)` |
+
+### Post-Bunker Mode (`postBunkerSigner`) & `updatePostBunkerSigner()` Boundary
+- ERC-7913 is algorithm-agnostic; once migrated, the account enters **post-Bunker mode** (which becomes PQ-authenticated when the configured verifier implements a PQ scheme).
+- The account stores `bytes postBunkerSigner` (`verifier(20) || non-empty key`) in ERC-7201 storage (`BUNKER_ACCOUNT_STORAGE_SLOT`). Legacy pre-7913 `IBunkerValidator` slots (`+1`, `+2`) are reserved and never silently treated as an ERC-7913 verifier.
+- Both post-Bunker `validateUserOp` and ERC-1271 `isValidSignature` verify against `postBunkerSigner` via OpenZeppelin's `SignatureChecker.isValidSignatureNow(bytes, bytes32, bytes)`.
+- Post-Bunker credentials must have `length > 20` and a deployed `verifier` at both installation and every subsequent update—rejecting 20-byte empty-key credentials so post-Bunker mode never falls back to an address-based (EOA or ERC-1271) signer, and there is **no ECDSA fallback**.
+- There is only **one** Bunker-to-7913 entry path (the `nextSigner.length > 20` transition on `MIGRATION_NONCE_KEY`).
+- `updatePostBunkerSigner(bytes calldata newPostBunkerSigner)` is strictly for **post-Bunker** credential updates. Because EntryPoint v0.9 validates all UserOps in a bundle before executing any of them, checking `postBunkerSigner.length > 20` during execution is not sufficient to prove which signer authorized the executing operation. Instead:
+  1. `_validateUserOp` records `userOpHash` in account-local EIP-1153 transient storage **only** when authenticated by the active post-Bunker verifier.
+  2. `updatePostBunkerSigner` requires `onlyEntryPointOrSelf`, `postBunkerSigner.length > 20`, and `_isPostBunkerAuthorized(entryPoint.getCurrentUserOpHash())`.
+  3. Neither a Bunker rotation bundled ahead of migration nor the migration op itself can call `updatePostBunkerSigner`, while a subsequent post-Bunker op in the same bundle can.
+
+## On-Chain Key-Retirement Invariant & Proof Sketch
+
+**Scope**: Holds for a `BunkerAccount` instance initialized under this implementation, pinned to EntryPoint v0.9 (`0x433709009B8330FDa32311DF1C2AFA402eD8D009`), and across any future implementation that preserves these rules. It makes **no retroactive claim** for older accounts whose prior signers were not admitted through this nonce rule, and an **arbitrary authorized UUPS upgrade** (`upgradeToAndCall`) is outside this invariant.
+
+**Invariant**: For any address `a != address(0)`, once `a` has been installed as `signer` in a settled state of the account, `a` can never be installed as `signer` again by any future settled Bunker rotation.
+
+**Proof sketch**:
+1. **Base case (`initialize`)**: `initialize(s0)` runs at most once (`initializer`), requires `s0 != address(0)`, sets `bootstrapSigner = s0`, and sets `signer = s0`. No other function modifies `bootstrapSigner`.
+2. **Induction (admission via EntryPoint v0.9)**: The only other path that sets `signer = a` (`a != address(0)`) is a 20-byte Bunker rotation inside `_validateUserOp`, reachable only from `EntryPoint.handleOps` (`onlyEntryPoint`) while `postBunkerSigner.length == 0`:
+   - If `a == bootstrapSigner`, `_validateUserOp` reverts with `InvalidNewSigner()`, so `s0` can never be re-admitted.
+   - Otherwise, `_validateUserOp` requires `uint192(userOp.nonce >> 64) == uint192(uint160(a))` and `uint64(userOp.nonce) == 0`.
+   - Immediately after `validateUserOp` returns, `EntryPoint._validatePrepayment` invokes `NonceManager._validateAndUpdateNonce(account, userOp.nonce)`, which checks `nonceSequenceNumber[account][uint192(uint160(a))] == 0` and increments it to `1`. If that check fails, `EntryPoint` reverts `AA25`, rolling back the entire `handleOps` transaction (including the `signer = a` write).
+   - `NonceManager.nonceSequenceNumber[account][k]` is monotonically non-decreasing (only incremented by `_validateAndUpdateNonce` or `incrementNonce`, never decremented or reset). Thus once a bundle admitting `a` settles, `nonceSequenceNumber[account][uint192(uint160(a))] >= 1` forever.
+   - Any future attempt to admit `a` with `seq == 0` fails EntryPoint's `AA25` check (rolling back `signer`); any attempt with `seq != 0` reverts `InvalidNonce()` inside `_validateUserOp`.
+   - The terminal migration lane uses `MIGRATION_NONCE_KEY = 1 << 191`, strictly disjoint from all 160-bit addresses (`uint192(uint160(a)) < 2^160 < 2^191`), and clears `signer = address(0)` permanently.
+3. **Execution revert vs. bundle revert**: If application execution (`account.execute`) reverts inside a settling `handleOps` call, EntryPoint catches the inner revert, settles the bundle, and preserves both the `signer` write and the incremented nonce (`0 -> 1`). If validation or the bundle reverts, EVM transaction atomicity rolls back both.
+
+*(Note: The unit and EntryPoint v0.9 integration tests exercise these properties empirically; they are tests, not formal verification.)*
+
+## ERC-1271 Policy (`OnchainSignature`)
+
+- **Bunker Mode**: `isValidSignature` accepts **only** hashes explicitly approved on-chain via `addSignedHash(hash, validUntil)` whose `validUntil != 0 && validUntil >= block.timestamp` and that have not been revoked via `removeSignedHash(hash)`. Off-chain ECDSA signatures from the rotating Bunker signer are always rejected so off-chain signing cannot leak the active key's public key.
+- **Migration survival**: Existing on-chain hash approvals **survive migration to post-Bunker mode** until they expire or are revoked via `removeSignedHash`.
+- **Post-Bunker Mode**: Non-empty signatures for hashes not approved on-chain fall back to `SignatureChecker.isValidSignatureNow(postBunkerSigner, hash, signature)` using the same registered ERC-7913 credential.
+
+## Native Frames (EIP-8141) Non-Goals & Future Migration Path
+
+- This patch intentionally omits draft EIP-8141 opcodes, generic `delegatecall` hooks, and signature aggregation.
+- Credential state (`postBunkerSigner` in ERC-7201 `BunkerStorage`) is stored independently of ERC-4337 transaction transport so a future audited Frames adapter can reuse the exact same ERC-7913 credential.
+- **Important**: ERC-7913 standardizes the credential encoding (`verifier || key`) and verifier call (`IERC7913SignatureVerifier.verify`); it does **not** provide a native Frames validation entrypoint. The upgrade-free Bunker-to-7913 transition covers authentication under ERC-4337 v0.9 only—migrating to native EIP-8141 Frames once finalized will still require an audited UUPS implementation upgrade (`upgradeToAndCall`) that implements the finalized Frames entrypoint while reading `BunkerStorage.postBunkerSigner`.
+
+## Gas Benchmark (Like-for-Like)
+
+Measured in [`test_gasBenchmark_entryPointNonceVsLocalMapping`](test/BunkerAccountEntryPoint.t.sol) on real EntryPoint v0.9 (`solc 0.8.34`, `evm_version = "cancun"`, `optimizer = true`, `optimizer_runs = 200`; `handleOps` steady-state rotation #2 transferring 1 wei to a warm recipient, identical canonical `userOpHash` + ERC-7821 `BATCH_OPDATA_MODE` envelope):
+
+| Implementation | Steady-state `handleOps` gas | Notes |
+| --- | ---: | --- |
+| `BunkerAccount` (EntryPoint 2D incoming-signer nonce key) | **134,688** | Cold EntryPoint nonce slot (`0 -> 1`); no account-local mapping; also reads `postBunkerSigner` + `bootstrapSigner` |
+| `LocalMappingBunkerAccount` (account `mapping(address => bool)` + EP seq key `0`) | **134,459** | Cold account mapping slot (`0 -> 1`) + warm EntryPoint nonce slot (`1 -> 2`) |
+
+A fresh EntryPoint 2D nonce slot still pays the cold `0 -> 1` state write, so runtime gas is effectively parity (+229 gas, ~0.17%) rather than cheaper; the benefit is eliminating per-key account storage and anchoring admission directly to EntryPoint nonce consumption.
+
+## Intentional Differences from Yoav's Design (Follow-Ups) & Operational Notes
+
+The following capabilities are intentionally left as named follow-ups rather than adding extra authority in this patch:
+
+1. **No independent cold emergency key**: There is no out-of-band guardian or cold recovery signer.
+2. **No self-submission tool**: No CLI/relayer helper for submitting `handleOps` directly without a hosted bundler.
+3. **No fresh-device recovery & HD derivation spec**: Wallet-side deterministic derivation and chain-scanning recovery are not specified here.
+4. **Ordinary UserOp replacement**: Replacing a pending Bunker UserOp (e.g., fee bump) must keep the **same** `nextSigner` and `userOp.nonce` (`uint256(uint160(nextSigner)) << 64`), re-signing the updated `userOpHash` with the current signer.
+5. **Limits of the on-chain invariant**:
+   - The on-chain invariant cannot detect keys exposed **off-chain**, on **another chain**, or in a **dropped/unfinalized** UserOp or transaction.
+   - **Note (multichain)**: Wallets must derive disjoint signer streams per `chainId` (e.g., include `chainId` in the HD path). Spending a key on one chain exposes its public key on every other chain still using that signer.
+   - **Fast CRQC mempool window**: Rotating ECDSA keys protects against at-rest exposure and slow *harvest-now, crack-later* adversaries, not a fast CRQC able to recover a private key within mempool/block-inclusion latency.
 
 ## Usage
 

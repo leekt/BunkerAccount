@@ -8,8 +8,9 @@ import {IERC1271} from "@openzeppelin/contracts/interfaces/IERC1271.sol";
 bytes32 constant ONCHAIN_SIG_STORAGE_SLOT = 0x5b8066e29a201fd410a0e485b955c252a822e92d492337d3a6e4953224d1d500;
 
 /// @dev ERC-1271 for a bunker account: off-chain ECDSA signatures would expose the signer's pubkey outside a userOp,
-/// so hashes are approved on-chain (via a userOp) instead. After migrating to a post-bunker validator, non-empty
-/// signatures fall back to `_rawSignatureValidation`.
+/// so Bunker Mode accepts only hashes approved on-chain (via a userOp) with an expiry timestamp.
+/// Existing on-chain hash approvals survive migration to post-Bunker mode until expiry or explicit revocation;
+/// in post-Bunker mode, non-empty signatures also fall back to `_rawSignatureValidation`.
 abstract contract OnchainSignature is Account, IERC1271 {
     /// @custom:storage-location erc7201:bunker.storage.OnchainSig
     struct OnchainSig {
