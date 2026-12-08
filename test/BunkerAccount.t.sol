@@ -143,26 +143,6 @@ contract BunkerAccountTest is Test {
         assertEq(ONCHAIN_SIG_STORAGE_SLOT, expectedOnchain);
     }
 
-    function test_legacyIBunkerValidatorSlotsNotTreatedAsERC7913() public {
-        // Simulate an upgraded legacy deployment that had signer=0, validation=v at slot+1, validationData at slot+2
-        MockERC7913Verifier v = new MockERC7913Verifier();
-        uint256 base = uint256(BUNKER_ACCOUNT_STORAGE_SLOT);
-        vm.store(address(account), bytes32(base), bytes32(0)); // signer = 0
-        vm.store(address(account), bytes32(base + 1), bytes32(uint256(uint160(address(v))))); // legacy validation
-        vm.store(address(account), bytes32(base + 2), bytes32(uint256(0x04))); // legacy validationData short bytes
-
-        // Must NOT be interpreted as a registered ERC-7913 postBunkerSigner
-        assertEq(account.postBunkerSigner().length, 0);
-        bytes32 h = keccak256("legacy-check");
-        assertEq(account.isValidSignature(h, abi.encode(bytes(hex"0000"), h)), bytes4(0xffffffff));
-        assertEq(
-            _validateOp(
-                _rotateCallData(new Execution[](0), vm.addr(1)), _rotateNonce(vm.addr(1), 0), _signRaw(key0, h), h
-            ),
-            ERC4337Utils.SIG_VALIDATION_FAILED
-        );
-    }
-
     function test_initializeAndImplementationLocked() public {
         assertEq(account.signer(), vm.addr(key0));
         assertEq(account.bootstrapSigner(), vm.addr(key0));

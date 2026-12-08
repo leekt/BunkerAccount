@@ -53,10 +53,6 @@ contract BunkerAccount is OnchainSignature, ERC7821, Initializable, UUPSUpgradea
     struct BunkerStorage {
         /// @dev active ECDSA signer in Bunker Mode (cleared to address(0) once migrated to `postBunkerSigner`)
         address signer;
-        /// @dev reserved legacy slot (previously `IBunkerValidator` address in pre-7913 drafts; never read as 7913)
-        address _reservedLegacyValidation;
-        /// @dev reserved legacy slot (previously `validationData` in pre-7913 drafts; never read as 7913)
-        bytes _reservedLegacyValidationData;
         /// @dev initial ECDSA signer set in `initialize`; stored once so it can never be re-admitted
         /// (unlike rotated signers, it did not enter through an EntryPoint nonce-consuming rotation)
         address bootstrapSigner;

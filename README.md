@@ -28,7 +28,7 @@ Validation (`_validateUserOp`) and execution (`execute`) both pass `executionDat
 
 ### Post-Bunker Mode (`postBunkerSigner`) & `updatePostBunkerSigner()` Boundary
 - ERC-7913 is algorithm-agnostic; once migrated, the account enters **post-Bunker mode** (which becomes PQ-authenticated when the configured verifier implements a PQ scheme).
-- The account stores `bytes postBunkerSigner` (`verifier(20) || non-empty key`) in ERC-7201 storage (`BUNKER_ACCOUNT_STORAGE_SLOT`). Legacy pre-7913 `IBunkerValidator` slots (`+1`, `+2`) are reserved and never silently treated as an ERC-7913 verifier.
+- The account stores `bytes postBunkerSigner` (`verifier(20) || non-empty key`) in ERC-7201 storage (`BUNKER_ACCOUNT_STORAGE_SLOT`).
 - Both post-Bunker `validateUserOp` and ERC-1271 `isValidSignature` verify against `postBunkerSigner` via OpenZeppelin's `SignatureChecker.isValidSignatureNow(bytes, bytes32, bytes)`.
 - Post-Bunker credentials must have `length > 20` and a deployed `verifier` at both installation and every subsequent update—rejecting 20-byte empty-key credentials so post-Bunker mode never falls back to an address-based (EOA or ERC-1271) signer, and there is **no ECDSA fallback**.
 - There is only **one** Bunker-to-7913 entry path (the `nextSigner.length > 20` transition on `MIGRATION_NONCE_KEY`).
