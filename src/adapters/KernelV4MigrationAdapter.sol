@@ -5,6 +5,8 @@ import {Execution} from "@openzeppelin/contracts/interfaces/draft-IERC7579.sol";
 import {IERC7821} from "@openzeppelin/contracts/interfaces/draft-IERC7821.sol";
 import {Kernel} from "kernel/Kernel.sol";
 import {Install} from "kernel/types/Structs.sol";
+import {UUPSUpgradeable} from "solady/utils/UUPSUpgradeable.sol";
+import {MigrationValidator} from "../modules/MigrationValidator.sol";
 import {
     MODULE_TYPE_VALIDATOR,
     MODULE_TYPE_EXECUTOR,
@@ -43,6 +45,7 @@ library KernelV4MigrationAdapter {
 
     error ReusedLegacySigner();
     error InvalidERC7913Credential();
+    error ActivePortableBunkerCannotSwitchPolicy();
 
     struct ValidatorTeardown {
         address validator;
@@ -101,6 +104,7 @@ library KernelV4MigrationAdapter {
         }
         return _buildMigrationBatch(
             account,
+            address(0),
             migrationValidator,
             isImmutableECDSA,
             rootUninstallData,
@@ -120,7 +124,40 @@ library KernelV4MigrationAdapter {
     ) internal pure returns (bytes memory) {
         if (erc7913Credential.length <= 20) revert InvalidERC7913Credential();
         return _buildMigrationBatch(
-            account, migrationValidator, isImmutableECDSA, rootUninstallData, erc7913Credential, teardown
+            account, address(0), migrationValidator, isImmutableECDSA, rootUninstallData, erc7913Credential, teardown
+        );
+    }
+
+    /// @notice Builds atomic same-address UUPS upgrade (optional if `patchedKernelImpl != address(0)`) + root cutover
+    /// to `KernelNonceLaneValidator` in Bunker Mode, refusing to switch any account with prior portable Bunker history.
+    function buildUpgradeAndNonceLaneBunkerMigrationCallData(
+        address account,
+        address patchedKernelImpl,
+        address kernelNonceLaneValidator,
+        address portableMigrationValidator,
+        bool isImmutableECDSA,
+        bytes memory rootUninstallData,
+        address legacyOwner,
+        address freshBunkerSigner,
+        TeardownPlan memory teardown
+    ) internal view returns (bytes memory) {
+        if (freshBunkerSigner == address(0) || freshBunkerSigner == legacyOwner) {
+            revert ReusedLegacySigner();
+        }
+        if (
+            portableMigrationValidator != address(0)
+                && MigrationValidator(portableMigrationValidator).hasEverUsedBunker(account)
+        ) {
+            revert ActivePortableBunkerCannotSwitchPolicy();
+        }
+        return _buildMigrationBatch(
+            account,
+            patchedKernelImpl,
+            kernelNonceLaneValidator,
+            isImmutableECDSA,
+            rootUninstallData,
+            abi.encodePacked(freshBunkerSigner),
+            teardown
         );
     }
 
@@ -151,13 +188,14 @@ library KernelV4MigrationAdapter {
 
     function _buildMigrationBatch(
         address account,
+        address patchedKernelImpl,
         address migrationValidator,
         bool isImmutableECDSA,
         bytes memory rootUninstallData,
         bytes memory validatorInitData,
         TeardownPlan memory teardown
     ) private pure returns (bytes memory) {
-        uint256 count = 1; // setRoot
+        uint256 count = patchedKernelImpl != address(0) ? 2 : 1; // optional upgradeToAndCall + setRoot
 
         for (uint256 i; i < teardown.validators.length; ++i) {
             count += teardown.validators[i].scopedHook != address(0) ? 2 : 1;
@@ -175,6 +213,15 @@ library KernelV4MigrationAdapter {
 
         Execution[] memory calls = new Execution[](count);
         uint256 idx;
+
+        // 0. Optional same-address UUPS upgrade to patched Kernel v4 with scoped validation context.
+        if (patchedKernelImpl != address(0)) {
+            calls[idx++] = Execution({
+                target: account,
+                value: 0,
+                callData: abi.encodeCall(UUPSUpgradeable.upgradeToAndCall, (patchedKernelImpl, ""))
+            });
+        }
 
         // 1. Install MigrationValidator and promote to root (retiring old root on KernelUUPS or fallback on KernelImmutableECDSA).
         Install[] memory pkg = new Install[](1);

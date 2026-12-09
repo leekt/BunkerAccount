@@ -50,7 +50,7 @@ userOp.signature = ecdsaSignature[65] || nextAuth
 
 ---
 
-## 2. Kernel v4 Nonce-Only Optimization Evaluation (Why Portable Registry Is Used)
+## 2. Kernel v4 Nonce-Only Optimization: Refutation, Opt-In Scoped Context Patch & Head-to-Head Tradeoff
 
 We evaluated the Kernel-specific Bunker nonce optimization:
 ```text
@@ -58,15 +58,40 @@ STANDARD (0x00) | ROOT (0x00) | nextSigner (20B) | fixed lane tag (2B) | seq = 0
 ```
 where EntryPoint consumes the full 192-bit nonce key while Kernel root routing ignores `vId` and dispatches to the installed root validator.
 
-**Result: The invariant DOES NOT HOLD on unchanged Kernel v4 (`zerodevapp/kernel@c960b42d2ed4adb0d5328f6e762962debdf8e57a`).**
-
-**Reason**:
-1. Unlike standalone `BunkerAccount` (where `validateUserOp` runs on the account with `onlyEntryPoint`, guaranteeing `msg.sender == ENTRYPOINT_V09` and immediate EntryPoint `NonceManager` consumption), `MigrationValidator` is an external ERC-7579 Type 1 contract whose `msg.sender` is `address(kernelAccount)`.
-2. Unchanged `Kernel.sol` blocks recursive calls to `kernel.validateUserOp` (lines 158–166), **not** calls from `kernel.execute(...)` (or any installed executor / fallback module) directly to `migrationValidator.validateUserOp(forgedOp, forgedHash)`.
-3. In EntryPoint v0.9 (`EntryPoint.sol` line 235), `getCurrentUserOpHash()` is `bytes32(0)` throughout `_validatePrepayment` (it is only populated inside `_executeUserOp`), and calling `EntryPoint` during validation violates ERC-7562. Consequently, `MigrationValidator` cannot distinguish a genuine EntryPoint `_validatePrepayment` call from an out-of-band `kernel.execute` / executor / fallback call.
+### 2.1 Unmodified Kernel v4 (`zerodevapp/kernel@c960b42`) — Invariant Does NOT Hold
+1. Unlike standalone `BunkerAccount` (where `validateUserOp` runs on the account with `onlyEntryPoint`), an external ERC-7579 Type 1 validator only sees `msg.sender == address(kernelAccount)`.
+2. Unchanged `Kernel.sol` blocks recursive calls to `kernel.validateUserOp` (lines 158–166), **not** calls from `kernel.execute(...)` (or an executor/fallback module) directly to `validator.validateUserOp(forgedOp, forgedHash)`.
+3. In EntryPoint v0.9 (`EntryPoint.sol` line 235), `getCurrentUserOpHash()` is `bytes32(0)` throughout `_validatePrepayment` (it is only populated inside `_executeUserOp`), and calling `EntryPoint` during validation violates ERC-7562.
 4. **Exploit proof** ([`test_refutesKernelNonceOnlyOptimizationOnUnchangedKernel`](test/KernelV4Migration.t.sol)): After `s0 -> s1 -> s2`, a `Kernel.execute(...)` call to `UnsafeKernelNonceOnlyValidator.validateUserOp(forgedOp, forgedHash)` with `forgedOp.nonce = STANDARD | ROOT | s1 | tag | 0` and `nextAuth = s1` re-admits retired signer `s1` without EntryPoint ever running `_validateAndUpdateNonce` (`AA25`).
 
-Per design requirements, `MigrationValidator` therefore uses the **portable ERC-7562-associated signer registry** (`_usedSigners[signer][account]`) on both Kernel v4 and non-Kernel ERC-7579 hosts, and does **not** double-pay with a per-signer EntryPoint nonce lane.
+### 2.2 Minimal Opt-In Kernel v4 Scoped Validation Context Patch
+To evaluate the nonce-lane path safely on Kernel v4 without touching generic ERC-7579 support or ordinary accounts, we implemented a minimal (~25-line) opt-in Kernel v4 patch as a separate diff:
+- **Upstream diff**: [`patches/kernel-v4-scoped-validation-context.patch`](patches/kernel-v4-scoped-validation-context.patch) (cleanly applies to `zerodevapp/kernel@c960b42d2ed4adb0d5328f6e762962debdf8e57a`).
+- **Patched implementations**: [`KernelWithValidationContext.sol`](src/kernel/KernelWithValidationContext.sol), [`KernelUUPSWithValidationContext.sol`](src/kernel/KernelUUPSWithValidationContext.sol), [`KernelImmutableECDSAWithValidationContext.sol`](src/kernel/KernelImmutableECDSAWithValidationContext.sol).
+- **Mechanism**: Uses **one EIP-1153 transient storage slot** (`_ROOT_VALIDATION_CONTEXT_SLOT = keccak256("kernel.v4.transient.rootValidationContext")`, **0 persistent storage slots added** — 100% storage-compatible for same-address UUPS upgrades):
+  1. Strictly when `vMode == 0x00` (standard chain-bound), `vType == VALIDATION_TYPE_ROOT`, and the installed root is a validator, Kernel stores `keccak256(abi.encode(address(rootValidator), userOpHash, userOp.nonce))` immediately before dispatching `validateUserOpFn` and clears it to `0` unconditionally immediately upon return.
+  2. Exposes one-shot `consumeRootValidationContext(bytes32 userOpHash, uint256 nonce) external returns (bool)` ([`IKernelValidationContext`](src/interfaces/IKernelValidationContext.sol)), which verifies `msg.sender` + `(userOpHash, nonce)` and atomically clears the transient slot on consumption—blocking execution, nested calls, executors, fallbacks, non-root validators (`vType = 0x01`), replayable/enable modes (`vMode != 0x00`), later UserOps, and unmodified Kernel accounts.
+- **Opt-in validator**: [`KernelNonceLaneValidator`](src/modules/KernelNonceLaneValidator.sol) uses `consumeRootValidationContext` + canonical lane `[0x00 | 0x00 | nextSigner(20B) | 0xB007 | seq=0]` (and `0xB008` for terminal migration) with **no duplicate per-signer storage mapping** (only `bootstrapSigner` is stored once).
+- **Policy-switch safety**: `KernelNonceLaneValidator.onInstall` checks `MigrationValidator.hasEverUsedBunker(account)` and reverts `ActivePortableBunkerCannotSwitchPolicy()` if an account has ever used portable Bunker mode, and reverts `BunkerReinstallForbidden()` on reinstall—ensuring an active Bunker account can never switch to a nonce policy that forgets previously retired signers.
+
+### 2.3 Head-to-Head Comparison (Real EntryPoint v0.9) & Shipping Recommendation
+Measured side-by-side on two identical `KernelUUPSWithValidationContext` accounts in [`test_comparison_portableVsKernelNonceLane_realEntryPoint`](test/KernelV4NonceLaneMigration.t.sol) (steady-state rotation `s1 -> s2` with 1 wei transfer to a warm recipient, `solc 0.8.34`, `via_ir = true`):
+
+| Metric (Steady-State Kernel v4 Bunker Rotation) | Portable (`MigrationValidator`) | Kernel-Specific (`KernelNonceLaneValidator` + Scoped Context) | Delta |
+| --- | ---: | ---: | ---: |
+| `validateUserOp` gas | 84,998 | **67,271** | **-17,727** |
+| **Full `EntryPoint.handleOps` gas** | 140,968 | **140,337** | **-631 (-0.45%)** |
+| Fresh validator storage slots / rotation | **1** (`_usedSigners[s2][acc]`) | **0** (warm `signer` update only) | -1 |
+| Fresh EntryPoint storage slots / rotation | **0** (warm `nonce[acc][0]: 1 -> 2`) | **1** (`nonce[acc][s2Lane]: 0 -> 1`) | +1 |
+| **Total fresh storage slots / rotation** | **1** | **1** | **0** |
+| ERC-7562 validation storage admission | **Pass** (`_accounts[acc]`, `_usedSigners[s2][acc]`) | **Pass** (`_accounts[acc]+0..1` + `acc` transient slot) | Both compliant |
+| Kernel core patch / UUPS upgrade required? | **No** (works on unmodified Kernel v4) | **Yes** (`upgradeToAndCall` + separate validator) | Extra blast radius |
+| Works identically on non-Kernel ERC-7579 hosts? | **Yes** (`MSAAdvanced`, Nexus proxy, etc.) | **No** (Kernel-only) | Portable wins |
+
+**Recommendation — Ship the portable signer-registry path (`MigrationValidator`) as the default on Kernel v4.**
+- The apparent `-17,727` gas saving inside `validateUserOp` does **not** reduce real state creation or total transaction gas: it simply moves the single fresh 20,000-gas `SSTORE` (`0 -> 1`) from `MigrationValidator._usedSigners` into EntryPoint v0.9's `NonceManager`. End-to-end `handleOps` gas differs by only **631 gas (0.45%)**, and both paths create **1 fresh storage slot per rotation** (identical under EIP-8037 state-creation gas).
+- Shipping `MigrationValidator` avoids a Kernel core patch, avoids requiring existing Kernel v4 users to UUPS-upgrade before migrating, avoids the active-Bunker policy-switch hazard, and keeps one uniform wallet/bundler/ERC-7562 stack across Kernel v4 and all portable ERC-7579 accounts.
+- Reserve the opt-in Kernel patch + `KernelNonceLaneValidator` only for specialized deployments with a hard `verificationGasLimit` ceiling that specifically need to push the fresh `SSTORE` out of `validateUserOp` (and only for fresh Legacy -> Bunker migrations).
 
 ---
 

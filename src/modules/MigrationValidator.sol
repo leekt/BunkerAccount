@@ -38,9 +38,10 @@ contract MigrationValidator is EIP712 {
     }
 
     struct AccountState {
-        // Slot +0 (232 bits)
+        // Slot +0 (240 bits)
         address signer;
         AuthMode mode;
+        bool bunkerEverUsed;
         uint64 hashEpoch;
         // Slot +1 (256 bits)
         address verifier;
@@ -146,6 +147,7 @@ contract MigrationValidator is EIP712 {
             _usedSigners[initialSigner][msg.sender] = true;
             $.signer = initialSigner;
             $.mode = AuthMode.Bunker;
+            $.bunkerEverUsed = true;
             emit BunkerInstalled(msg.sender, initialSigner);
         } else {
             _setERC7913Credential($, data);
@@ -310,6 +312,13 @@ contract MigrationValidator is EIP712 {
 
     function isSignerUsed(address account, address signerAddr) external view returns (bool) {
         return _usedSigners[signerAddr][account];
+    }
+
+    /// @notice Returns true if `account` has ever been initialized in Bunker Mode on this validator
+    /// (persists across `onUninstall` so opt-in nonce-lane validators can refuse policy switches that would
+    /// forget previously retired signers).
+    function hasEverUsedBunker(address account) external view returns (bool) {
+        return _accounts[account].bunkerEverUsed;
     }
 
     function approvedHashExpiry(address account, bytes32 hash) external view returns (uint48) {
