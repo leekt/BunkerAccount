@@ -1,0 +1,2980 @@
+{
+  "osaka": {
+    "fork": "osaka",
+    "clientVersion": "anvil/v1.9.0",
+    "publicKey": "0x7e4947360dfa98879e3484826dba8ac440ce381ce635cc488f5cf470f8f239bc",
+    "bareVerifiers": {
+      "LeanSphincsVerifierUnrolled.verify(bytes32,bytes32,bytes)": {
+        "txGasUsed": 332770,
+        "execGasFromCallTrace": 332770,
+        "calldata": {
+          "bytes": 7876,
+          "zeroBytes": 109,
+          "nonzeroBytes": 7767,
+          "standardCalldataGas": 145708,
+          "eip7623Floor": 332770,
+          "eip7976ProjectedFloor": 525064
+        },
+        "returnValue": "0x0000000000000000000000000000000000000000000000000000000000000001"
+      },
+      "LeanSphincsVerifierUnrolled.verify(bytes,bytes32,bytes)[ERC7913-native]": {
+        "txGasUsed": 333470,
+        "execGasFromCallTrace": 333470,
+        "calldata": {
+          "bytes": 7940,
+          "zeroBytes": 171,
+          "nonzeroBytes": 7769,
+          "standardCalldataGas": 145988,
+          "eip7623Floor": 333470,
+          "eip7976ProjectedFloor": 529160
+        },
+        "returnValue": "0x024ad31800000000000000000000000000000000000000000000000000000000"
+      },
+      "ERC7913LeanSphincsVerifier.verify(bytes,bytes32,bytes)[wrapper]": {
+        "txGasUsed": 333470,
+        "execGasFromCallTrace": 333470,
+        "calldata": {
+          "bytes": 7940,
+          "zeroBytes": 171,
+          "nonzeroBytes": 7769,
+          "standardCalldataGas": 145988,
+          "eip7623Floor": 333470,
+          "eip7976ProjectedFloor": 529160
+        },
+        "returnValue": "0x024ad31800000000000000000000000000000000000000000000000000000000"
+      },
+      "LeanSphincsVerifierEVM.verify(bytes32,bytes32,bytes)": {
+        "txGasUsed": 332770,
+        "execGasFromCallTrace": 332770,
+        "calldata": {
+          "bytes": 7876,
+          "zeroBytes": 109,
+          "nonzeroBytes": 7767,
+          "standardCalldataGas": 145708,
+          "eip7623Floor": 332770,
+          "eip7976ProjectedFloor": 525064
+        },
+        "returnValue": "0x0000000000000000000000000000000000000000000000000000000000000001"
+      }
+    },
+    "singleOps": [
+      {
+        "name": "standalone_unrolled_first_use",
+        "txHash": "0x8b2c9e65b6b59780aa82035877f85bcf4b1bdaaf0bb2df37341e5889fc49d46f",
+        "packedUserOpBytes": 8512,
+        "outerCalldata": {
+          "bytes": 8644,
+          "zeroBytes": 845,
+          "nonzeroBytes": 7799,
+          "standardCalldataGas": 149164,
+          "eip7623Floor": 341410,
+          "eip7976ProjectedFloor": 574216
+        },
+        "receiptGasUsed": 341410,
+        "eventActualGasUsed": 187335,
+        "payerChargeWei": 187335000000000,
+        "payerChargeGasUnits": 187335,
+        "validationGasFromTrace": 77284,
+        "validationTrace": {
+          "to": "LeanSphincsAccount(Unrolled)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 77284,
+          "calls": [
+            {
+              "to": "LeanSphincsAccountImpl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 70727,
+              "calls": [
+                {
+                  "to": "LeanSphincsVerifierUnrolled",
+                  "type": "STATICCALL",
+                  "selector": "0xde12c640",
+                  "gasUsed": 58874,
+                  "calls": []
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 1,
+            "warmWrite": 1,
+            "cleared": 0
+          }
+        },
+        "stateGas": {}
+      },
+      {
+        "name": "standalone_unrolled_steady_state",
+        "txHash": "0xe7316a5ef664814d34f2edfaa75b7ee193609cd2aed4ff4021fb19ef9b93b812",
+        "packedUserOpBytes": 8512,
+        "outerCalldata": {
+          "bytes": 8644,
+          "zeroBytes": 844,
+          "nonzeroBytes": 7800,
+          "standardCalldataGas": 149176,
+          "eip7623Floor": 341440,
+          "eip7976ProjectedFloor": 574216
+        },
+        "receiptGasUsed": 341440,
+        "eventActualGasUsed": 170210,
+        "payerChargeWei": 170210000000000,
+        "payerChargeGasUnits": 170210,
+        "validationGasFromTrace": 77259,
+        "validationTrace": {
+          "to": "LeanSphincsAccount(Unrolled)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 77259,
+          "calls": [
+            {
+              "to": "LeanSphincsAccountImpl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 70702,
+              "calls": [
+                {
+                  "to": "LeanSphincsVerifierUnrolled",
+                  "type": "STATICCALL",
+                  "selector": "0xde12c640",
+                  "gasUsed": 58849,
+                  "calls": []
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 0,
+            "warmWrite": 2,
+            "cleared": 0
+          }
+        },
+        "stateGas": {}
+      },
+      {
+        "name": "standalone_evm_first_use",
+        "txHash": "0x91efd9d2c0a0e5f26acec3ab2d88b087f2f74df5a7a41369910403c2b2585f76",
+        "packedUserOpBytes": 8512,
+        "outerCalldata": {
+          "bytes": 8644,
+          "zeroBytes": 852,
+          "nonzeroBytes": 7792,
+          "standardCalldataGas": 149080,
+          "eip7623Floor": 341200,
+          "eip7976ProjectedFloor": 574216
+        },
+        "receiptGasUsed": 386533,
+        "eventActualGasUsed": 278483,
+        "payerChargeWei": 278483000000000,
+        "payerChargeGasUnits": 278483,
+        "validationGasFromTrace": 168432,
+        "validationTrace": {
+          "to": "LeanSphincsAccount(EVM)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 168432,
+          "calls": [
+            {
+              "to": "LeanSphincsAccountImpl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 161875,
+              "calls": [
+                {
+                  "to": "LeanSphincsVerifierEVM",
+                  "type": "STATICCALL",
+                  "selector": "0xde12c640",
+                  "gasUsed": 150022,
+                  "calls": []
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 1,
+            "warmWrite": 1,
+            "cleared": 0
+          }
+        },
+        "stateGas": {}
+      },
+      {
+        "name": "standalone_evm_steady_state",
+        "txHash": "0xf4c391b17315f2b501db0f960ca43492cb6e142cf239299fd2142f78b78befeb",
+        "packedUserOpBytes": 8512,
+        "outerCalldata": {
+          "bytes": 8644,
+          "zeroBytes": 849,
+          "nonzeroBytes": 7795,
+          "standardCalldataGas": 149116,
+          "eip7623Floor": 341290,
+          "eip7976ProjectedFloor": 574216
+        },
+        "receiptGasUsed": 369469,
+        "eventActualGasUsed": 261383,
+        "payerChargeWei": 261383000000000,
+        "payerChargeGasUnits": 261383,
+        "validationGasFromTrace": 168432,
+        "validationTrace": {
+          "to": "LeanSphincsAccount(EVM)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 168432,
+          "calls": [
+            {
+              "to": "LeanSphincsAccountImpl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 161875,
+              "calls": [
+                {
+                  "to": "LeanSphincsVerifierEVM",
+                  "type": "STATICCALL",
+                  "selector": "0xde12c640",
+                  "gasUsed": 150022,
+                  "calls": []
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 0,
+            "warmWrite": 2,
+            "cleared": 0
+          }
+        },
+        "stateGas": {}
+      },
+      {
+        "name": "migrated_bunker_native7913_first_use",
+        "txHash": "0x341923d73c9c8291cf02b65b02cce26ac561a7f9b72d107201da0308912dc918",
+        "packedUserOpBytes": 8512,
+        "outerCalldata": {
+          "bytes": 8644,
+          "zeroBytes": 853,
+          "nonzeroBytes": 7791,
+          "standardCalldataGas": 149068,
+          "eip7623Floor": 341170,
+          "eip7976ProjectedFloor": 574216
+        },
+        "receiptGasUsed": 341170,
+        "eventActualGasUsed": 185497,
+        "payerChargeWei": 185497000000000,
+        "payerChargeGasUnits": 185497,
+        "validationGasFromTrace": 75446,
+        "validationTrace": {
+          "to": "MigratedBunker(Native7913)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 75446,
+          "calls": [
+            {
+              "to": "BunkerAccountImpl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 68889,
+              "calls": [
+                {
+                  "to": "LeanSphincsVerifierUnrolled",
+                  "type": "STATICCALL",
+                  "selector": "0x024ad318",
+                  "gasUsed": 58981,
+                  "calls": []
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 1,
+            "warmWrite": 1,
+            "cleared": 0
+          }
+        },
+        "stateGas": {}
+      },
+      {
+        "name": "migrated_bunker_native7913_steady_state",
+        "txHash": "0xb795864b886295e063753e957cac8fcdedc1e5f43c8ae2e3a71e03b8d0ca2390",
+        "packedUserOpBytes": 8512,
+        "outerCalldata": {
+          "bytes": 8644,
+          "zeroBytes": 852,
+          "nonzeroBytes": 7792,
+          "standardCalldataGas": 149080,
+          "eip7623Floor": 341200,
+          "eip7976ProjectedFloor": 574216
+        },
+        "receiptGasUsed": 341200,
+        "eventActualGasUsed": 168423,
+        "payerChargeWei": 168423000000000,
+        "payerChargeGasUnits": 168423,
+        "validationGasFromTrace": 75472,
+        "validationTrace": {
+          "to": "MigratedBunker(Native7913)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 75472,
+          "calls": [
+            {
+              "to": "BunkerAccountImpl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 68915,
+              "calls": [
+                {
+                  "to": "LeanSphincsVerifierUnrolled",
+                  "type": "STATICCALL",
+                  "selector": "0x024ad318",
+                  "gasUsed": 59007,
+                  "calls": []
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 0,
+            "warmWrite": 2,
+            "cleared": 0
+          }
+        },
+        "stateGas": {}
+      },
+      {
+        "name": "migrated_bunker_wrapper7913_first_use",
+        "txHash": "0x5f347825666a156b1f13a05691c5be0c49529769cf1028a4dd8f09750cb2bfd5",
+        "packedUserOpBytes": 8512,
+        "outerCalldata": {
+          "bytes": 8644,
+          "zeroBytes": 857,
+          "nonzeroBytes": 7787,
+          "standardCalldataGas": 149020,
+          "eip7623Floor": 341050,
+          "eip7976ProjectedFloor": 574216
+        },
+        "receiptGasUsed": 341050,
+        "eventActualGasUsed": 190416,
+        "payerChargeWei": 190416000000000,
+        "payerChargeGasUnits": 190416,
+        "validationGasFromTrace": 80365,
+        "validationTrace": {
+          "to": "MigratedBunker(Wrapper7913)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 80365,
+          "calls": [
+            {
+              "to": "BunkerAccountImpl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 73808,
+              "calls": [
+                {
+                  "to": "ERC7913LeanSphincsVerifier",
+                  "type": "STATICCALL",
+                  "selector": "0x024ad318",
+                  "gasUsed": 63900,
+                  "calls": [
+                    {
+                      "to": "LeanSphincsVerifierUnrolled",
+                      "type": "STATICCALL",
+                      "selector": "0xde12c640",
+                      "gasUsed": 58815,
+                      "calls": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 1,
+            "warmWrite": 1,
+            "cleared": 0
+          }
+        },
+        "stateGas": {}
+      },
+      {
+        "name": "migrated_bunker_wrapper7913_steady_state",
+        "txHash": "0x00917b7799fd0af6c82d5fe3710cf8b5b437e812515b36866d1e613011fd0720",
+        "packedUserOpBytes": 8512,
+        "outerCalldata": {
+          "bytes": 8644,
+          "zeroBytes": 855,
+          "nonzeroBytes": 7789,
+          "standardCalldataGas": 149044,
+          "eip7623Floor": 341110,
+          "eip7976ProjectedFloor": 574216
+        },
+        "receiptGasUsed": 341110,
+        "eventActualGasUsed": 173366,
+        "payerChargeWei": 173366000000000,
+        "payerChargeGasUnits": 173366,
+        "validationGasFromTrace": 80415,
+        "validationTrace": {
+          "to": "MigratedBunker(Wrapper7913)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 80415,
+          "calls": [
+            {
+              "to": "BunkerAccountImpl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 73858,
+              "calls": [
+                {
+                  "to": "ERC7913LeanSphincsVerifier",
+                  "type": "STATICCALL",
+                  "selector": "0x024ad318",
+                  "gasUsed": 63950,
+                  "calls": [
+                    {
+                      "to": "LeanSphincsVerifierUnrolled",
+                      "type": "STATICCALL",
+                      "selector": "0xde12c640",
+                      "gasUsed": 58865,
+                      "calls": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 0,
+            "warmWrite": 2,
+            "cleared": 0
+          }
+        },
+        "stateGas": {}
+      },
+      {
+        "name": "kernel_migval_native7913_first_use",
+        "txHash": "0x086cf205a7509e9e15fa1839bd4ee180922298b081a3aa29ce7687594b4f2e4c",
+        "packedUserOpBytes": 8512,
+        "outerCalldata": {
+          "bytes": 8644,
+          "zeroBytes": 855,
+          "nonzeroBytes": 7789,
+          "standardCalldataGas": 149044,
+          "eip7623Floor": 341110,
+          "eip7976ProjectedFloor": 574216
+        },
+        "receiptGasUsed": 341110,
+        "eventActualGasUsed": 205321,
+        "payerChargeWei": 205321000000000,
+        "payerChargeGasUnits": 205321,
+        "validationGasFromTrace": 94072,
+        "validationTrace": {
+          "to": "KernelV4+MigrationVal(Native7913)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 94072,
+          "calls": [
+            {
+              "to": "KernelUUPSImpl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 87515,
+              "calls": [
+                {
+                  "to": "MigrationValidator",
+                  "type": "CALL",
+                  "selector": "0x97003203",
+                  "gasUsed": 68911,
+                  "calls": [
+                    {
+                      "to": "LeanSphincsVerifierUnrolled",
+                      "type": "STATICCALL",
+                      "selector": "0x024ad318",
+                      "gasUsed": 59023,
+                      "calls": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 1,
+            "warmWrite": 1,
+            "cleared": 0
+          }
+        },
+        "stateGas": {}
+      },
+      {
+        "name": "kernel_migval_native7913_steady_state",
+        "txHash": "0x7b27609275162a1bf8ede3a77a9c1dbc509706bd9d2110c1e1bfa712292cf54e",
+        "packedUserOpBytes": 8512,
+        "outerCalldata": {
+          "bytes": 8644,
+          "zeroBytes": 860,
+          "nonzeroBytes": 7784,
+          "standardCalldataGas": 148984,
+          "eip7623Floor": 340960,
+          "eip7976ProjectedFloor": 574216
+        },
+        "receiptGasUsed": 340960,
+        "eventActualGasUsed": 188208,
+        "payerChargeWei": 188208000000000,
+        "payerChargeGasUnits": 188208,
+        "validationGasFromTrace": 94059,
+        "validationTrace": {
+          "to": "KernelV4+MigrationVal(Native7913)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 94059,
+          "calls": [
+            {
+              "to": "KernelUUPSImpl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 87502,
+              "calls": [
+                {
+                  "to": "MigrationValidator",
+                  "type": "CALL",
+                  "selector": "0x97003203",
+                  "gasUsed": 68898,
+                  "calls": [
+                    {
+                      "to": "LeanSphincsVerifierUnrolled",
+                      "type": "STATICCALL",
+                      "selector": "0x024ad318",
+                      "gasUsed": 59010,
+                      "calls": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 0,
+            "warmWrite": 2,
+            "cleared": 0
+          }
+        },
+        "stateGas": {}
+      },
+      {
+        "name": "kernel_migval_wrapper7913_first_use",
+        "txHash": "0x10a7acae4b6461f9dae29b88d83f7ae4cb453bc33b44227c522409cda083638e",
+        "packedUserOpBytes": 8512,
+        "outerCalldata": {
+          "bytes": 8644,
+          "zeroBytes": 846,
+          "nonzeroBytes": 7798,
+          "standardCalldataGas": 149152,
+          "eip7623Floor": 341380,
+          "eip7976ProjectedFloor": 574216
+        },
+        "receiptGasUsed": 341380,
+        "eventActualGasUsed": 210275,
+        "payerChargeWei": 210275000000000,
+        "payerChargeGasUnits": 210275,
+        "validationGasFromTrace": 99026,
+        "validationTrace": {
+          "to": "KernelV4+MigrationVal(Wrapper7913)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 99026,
+          "calls": [
+            {
+              "to": "KernelUUPSImpl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 92469,
+              "calls": [
+                {
+                  "to": "MigrationValidator",
+                  "type": "CALL",
+                  "selector": "0x97003203",
+                  "gasUsed": 73865,
+                  "calls": [
+                    {
+                      "to": "ERC7913LeanSphincsVerifier",
+                      "type": "STATICCALL",
+                      "selector": "0x024ad318",
+                      "gasUsed": 63977,
+                      "calls": [
+                        {
+                          "to": "LeanSphincsVerifierUnrolled",
+                          "type": "STATICCALL",
+                          "selector": "0xde12c640",
+                          "gasUsed": 58892,
+                          "calls": []
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 1,
+            "warmWrite": 1,
+            "cleared": 0
+          }
+        },
+        "stateGas": {}
+      },
+      {
+        "name": "kernel_migval_wrapper7913_steady_state",
+        "txHash": "0x386685400d57820187e413bef9cc368d2c61f71ac3b6674c15cfd60171fd3028",
+        "packedUserOpBytes": 8512,
+        "outerCalldata": {
+          "bytes": 8644,
+          "zeroBytes": 845,
+          "nonzeroBytes": 7799,
+          "standardCalldataGas": 149164,
+          "eip7623Floor": 341410,
+          "eip7976ProjectedFloor": 574216
+        },
+        "receiptGasUsed": 341410,
+        "eventActualGasUsed": 193153,
+        "payerChargeWei": 193153000000000,
+        "payerChargeGasUnits": 193153,
+        "validationGasFromTrace": 99004,
+        "validationTrace": {
+          "to": "KernelV4+MigrationVal(Wrapper7913)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 99004,
+          "calls": [
+            {
+              "to": "KernelUUPSImpl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 92447,
+              "calls": [
+                {
+                  "to": "MigrationValidator",
+                  "type": "CALL",
+                  "selector": "0x97003203",
+                  "gasUsed": 73843,
+                  "calls": [
+                    {
+                      "to": "ERC7913LeanSphincsVerifier",
+                      "type": "STATICCALL",
+                      "selector": "0x024ad318",
+                      "gasUsed": 63955,
+                      "calls": [
+                        {
+                          "to": "LeanSphincsVerifierUnrolled",
+                          "type": "STATICCALL",
+                          "selector": "0xde12c640",
+                          "gasUsed": 58870,
+                          "calls": []
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 0,
+            "warmWrite": 2,
+            "cleared": 0
+          }
+        },
+        "stateGas": {}
+      },
+      {
+        "name": "kernel_plugin_unrolled_first_use",
+        "txHash": "0xf9252f9432acce2d84da0c63dd8ee4189892f62f521c0cd2772205395f1ec7de",
+        "packedUserOpBytes": 8384,
+        "outerCalldata": {
+          "bytes": 8516,
+          "zeroBytes": 696,
+          "nonzeroBytes": 7820,
+          "standardCalldataGas": 148904,
+          "eip7623Floor": 340760,
+          "eip7976ProjectedFloor": 566024
+        },
+        "receiptGasUsed": 340760,
+        "eventActualGasUsed": 204977,
+        "payerChargeWei": 204977000000000,
+        "payerChargeGasUnits": 204977,
+        "validationGasFromTrace": 94417,
+        "validationTrace": {
+          "to": "KernelV4+LeanSphincsVal(Unrolled)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 94417,
+          "calls": [
+            {
+              "to": "KernelUUPSImpl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 87888,
+              "calls": [
+                {
+                  "to": "LeanSphincsValidator(Unrolled)",
+                  "type": "CALL",
+                  "selector": "0x97003203",
+                  "gasUsed": 69347,
+                  "calls": [
+                    {
+                      "to": "LeanSphincsVerifierUnrolled",
+                      "type": "STATICCALL",
+                      "selector": "0xde12c640",
+                      "gasUsed": 58862,
+                      "calls": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 1,
+            "warmWrite": 1,
+            "cleared": 0
+          }
+        },
+        "stateGas": {}
+      },
+      {
+        "name": "kernel_plugin_unrolled_steady_state",
+        "txHash": "0xa2629746c2a076e198c6aa8dd595f175742b1945230d23a0815f6f1b2987dfb9",
+        "packedUserOpBytes": 8384,
+        "outerCalldata": {
+          "bytes": 8516,
+          "zeroBytes": 704,
+          "nonzeroBytes": 7812,
+          "standardCalldataGas": 148808,
+          "eip7623Floor": 340520,
+          "eip7976ProjectedFloor": 566024
+        },
+        "receiptGasUsed": 340520,
+        "eventActualGasUsed": 187901,
+        "payerChargeWei": 187901000000000,
+        "payerChargeGasUnits": 187901,
+        "validationGasFromTrace": 94441,
+        "validationTrace": {
+          "to": "KernelV4+LeanSphincsVal(Unrolled)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 94441,
+          "calls": [
+            {
+              "to": "KernelUUPSImpl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 87912,
+              "calls": [
+                {
+                  "to": "LeanSphincsValidator(Unrolled)",
+                  "type": "CALL",
+                  "selector": "0x97003203",
+                  "gasUsed": 69371,
+                  "calls": [
+                    {
+                      "to": "LeanSphincsVerifierUnrolled",
+                      "type": "STATICCALL",
+                      "selector": "0xde12c640",
+                      "gasUsed": 58886,
+                      "calls": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 0,
+            "warmWrite": 2,
+            "cleared": 0
+          }
+        },
+        "stateGas": {}
+      },
+      {
+        "name": "kernel_plugin_evm_first_use",
+        "txHash": "0x915338927ca6f95b62c537bed00544e63d5188d212f8ae3a9af4b38d3a59871c",
+        "packedUserOpBytes": 8384,
+        "outerCalldata": {
+          "bytes": 8516,
+          "zeroBytes": 698,
+          "nonzeroBytes": 7818,
+          "standardCalldataGas": 148880,
+          "eip7623Floor": 340700,
+          "eip7976ProjectedFloor": 566024
+        },
+        "receiptGasUsed": 404006,
+        "eventActualGasUsed": 296137,
+        "payerChargeWei": 296137000000000,
+        "payerChargeGasUnits": 296137,
+        "validationGasFromTrace": 185577,
+        "validationTrace": {
+          "to": "KernelV4+LeanSphincsVal(EVM)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 185577,
+          "calls": [
+            {
+              "to": "KernelUUPSImpl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 179048,
+              "calls": [
+                {
+                  "to": "LeanSphincsValidator(EVM)",
+                  "type": "CALL",
+                  "selector": "0x97003203",
+                  "gasUsed": 160507,
+                  "calls": [
+                    {
+                      "to": "LeanSphincsVerifierEVM",
+                      "type": "STATICCALL",
+                      "selector": "0xde12c640",
+                      "gasUsed": 150022,
+                      "calls": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 1,
+            "warmWrite": 1,
+            "cleared": 0
+          }
+        },
+        "stateGas": {}
+      },
+      {
+        "name": "kernel_plugin_evm_steady_state",
+        "txHash": "0x61f9def325d028bed2c2e7a30d6ad2ab40d5d20b477a677561735e8200a60aca",
+        "packedUserOpBytes": 8384,
+        "outerCalldata": {
+          "bytes": 8516,
+          "zeroBytes": 699,
+          "nonzeroBytes": 7817,
+          "standardCalldataGas": 148868,
+          "eip7623Floor": 340670,
+          "eip7976ProjectedFloor": 566024
+        },
+        "receiptGasUsed": 386894,
+        "eventActualGasUsed": 279037,
+        "payerChargeWei": 279037000000000,
+        "payerChargeGasUnits": 279037,
+        "validationGasFromTrace": 185577,
+        "validationTrace": {
+          "to": "KernelV4+LeanSphincsVal(EVM)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 185577,
+          "calls": [
+            {
+              "to": "KernelUUPSImpl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 179048,
+              "calls": [
+                {
+                  "to": "LeanSphincsValidator(EVM)",
+                  "type": "CALL",
+                  "selector": "0x97003203",
+                  "gasUsed": 160507,
+                  "calls": [
+                    {
+                      "to": "LeanSphincsVerifierEVM",
+                      "type": "STATICCALL",
+                      "selector": "0xde12c640",
+                      "gasUsed": 150022,
+                      "calls": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 0,
+            "warmWrite": 2,
+            "cleared": 0
+          }
+        },
+        "stateGas": {}
+      },
+      {
+        "name": "msa_migval_native7913_first_use",
+        "txHash": "0x9c0a16e0f128afbae54ccdeb28556be58760094d170283f828a1efe6c0683350",
+        "packedUserOpBytes": 8512,
+        "outerCalldata": {
+          "bytes": 8644,
+          "zeroBytes": 844,
+          "nonzeroBytes": 7800,
+          "standardCalldataGas": 149176,
+          "eip7623Floor": 341440,
+          "eip7976ProjectedFloor": 574216
+        },
+        "receiptGasUsed": 341440,
+        "eventActualGasUsed": 202932,
+        "payerChargeWei": 202932000000000,
+        "payerChargeGasUnits": 202932,
+        "validationGasFromTrace": 90139,
+        "validationTrace": {
+          "to": "MSAAdvanced+MigrationVal(Native7913)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 90139,
+          "calls": [
+            {
+              "to": "MSAAdvancedV09Impl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 83582,
+              "calls": [
+                {
+                  "to": "MigrationValidator",
+                  "type": "CALL",
+                  "selector": "0x97003203",
+                  "gasUsed": 68866,
+                  "calls": [
+                    {
+                      "to": "LeanSphincsVerifierUnrolled",
+                      "type": "STATICCALL",
+                      "selector": "0x024ad318",
+                      "gasUsed": 58978,
+                      "calls": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 1,
+            "warmWrite": 1,
+            "cleared": 0
+          }
+        },
+        "stateGas": {}
+      },
+      {
+        "name": "msa_migval_native7913_steady_state",
+        "txHash": "0x28d2e2331ad14d1827ecbd2130767a2da1ea24f7c7f30931b53d47d88d74663e",
+        "packedUserOpBytes": 8512,
+        "outerCalldata": {
+          "bytes": 8644,
+          "zeroBytes": 843,
+          "nonzeroBytes": 7801,
+          "standardCalldataGas": 149188,
+          "eip7623Floor": 341470,
+          "eip7976ProjectedFloor": 574216
+        },
+        "receiptGasUsed": 341470,
+        "eventActualGasUsed": 185856,
+        "payerChargeWei": 185856000000000,
+        "payerChargeGasUnits": 185856,
+        "validationGasFromTrace": 90163,
+        "validationTrace": {
+          "to": "MSAAdvanced+MigrationVal(Native7913)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 90163,
+          "calls": [
+            {
+              "to": "MSAAdvancedV09Impl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 83606,
+              "calls": [
+                {
+                  "to": "MigrationValidator",
+                  "type": "CALL",
+                  "selector": "0x97003203",
+                  "gasUsed": 68890,
+                  "calls": [
+                    {
+                      "to": "LeanSphincsVerifierUnrolled",
+                      "type": "STATICCALL",
+                      "selector": "0x024ad318",
+                      "gasUsed": 59002,
+                      "calls": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 0,
+            "warmWrite": 2,
+            "cleared": 0
+          }
+        },
+        "stateGas": {}
+      },
+      {
+        "name": "msa_migval_wrapper7913_first_use",
+        "txHash": "0xf2b1a49759758d88131439913a625e83a0d5365280eef099f15cf5679d85b57d",
+        "packedUserOpBytes": 8512,
+        "outerCalldata": {
+          "bytes": 8644,
+          "zeroBytes": 835,
+          "nonzeroBytes": 7809,
+          "standardCalldataGas": 149284,
+          "eip7623Floor": 341710,
+          "eip7976ProjectedFloor": 574216
+        },
+        "receiptGasUsed": 341710,
+        "eventActualGasUsed": 207910,
+        "payerChargeWei": 207910000000000,
+        "payerChargeGasUnits": 207910,
+        "validationGasFromTrace": 95117,
+        "validationTrace": {
+          "to": "MSAAdvanced+MigrationVal(Wrapper7913)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 95117,
+          "calls": [
+            {
+              "to": "MSAAdvancedV09Impl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 88560,
+              "calls": [
+                {
+                  "to": "MigrationValidator",
+                  "type": "CALL",
+                  "selector": "0x97003203",
+                  "gasUsed": 73844,
+                  "calls": [
+                    {
+                      "to": "ERC7913LeanSphincsVerifier",
+                      "type": "STATICCALL",
+                      "selector": "0x024ad318",
+                      "gasUsed": 63956,
+                      "calls": [
+                        {
+                          "to": "LeanSphincsVerifierUnrolled",
+                          "type": "STATICCALL",
+                          "selector": "0xde12c640",
+                          "gasUsed": 58871,
+                          "calls": []
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 1,
+            "warmWrite": 1,
+            "cleared": 0
+          }
+        },
+        "stateGas": {}
+      },
+      {
+        "name": "msa_migval_wrapper7913_steady_state",
+        "txHash": "0x1b28477917b22fba43b37967a47deb148e3a315e0b3200fc3d4d8aff6e86eab4",
+        "packedUserOpBytes": 8512,
+        "outerCalldata": {
+          "bytes": 8644,
+          "zeroBytes": 823,
+          "nonzeroBytes": 7821,
+          "standardCalldataGas": 149428,
+          "eip7623Floor": 342070,
+          "eip7976ProjectedFloor": 574216
+        },
+        "receiptGasUsed": 342070,
+        "eventActualGasUsed": 190774,
+        "payerChargeWei": 190774000000000,
+        "payerChargeGasUnits": 190774,
+        "validationGasFromTrace": 95081,
+        "validationTrace": {
+          "to": "MSAAdvanced+MigrationVal(Wrapper7913)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 95081,
+          "calls": [
+            {
+              "to": "MSAAdvancedV09Impl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 88524,
+              "calls": [
+                {
+                  "to": "MigrationValidator",
+                  "type": "CALL",
+                  "selector": "0x97003203",
+                  "gasUsed": 73808,
+                  "calls": [
+                    {
+                      "to": "ERC7913LeanSphincsVerifier",
+                      "type": "STATICCALL",
+                      "selector": "0x024ad318",
+                      "gasUsed": 63920,
+                      "calls": [
+                        {
+                          "to": "LeanSphincsVerifierUnrolled",
+                          "type": "STATICCALL",
+                          "selector": "0xde12c640",
+                          "gasUsed": 58835,
+                          "calls": []
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 0,
+            "warmWrite": 2,
+            "cleared": 0
+          }
+        },
+        "stateGas": {}
+      }
+    ],
+    "mixedBundles": [
+      {
+        "name": "mixed_light_unrolled_plus_bunker",
+        "txHash": "0x9f5fb5cbd512c096938cd250150a248175e373902c49f39e69f1e0e568241c86",
+        "outerCalldata": {
+          "bytes": 9476,
+          "zeroBytes": 1512,
+          "nonzeroBytes": 7964,
+          "standardCalldataGas": 154472,
+          "eip7623Floor": 354680,
+          "eip7976ProjectedFloor": 627464
+        },
+        "receiptGasUsed": 354680,
+        "pqEventActualGasUsed": 170237,
+        "bunkerEventActualGasUsed": 167241,
+        "pqPayerChargeGas": 170237,
+        "bunkerPayerChargeGas": 167241,
+        "totalPayerChargeGas": 337478
+      },
+      {
+        "name": "mixed_light_evm_plus_bunker",
+        "txHash": "0x598428ac044cad4f827ac78742af6ad4aa243ba1b066a080987b7afc16d12d29",
+        "outerCalldata": {
+          "bytes": 9476,
+          "zeroBytes": 1522,
+          "nonzeroBytes": 7954,
+          "standardCalldataGas": 154352,
+          "eip7623Floor": 354380,
+          "eip7976ProjectedFloor": 627464
+        },
+        "receiptGasUsed": 440286,
+        "pqEventActualGasUsed": 261401,
+        "bunkerEventActualGasUsed": 167241,
+        "pqPayerChargeGas": 261401,
+        "bunkerPayerChargeGas": 167241,
+        "totalPayerChargeGas": 428642
+      },
+      {
+        "name": "mixed_heavy_unrolled_plus_heavy_bunker",
+        "txHash": "0x8f9960b4bd151d351df3acc6751500e7e1abaf64d9a9c16488fc3de82175b81e",
+        "outerCalldata": {
+          "bytes": 11076,
+          "zeroBytes": 3048,
+          "nonzeroBytes": 8028,
+          "standardCalldataGas": 161640,
+          "eip7623Floor": 372600,
+          "eip7976ProjectedFloor": 729864
+        },
+        "receiptGasUsed": 704969,
+        "pqEventActualGasUsed": 170226,
+        "bunkerEventActualGasUsed": 480628,
+        "pqPayerChargeGas": 170226,
+        "bunkerPayerChargeGas": 480628,
+        "totalPayerChargeGas": 650854
+      },
+      {
+        "name": "mixed_heavy_evm_plus_heavy_bunker",
+        "txHash": "0xf2c176f77e0f5014188954dab3e43f12edcb4696f8943c62dfcf6640aef47832",
+        "outerCalldata": {
+          "bytes": 11076,
+          "zeroBytes": 3052,
+          "nonzeroBytes": 8024,
+          "standardCalldataGas": 161592,
+          "eip7623Floor": 372480,
+          "eip7976ProjectedFloor": 729864
+        },
+        "receiptGasUsed": 796096,
+        "pqEventActualGasUsed": 261401,
+        "bunkerEventActualGasUsed": 480628,
+        "pqPayerChargeGas": 261401,
+        "bunkerPayerChargeGas": 480628,
+        "totalPayerChargeGas": 742029
+      }
+    ]
+  },
+  "amsterdam": {
+    "fork": "amsterdam",
+    "clientVersion": "anvil/v1.9.0",
+    "publicKey": "0x7e4947360dfa98879e3484826dba8ac440ce381ce635cc488f5cf470f8f239bc",
+    "bareVerifiers": {
+      "LeanSphincsVerifierUnrolled.verify(bytes32,bytes32,bytes)": {
+        "txGasUsed": 519064,
+        "execGasFromCallTrace": 519064,
+        "calldata": {
+          "bytes": 7876,
+          "zeroBytes": 109,
+          "nonzeroBytes": 7767,
+          "standardCalldataGas": 145708,
+          "eip7623Floor": 332770,
+          "eip7976ProjectedFloor": 525064
+        },
+        "returnValue": "0x0000000000000000000000000000000000000000000000000000000000000001"
+      },
+      "LeanSphincsVerifierUnrolled.verify(bytes,bytes32,bytes)[ERC7913-native]": {
+        "txGasUsed": 523160,
+        "execGasFromCallTrace": 523160,
+        "calldata": {
+          "bytes": 7940,
+          "zeroBytes": 171,
+          "nonzeroBytes": 7769,
+          "standardCalldataGas": 145988,
+          "eip7623Floor": 333470,
+          "eip7976ProjectedFloor": 529160
+        },
+        "returnValue": "0x024ad31800000000000000000000000000000000000000000000000000000000"
+      },
+      "ERC7913LeanSphincsVerifier.verify(bytes,bytes32,bytes)[wrapper]": {
+        "txGasUsed": 523160,
+        "execGasFromCallTrace": 523160,
+        "calldata": {
+          "bytes": 7940,
+          "zeroBytes": 171,
+          "nonzeroBytes": 7769,
+          "standardCalldataGas": 145988,
+          "eip7623Floor": 333470,
+          "eip7976ProjectedFloor": 529160
+        },
+        "returnValue": "0x024ad31800000000000000000000000000000000000000000000000000000000"
+      },
+      "LeanSphincsVerifierEVM.verify(bytes32,bytes32,bytes)": {
+        "txGasUsed": 519064,
+        "execGasFromCallTrace": 519064,
+        "calldata": {
+          "bytes": 7876,
+          "zeroBytes": 109,
+          "nonzeroBytes": 7767,
+          "standardCalldataGas": 145708,
+          "eip7623Floor": 332770,
+          "eip7976ProjectedFloor": 525064
+        },
+        "returnValue": "0x0000000000000000000000000000000000000000000000000000000000000001"
+      }
+    },
+    "singleOps": [
+      {
+        "name": "standalone_unrolled_first_use",
+        "txHash": "0xd74d9045f442b6646915ad3536d4f5830dd0419fb4ea0ec308364dfee450aadb",
+        "packedUserOpBytes": 8512,
+        "outerCalldata": {
+          "bytes": 8644,
+          "zeroBytes": 845,
+          "nonzeroBytes": 7799,
+          "standardCalldataGas": 149164,
+          "eip7623Floor": 341410,
+          "eip7976ProjectedFloor": 574216
+        },
+        "receiptGasUsed": 568216,
+        "eventActualGasUsed": 188265,
+        "payerChargeWei": 188265000000000,
+        "payerChargeGasUnits": 188265,
+        "validationGasFromTrace": 78084,
+        "validationTrace": {
+          "to": "LeanSphincsAccount(Unrolled)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 78084,
+          "calls": [
+            {
+              "to": "LeanSphincsAccountImpl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 71127,
+              "calls": [
+                {
+                  "to": "LeanSphincsVerifierUnrolled",
+                  "type": "STATICCALL",
+                  "selector": "0xde12c640",
+                  "gasUsed": 58874,
+                  "calls": []
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 1,
+            "warmWrite": 1,
+            "cleared": 0
+          }
+        },
+        "stateGas": {
+          "sstoreCount": 3,
+          "totalReservoirStateGas": 97920,
+          "sstores": [
+            {
+              "pc": 15744,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "pc": 10698,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 97920
+            },
+            {
+              "pc": 7238,
+              "depth": 2,
+              "gasDelta": 100,
+              "reservoirDelta": 0
+            }
+          ]
+        }
+      },
+      {
+        "name": "standalone_unrolled_steady_state",
+        "txHash": "0x5454f125b043f13a871ba41c940e4d7274a4d3802780641cc80286356492481e",
+        "packedUserOpBytes": 8512,
+        "outerCalldata": {
+          "bytes": 8644,
+          "zeroBytes": 844,
+          "nonzeroBytes": 7800,
+          "standardCalldataGas": 149176,
+          "eip7623Floor": 341440,
+          "eip7976ProjectedFloor": 574216
+        },
+        "receiptGasUsed": 568216,
+        "eventActualGasUsed": 188240,
+        "payerChargeWei": 188240000000000,
+        "payerChargeGasUnits": 188240,
+        "validationGasFromTrace": 78059,
+        "validationTrace": {
+          "to": "LeanSphincsAccount(Unrolled)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 78059,
+          "calls": [
+            {
+              "to": "LeanSphincsAccountImpl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 71102,
+              "calls": [
+                {
+                  "to": "LeanSphincsVerifierUnrolled",
+                  "type": "STATICCALL",
+                  "selector": "0xde12c640",
+                  "gasUsed": 58849,
+                  "calls": []
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 0,
+            "warmWrite": 2,
+            "cleared": 0
+          }
+        },
+        "stateGas": {
+          "sstoreCount": 3,
+          "totalReservoirStateGas": 0,
+          "sstores": [
+            {
+              "pc": 15744,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "pc": 10698,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "pc": 7238,
+              "depth": 2,
+              "gasDelta": 100,
+              "reservoirDelta": 0
+            }
+          ]
+        }
+      },
+      {
+        "name": "standalone_evm_first_use",
+        "txHash": "0x6b903fd186ded14cbcb8ffbf243d1e14c334327a019a4d8ed2d23eb40ec19c18",
+        "packedUserOpBytes": 8512,
+        "outerCalldata": {
+          "bytes": 8644,
+          "zeroBytes": 852,
+          "nonzeroBytes": 7792,
+          "standardCalldataGas": 149080,
+          "eip7623Floor": 341200,
+          "eip7976ProjectedFloor": 574216
+        },
+        "receiptGasUsed": 568216,
+        "eventActualGasUsed": 279413,
+        "payerChargeWei": 279413000000000,
+        "payerChargeGasUnits": 279413,
+        "validationGasFromTrace": 169232,
+        "validationTrace": {
+          "to": "LeanSphincsAccount(EVM)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 169232,
+          "calls": [
+            {
+              "to": "LeanSphincsAccountImpl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 162275,
+              "calls": [
+                {
+                  "to": "LeanSphincsVerifierEVM",
+                  "type": "STATICCALL",
+                  "selector": "0xde12c640",
+                  "gasUsed": 150022,
+                  "calls": []
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 1,
+            "warmWrite": 1,
+            "cleared": 0
+          }
+        },
+        "stateGas": {
+          "sstoreCount": 3,
+          "totalReservoirStateGas": 97920,
+          "sstores": [
+            {
+              "pc": 15744,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "pc": 10698,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 97920
+            },
+            {
+              "pc": 7238,
+              "depth": 2,
+              "gasDelta": 100,
+              "reservoirDelta": 0
+            }
+          ]
+        }
+      },
+      {
+        "name": "standalone_evm_steady_state",
+        "txHash": "0xc7a18c6db149141887cc93cd4429d1e2f855b25036b427a97f867fd14db4403a",
+        "packedUserOpBytes": 8512,
+        "outerCalldata": {
+          "bytes": 8644,
+          "zeroBytes": 849,
+          "nonzeroBytes": 7795,
+          "standardCalldataGas": 149116,
+          "eip7623Floor": 341290,
+          "eip7976ProjectedFloor": 574216
+        },
+        "receiptGasUsed": 568216,
+        "eventActualGasUsed": 279413,
+        "payerChargeWei": 279413000000000,
+        "payerChargeGasUnits": 279413,
+        "validationGasFromTrace": 169232,
+        "validationTrace": {
+          "to": "LeanSphincsAccount(EVM)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 169232,
+          "calls": [
+            {
+              "to": "LeanSphincsAccountImpl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 162275,
+              "calls": [
+                {
+                  "to": "LeanSphincsVerifierEVM",
+                  "type": "STATICCALL",
+                  "selector": "0xde12c640",
+                  "gasUsed": 150022,
+                  "calls": []
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 0,
+            "warmWrite": 2,
+            "cleared": 0
+          }
+        },
+        "stateGas": {
+          "sstoreCount": 3,
+          "totalReservoirStateGas": 0,
+          "sstores": [
+            {
+              "pc": 15744,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "pc": 10698,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "pc": 7238,
+              "depth": 2,
+              "gasDelta": 100,
+              "reservoirDelta": 0
+            }
+          ]
+        }
+      },
+      {
+        "name": "migrated_bunker_native7913_first_use",
+        "txHash": "0x2f0cdf46ba4672c39a3b81451ad5899ee048538bc66f5792d80f2eb3368386fd",
+        "packedUserOpBytes": 8512,
+        "outerCalldata": {
+          "bytes": 8644,
+          "zeroBytes": 853,
+          "nonzeroBytes": 7791,
+          "standardCalldataGas": 149068,
+          "eip7623Floor": 341170,
+          "eip7976ProjectedFloor": 574216
+        },
+        "receiptGasUsed": 568216,
+        "eventActualGasUsed": 186427,
+        "payerChargeWei": 186427000000000,
+        "payerChargeGasUnits": 186427,
+        "validationGasFromTrace": 76246,
+        "validationTrace": {
+          "to": "MigratedBunker(Native7913)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 76246,
+          "calls": [
+            {
+              "to": "BunkerAccountImpl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 69289,
+              "calls": [
+                {
+                  "to": "LeanSphincsVerifierUnrolled",
+                  "type": "STATICCALL",
+                  "selector": "0x024ad318",
+                  "gasUsed": 58981,
+                  "calls": []
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 1,
+            "warmWrite": 1,
+            "cleared": 0
+          }
+        },
+        "stateGas": {
+          "sstoreCount": 3,
+          "totalReservoirStateGas": 97920,
+          "sstores": [
+            {
+              "pc": 15744,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "pc": 10698,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 97920
+            },
+            {
+              "pc": 7238,
+              "depth": 2,
+              "gasDelta": 100,
+              "reservoirDelta": 0
+            }
+          ]
+        }
+      },
+      {
+        "name": "migrated_bunker_native7913_steady_state",
+        "txHash": "0x6fef5dacd6a21ad50c0fcc3ad2bbcfc2aff4ba746965789654eaf2446a227015",
+        "packedUserOpBytes": 8512,
+        "outerCalldata": {
+          "bytes": 8644,
+          "zeroBytes": 852,
+          "nonzeroBytes": 7792,
+          "standardCalldataGas": 149080,
+          "eip7623Floor": 341200,
+          "eip7976ProjectedFloor": 574216
+        },
+        "receiptGasUsed": 568216,
+        "eventActualGasUsed": 186453,
+        "payerChargeWei": 186453000000000,
+        "payerChargeGasUnits": 186453,
+        "validationGasFromTrace": 76272,
+        "validationTrace": {
+          "to": "MigratedBunker(Native7913)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 76272,
+          "calls": [
+            {
+              "to": "BunkerAccountImpl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 69315,
+              "calls": [
+                {
+                  "to": "LeanSphincsVerifierUnrolled",
+                  "type": "STATICCALL",
+                  "selector": "0x024ad318",
+                  "gasUsed": 59007,
+                  "calls": []
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 0,
+            "warmWrite": 2,
+            "cleared": 0
+          }
+        },
+        "stateGas": {
+          "sstoreCount": 3,
+          "totalReservoirStateGas": 0,
+          "sstores": [
+            {
+              "pc": 15744,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "pc": 10698,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "pc": 7238,
+              "depth": 2,
+              "gasDelta": 100,
+              "reservoirDelta": 0
+            }
+          ]
+        }
+      },
+      {
+        "name": "migrated_bunker_wrapper7913_first_use",
+        "txHash": "0x0f882aba6983bb2406d6eb6f4251faf27e48717bc90d52fc3a32721c45a12013",
+        "packedUserOpBytes": 8512,
+        "outerCalldata": {
+          "bytes": 8644,
+          "zeroBytes": 857,
+          "nonzeroBytes": 7787,
+          "standardCalldataGas": 149020,
+          "eip7623Floor": 341050,
+          "eip7976ProjectedFloor": 574216
+        },
+        "receiptGasUsed": 568216,
+        "eventActualGasUsed": 191746,
+        "payerChargeWei": 191746000000000,
+        "payerChargeGasUnits": 191746,
+        "validationGasFromTrace": 81565,
+        "validationTrace": {
+          "to": "MigratedBunker(Wrapper7913)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 81565,
+          "calls": [
+            {
+              "to": "BunkerAccountImpl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 74608,
+              "calls": [
+                {
+                  "to": "ERC7913LeanSphincsVerifier",
+                  "type": "STATICCALL",
+                  "selector": "0x024ad318",
+                  "gasUsed": 64300,
+                  "calls": [
+                    {
+                      "to": "LeanSphincsVerifierUnrolled",
+                      "type": "STATICCALL",
+                      "selector": "0xde12c640",
+                      "gasUsed": 58815,
+                      "calls": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 1,
+            "warmWrite": 1,
+            "cleared": 0
+          }
+        },
+        "stateGas": {
+          "sstoreCount": 3,
+          "totalReservoirStateGas": 97920,
+          "sstores": [
+            {
+              "pc": 15744,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "pc": 10698,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 97920
+            },
+            {
+              "pc": 7238,
+              "depth": 2,
+              "gasDelta": 100,
+              "reservoirDelta": 0
+            }
+          ]
+        }
+      },
+      {
+        "name": "migrated_bunker_wrapper7913_steady_state",
+        "txHash": "0xcbcb1bfa3200cbc26d06ef7a8fd8ed339ca31c4b72632d73473bb77d5102b1bc",
+        "packedUserOpBytes": 8512,
+        "outerCalldata": {
+          "bytes": 8644,
+          "zeroBytes": 855,
+          "nonzeroBytes": 7789,
+          "standardCalldataGas": 149044,
+          "eip7623Floor": 341110,
+          "eip7976ProjectedFloor": 574216
+        },
+        "receiptGasUsed": 568216,
+        "eventActualGasUsed": 191796,
+        "payerChargeWei": 191796000000000,
+        "payerChargeGasUnits": 191796,
+        "validationGasFromTrace": 81615,
+        "validationTrace": {
+          "to": "MigratedBunker(Wrapper7913)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 81615,
+          "calls": [
+            {
+              "to": "BunkerAccountImpl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 74658,
+              "calls": [
+                {
+                  "to": "ERC7913LeanSphincsVerifier",
+                  "type": "STATICCALL",
+                  "selector": "0x024ad318",
+                  "gasUsed": 64350,
+                  "calls": [
+                    {
+                      "to": "LeanSphincsVerifierUnrolled",
+                      "type": "STATICCALL",
+                      "selector": "0xde12c640",
+                      "gasUsed": 58865,
+                      "calls": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 0,
+            "warmWrite": 2,
+            "cleared": 0
+          }
+        },
+        "stateGas": {
+          "sstoreCount": 3,
+          "totalReservoirStateGas": 0,
+          "sstores": [
+            {
+              "pc": 15744,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "pc": 10698,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "pc": 7238,
+              "depth": 2,
+              "gasDelta": 100,
+              "reservoirDelta": 0
+            }
+          ]
+        }
+      },
+      {
+        "name": "kernel_migval_native7913_first_use",
+        "txHash": "0x2284d9287651bc2f0152b2b300417780dc8300b163d69cd43c243611f0795013",
+        "packedUserOpBytes": 8512,
+        "outerCalldata": {
+          "bytes": 8644,
+          "zeroBytes": 855,
+          "nonzeroBytes": 7789,
+          "standardCalldataGas": 149044,
+          "eip7623Floor": 341110,
+          "eip7976ProjectedFloor": 574216
+        },
+        "receiptGasUsed": 568216,
+        "eventActualGasUsed": 206651,
+        "payerChargeWei": 206651000000000,
+        "payerChargeGasUnits": 206651,
+        "validationGasFromTrace": 95272,
+        "validationTrace": {
+          "to": "KernelV4+MigrationVal(Native7913)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 95272,
+          "calls": [
+            {
+              "to": "KernelUUPSImpl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 88315,
+              "calls": [
+                {
+                  "to": "MigrationValidator",
+                  "type": "CALL",
+                  "selector": "0x97003203",
+                  "gasUsed": 69311,
+                  "calls": [
+                    {
+                      "to": "LeanSphincsVerifierUnrolled",
+                      "type": "STATICCALL",
+                      "selector": "0x024ad318",
+                      "gasUsed": 59023,
+                      "calls": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 1,
+            "warmWrite": 1,
+            "cleared": 0
+          }
+        },
+        "stateGas": {
+          "sstoreCount": 3,
+          "totalReservoirStateGas": 97920,
+          "sstores": [
+            {
+              "pc": 15744,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "pc": 10698,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 97920
+            },
+            {
+              "pc": 7238,
+              "depth": 2,
+              "gasDelta": 100,
+              "reservoirDelta": 0
+            }
+          ]
+        }
+      },
+      {
+        "name": "kernel_migval_native7913_steady_state",
+        "txHash": "0x506f866ab960b9f819c3870836407a781805100fb46968352dce11f87feb1c4d",
+        "packedUserOpBytes": 8512,
+        "outerCalldata": {
+          "bytes": 8644,
+          "zeroBytes": 860,
+          "nonzeroBytes": 7784,
+          "standardCalldataGas": 148984,
+          "eip7623Floor": 340960,
+          "eip7976ProjectedFloor": 574216
+        },
+        "receiptGasUsed": 568216,
+        "eventActualGasUsed": 206638,
+        "payerChargeWei": 206638000000000,
+        "payerChargeGasUnits": 206638,
+        "validationGasFromTrace": 95259,
+        "validationTrace": {
+          "to": "KernelV4+MigrationVal(Native7913)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 95259,
+          "calls": [
+            {
+              "to": "KernelUUPSImpl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 88302,
+              "calls": [
+                {
+                  "to": "MigrationValidator",
+                  "type": "CALL",
+                  "selector": "0x97003203",
+                  "gasUsed": 69298,
+                  "calls": [
+                    {
+                      "to": "LeanSphincsVerifierUnrolled",
+                      "type": "STATICCALL",
+                      "selector": "0x024ad318",
+                      "gasUsed": 59010,
+                      "calls": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 0,
+            "warmWrite": 2,
+            "cleared": 0
+          }
+        },
+        "stateGas": {
+          "sstoreCount": 3,
+          "totalReservoirStateGas": 0,
+          "sstores": [
+            {
+              "pc": 15744,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "pc": 10698,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "pc": 7238,
+              "depth": 2,
+              "gasDelta": 100,
+              "reservoirDelta": 0
+            }
+          ]
+        }
+      },
+      {
+        "name": "kernel_migval_wrapper7913_first_use",
+        "txHash": "0x58086af1349ae427696b3abd3e8ff8cc20c57f1d22938d74c99c900d99bddf13",
+        "packedUserOpBytes": 8512,
+        "outerCalldata": {
+          "bytes": 8644,
+          "zeroBytes": 846,
+          "nonzeroBytes": 7798,
+          "standardCalldataGas": 149152,
+          "eip7623Floor": 341380,
+          "eip7976ProjectedFloor": 574216
+        },
+        "receiptGasUsed": 568216,
+        "eventActualGasUsed": 212005,
+        "payerChargeWei": 212005000000000,
+        "payerChargeGasUnits": 212005,
+        "validationGasFromTrace": 100626,
+        "validationTrace": {
+          "to": "KernelV4+MigrationVal(Wrapper7913)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 100626,
+          "calls": [
+            {
+              "to": "KernelUUPSImpl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 93669,
+              "calls": [
+                {
+                  "to": "MigrationValidator",
+                  "type": "CALL",
+                  "selector": "0x97003203",
+                  "gasUsed": 74665,
+                  "calls": [
+                    {
+                      "to": "ERC7913LeanSphincsVerifier",
+                      "type": "STATICCALL",
+                      "selector": "0x024ad318",
+                      "gasUsed": 64377,
+                      "calls": [
+                        {
+                          "to": "LeanSphincsVerifierUnrolled",
+                          "type": "STATICCALL",
+                          "selector": "0xde12c640",
+                          "gasUsed": 58892,
+                          "calls": []
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 1,
+            "warmWrite": 1,
+            "cleared": 0
+          }
+        },
+        "stateGas": {
+          "sstoreCount": 3,
+          "totalReservoirStateGas": 97920,
+          "sstores": [
+            {
+              "pc": 15744,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "pc": 10698,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 97920
+            },
+            {
+              "pc": 7238,
+              "depth": 2,
+              "gasDelta": 100,
+              "reservoirDelta": 0
+            }
+          ]
+        }
+      },
+      {
+        "name": "kernel_migval_wrapper7913_steady_state",
+        "txHash": "0x6ffe15a65f5511ce1b78647a41ed7cda8502a7da2f7ad11ab53fc0d056e74f4e",
+        "packedUserOpBytes": 8512,
+        "outerCalldata": {
+          "bytes": 8644,
+          "zeroBytes": 845,
+          "nonzeroBytes": 7799,
+          "standardCalldataGas": 149164,
+          "eip7623Floor": 341410,
+          "eip7976ProjectedFloor": 574216
+        },
+        "receiptGasUsed": 568216,
+        "eventActualGasUsed": 211983,
+        "payerChargeWei": 211983000000000,
+        "payerChargeGasUnits": 211983,
+        "validationGasFromTrace": 100604,
+        "validationTrace": {
+          "to": "KernelV4+MigrationVal(Wrapper7913)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 100604,
+          "calls": [
+            {
+              "to": "KernelUUPSImpl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 93647,
+              "calls": [
+                {
+                  "to": "MigrationValidator",
+                  "type": "CALL",
+                  "selector": "0x97003203",
+                  "gasUsed": 74643,
+                  "calls": [
+                    {
+                      "to": "ERC7913LeanSphincsVerifier",
+                      "type": "STATICCALL",
+                      "selector": "0x024ad318",
+                      "gasUsed": 64355,
+                      "calls": [
+                        {
+                          "to": "LeanSphincsVerifierUnrolled",
+                          "type": "STATICCALL",
+                          "selector": "0xde12c640",
+                          "gasUsed": 58870,
+                          "calls": []
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 0,
+            "warmWrite": 2,
+            "cleared": 0
+          }
+        },
+        "stateGas": {
+          "sstoreCount": 3,
+          "totalReservoirStateGas": 0,
+          "sstores": [
+            {
+              "pc": 15744,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "pc": 10698,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "pc": 7238,
+              "depth": 2,
+              "gasDelta": 100,
+              "reservoirDelta": 0
+            }
+          ]
+        }
+      },
+      {
+        "name": "kernel_plugin_unrolled_first_use",
+        "txHash": "0xdb22c284ad723d9a9540e627338d6d54e98983c7af926d660ec043b83255e285",
+        "packedUserOpBytes": 8384,
+        "outerCalldata": {
+          "bytes": 8516,
+          "zeroBytes": 696,
+          "nonzeroBytes": 7820,
+          "standardCalldataGas": 148904,
+          "eip7623Floor": 340760,
+          "eip7976ProjectedFloor": 566024
+        },
+        "receiptGasUsed": 560024,
+        "eventActualGasUsed": 206307,
+        "payerChargeWei": 206307000000000,
+        "payerChargeGasUnits": 206307,
+        "validationGasFromTrace": 95617,
+        "validationTrace": {
+          "to": "KernelV4+LeanSphincsVal(Unrolled)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 95617,
+          "calls": [
+            {
+              "to": "KernelUUPSImpl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 88688,
+              "calls": [
+                {
+                  "to": "LeanSphincsValidator(Unrolled)",
+                  "type": "CALL",
+                  "selector": "0x97003203",
+                  "gasUsed": 69747,
+                  "calls": [
+                    {
+                      "to": "LeanSphincsVerifierUnrolled",
+                      "type": "STATICCALL",
+                      "selector": "0xde12c640",
+                      "gasUsed": 58862,
+                      "calls": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 1,
+            "warmWrite": 1,
+            "cleared": 0
+          }
+        },
+        "stateGas": {
+          "sstoreCount": 3,
+          "totalReservoirStateGas": 97920,
+          "sstores": [
+            {
+              "pc": 15744,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "pc": 10698,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 97920
+            },
+            {
+              "pc": 7238,
+              "depth": 2,
+              "gasDelta": 100,
+              "reservoirDelta": 0
+            }
+          ]
+        }
+      },
+      {
+        "name": "kernel_plugin_unrolled_steady_state",
+        "txHash": "0x64cb94f0d0b907a310de21dcd19de45e63f72792c5ccf7f800584326d83c0ed3",
+        "packedUserOpBytes": 8384,
+        "outerCalldata": {
+          "bytes": 8516,
+          "zeroBytes": 704,
+          "nonzeroBytes": 7812,
+          "standardCalldataGas": 148808,
+          "eip7623Floor": 340520,
+          "eip7976ProjectedFloor": 566024
+        },
+        "receiptGasUsed": 560024,
+        "eventActualGasUsed": 206331,
+        "payerChargeWei": 206331000000000,
+        "payerChargeGasUnits": 206331,
+        "validationGasFromTrace": 95641,
+        "validationTrace": {
+          "to": "KernelV4+LeanSphincsVal(Unrolled)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 95641,
+          "calls": [
+            {
+              "to": "KernelUUPSImpl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 88712,
+              "calls": [
+                {
+                  "to": "LeanSphincsValidator(Unrolled)",
+                  "type": "CALL",
+                  "selector": "0x97003203",
+                  "gasUsed": 69771,
+                  "calls": [
+                    {
+                      "to": "LeanSphincsVerifierUnrolled",
+                      "type": "STATICCALL",
+                      "selector": "0xde12c640",
+                      "gasUsed": 58886,
+                      "calls": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 0,
+            "warmWrite": 2,
+            "cleared": 0
+          }
+        },
+        "stateGas": {
+          "sstoreCount": 3,
+          "totalReservoirStateGas": 0,
+          "sstores": [
+            {
+              "pc": 15744,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "pc": 10698,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "pc": 7238,
+              "depth": 2,
+              "gasDelta": 100,
+              "reservoirDelta": 0
+            }
+          ]
+        }
+      },
+      {
+        "name": "kernel_plugin_evm_first_use",
+        "txHash": "0x2a1a074d1022ce7a93b040dabe6074563d40ebcff501ffa1f963c9033b9b2e24",
+        "packedUserOpBytes": 8384,
+        "outerCalldata": {
+          "bytes": 8516,
+          "zeroBytes": 698,
+          "nonzeroBytes": 7818,
+          "standardCalldataGas": 148880,
+          "eip7623Floor": 340700,
+          "eip7976ProjectedFloor": 566024
+        },
+        "receiptGasUsed": 560024,
+        "eventActualGasUsed": 297467,
+        "payerChargeWei": 297467000000000,
+        "payerChargeGasUnits": 297467,
+        "validationGasFromTrace": 186777,
+        "validationTrace": {
+          "to": "KernelV4+LeanSphincsVal(EVM)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 186777,
+          "calls": [
+            {
+              "to": "KernelUUPSImpl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 179848,
+              "calls": [
+                {
+                  "to": "LeanSphincsValidator(EVM)",
+                  "type": "CALL",
+                  "selector": "0x97003203",
+                  "gasUsed": 160907,
+                  "calls": [
+                    {
+                      "to": "LeanSphincsVerifierEVM",
+                      "type": "STATICCALL",
+                      "selector": "0xde12c640",
+                      "gasUsed": 150022,
+                      "calls": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 1,
+            "warmWrite": 1,
+            "cleared": 0
+          }
+        },
+        "stateGas": {
+          "sstoreCount": 3,
+          "totalReservoirStateGas": 97920,
+          "sstores": [
+            {
+              "pc": 15744,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "pc": 10698,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 97920
+            },
+            {
+              "pc": 7238,
+              "depth": 2,
+              "gasDelta": 100,
+              "reservoirDelta": 0
+            }
+          ]
+        }
+      },
+      {
+        "name": "kernel_plugin_evm_steady_state",
+        "txHash": "0xf12b16bbfe681cc2666748d76d6043703ad3454c4d784ca87145909ceab2b8be",
+        "packedUserOpBytes": 8384,
+        "outerCalldata": {
+          "bytes": 8516,
+          "zeroBytes": 699,
+          "nonzeroBytes": 7817,
+          "standardCalldataGas": 148868,
+          "eip7623Floor": 340670,
+          "eip7976ProjectedFloor": 566024
+        },
+        "receiptGasUsed": 560024,
+        "eventActualGasUsed": 297467,
+        "payerChargeWei": 297467000000000,
+        "payerChargeGasUnits": 297467,
+        "validationGasFromTrace": 186777,
+        "validationTrace": {
+          "to": "KernelV4+LeanSphincsVal(EVM)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 186777,
+          "calls": [
+            {
+              "to": "KernelUUPSImpl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 179848,
+              "calls": [
+                {
+                  "to": "LeanSphincsValidator(EVM)",
+                  "type": "CALL",
+                  "selector": "0x97003203",
+                  "gasUsed": 160907,
+                  "calls": [
+                    {
+                      "to": "LeanSphincsVerifierEVM",
+                      "type": "STATICCALL",
+                      "selector": "0xde12c640",
+                      "gasUsed": 150022,
+                      "calls": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 0,
+            "warmWrite": 2,
+            "cleared": 0
+          }
+        },
+        "stateGas": {
+          "sstoreCount": 3,
+          "totalReservoirStateGas": 0,
+          "sstores": [
+            {
+              "pc": 15744,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "pc": 10698,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "pc": 7238,
+              "depth": 2,
+              "gasDelta": 100,
+              "reservoirDelta": 0
+            }
+          ]
+        }
+      },
+      {
+        "name": "msa_migval_native7913_first_use",
+        "txHash": "0xbc6d8550fba635ad320abd218055b22c4fa95d8d378495d5a645e571ad3a8ca7",
+        "packedUserOpBytes": 8512,
+        "outerCalldata": {
+          "bytes": 8644,
+          "zeroBytes": 844,
+          "nonzeroBytes": 7800,
+          "standardCalldataGas": 149176,
+          "eip7623Floor": 341440,
+          "eip7976ProjectedFloor": 574216
+        },
+        "receiptGasUsed": 568216,
+        "eventActualGasUsed": 204262,
+        "payerChargeWei": 204262000000000,
+        "payerChargeGasUnits": 204262,
+        "validationGasFromTrace": 91339,
+        "validationTrace": {
+          "to": "MSAAdvanced+MigrationVal(Native7913)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 91339,
+          "calls": [
+            {
+              "to": "MSAAdvancedV09Impl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 84382,
+              "calls": [
+                {
+                  "to": "MigrationValidator",
+                  "type": "CALL",
+                  "selector": "0x97003203",
+                  "gasUsed": 69266,
+                  "calls": [
+                    {
+                      "to": "LeanSphincsVerifierUnrolled",
+                      "type": "STATICCALL",
+                      "selector": "0x024ad318",
+                      "gasUsed": 58978,
+                      "calls": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 1,
+            "warmWrite": 1,
+            "cleared": 0
+          }
+        },
+        "stateGas": {
+          "sstoreCount": 3,
+          "totalReservoirStateGas": 97920,
+          "sstores": [
+            {
+              "pc": 15744,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "pc": 10698,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 97920
+            },
+            {
+              "pc": 7238,
+              "depth": 2,
+              "gasDelta": 100,
+              "reservoirDelta": 0
+            }
+          ]
+        }
+      },
+      {
+        "name": "msa_migval_native7913_steady_state",
+        "txHash": "0x78d32ee4c61e95b434722b64311bd8e0ac0908bee79608627e879dd885915685",
+        "packedUserOpBytes": 8512,
+        "outerCalldata": {
+          "bytes": 8644,
+          "zeroBytes": 843,
+          "nonzeroBytes": 7801,
+          "standardCalldataGas": 149188,
+          "eip7623Floor": 341470,
+          "eip7976ProjectedFloor": 574216
+        },
+        "receiptGasUsed": 568216,
+        "eventActualGasUsed": 204286,
+        "payerChargeWei": 204286000000000,
+        "payerChargeGasUnits": 204286,
+        "validationGasFromTrace": 91363,
+        "validationTrace": {
+          "to": "MSAAdvanced+MigrationVal(Native7913)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 91363,
+          "calls": [
+            {
+              "to": "MSAAdvancedV09Impl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 84406,
+              "calls": [
+                {
+                  "to": "MigrationValidator",
+                  "type": "CALL",
+                  "selector": "0x97003203",
+                  "gasUsed": 69290,
+                  "calls": [
+                    {
+                      "to": "LeanSphincsVerifierUnrolled",
+                      "type": "STATICCALL",
+                      "selector": "0x024ad318",
+                      "gasUsed": 59002,
+                      "calls": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 0,
+            "warmWrite": 2,
+            "cleared": 0
+          }
+        },
+        "stateGas": {
+          "sstoreCount": 3,
+          "totalReservoirStateGas": 0,
+          "sstores": [
+            {
+              "pc": 15744,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "pc": 10698,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "pc": 7238,
+              "depth": 2,
+              "gasDelta": 100,
+              "reservoirDelta": 0
+            }
+          ]
+        }
+      },
+      {
+        "name": "msa_migval_wrapper7913_first_use",
+        "txHash": "0xec141e5ab189ac6da06c05fe6309addba50a2c8cd2d45f11b095d7fa09ddc7e6",
+        "packedUserOpBytes": 8512,
+        "outerCalldata": {
+          "bytes": 8644,
+          "zeroBytes": 835,
+          "nonzeroBytes": 7809,
+          "standardCalldataGas": 149284,
+          "eip7623Floor": 341710,
+          "eip7976ProjectedFloor": 574216
+        },
+        "receiptGasUsed": 568216,
+        "eventActualGasUsed": 209640,
+        "payerChargeWei": 209640000000000,
+        "payerChargeGasUnits": 209640,
+        "validationGasFromTrace": 96717,
+        "validationTrace": {
+          "to": "MSAAdvanced+MigrationVal(Wrapper7913)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 96717,
+          "calls": [
+            {
+              "to": "MSAAdvancedV09Impl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 89760,
+              "calls": [
+                {
+                  "to": "MigrationValidator",
+                  "type": "CALL",
+                  "selector": "0x97003203",
+                  "gasUsed": 74644,
+                  "calls": [
+                    {
+                      "to": "ERC7913LeanSphincsVerifier",
+                      "type": "STATICCALL",
+                      "selector": "0x024ad318",
+                      "gasUsed": 64356,
+                      "calls": [
+                        {
+                          "to": "LeanSphincsVerifierUnrolled",
+                          "type": "STATICCALL",
+                          "selector": "0xde12c640",
+                          "gasUsed": 58871,
+                          "calls": []
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 1,
+            "warmWrite": 1,
+            "cleared": 0
+          }
+        },
+        "stateGas": {
+          "sstoreCount": 3,
+          "totalReservoirStateGas": 97920,
+          "sstores": [
+            {
+              "pc": 15744,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "pc": 10698,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 97920
+            },
+            {
+              "pc": 7238,
+              "depth": 2,
+              "gasDelta": 100,
+              "reservoirDelta": 0
+            }
+          ]
+        }
+      },
+      {
+        "name": "msa_migval_wrapper7913_steady_state",
+        "txHash": "0x161ce03ba6d4e62fba9fea9ae83a7878803e781dea247e5822e7a227fe4dfbbe",
+        "packedUserOpBytes": 8512,
+        "outerCalldata": {
+          "bytes": 8644,
+          "zeroBytes": 823,
+          "nonzeroBytes": 7821,
+          "standardCalldataGas": 149428,
+          "eip7623Floor": 342070,
+          "eip7976ProjectedFloor": 574216
+        },
+        "receiptGasUsed": 568216,
+        "eventActualGasUsed": 209604,
+        "payerChargeWei": 209604000000000,
+        "payerChargeGasUnits": 209604,
+        "validationGasFromTrace": 96681,
+        "validationTrace": {
+          "to": "MSAAdvanced+MigrationVal(Wrapper7913)",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 96681,
+          "calls": [
+            {
+              "to": "MSAAdvancedV09Impl",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 89724,
+              "calls": [
+                {
+                  "to": "MigrationValidator",
+                  "type": "CALL",
+                  "selector": "0x97003203",
+                  "gasUsed": 74608,
+                  "calls": [
+                    {
+                      "to": "ERC7913LeanSphincsVerifier",
+                      "type": "STATICCALL",
+                      "selector": "0x024ad318",
+                      "gasUsed": 64320,
+                      "calls": [
+                        {
+                          "to": "LeanSphincsVerifierUnrolled",
+                          "type": "STATICCALL",
+                          "selector": "0xde12c640",
+                          "gasUsed": 58835,
+                          "calls": []
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "freshSlotsByOwner": {
+          "EntryPoint": {
+            "fresh": 0,
+            "warmWrite": 2,
+            "cleared": 0
+          }
+        },
+        "stateGas": {
+          "sstoreCount": 3,
+          "totalReservoirStateGas": 0,
+          "sstores": [
+            {
+              "pc": 15744,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "pc": 10698,
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "pc": 7238,
+              "depth": 2,
+              "gasDelta": 100,
+              "reservoirDelta": 0
+            }
+          ]
+        }
+      }
+    ],
+    "mixedBundles": [
+      {
+        "name": "mixed_light_unrolled_plus_bunker",
+        "txHash": "0x9ce55a60c256c7115ea4379c7fdf2e862354455bbd3fbe79bab6da69fd34dba4",
+        "outerCalldata": {
+          "bytes": 9476,
+          "zeroBytes": 1512,
+          "nonzeroBytes": 7964,
+          "standardCalldataGas": 154472,
+          "eip7623Floor": 354680,
+          "eip7976ProjectedFloor": 627464
+        },
+        "receiptGasUsed": 621464,
+        "pqEventActualGasUsed": 188267,
+        "bunkerEventActualGasUsed": 172541,
+        "pqPayerChargeGas": 188267,
+        "bunkerPayerChargeGas": 172541,
+        "totalPayerChargeGas": 360808
+      },
+      {
+        "name": "mixed_light_evm_plus_bunker",
+        "txHash": "0xd4b891f927b1413cbc6cb9d376a1a24a6c3bdf76ec463a2a302ac165357def39",
+        "outerCalldata": {
+          "bytes": 9476,
+          "zeroBytes": 1522,
+          "nonzeroBytes": 7954,
+          "standardCalldataGas": 154352,
+          "eip7623Floor": 354380,
+          "eip7976ProjectedFloor": 627464
+        },
+        "receiptGasUsed": 621464,
+        "pqEventActualGasUsed": 279431,
+        "bunkerEventActualGasUsed": 172541,
+        "pqPayerChargeGas": 279431,
+        "bunkerPayerChargeGas": 172541,
+        "totalPayerChargeGas": 451972
+      },
+      {
+        "name": "mixed_heavy_unrolled_plus_heavy_bunker",
+        "txHash": "0x96737df3fb6d3562c49f6f2c40936fc5122ada16ceb224f74f03e4951b7cd72e",
+        "outerCalldata": {
+          "bytes": 11076,
+          "zeroBytes": 3048,
+          "nonzeroBytes": 8028,
+          "standardCalldataGas": 161640,
+          "eip7623Floor": 372600,
+          "eip7976ProjectedFloor": 729864
+        },
+        "receiptGasUsed": 2436289,
+        "pqEventActualGasUsed": 188256,
+        "bunkerEventActualGasUsed": 285228,
+        "pqPayerChargeGas": 188256,
+        "bunkerPayerChargeGas": 285228,
+        "totalPayerChargeGas": 473484
+      },
+      {
+        "name": "mixed_heavy_evm_plus_heavy_bunker",
+        "txHash": "0xb905118fcf4decdeaf57170f21f0a1a62074d130b491ee81a30061df11a410cb",
+        "outerCalldata": {
+          "bytes": 11076,
+          "zeroBytes": 3052,
+          "nonzeroBytes": 8024,
+          "standardCalldataGas": 161592,
+          "eip7623Floor": 372480,
+          "eip7976ProjectedFloor": 729864
+        },
+        "receiptGasUsed": 2527416,
+        "pqEventActualGasUsed": 279431,
+        "bunkerEventActualGasUsed": 285228,
+        "pqPayerChargeGas": 279431,
+        "bunkerPayerChargeGas": 285228,
+        "totalPayerChargeGas": 564659
+      }
+    ]
+  }
+}
