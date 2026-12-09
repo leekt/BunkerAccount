@@ -2,6 +2,8 @@
 pragma solidity ^0.8.24;
 
 import {AccountBase} from "./AccountBase.sol";
+import {BatchExecutionLib} from "./lib/BatchExecutionLib.sol";
+import {ECDSALib} from "./lib/ECDSALib.sol";
 import {PackedUserOperation} from "@openzeppelin/contracts/interfaces/IERC4337.sol";
 import {ERC4337Utils} from "@openzeppelin/contracts/account/utils/ERC4337Utils.sol";
 import {EIP712} from "solady/utils/EIP712.sol";
@@ -58,16 +60,7 @@ contract BunkerAccount is AccountBase, EIP712 {
 
     /// @dev Exact hash of canonical empty ERC-7821 batch `execute(BATCH_MODE, abi.encode(new Execution[](0)))` (164 bytes).
     /// Terminal Bunker -> ERC-7913 migration must be a dedicated operation using this exact no-op calldata.
-    bytes32 public constant DEDICATED_MIGRATION_CALLDATA_HASH = keccak256(
-        abi.encodePacked(
-            bytes4(0xe9ae5c53),
-            bytes32(0x0100000000000000000000000000000000000000000000000000000000000000),
-            uint256(0x40),
-            uint256(0x40),
-            uint256(0x20),
-            uint256(0x00)
-        )
-    );
+    bytes32 public constant DEDICATED_MIGRATION_CALLDATA_HASH = BatchExecutionLib.DEDICATED_MIGRATION_CALLDATA_HASH;
 
     error InvalidNewSigner();
     error InvalidNextAuth();
@@ -234,21 +227,18 @@ contract BunkerAccount is AccountBase, EIP712 {
             require(userOp.nonce == (uint256(uint160(nextAddr)) << 64), InvalidNonce());
 
             bytes32 digest = _bunkerAuthDigest(userOpHash, nextAuth);
-            if (currentSigner == address(0) || _recoverECDSA(digest, ecdsaSig) != currentSigner) {
+            if (currentSigner == address(0) || ECDSALib.recoverCalldata(digest, ecdsaSig) != currentSigner) {
                 return ERC4337Utils.SIG_VALIDATION_FAILED;
             }
             _updateSigner(nextAddr);
         } else {
             // Dedicated terminal Bunker-to-ERC-7913 transition (`verifier(20) || non-empty key`) on dedicated nonce lane.
             require(userOp.nonce == MIGRATION_NONCE, InvalidNonce());
-            require(
-                userOp.callData.length == 164 && keccak256(userOp.callData) == DEDICATED_MIGRATION_CALLDATA_HASH,
-                InvalidMigrationCallData()
-            );
+            require(BatchExecutionLib.isDedicatedMigrationCallData(userOp.callData), InvalidMigrationCallData());
             _checkPostBunkerSigner(nextAuth);
 
             bytes32 digest = _bunkerAuthDigest(userOpHash, nextAuth);
-            if (currentSigner == address(0) || _recoverECDSA(digest, ecdsaSig) != currentSigner) {
+            if (currentSigner == address(0) || ECDSALib.recoverCalldata(digest, ecdsaSig) != currentSigner) {
                 return ERC4337Utils.SIG_VALIDATION_FAILED;
             }
             _activateERC7913(nextAuth);

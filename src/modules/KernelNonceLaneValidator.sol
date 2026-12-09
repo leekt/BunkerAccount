@@ -3,10 +3,12 @@ pragma solidity ^0.8.24;
 
 import {PackedUserOperation} from "@openzeppelin/contracts/interfaces/IERC4337.sol";
 import {IERC1271} from "@openzeppelin/contracts/interfaces/IERC1271.sol";
-import {IERC7913SignatureVerifier} from "@openzeppelin/contracts/interfaces/IERC7913.sol";
 import {ERC4337Utils} from "@openzeppelin/contracts/account/utils/ERC4337Utils.sol";
 import {EIP712} from "solady/utils/EIP712.sol";
-import {IEntryPointCurrentOp} from "../AccountBase.sol";
+import {BatchExecutionLib} from "../lib/BatchExecutionLib.sol";
+import {ECDSALib} from "../lib/ECDSALib.sol";
+import {ERC7913Lib} from "../lib/ERC7913Lib.sol";
+import {TransientAuthLib} from "../lib/TransientAuthLib.sol";
 import {IKernelValidationContext} from "../interfaces/IKernelValidationContext.sol";
 import {MigrationValidator} from "./MigrationValidator.sol";
 
@@ -45,13 +47,8 @@ contract KernelNonceLaneValidator is EIP712 {
         uint64 hashEpoch;
         // Slot +1 (160 bits): stored once on initial Bunker install; never cleared
         address bootstrapSigner;
-        // Slot +2 (256 bits)
-        address verifier;
-        uint96 keyLen;
-        // Slot +3 (inline key <= 32B, e.g. 32B leanSPHINCS public key)
-        bytes32 keyInline;
-        // Slot +4 (overflow key > 32B)
-        bytes keyLong;
+        // Slots +2..+4 (verifier|keyLen, keyInline, keyLong overflow)
+        ERC7913Lib.Credential credential;
     }
 
     uint256 public constant MODULE_TYPE_VALIDATOR = 1;
@@ -71,19 +68,9 @@ contract KernelNonceLaneValidator is EIP712 {
         keccak256("BunkerAuthorization(address account,bytes32 userOpHash,bytes nextAuth)");
 
     /// @dev Exact hash of canonical 164-byte empty batch `execute(BATCH_MODE, abi.encode(new Execution[](0)))`.
-    bytes32 public constant DEDICATED_MIGRATION_CALLDATA_HASH = keccak256(
-        abi.encodePacked(
-            bytes4(0xe9ae5c53),
-            bytes32(0x0100000000000000000000000000000000000000000000000000000000000000),
-            uint256(0x40),
-            uint256(0x40),
-            uint256(0x20),
-            uint256(0x00)
-        )
-    );
+    bytes32 public constant DEDICATED_MIGRATION_CALLDATA_HASH = BatchExecutionLib.DEDICATED_MIGRATION_CALLDATA_HASH;
 
     bytes32 private constant ERC7913_AUTH_PREFIX = keccak256("bunker.kernelNonceLaneValidator.transient.ERC7913Auth");
-    uint256 private constant SECP256K1_HALF_N = 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5D576E7357A4501DDFE92F46681B20A0;
     bytes4 private constant ERC1271_MAGIC_VALUE = IERC1271.isValidSignature.selector;
     bytes4 private constant ERC1271_INVALID = 0xffffffff;
 
@@ -184,10 +171,7 @@ contract KernelNonceLaneValidator is EIP712 {
         unchecked {
             ++$.hashEpoch;
         }
-        $.verifier = address(0);
-        $.keyLen = 0;
-        if ($.keyInline != bytes32(0)) $.keyInline = bytes32(0);
-        if ($.keyLong.length != 0) delete $.keyLong;
+        ERC7913Lib.clear($.credential);
         emit Uninstalled(msg.sender);
     }
 
@@ -218,11 +202,10 @@ contract KernelNonceLaneValidator is EIP712 {
                 if (nextAddr == address(0) || nextAddr == currentSigner || nextAddr == $.bootstrapSigner) {
                     revert InvalidNewSigner();
                 }
-                uint256 expectedNonce = encodeRotationNonce(nextAddr);
-                if (userOp.nonce != expectedNonce) revert InvalidNonce();
+                if (userOp.nonce != encodeRotationNonce(nextAddr)) revert InvalidNonce();
 
                 bytes32 digest = _bunkerAuthDigest(account, userOpHash, nextAuth);
-                if (currentSigner == address(0) || _recoverECDSA(digest, ecdsaSig) != currentSigner) {
+                if (currentSigner == address(0) || ECDSALib.recoverCalldata(digest, ecdsaSig) != currentSigner) {
                     return ERC4337Utils.SIG_VALIDATION_FAILED;
                 }
                 // Warm Slot +0 update only (0 fresh validator slots); EntryPoint consumes seq 0 on `expectedNonce`.
@@ -231,16 +214,17 @@ contract KernelNonceLaneValidator is EIP712 {
                 return ERC4337Utils.SIG_VALIDATION_SUCCESS;
             } else {
                 if (userOp.nonce != MIGRATION_NONCE) revert InvalidNonce();
-                if (userOp.callData.length != 164 || keccak256(userOp.callData) != DEDICATED_MIGRATION_CALLDATA_HASH) {
+                if (!BatchExecutionLib.isDedicatedMigrationCallData(userOp.callData)) {
                     revert InvalidMigrationCallData();
                 }
-                _checkERC7913Credential(nextAuth);
+                (bool ok, address verifier, uint256 keyLen) = ERC7913Lib.tryParseCalldata(nextAuth);
+                if (!ok) revert InvalidERC7913Credential();
 
                 bytes32 digest = _bunkerAuthDigest(account, userOpHash, nextAuth);
-                if (currentSigner == address(0) || _recoverECDSA(digest, ecdsaSig) != currentSigner) {
+                if (currentSigner == address(0) || ECDSALib.recoverCalldata(digest, ecdsaSig) != currentSigner) {
                     return ERC4337Utils.SIG_VALIDATION_FAILED;
                 }
-                _setERC7913Credential($, nextAuth);
+                ERC7913Lib.storeCalldata($.credential, nextAuth, verifier, keyLen);
                 $.signer = address(0);
                 $.mode = AuthMode.ERC7913;
                 emit MigratedToERC7913(account, nextAuth);
@@ -249,8 +233,8 @@ contract KernelNonceLaneValidator is EIP712 {
         }
 
         if (mode == AuthMode.ERC7913) {
-            if (_verifyERC7913($, userOpHash, userOp.signature)) {
-                _markERC7913Authorized(account, userOpHash);
+            if (ERC7913Lib.verify($.credential, userOpHash, userOp.signature)) {
+                TransientAuthLib.markForAccount(ERC7913_AUTH_PREFIX, account, userOpHash);
                 return ERC4337Utils.SIG_VALIDATION_SUCCESS;
             }
             return ERC4337Utils.SIG_VALIDATION_FAILED;
@@ -274,7 +258,7 @@ contract KernelNonceLaneValidator is EIP712 {
             return ERC1271_MAGIC_VALUE;
         }
 
-        if (mode == AuthMode.ERC7913 && signature.length != 0 && _verifyERC7913($, hash, signature)) {
+        if (mode == AuthMode.ERC7913 && signature.length != 0 && ERC7913Lib.verify($.credential, hash, signature)) {
             return ERC1271_MAGIC_VALUE;
         }
         return ERC1271_INVALID;
@@ -302,8 +286,11 @@ contract KernelNonceLaneValidator is EIP712 {
     function updateERC7913Credential(bytes calldata newCredential) external {
         AccountState storage $ = _accounts[msg.sender];
         if ($.mode != AuthMode.ERC7913) revert NotERC7913Mode();
-        bytes32 currentOpHash = IEntryPointCurrentOp(address(ERC4337Utils.ENTRYPOINT_V09)).getCurrentUserOpHash();
-        if (currentOpHash == bytes32(0) || !_isERC7913Authorized(msg.sender, currentOpHash)) {
+        bytes32 currentOpHash = TransientAuthLib.currentUserOpHash();
+        if (
+            currentOpHash == bytes32(0)
+                || !TransientAuthLib.isAuthorizedForAccount(ERC7913_AUTH_PREFIX, msg.sender, currentOpHash)
+        ) {
             revert CredentialUpdateNotAuthorized();
         }
         _setERC7913Credential($, newCredential);
@@ -332,21 +319,8 @@ contract KernelNonceLaneValidator is EIP712 {
         return _accounts[account].bootstrapSigner;
     }
 
-    function erc7913Credential(address account) external view returns (bytes memory out) {
-        AccountState storage $ = _accounts[account];
-        address verifier = $.verifier;
-        if (verifier == address(0)) return "";
-        uint256 keyLen = $.keyLen;
-        if (keyLen <= 32) {
-            bytes32 inlineKey = $.keyInline;
-            out = new bytes(20 + keyLen);
-            assembly ("memory-safe") {
-                mstore(add(out, 32), or(shl(96, verifier), shr(160, inlineKey)))
-                if gt(keyLen, 12) { mstore(add(out, 64), shl(96, inlineKey)) }
-            }
-            return out;
-        }
-        return abi.encodePacked(verifier, $.keyLong);
+    function erc7913Credential(address account) external view returns (bytes memory) {
+        return ERC7913Lib.encode(_accounts[account].credential);
     }
 
     function bunkerAuthDigest(address account, bytes32 userOpHash, bytes calldata nextAuth)
@@ -375,150 +349,9 @@ contract KernelNonceLaneValidator is EIP712 {
         return keccak256(abi.encode(epoch, hash));
     }
 
-    function _checkERC7913Credential(bytes calldata credential)
-        internal
-        view
-        returns (address verifier, uint256 keyLen)
-    {
-        uint256 len = credential.length;
-        if (len <= 20 || len - 20 > type(uint96).max) revert InvalidERC7913Credential();
-        verifier = address(bytes20(credential[:20]));
-        if (verifier == address(0) || verifier.code.length == 0) revert InvalidERC7913Credential();
-        keyLen = len - 20;
-    }
-
     function _setERC7913Credential(AccountState storage $, bytes calldata credential) internal {
-        (address verifier, uint256 keyLen) = _checkERC7913Credential(credential);
-        $.verifier = verifier;
-        // casting to 'uint96' is safe because _checkERC7913Credential bounds keyLen <= type(uint96).max
-        // forge-lint: disable-next-line(unsafe-typecast)
-        $.keyLen = uint96(keyLen);
-        if (keyLen <= 32) {
-            bytes32 inlineKey;
-            assembly ("memory-safe") {
-                inlineKey := and(calldataload(add(credential.offset, 20)), not(shr(shl(3, keyLen), not(0))))
-            }
-            $.keyInline = inlineKey;
-            if ($.keyLong.length != 0) delete $.keyLong;
-        } else {
-            if ($.keyInline != bytes32(0)) $.keyInline = bytes32(0);
-            $.keyLong = credential[20:];
-        }
-    }
-
-    function _verifyERC7913(AccountState storage $, bytes32 hash, bytes calldata signature)
-        internal
-        view
-        returns (bool valid)
-    {
-        address verifier = $.verifier;
-        uint256 keyLen = $.keyLen;
-        bytes4 selector = IERC7913SignatureVerifier.verify.selector;
-
-        if (keyLen <= 32) {
-            bytes32 inlineKey = $.keyInline;
-            assembly ("memory-safe") {
-                let sigLen := signature.length
-                let paddedSigLen := and(add(sigLen, 31), not(31))
-
-                let ptr := mload(0x40)
-                mstore(ptr, selector)
-                mstore(add(ptr, 0x04), 0x60)
-                mstore(add(ptr, 0x24), hash)
-                mstore(add(ptr, 0x44), 0xa0)
-                mstore(add(ptr, 0x64), keyLen)
-                mstore(add(ptr, 0x84), inlineKey)
-
-                mstore(add(ptr, 0xa4), sigLen)
-                let sigDst := add(ptr, 0xc4)
-                let sigRem := and(sigLen, 31)
-                if sigRem { mstore(add(sigDst, sub(sigLen, sigRem)), 0) }
-                calldatacopy(sigDst, signature.offset, sigLen)
-
-                mstore(0x00, 0)
-                let ok := staticcall(gas(), verifier, ptr, add(0xc4, paddedSigLen), 0x00, 0x20)
-                valid := and(and(ok, iszero(lt(returndatasize(), 0x20))), eq(mload(0x00), selector))
-            }
-            return valid;
-        }
-
-        bytes memory longKey = $.keyLong;
-        assembly ("memory-safe") {
-            let paddedKeyLen := and(add(keyLen, 31), not(31))
-            let sigLen := signature.length
-            let paddedSigLen := and(add(sigLen, 31), not(31))
-
-            let ptr := mload(0x40)
-            mstore(ptr, selector)
-            mstore(add(ptr, 0x04), 0x60)
-            mstore(add(ptr, 0x24), hash)
-            mstore(add(ptr, 0x44), add(0x80, paddedKeyLen))
-
-            mstore(add(ptr, 0x64), keyLen)
-            let keyDst := add(ptr, 0x84)
-            let keyRem := and(keyLen, 31)
-            if keyRem { mstore(add(keyDst, sub(keyLen, keyRem)), 0) }
-            mcopy(keyDst, add(longKey, 32), keyLen)
-
-            let sigLenPos := add(keyDst, paddedKeyLen)
-            mstore(sigLenPos, sigLen)
-            let sigDst := add(sigLenPos, 0x20)
-            let sigRem := and(sigLen, 31)
-            if sigRem { mstore(add(sigDst, sub(sigLen, sigRem)), 0) }
-            calldatacopy(sigDst, signature.offset, sigLen)
-
-            mstore(0x00, 0)
-            let ok := staticcall(gas(), verifier, ptr, add(add(0xa4, paddedKeyLen), paddedSigLen), 0x00, 0x20)
-            valid := and(and(ok, iszero(lt(returndatasize(), 0x20))), eq(mload(0x00), selector))
-        }
-    }
-
-    function _recoverECDSA(bytes32 hash, bytes calldata sig) internal view returns (address recovered) {
-        if (sig.length != 65) return address(0);
-        assembly ("memory-safe") {
-            let off := sig.offset
-            let r := calldataload(off)
-            let s := calldataload(add(off, 0x20))
-            let v := byte(0, calldataload(add(off, 0x40)))
-            if and(iszero(gt(s, SECP256K1_HALF_N)), or(eq(v, 27), eq(v, 28))) {
-                let ptr := mload(0x40)
-                mstore(0x00, hash)
-                mstore(0x20, v)
-                mstore(0x40, r)
-                mstore(0x60, s)
-                let ok := staticcall(gas(), 1, 0x00, 0x80, 0x00, 0x20)
-                if and(ok, iszero(lt(returndatasize(), 0x20))) {
-                    recovered := mload(0x00)
-                }
-                mstore(0x40, ptr)
-                mstore(0x60, 0)
-            }
-        }
-    }
-
-    function _erc7913AuthSlot(address account, bytes32 userOpHash) internal pure returns (bytes32 slot) {
-        bytes32 prefix = ERC7913_AUTH_PREFIX;
-        assembly ("memory-safe") {
-            mstore(0x00, prefix)
-            mstore(0x20, userOpHash)
-            let inner := keccak256(0x00, 0x40)
-            mstore(0x00, account)
-            mstore(0x20, inner)
-            slot := keccak256(0x00, 0x40)
-        }
-    }
-
-    function _markERC7913Authorized(address account, bytes32 userOpHash) internal {
-        bytes32 slot = _erc7913AuthSlot(account, userOpHash);
-        assembly ("memory-safe") {
-            tstore(slot, 1)
-        }
-    }
-
-    function _isERC7913Authorized(address account, bytes32 userOpHash) internal view returns (bool authorized) {
-        bytes32 slot = _erc7913AuthSlot(account, userOpHash);
-        assembly ("memory-safe") {
-            authorized := tload(slot)
-        }
+        (bool ok, address verifier, uint256 keyLen) = ERC7913Lib.tryParseCalldata(credential);
+        if (!ok) revert InvalidERC7913Credential();
+        ERC7913Lib.storeCalldata($.credential, credential, verifier, keyLen);
     }
 }

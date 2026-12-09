@@ -2,6 +2,7 @@
 pragma solidity ^0.8.24;
 
 import {AccountBase} from "./AccountBase.sol";
+import {ECDSALib} from "./lib/ECDSALib.sol";
 import {PackedUserOperation} from "@openzeppelin/contracts/interfaces/IERC4337.sol";
 import {ERC4337Utils} from "@openzeppelin/contracts/account/utils/ERC4337Utils.sol";
 
@@ -160,7 +161,7 @@ contract MerkleBunkerAccount is AccountBase {
 
         if (signature.length != 65 + (depth << 5)) return ERC4337Utils.SIG_VALIDATION_FAILED;
 
-        address recovered = _recoverECDSA(userOpHash, signature[:65]);
+        address recovered = ECDSALib.recoverCalldata(userOpHash, signature[:65]);
         if (recovered == address(0)) return ERC4337Utils.SIG_VALIDATION_FAILED;
 
         bytes32 domain = LEAF_DOMAIN;
