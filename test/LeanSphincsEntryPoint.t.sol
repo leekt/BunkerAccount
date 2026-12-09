@@ -241,7 +241,7 @@ contract LeanSphincsEntryPointTest is Test {
         (,,,,,, EPUserOp memory op6, EPUserOp memory op7) = _allOps();
 
         // Migrate BunkerAccount from ECDSA key0 -> ERC7913LeanSphincsVerifier(LeanSphincsVerifierUnrolled) || PK1
-        bytes memory cred = abi.encodePacked(address(erc7913Verifier), PK1);
+        bytes memory cred = abi.encodePacked(address(unrolled), PK1);
         EPUserOp memory migOp =
             _buildOp(address(bunkerAcc), bunkerAcc.MIGRATION_NONCE(), _batchCallData(new Execution[](0)));
         migOp.signature = _signBunker(bunkerAcc, ecdsaKey0, entryPoint.getUserOpHash(migOp), cred);
@@ -315,7 +315,7 @@ contract LeanSphincsEntryPointTest is Test {
 
         // 4. BunkerAccount migrated to ERC7913LeanSphincsVerifier(unrolled): migrate, warm-up #6, measure #7
         {
-            bytes memory cred = abi.encodePacked(address(erc7913Verifier), PK1);
+            bytes memory cred = abi.encodePacked(address(unrolled), PK1);
             EPUserOp memory migOp =
                 _buildOp(address(bunkerAcc), bunkerAcc.MIGRATION_NONCE(), _batchCallData(new Execution[](0)));
             migOp.signature = _signBunker(bunkerAcc, ecdsaKey2, entryPoint.getUserOpHash(migOp), cred);

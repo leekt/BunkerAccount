@@ -206,7 +206,7 @@ In ERC-7562 (`[STO-021]` / `[STO-022]`), a storage slot in a non-account entity 
 ### Test Environment & Pinned Profile
 - **EntryPoint**: Real `account-abstraction v0.9.0` (`0x433709009B8330FDa32311DF1C2AFA402eD8D009`)
 - **Compiler**: `solc 0.8.34`, `evm_version = "cancun"`, `optimizer = true`, `optimizer_runs = 200`, `via_ir = true`
-- **PQ Profile**: Keccak-256 **leanSPHINCS** (`32`-byte public key, `7,740`-byte signature) via [`ERC7913LeanSphincsVerifier`](src/verifiers/ERC7913LeanSphincsVerifier.sol) -> [`LeanSphincsVerifierUnrolled`](src/verifiers/LeanSphincsVerifierUnrolled.sol)
+- **PQ Profile**: Keccak-256 **leanSPHINCS** (`32`-byte public key, `7,740`-byte signature) via `LeanSphincsVerifierUnrolled` (`zerodevapp/kernel-7579-plugins@06aad95`, hand-assembled EVM bytecode implementing both `ILeanSphincsVerifier` and `IERC7913SignatureVerifier` natively at **58,850 / 58,999** execution gas — 38.9% pure `KECCAK256` — with full Z3 deployed-bytecode equivalence proof across all 8 cases; `ERC7913LeanSphincsVerifier` remains available as an adapter for arbitrary `ILeanSphincsVerifier` contracts)
 - **Workload**: Steady-state 1 wei ETH transfer to a warm recipient (`execute(BATCH_MODE, ...)`), excluding outer L1 tx intrinsic calldata gas.
 
 ### Measured Results (`forge test -vv`)
@@ -214,18 +214,18 @@ In ERC-7562 (`[STO-021]` / `[STO-022]`), a storage slot in a non-account entity 
 | Host & Auth Mode | Packed UserOp Size | `validateUserOp` Gas | Full `handleOps` Gas | Fresh Slots / Op | ERC-7562 8,192B Cap |
 | --- | ---: | ---: | ---: | ---: | --- |
 | **Kernel v4 `KernelUUPS`** — Bunker rotation | **896 B** | **85,358** | **139,375** | **1** (validator `_usedSigners`) | Pass (896 <= 8,192) |
-| **Kernel v4 `KernelUUPS`** — Terminal `Bunker -> PQ` | 928 B | — | **134,784** | **1** (packed Slot +0 reuse + inline 32B) | Pass |
-| **Kernel v4 `KernelUUPS`** — leanSPHINCS (unrolled) | **8,544 B** | **272,310** | **328,287** | **0** | **EXCEEDS (+352 B)** |
+| **Kernel v4 `KernelUUPS`** — Terminal `Bunker -> PQ` | 928 B | — | **134,772** | **1** (packed Slot +0 reuse + inline 32B) | Pass |
+| **Kernel v4 `KernelUUPS`** — leanSPHINCS (unrolled, native ERC-7913) | **8,544 B** | **250,285** | **306,262** | **0** | **EXCEEDS (+352 B)** |
 | **ERC-7579 `MSAAdvanced`** — Bunker rotation | **896 B** | **83,817** | **139,493** | **1** (validator `_usedSigners`) | Pass (896 <= 8,192) |
-| **ERC-7579 `MSAAdvanced`** — Terminal `Bunker -> PQ` | 928 B | — | **134,982** | **1** (packed Slot +0 reuse + inline 32B) | Pass |
-| **ERC-7579 `MSAAdvanced`** — leanSPHINCS (unrolled) | **8,544 B** | **268,579** | **327,962** | **0** | **EXCEEDS (+352 B)** |
+| **ERC-7579 `MSAAdvanced`** — Terminal `Bunker -> PQ` | 928 B | — | **134,970** | **1** (packed Slot +0 reuse + inline 32B) | Pass |
+| **ERC-7579 `MSAAdvanced`** — leanSPHINCS (unrolled, native ERC-7913) | **8,544 B** | **246,521** | **305,904** | **0** | **EXCEEDS (+352 B)** |
 | Standalone `BunkerAccount` — Bunker rotation | 896 B | ~55,400 | **124,021** | 1 (EP 2D nonce) | Pass |
-| Standalone `BunkerAccount` — Migrated leanSPHINCS | 8,544 B | ~93,000 | **331,591** | **0** | **EXCEEDS (+352 B)** |
+| Standalone `BunkerAccount` — Migrated leanSPHINCS (native ERC-7913) | 8,544 B | ~71,000 | **309,515** | **0** | **EXCEEDS (+352 B)** |
 | Standalone `MerkleBunkerAccount` (depth 10) | ~1,184 B | ~18,000 | **115,928** | **0** | Pass |
-| Standalone `LeanSphincsAccount` (unrolled) | 8,544 B | ~89,000 | **308,710** | **0** | **EXCEEDS (+352 B)** |
+| Standalone `LeanSphincsAccount` (unrolled) | 8,544 B | ~70,000 | **291,666** | **0** | **EXCEEDS (+352 B)** |
 
 ### CRITICAL: Verified Submission Path for PQ-Only Mode (8,544 B > 8,192 B Cap)
-ERC-7562 canonical public mempool rules enforce a **maximum packed UserOperation size of 8,192 bytes** (`MAX_USEROP_SIZE`). With a 7,740-byte leanSPHINCS signature plus standard ERC-7579 `execute(BATCH_MODE, ...)` calldata and ABI framing, a packed leanSPHINCS UserOp is **8,544 bytes** (exceeding the canonical public mempool cap by **352 bytes**), and `validateUserOp` consumes **~271k–275k gas** on ERC-7579 hosts.
+ERC-7562 canonical public mempool rules enforce a **maximum packed UserOperation size of 8,192 bytes** (`MAX_USEROP_SIZE`). With a 7,740-byte leanSPHINCS signature plus standard ERC-7579 `execute(BATCH_MODE, ...)` calldata and ABI framing, a packed leanSPHINCS UserOp is **8,544 bytes** (exceeding the canonical public mempool cap by **352 bytes**), and `validateUserOp` consumes **~246k–250k gas** on ERC-7579 hosts.
 
 Before a wallet lets a user execute the **irreversible** terminal switch to PQ-only (`Bunker -> leanSPHINCS` or `Legacy -> leanSPHINCS`), the wallet UI **MUST** surface this requirement and verify at least one working submission path:
 1. **PQ-enabled / private bundler** configured with `maxUserOpSize >= 16,384` bytes and `maxVerificationGas >= 400,000` (with ERC-7562 storage rules still satisfied—our `MigrationValidator` passes strict ERC-7562 associated-storage checks), OR

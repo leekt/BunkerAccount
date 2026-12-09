@@ -299,7 +299,7 @@ contract KernelAllVersionsMigrationTest is Test {
     }
 
     function _pqCred() internal view returns (bytes memory) {
-        return abi.encodePacked(address(erc7913Sphincs), PK1);
+        return abi.encodePacked(address(sphincsVerifier), PK1);
     }
 
     function _buildV06Op(address sender, uint256 nonce, bytes memory callData)

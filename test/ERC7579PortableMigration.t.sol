@@ -212,7 +212,7 @@ contract ERC7579PortableMigrationTest is Test {
     }
 
     function _pqCred(bytes32 pk) internal view returns (bytes memory) {
-        return abi.encodePacked(address(erc7913Sphincs), pk);
+        return abi.encodePacked(address(sphincsVerifier), pk);
     }
 
     function _pqOpTransfer(address acc, uint64 seq) internal view returns (EPUserOp memory) {
@@ -720,7 +720,7 @@ contract ERC7579PortableMigrationTest is Test {
         assertEq(msaBunker.validateUserOp(pq1, pq1Hash, 0), 0);
         uint256 pqValidateGas = gPq0 - gasleft();
         (bytes32[] memory pqReads, bytes32[] memory pqWrites) = vm.accesses(address(migrationValidator));
-        (bytes32[] memory verReads, bytes32[] memory verWrites) = vm.accesses(address(erc7913Sphincs));
+        (bytes32[] memory verReads, bytes32[] memory verWrites) = vm.accesses(address(sphincsVerifier));
         vm.revertToState(snap);
 
         // Verify EVERY read/write slot in MigrationValidator during leanSPHINCS validateUserOp is in accStateBase..accStateBase+2!

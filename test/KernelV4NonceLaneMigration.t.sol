@@ -327,7 +327,7 @@ contract KernelV4NonceLaneMigrationTest is Test {
     }
 
     function _pqCred(bytes32 pk) internal view returns (bytes memory) {
-        return abi.encodePacked(address(erc7913Sphincs), pk);
+        return abi.encodePacked(address(sphincsVerifier), pk);
     }
 
     function _pqOpTransfer(address acc, uint64 seq) internal view returns (EPUserOp memory) {

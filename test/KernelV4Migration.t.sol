@@ -285,7 +285,7 @@ contract KernelV4MigrationTest is Test {
     }
 
     function _pqCred(bytes32 pk) internal view returns (bytes memory) {
-        return abi.encodePacked(address(erc7913Sphincs), pk);
+        return abi.encodePacked(address(sphincsVerifier), pk);
     }
 
     /// @dev Deterministic PQ ops on nonceKey 1 whose hashes are pre-signed in `test/fixtures/lean_sphincs_7579_ops.bin`.

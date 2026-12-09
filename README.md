@@ -54,13 +54,13 @@ Measured on real EntryPoint v0.9 (`solc 0.8.34`, `evm_version = "cancun"`, `opti
 | --- | --- | ---: | ---: | ---: | ---: |
 | **Kernel v4 `KernelUUPS`** + `MigrationValidator` (Portable) | Bunker rotation | 896 B | 84,116 | **140,085** | **1** (`1 + 0`) |
 | **Kernel v4 `KernelUUPS`** + `KernelNonceLaneValidator` (Patched) | Bunker rotation | 896 B | **66,589** | **139,655** | **1** (`0 + 1`) |
-| **Kernel v4 `KernelUUPS`** + `MigrationValidator` | leanSPHINCS (unrolled) | **8,544 B*** | 272,310 | **328,287** | **0** (`0 + 0`) |
+| **Kernel v4 `KernelUUPS`** + `MigrationValidator` | leanSPHINCS (unrolled, native ERC-7913) | **8,544 B*** | **250,285** | **306,262** | **0** (`0 + 0`) |
 | **ERC-7579 `MSAAdvanced`** + `MigrationValidator` | Bunker rotation | 896 B | 83,817 | **139,493** | **1** (`1 + 0`) |
-| **ERC-7579 `MSAAdvanced`** + `MigrationValidator` | leanSPHINCS (unrolled) | **8,544 B*** | 268,579 | **327,962** | **0** (`0 + 0`) |
+| **ERC-7579 `MSAAdvanced`** + `MigrationValidator` | leanSPHINCS (unrolled, native ERC-7913) | **8,544 B*** | **246,521** | **305,904** | **0** (`0 + 0`) |
 | Standalone `BunkerAccount` | Bunker rotation (EP 2D nonce) | 896 B | ~55,400 | **124,021** | **1** (`0 + 1`) |
-| Standalone `BunkerAccount` | Migrated leanSPHINCS (unrolled) | **8,544 B*** | ~93,000 | **331,591** | **0** (`0 + 0`) |
+| Standalone `BunkerAccount` | Migrated leanSPHINCS (native ERC-7913) | **8,544 B*** | ~71,000 | **309,515** | **0** (`0 + 0`) |
 | Standalone `MerkleBunkerAccount` (depth 10) | Merkle Bunker (1,024 keys) | 1,184 B | ~18,000 | **115,928** | **0** (`0 + 0`) |
-| Standalone `LeanSphincsAccount` (unrolled) | Direct leanSPHINCS (unrolled) | **8,544 B*** | ~89,000 | **308,710** | **0** (`0 + 0`) |
+| Standalone `LeanSphincsAccount` (unrolled) | Direct leanSPHINCS (unrolled) | **8,544 B*** | ~70,000 | **291,666** | **0** (`0 + 0`) |
 
 > **\*PQ-Only Submission Cap Warning**: A packed leanSPHINCS UserOp is **8,544 bytes**, exceeding the canonical ERC-7562 public mempool UserOp size cap (**8,192 bytes**) by **352 bytes**. Before switching an account permanently to PQ-only, wallets must verify a PQ-capable bundler (`maxUserOpSize >= 16,384`, `maxVerificationGas >= 400,000`) or direct `EntryPoint.handleOps` self-submission (see [`MIGRATION.md#6-benchmarks--canonical-bundler-size-cap-warning`](MIGRATION.md#6-benchmarks--canonical-bundler-size-cap-warning)).
 
