@@ -2,9 +2,9 @@
 pragma solidity ^0.8.24;
 
 import {ERC7821} from "@openzeppelin/contracts/account/extensions/draft-ERC7821.sol";
-import {DEDICATED_MIGRATION_CALLDATA_LENGTH, DEDICATED_MIGRATION_CALLDATA_HASH} from "../Constants.sol";
+import {BATCH_OPDATA_MODE} from "../Constants.sol";
 
-/// @notice Zero-copy ERC-7821 `BATCH_MODE` execution and canonical dedicated-migration calldata checks.
+/// @notice Zero-copy ERC-7821 `BATCH_MODE` & `BATCH_OPDATA_MODE` parsing and execution.
 library BatchExecutionLib {
     /// @dev Returns true iff `cd` starts with `ERC7821.execute.selector` (`0xe9ae5c53`).
     function hasExecuteSelector(bytes calldata cd) internal pure returns (bool ok) {
@@ -16,9 +16,55 @@ library BatchExecutionLib {
         }
     }
 
-    /// @dev Returns true iff `cd` is the exact 164-byte canonical empty ERC-7821 batch.
-    function isDedicatedMigrationCallData(bytes calldata cd) internal pure returns (bool) {
-        return cd.length == DEDICATED_MIGRATION_CALLDATA_LENGTH && keccak256(cd) == DEDICATED_MIGRATION_CALLDATA_HASH;
+    /// @dev Strictly parses canonical `execute(BATCH_OPDATA_MODE, abi.encode(Execution[] calls, bytes opData))`.
+    /// Rejects non-canonical offsets, trailing garbage, out-of-bounds `opData`, or gap bytes when `callsCount == 0`.
+    function parseBatchOpData(bytes calldata cd)
+        internal
+        pure
+        returns (bool ok, uint256 callsCount, bytes calldata opData)
+    {
+        opData = cd[0:0];
+        bytes4 expectedSel = ERC7821.execute.selector;
+        bytes32 expectedMode = BATCH_OPDATA_MODE;
+        assembly ("memory-safe") {
+            let len := cd.length
+            // Minimum canonical length: 4(sel) + 32(mode) + 32(execOff) + 32(execLen) + 32(callsOff) + 32(opOff) + 32(callsLen) + 32(opLen) = 228
+            if iszero(lt(len, 228)) {
+                let base := cd.offset
+                let selOk := eq(and(calldataload(base), shl(224, 0xffffffff)), expectedSel)
+                let modeOk := eq(calldataload(add(base, 4)), expectedMode)
+                let execOff := calldataload(add(base, 36))
+                let execLen := calldataload(add(base, 68))
+                if and(
+                    and(selOk, modeOk),
+                    and(eq(execOff, 0x40), and(iszero(and(execLen, 31)), eq(execLen, sub(len, 100))))
+                ) {
+                    let execBase := add(base, 100)
+                    let callsOff := calldataload(execBase)
+                    let opOff := calldataload(add(execBase, 0x20))
+                    if and(
+                        eq(callsOff, 0x40),
+                        and(iszero(lt(opOff, 0x60)), and(iszero(and(opOff, 31)), iszero(gt(opOff, sub(execLen, 0x20)))))
+                    ) {
+                        let count := calldataload(add(execBase, 0x40))
+                        // If calls is empty, forbid any gap bytes between calls (0x40..0x5f) and opData (0x60).
+                        if or(iszero(iszero(count)), eq(opOff, 0x60)) {
+                            let opLen := calldataload(add(execBase, opOff))
+                            let rem := sub(execLen, add(opOff, 0x20))
+                            if iszero(gt(opLen, rem)) {
+                                let paddedOp := and(add(opLen, 31), not(31))
+                                if eq(paddedOp, rem) {
+                                    ok := 1
+                                    callsCount := count
+                                    opData.offset := add(add(execBase, opOff), 0x20)
+                                    opData.length := opLen
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     /// @dev Zero-copy ERC-7821 `BATCH_MODE` executor reading `abi.encode(Execution[] calls)` straight from calldata.
@@ -63,5 +109,21 @@ library BatchExecutionLib {
                 }
             }
         }
+    }
+
+    /// @dev Zero-copy ERC-7821 `BATCH_OPDATA_MODE` executor validating `abi.encode(Execution[] calls, bytes opData)`
+    /// and executing `calls` identically to `executeBatchCalldata`.
+    function executeBatchOpDataCalldata(bytes calldata executionData) internal {
+        assembly ("memory-safe") {
+            let base := executionData.offset
+            let totalLen := executionData.length
+            if lt(totalLen, 0x80) { revert(0, 0) }
+            let callsOff := calldataload(base)
+            let opOff := calldataload(add(base, 0x20))
+            if or(iszero(eq(callsOff, 0x40)), or(lt(opOff, 0x60), gt(add(opOff, 0x20), totalLen))) { revert(0, 0) }
+            let opLen := calldataload(add(base, opOff))
+            if gt(opLen, sub(totalLen, add(opOff, 0x20))) { revert(0, 0) }
+        }
+        executeBatchCalldata(executionData);
     }
 }

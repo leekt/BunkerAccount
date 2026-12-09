@@ -240,15 +240,13 @@ contract UnsafeKernelNonceOnlyValidator {
 
     function validateUserOp(EPUserOp calldata userOp, bytes32 userOpHash) external returns (uint256) {
         address current = signer[msg.sender];
-        if (current == address(0) || userOp.signature.length != 85) return 1;
-        address nextAddr = address(bytes20(userOp.signature[65:85]));
+        if (current == address(0) || userOp.signature.length != 65) return 1;
+        uint256 nonce = userOp.nonce;
+        if (uint64(nonce) != 0 || uint16(nonce >> 64) != LANE_TAG || (nonce >> 240) != 0) return 1;
+        address nextAddr = address(uint160(nonce >> 80));
         if (nextAddr == address(0) || nextAddr == current || nextAddr == bootstrapSigner[msg.sender]) return 1;
 
-        uint256 expectedNonce = (uint256(uint160(nextAddr)) << 80) | (uint256(LANE_TAG) << 64);
-        if (userOp.nonce != expectedNonce) return 1;
-
-        bytes32 digest = keccak256(abi.encode(msg.sender, userOpHash, nextAddr));
-        if (ECDSA.tryRecoverCalldata(digest, userOp.signature[:65]) != current) return 1;
+        if (ECDSA.tryRecoverCalldata(userOpHash, userOp.signature) != current) return 1;
 
         // Vulnerability: assumes EntryPoint will validate & consume `userOp.nonce`.
         // When invoked via `Kernel.execute(...)` outside EntryPoint `_validatePrepayment`,

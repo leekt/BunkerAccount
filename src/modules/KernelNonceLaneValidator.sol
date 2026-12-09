@@ -3,33 +3,34 @@ pragma solidity ^0.8.24;
 
 import {PackedUserOperation} from "@openzeppelin/contracts/interfaces/IERC4337.sol";
 import {ERC4337Utils} from "@openzeppelin/contracts/account/utils/ERC4337Utils.sol";
-import {EIP712} from "solady/utils/EIP712.sol";
 import {
     ERC7579_MODULE_TYPE_VALIDATOR,
+    BATCH_OPDATA_MODE as DEFAULT_BATCH_OPDATA_MODE,
     KERNEL_BUNKER_LANE_TAG,
-    KERNEL_MIGRATION_LANE_TAG,
-    KERNEL_MIGRATION_NONCE,
-    BUNKER_VALIDATOR_AUTH_TYPEHASH,
-    DEDICATED_MIGRATION_CALLDATA_HASH as CANONICAL_MIGRATION_CALLDATA_HASH,
     KERNEL_NONCE_LANE_ERC7913_AUTH_PREFIX,
-    KERNEL_NONCE_LANE_VALIDATOR_NAME_HASH,
-    VERSION_1_HASH,
     ERC1271_MAGIC_VALUE,
     ERC1271_INVALID
 } from "../Constants.sol";
 import {BatchExecutionLib} from "../lib/BatchExecutionLib.sol";
-import {BunkerAuthLib} from "../lib/BunkerAuthLib.sol";
 import {ECDSALib} from "../lib/ECDSALib.sol";
 import {ERC7913Lib} from "../lib/ERC7913Lib.sol";
 import {TransientAuthLib} from "../lib/TransientAuthLib.sol";
 import {IKernelValidationContext} from "../interfaces/IKernelValidationContext.sol";
 import {MigrationValidator} from "./MigrationValidator.sol";
 
-/// @notice Kernel-v4-specific ERC-7579 Type 1 validator using EntryPoint v0.9's incoming-signer 2D nonce lane
-/// (`STANDARD | ROOT | nextSigner(20B) | BUNKER_LANE_TAG(2B) | seq=0`) backed by Kernel's scoped transient
-/// root validation context (`IKernelValidationContext.consumeRootValidationContext`) — with NO duplicate
-/// per-signer storage mapping.
-contract KernelNonceLaneValidator is EIP712 {
+/// @notice Kernel-v4-specific ERC-7579 Type 1 validator using EntryPoint v0.9's signing-address 2D nonce lane
+/// (`STANDARD | ROOT | signingAddr(20B) | BUNKER_LANE_TAG(2B) | seq=0`) backed by Kernel's scoped transient
+/// root validation context (`IKernelValidationContext.consumeRootValidationContext`) — with NO per-signer storage
+/// mapping and a pure-signature wire format:
+/// - Holds up to **2 independent rotating ECDSA signers** (`slot 0` and optional `slot 1`) in Bunker Mode.
+/// - `userOp.nonce` strictly identifies the signing address being spent at sequence 0 (never a mode flag). EntryPoint
+///   consumes sequence 0 on that signing address's lane, guaranteeing no ECDSA pubKey can ever be used twice.
+/// - `userOp.signature` holds ONLY the 65-byte ECDSA signature over canonical `userOpHash` (in Bunker Mode) or the
+///   verbatim verifier-defined signature (in `ERC7913` mode).
+/// - `userOp.callData` in Bunker Mode is `execute(BATCH_OPDATA_MODE, abi.encode(calls, nextAuth))`:
+///   * `nextAuth.length == 20`: rotates the signing slot (`0` or `1`) to `nextSigner`.
+///   * `nextAuth.length > 20`: dedicated terminal migration (`calls.length == 0`) to ERC-7913, clearing both signers.
+contract KernelNonceLaneValidator {
     enum AuthMode {
         Uninitialized,
         Bunker,
@@ -38,14 +39,14 @@ contract KernelNonceLaneValidator is EIP712 {
 
     struct AccountState {
         // Slot +0 (exact 256 bits: 160 + 8 + 8 + 40 + 40)
-        // `activeAddr` stores Bunker ECDSA signer in `AuthMode.Bunker` and ERC-7913 verifier in `AuthMode.ERC7913`.
+        // `activeAddr` stores Bunker `signer0` in `AuthMode.Bunker` and ERC-7913 verifier in `AuthMode.ERC7913`.
         address activeAddr;
         AuthMode mode;
-        bool bunkerBootstrapped;
+        bool hasSigner1;
         uint40 hashEpoch;
         uint40 keyLen;
-        // Slot +1 (160 bits): stored once on initial Bunker install; never cleared
-        address bootstrapSigner;
+        // Slot +1 (160 bits): optional second independent rotating Bunker ECDSA signer (cleared on migration/uninstall)
+        address signer1;
         // Slot +2 (inline key <= 32B, e.g. 32B leanSPHINCS public key; ERC-7562 associated offset +2)
         bytes32 keyInline;
         // Slot +3 (overflow key > 32B)
@@ -53,22 +54,15 @@ contract KernelNonceLaneValidator is EIP712 {
     }
 
     uint256 public constant MODULE_TYPE_VALIDATOR = ERC7579_MODULE_TYPE_VALIDATOR;
+    bytes32 public constant BATCH_OPDATA_MODE = DEFAULT_BATCH_OPDATA_MODE;
     uint16 public constant BUNKER_LANE_TAG = KERNEL_BUNKER_LANE_TAG;
-    uint16 public constant MIGRATION_LANE_TAG = KERNEL_MIGRATION_LANE_TAG;
-    uint256 public constant MIGRATION_NONCE = KERNEL_MIGRATION_NONCE;
-    bytes32 public constant BUNKER_AUTHORIZATION_TYPEHASH = BUNKER_VALIDATOR_AUTH_TYPEHASH;
-    bytes32 public constant DEDICATED_MIGRATION_CALLDATA_HASH = CANONICAL_MIGRATION_CALLDATA_HASH;
 
-    /// @dev Mask preserving `bunkerBootstrapped` (bits 168..175) and `hashEpoch` (bits 176..215) in Slot +0.
-    uint256 private constant _KEEP_FLAGS_AND_EPOCH_MASK =
-        0x0000000000ffffffffffff000000000000000000000000000000000000000000;
+    /// @dev Mask preserving `hashEpoch` (bits 176..215) in Slot +0 while clearing `activeAddr`, `mode`, `hasSigner1`, `keyLen`.
+    uint256 private constant _KEEP_EPOCH_MASK = 0x0000000000ffffffffff00000000000000000000000000000000000000000000;
 
     /// @dev Optional reference to the portable `MigrationValidator` so on-chain `onInstall` refuses switching
     /// any account with prior portable Bunker history onto the EntryPoint nonce-lane policy.
     address public immutable PORTABLE_VALIDATOR;
-
-    bytes32 private immutable _CACHED_DOMAIN_SEPARATOR;
-    uint256 private immutable _CACHED_CHAIN_ID;
 
     /// @dev Per-account active state (Slot 0: `keccak256(account || 0) + 0..2`, ERC-7562 associated).
     /// Intentionally contains NO per-signer retirement mapping.
@@ -79,9 +73,11 @@ contract KernelNonceLaneValidator is EIP712 {
 
     error AlreadyInitialized();
     error NotInitialized();
+    error NotBunkerMode();
     error NotERC7913Mode();
     error InvalidInitData();
     error InvalidNewSigner();
+    error InvalidSignerSlot();
     error InvalidNextAuth();
     error InvalidNonce();
     error InvalidMigrationCallData();
@@ -89,14 +85,14 @@ contract KernelNonceLaneValidator is EIP712 {
     error InvalidSender();
     error ExpiredSignature();
     error ValidationContextInactive();
-    error BunkerReinstallForbidden();
     error ActivePortableBunkerCannotSwitchPolicy();
     error CredentialUpdateNotAuthorized();
 
-    event BunkerInstalled(address indexed account, address indexed bootstrapSigner);
+    event BunkerInstalled(address indexed account, address indexed initialSigner);
     event ERC7913Installed(address indexed account, bytes credential);
     event Uninstalled(address indexed account);
-    event SignerRotated(address indexed account, address indexed previousSigner, address indexed newSigner);
+    event SignerUpdated(address indexed account, uint8 indexed slot, address indexed newSigner);
+    event SignerRotated(address indexed account, uint8 indexed slot, address indexed previousSigner, address newSigner);
     event MigratedToERC7913(address indexed account, bytes credential);
     event ERC7913CredentialUpdated(address indexed account, bytes credential);
     event SignedHashAdded(address indexed account, bytes32 indexed hash, uint48 validUntil);
@@ -104,14 +100,6 @@ contract KernelNonceLaneValidator is EIP712 {
 
     constructor(address portableValidator) {
         PORTABLE_VALIDATOR = portableValidator;
-        _CACHED_CHAIN_ID = block.chainid;
-        _CACHED_DOMAIN_SEPARATOR =
-            BunkerAuthLib.computeDomainSeparator(KERNEL_NONCE_LANE_VALIDATOR_NAME_HASH, VERSION_1_HASH, address(this));
-    }
-
-    function _domainNameAndVersion() internal pure override returns (string memory name, string memory version) {
-        name = "KernelNonceLaneValidator";
-        version = "1";
     }
 
     // -------------------------------------------------------------------------
@@ -127,14 +115,13 @@ contract KernelNonceLaneValidator is EIP712 {
     }
 
     /// @notice Installs the validator for `msg.sender` in Bunker Mode (`data.length == 20`) or directly in
-    /// ERC-7913 mode (`data.length > 20`).
+    /// ERC-7913 mode (`data.length > 20`). A second Bunker signer can be registered via `setSigner(1, signer1)`.
     function onInstall(bytes calldata data) external {
         AccountState storage $ = _accounts[msg.sender];
         if ($.mode != AuthMode.Uninitialized) revert AlreadyInitialized();
         if (data.length < 20) revert InvalidInitData();
 
         if (data.length == 20) {
-            if ($.bunkerBootstrapped) revert BunkerReinstallForbidden();
             if (
                 PORTABLE_VALIDATOR != address(0) && MigrationValidator(PORTABLE_VALIDATOR).hasEverUsedBunker(msg.sender)
             ) {
@@ -142,12 +129,20 @@ contract KernelNonceLaneValidator is EIP712 {
             }
             address initialSigner = address(bytes20(data));
             if (initialSigner == address(0)) revert InvalidNewSigner();
+            if (
+                uint64(
+                        ERC4337Utils.ENTRYPOINT_V09
+                        .getNonce(msg.sender, uint192(encodeSignerNonce(initialSigner) >> 64))
+                    ) != 0
+            ) {
+                revert InvalidNewSigner();
+            }
 
             $.activeAddr = initialSigner;
             $.mode = AuthMode.Bunker;
-            $.bunkerBootstrapped = true;
+            $.hasSigner1 = false;
             $.keyLen = 0;
-            $.bootstrapSigner = initialSigner;
+            if ($.signer1 != address(0)) $.signer1 = address(0);
             emit BunkerInstalled(msg.sender, initialSigner);
         } else {
             _setERC7913Credential($, data);
@@ -155,17 +150,19 @@ contract KernelNonceLaneValidator is EIP712 {
         }
     }
 
-    /// @notice Clears active credentials while preserving `bunkerBootstrapped` and `bootstrapSigner` permanently.
+    /// @notice Clears active credentials on uninstall. EntryPoint's consumed signer nonce lanes remain permanent.
     function onUninstall(bytes calldata) external {
         AccountState storage $ = _accounts[msg.sender];
         if ($.mode == AuthMode.Uninitialized) revert NotInitialized();
 
         $.activeAddr = address(0);
         $.mode = AuthMode.Uninitialized;
+        $.hasSigner1 = false;
         unchecked {
             ++$.hashEpoch;
         }
         $.keyLen = 0;
+        if ($.signer1 != address(0)) $.signer1 = address(0);
         if ($.keyInline != bytes32(0)) $.keyInline = bytes32(0);
         if ($.keyLong.length != 0) delete $.keyLong;
         emit Uninstalled(msg.sender);
@@ -187,54 +184,85 @@ contract KernelNonceLaneValidator is EIP712 {
         address activeAddr = address(uint160(state0));
 
         if (mode == uint256(AuthMode.Bunker)) {
-            bytes calldata signature = userOp.signature;
-            if (signature.length < 85) revert InvalidNextAuth();
-
             // Prove this call is inside a genuine EntryPoint -> Kernel.validateUserOp standard root dispatch
             // for the exact chain-bound `userOpHash` and full 256-bit `userOp.nonce` EntryPoint will consume.
             if (!IKernelValidationContext(account).consumeRootValidationContext(userOpHash, userOp.nonce)) {
                 revert ValidationContextInactive();
             }
 
-            bytes calldata ecdsaSig = signature[:65];
-            bytes calldata nextAuth = signature[65:];
+            // `userOp.nonce` strictly identifies the signing address being spent at seq 0 (never a mode flag):
+            // `[0x00 vMode | 0x00 vType | 20B signingAddr | 2B BUNKER_LANE_TAG | 8B seq=0]`.
+            uint256 nonce = userOp.nonce;
+            if ((nonce >> 240) != 0 || uint16(nonce >> 64) != BUNKER_LANE_TAG || uint64(nonce) != 0) {
+                revert InvalidNonce();
+            }
+            // casting to 'uint160' is safe because bits 80..239 hold the 160-bit signing address
+            // forge-lint: disable-next-line(unsafe-typecast)
+            address signingAddr = address(uint160(nonce >> 80));
 
+            bool hasSigner1 = ((state0 >> 168) & 1) != 0;
+            address s1;
+            if (hasSigner1) {
+                assembly ("memory-safe") {
+                    s1 := and(sload(add($.slot, 1)), 0xffffffffffffffffffffffffffffffffffffffff)
+                }
+            }
+
+            bool isSlot0 = signingAddr != address(0) && signingAddr == activeAddr;
+            bool isSlot1 = !isSlot0 && hasSigner1 && signingAddr == s1;
+            if (!isSlot0 && !isSlot1) return ERC4337Utils.SIG_VALIDATION_FAILED;
+
+            // Parse transition payload strictly from `execute(BATCH_OPDATA_MODE, abi.encode(calls, nextAuth))`.
+            (bool okOp, uint256 callsCount, bytes calldata nextAuth) =
+                BatchExecutionLib.parseBatchOpData(userOp.callData);
+            if (!okOp || nextAuth.length < 20) revert InvalidNextAuth();
+
+            bytes calldata ecdsaSig = userOp.signature;
             if (nextAuth.length == 20) {
                 address nextAddr = address(bytes20(nextAuth));
-                if (nextAddr == address(0) || nextAddr == activeAddr || nextAddr == $.bootstrapSigner) {
-                    revert InvalidNewSigner();
-                }
-                if (userOp.nonce != encodeRotationNonce(nextAddr)) revert InvalidNonce();
+                if (nextAddr == address(0) || nextAddr == activeAddr || nextAddr == s1) revert InvalidNewSigner();
 
-                bytes32 digest = _bunkerAuthDigest(account, userOpHash, nextAuth);
-                if (activeAddr == address(0) || ECDSALib.recoverCalldata(digest, ecdsaSig) != activeAddr) {
+                if (ecdsaSig.length != 65 || ECDSALib.recoverCalldata(userOpHash, ecdsaSig) != signingAddr) {
                     return ERC4337Utils.SIG_VALIDATION_FAILED;
                 }
-                // Warm Slot +0 update only (0 fresh validator slots); EntryPoint consumes seq 0 on `expectedNonce`.
+
+                // Warm slot update only (0 fresh validator slots); EntryPoint consumes seq 0 on `signingAddr`'s lane.
                 bytes32 rotatedTopic = SignerRotated.selector;
-                assembly ("memory-safe") {
-                    sstore($.slot, or(and(state0, not(0xffffffffffffffffffffffffffffffffffffffff)), nextAddr))
-                    log4(0x00, 0x00, rotatedTopic, account, activeAddr, nextAddr)
+                if (isSlot0) {
+                    assembly ("memory-safe") {
+                        sstore($.slot, or(and(state0, not(0xffffffffffffffffffffffffffffffffffffffff)), nextAddr))
+                        mstore(0x00, nextAddr)
+                        log4(0x00, 0x20, rotatedTopic, account, 0, signingAddr)
+                    }
+                } else {
+                    assembly ("memory-safe") {
+                        sstore(add($.slot, 1), nextAddr)
+                        mstore(0x00, nextAddr)
+                        log4(0x00, 0x20, rotatedTopic, account, 1, signingAddr)
+                    }
                 }
                 return ERC4337Utils.SIG_VALIDATION_SUCCESS;
             } else {
-                if (userOp.nonce != MIGRATION_NONCE) revert InvalidNonce();
-                if (!BatchExecutionLib.isDedicatedMigrationCallData(userOp.callData)) {
-                    revert InvalidMigrationCallData();
-                }
+                // Dedicated terminal migration (`calls` must be empty; clears both Bunker signers).
+                if (callsCount != 0) revert InvalidMigrationCallData();
+
                 (bool ok, address verifier, uint256 keyLen) =
                     ERC7913Lib.tryParseCalldataBounded(nextAuth, type(uint40).max);
                 if (!ok) revert InvalidERC7913Credential();
 
-                bytes32 digest = _bunkerAuthDigest(account, userOpHash, nextAuth);
-                if (activeAddr == address(0) || ECDSALib.recoverCalldata(digest, ecdsaSig) != activeAddr) {
+                if (ecdsaSig.length != 65 || ECDSALib.recoverCalldata(userOpHash, ecdsaSig) != signingAddr) {
                     return ERC4337Utils.SIG_VALIDATION_FAILED;
                 }
 
-                uint256 newState0 = (state0 & _KEEP_FLAGS_AND_EPOCH_MASK) | uint256(uint160(verifier))
+                uint256 newState0 = (state0 & _KEEP_EPOCH_MASK) | uint256(uint160(verifier))
                     | (uint256(AuthMode.ERC7913) << 160) | (keyLen << 216);
                 assembly ("memory-safe") {
                     sstore($.slot, newState0)
+                }
+                if (hasSigner1) {
+                    assembly ("memory-safe") {
+                        sstore(add($.slot, 1), 0)
+                    }
                 }
                 if (keyLen <= 32) {
                     bytes32 inlineKey = ERC7913Lib.loadInlineKeyCalldata(nextAuth, keyLen);
@@ -310,10 +338,39 @@ contract KernelNonceLaneValidator is EIP712 {
     // Account-Initiated Management Functions
     // -------------------------------------------------------------------------
 
+    /// @notice Sets, replaces, or clears (`address(0)`) one of the two Bunker signer slots (`0` or `1`) for `msg.sender`.
+    /// Enforces that at least one signer remains active and that any non-zero signer has unused EntryPoint lane seq 0.
+    function setSigner(uint8 slot, address newSigner) external {
+        AccountState storage $ = _accounts[msg.sender];
+        if ($.mode != AuthMode.Bunker) revert NotBunkerMode();
+        if (slot >= 2) revert InvalidSignerSlot();
+
+        if (newSigner == address(0)) {
+            address other = slot == 0 ? $.signer1 : $.activeAddr;
+            if (other == address(0)) revert InvalidNewSigner();
+        } else {
+            if (newSigner == $.activeAddr || newSigner == $.signer1) revert InvalidNewSigner();
+            if (
+                uint64(ERC4337Utils.ENTRYPOINT_V09.getNonce(msg.sender, uint192(encodeSignerNonce(newSigner) >> 64)))
+                    != 0
+            ) {
+                revert InvalidNewSigner();
+            }
+        }
+
+        if (slot == 0) {
+            $.activeAddr = newSigner;
+        } else {
+            $.signer1 = newSigner;
+            $.hasSigner1 = newSigner != address(0);
+        }
+        emit SignerUpdated(msg.sender, slot, newSigner);
+    }
+
     function addSignedHash(bytes32 hash, uint48 validUntil) external {
         AccountState storage $ = _accounts[msg.sender];
         if ($.mode == AuthMode.Uninitialized) revert NotInitialized();
-        if (validUntil == 0 || validUntil < block.timestamp) revert ExpiredSignature();
+        if (validUntil < block.timestamp) revert ExpiredSignature();
         _approvedHashes[_scopedHash(hash, $.hashEpoch)][msg.sender] = validUntil;
         emit SignedHashAdded(msg.sender, hash, validUntil);
     }
@@ -342,12 +399,8 @@ contract KernelNonceLaneValidator is EIP712 {
     }
 
     // -------------------------------------------------------------------------
-    // Views & Nonce Helpers
+    // View Helpers
     // -------------------------------------------------------------------------
-
-    function encodeRotationNonce(address nextSigner) public pure returns (uint256) {
-        return (uint256(uint160(nextSigner)) << 80) | (uint256(BUNKER_LANE_TAG) << 64);
-    }
 
     function authMode(address account) external view returns (AuthMode) {
         return _accounts[account].mode;
@@ -358,8 +411,12 @@ contract KernelNonceLaneValidator is EIP712 {
         return $.mode == AuthMode.Bunker ? $.activeAddr : address(0);
     }
 
-    function bootstrapSigner(address account) external view returns (address) {
-        return _accounts[account].bootstrapSigner;
+    function bunkerSigner(address account, uint8 slot) external view returns (address) {
+        AccountState storage $ = _accounts[account];
+        if ($.mode != AuthMode.Bunker) return address(0);
+        if (slot == 0) return $.activeAddr;
+        if (slot == 1) return $.signer1;
+        return address(0);
     }
 
     function erc7913Credential(address account) external view returns (bytes memory) {
@@ -368,45 +425,33 @@ contract KernelNonceLaneValidator is EIP712 {
         return ERC7913Lib.encodeParts($.activeAddr, $.keyLen, $.keyInline, $.keyLong);
     }
 
-    function bunkerAuthDigest(address account, bytes32 userOpHash, bytes calldata nextAuth)
-        external
-        view
-        returns (bytes32)
-    {
-        return _bunkerAuthDigest(account, userOpHash, nextAuth);
+    function signedHashValidUntil(address account, bytes32 hash) external view returns (uint48) {
+        AccountState storage $ = _accounts[account];
+        if ($.mode == AuthMode.Uninitialized) return 0;
+        return _approvedHashes[_scopedHash(hash, $.hashEpoch)][account];
+    }
+
+    /// @notice Encodes the canonical Kernel v4 root nonce for `signingAddr`:
+    /// `[0x00 vMode | 0x00 vType | 20B signingAddr | 2B BUNKER_LANE_TAG | 8B seq=0]`.
+    function encodeSignerNonce(address signingAddr) public pure returns (uint256) {
+        return (uint256(uint160(signingAddr)) << 80) | (uint256(BUNKER_LANE_TAG) << 64);
     }
 
     // -------------------------------------------------------------------------
     // Internal Helpers
     // -------------------------------------------------------------------------
 
-    function _bunkerAuthDigest(address account, bytes32 userOpHash, bytes calldata nextAuth)
-        internal
-        view
-        returns (bytes32)
-    {
-        bytes32 domSep = block.chainid == _CACHED_CHAIN_ID
-            ? _CACHED_DOMAIN_SEPARATOR
-            : BunkerAuthLib.computeDomainSeparator(KERNEL_NONCE_LANE_VALIDATOR_NAME_HASH, VERSION_1_HASH, address(this));
-        return BunkerAuthLib.hashForValidator(domSep, account, userOpHash, nextAuth);
-    }
-
-    function _scopedHash(bytes32 hash, uint256 epoch) internal pure returns (bytes32 scoped) {
-        assembly ("memory-safe") {
-            mstore(0x00, epoch)
-            mstore(0x20, hash)
-            scoped := keccak256(0x00, 0x40)
-        }
-    }
-
     function _setERC7913Credential(AccountState storage $, bytes calldata credential) internal {
         (bool ok, address verifier, uint256 keyLen) = ERC7913Lib.tryParseCalldataBounded(credential, type(uint40).max);
         if (!ok) revert InvalidERC7913Credential();
+
         $.activeAddr = verifier;
         $.mode = AuthMode.ERC7913;
-        // casting to 'uint40' is safe because tryParseCalldataBounded bounds keyLen <= type(uint40).max
+        $.hasSigner1 = false;
+        // casting to 'uint40' is safe because `tryParseCalldataBounded` checked `keyLen <= type(uint40).max`
         // forge-lint: disable-next-line(unsafe-typecast)
         $.keyLen = uint40(keyLen);
+        if ($.signer1 != address(0)) $.signer1 = address(0);
         if (keyLen <= 32) {
             $.keyInline = ERC7913Lib.loadInlineKeyCalldata(credential, keyLen);
             if ($.keyLong.length != 0) delete $.keyLong;
@@ -414,5 +459,9 @@ contract KernelNonceLaneValidator is EIP712 {
             if ($.keyInline != bytes32(0)) $.keyInline = bytes32(0);
             $.keyLong = credential[20:];
         }
+    }
+
+    function _scopedHash(bytes32 hash, uint256 epoch) internal pure returns (bytes32) {
+        return keccak256(abi.encode(epoch, hash));
     }
 }

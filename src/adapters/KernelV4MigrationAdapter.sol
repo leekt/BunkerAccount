@@ -7,7 +7,13 @@ import {Kernel} from "kernel/Kernel.sol";
 import {Install} from "kernel/types/Structs.sol";
 import {UUPSUpgradeable} from "solady/utils/UUPSUpgradeable.sol";
 import {MigrationValidator} from "../modules/MigrationValidator.sol";
-import {BATCH_MODE, EIP712_DOMAIN_TYPEHASH, KERNEL_V4_NAME_HASH, KERNEL_V4_VERSION_HASH} from "../Constants.sol";
+import {
+    BATCH_MODE,
+    BATCH_OPDATA_MODE,
+    EIP712_DOMAIN_TYPEHASH,
+    KERNEL_V4_NAME_HASH,
+    KERNEL_V4_VERSION_HASH
+} from "../Constants.sol";
 import {
     MODULE_TYPE_VALIDATOR,
     MODULE_TYPE_EXECUTOR,
@@ -156,9 +162,21 @@ library KernelV4MigrationAdapter {
         );
     }
 
-    /// @notice Returns the canonical 164-byte dedicated no-op callData required for terminal `Bunker -> ERC-7913` migration.
-    function encodeDedicatedMigrationCallData() internal pure returns (bytes memory) {
-        return abi.encodeCall(IERC7821.execute, (BATCH_MODE, abi.encode(new Execution[](0))));
+    /// @notice Returns the canonical `BATCH_OPDATA_MODE` callData carrying `nextSigner` in `opData` for portable
+    /// `MigrationValidator` Bunker rotations.
+    function encodePortableBunkerCallData(Execution[] memory calls, address nextSigner)
+        internal
+        pure
+        returns (bytes memory)
+    {
+        return abi.encodeCall(IERC7821.execute, (BATCH_OPDATA_MODE, abi.encode(calls, abi.encodePacked(nextSigner))));
+    }
+
+    /// @notice Returns the canonical dedicated empty-calls `BATCH_OPDATA_MODE` callData carrying `erc7913Credential`
+    /// in `opData` for terminal `Bunker -> ERC-7913` migration.
+    function encodeDedicatedMigrationCallData(bytes memory erc7913Credential) internal pure returns (bytes memory) {
+        if (erc7913Credential.length <= 20) revert InvalidERC7913Credential();
+        return abi.encodeCall(IERC7821.execute, (BATCH_OPDATA_MODE, abi.encode(new Execution[](0), erc7913Credential)));
     }
 
     /// @notice Encodes a standard Kernel v4 root nonce (`vMode=0x00 | vType=0x00 | vId=0(20B) | nonceKey(2B) | seq(8B)`).

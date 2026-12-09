@@ -47,6 +47,7 @@ contract ERC7579PortableMigrationTest is Test {
     string private constant OPS_FIXTURE = "test/fixtures/lean_sphincs_7579_ops.bin";
     uint256 private constant SIG_SIZE = 7740;
     bytes32 private constant BATCH_MODE = 0x0100000000000000000000000000000000000000000000000000000000000000;
+    bytes32 private constant BATCH_OPDATA_MODE = 0x0100000000007821000200000000000000000000000000000000000000000000;
     address private constant SENTINEL = address(0x01);
 
     bytes32 private constant PK1 = 0x22222222222222222222222222222222fe60d63c6af3cf61d216257da54c0aa4;
@@ -163,15 +164,6 @@ contract ERC7579PortableMigrationTest is Test {
         return abi.encodePacked(r, s, v);
     }
 
-    function _signBunker(address account, uint256 key, bytes32 userOpHash, bytes memory nextAuth)
-        internal
-        view
-        returns (bytes memory)
-    {
-        bytes32 digest = migrationValidator.bunkerAuthDigest(account, userOpHash, nextAuth);
-        return abi.encodePacked(_signRaw(key, digest), nextAuth);
-    }
-
     function _singleCall(address target, uint256 value, bytes memory data)
         internal
         pure
@@ -183,6 +175,14 @@ contract ERC7579PortableMigrationTest is Test {
 
     function _batchCallData(Execution[] memory calls) internal pure returns (bytes memory) {
         return abi.encodeCall(IERC7821.execute, (BATCH_MODE, abi.encode(calls)));
+    }
+
+    function _batchOpDataCallData(Execution[] memory calls, bytes memory opData) internal pure returns (bytes memory) {
+        return abi.encodeCall(IERC7821.execute, (BATCH_OPDATA_MODE, abi.encode(calls, opData)));
+    }
+
+    function _bunkerRotateCallData(Execution[] memory calls, address nextSigner) internal pure returns (bytes memory) {
+        return ERC7579MigrationAdapter.encodeBunkerCallData(calls, nextSigner);
     }
 
     function _buildOp(address sender, uint256 nonce, bytes memory callData) internal pure returns (EPUserOp memory op) {
@@ -285,9 +285,9 @@ contract ERC7579PortableMigrationTest is Test {
             EPUserOp memory rot1 = _buildOp(
                 accAddr,
                 ERC7579MigrationAdapter.encodeValidatorNonce(address(migrationValidator), 0, 0),
-                _batchCallData(_singleCall(recipient, 1 wei, ""))
+                _bunkerRotateCallData(_singleCall(recipient, 1 wei, ""), s1)
             );
-            rot1.signature = _signBunker(accAddr, bunkerKey0, entryPoint.getUserOpHash(rot1), abi.encodePacked(s1));
+            rot1.signature = _signRaw(bunkerKey0, entryPoint.getUserOpHash(rot1));
             _handleSingle(rot1);
             assertEq(migrationValidator.bunkerSigner(accAddr), s1);
             assertEq(recipient.balance, 2 wei);
@@ -295,9 +295,9 @@ contract ERC7579PortableMigrationTest is Test {
             EPUserOp memory rot2 = _buildOp(
                 accAddr,
                 ERC7579MigrationAdapter.encodeValidatorNonce(address(migrationValidator), 0, 1),
-                _batchCallData(_singleCall(recipient, 1 wei, ""))
+                _bunkerRotateCallData(_singleCall(recipient, 1 wei, ""), s2)
             );
-            rot2.signature = _signBunker(accAddr, bunkerKey1, entryPoint.getUserOpHash(rot2), abi.encodePacked(s2));
+            rot2.signature = _signRaw(bunkerKey1, entryPoint.getUserOpHash(rot2));
             _handleSingle(rot2);
             assertEq(migrationValidator.bunkerSigner(accAddr), s2);
             assertEq(recipient.balance, 3 wei);
@@ -310,9 +310,9 @@ contract ERC7579PortableMigrationTest is Test {
             EPUserOp memory coupled = _buildOp(
                 accAddr,
                 ERC7579MigrationAdapter.encodeValidatorNonce(address(migrationValidator), 0, 2),
-                _batchCallData(_singleCall(recipient, 1 wei, ""))
+                _batchOpDataCallData(_singleCall(recipient, 1 wei, ""), cred)
             );
-            coupled.signature = _signBunker(accAddr, bunkerKey2, entryPoint.getUserOpHash(coupled), cred);
+            coupled.signature = _signRaw(bunkerKey2, entryPoint.getUserOpHash(coupled));
             vm.expectRevert(
                 abi.encodeWithSelector(
                     IEntryPoint.FailedOpWithRevert.selector,
@@ -323,13 +323,13 @@ contract ERC7579PortableMigrationTest is Test {
             );
             _handleSingle(coupled);
 
-            // Dedicated 164-byte empty batch succeeds!
+            // Dedicated empty-calls BATCH_OPDATA_MODE migration succeeds!
             EPUserOp memory migOp = _buildOp(
                 accAddr,
                 ERC7579MigrationAdapter.encodeValidatorNonce(address(migrationValidator), 0, 2),
-                ERC7579MigrationAdapter.encodeDedicatedMigrationCallData()
+                ERC7579MigrationAdapter.encodeDedicatedMigrationCallData(cred)
             );
-            migOp.signature = _signBunker(accAddr, bunkerKey2, entryPoint.getUserOpHash(migOp), cred);
+            migOp.signature = _signRaw(bunkerKey2, entryPoint.getUserOpHash(migOp));
             _handleSingle(migOp);
         }
 
@@ -342,11 +342,9 @@ contract ERC7579PortableMigrationTest is Test {
         EPUserOp memory oldBunker = _buildOp(
             accAddr,
             ERC7579MigrationAdapter.encodeValidatorNonce(address(migrationValidator), 0, 3),
-            _batchCallData(new Execution[](0))
+            _bunkerRotateCallData(new Execution[](0), vm.addr(bunkerKey3))
         );
-        oldBunker.signature = _signBunker(
-            accAddr, bunkerKey2, entryPoint.getUserOpHash(oldBunker), abi.encodePacked(vm.addr(bunkerKey3))
-        );
+        oldBunker.signature = _signRaw(bunkerKey2, entryPoint.getUserOpHash(oldBunker));
         vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA24 signature error"));
         _handleSingle(oldBunker);
 
@@ -408,9 +406,9 @@ contract ERC7579PortableMigrationTest is Test {
         EPUserOp memory revExec = _buildOp(
             accAddr,
             ERC7579MigrationAdapter.encodeValidatorNonce(address(migrationValidator), 0, 0),
-            _batchCallData(_singleCall(address(rev), 0, abi.encodeCall(RevertingTarget.boom, ())))
+            _bunkerRotateCallData(_singleCall(address(rev), 0, abi.encodeCall(RevertingTarget.boom, ())), s1)
         );
-        revExec.signature = _signBunker(accAddr, bunkerKey0, entryPoint.getUserOpHash(revExec), abi.encodePacked(s1));
+        revExec.signature = _signRaw(bunkerKey0, entryPoint.getUserOpHash(revExec));
         _handleSingle(revExec);
         assertEq(migrationValidator.bunkerSigner(accAddr), s1);
 
@@ -418,9 +416,9 @@ contract ERC7579PortableMigrationTest is Test {
         EPUserOp memory replayS0 = _buildOp(
             accAddr,
             ERC7579MigrationAdapter.encodeValidatorNonce(address(migrationValidator), 0, 1),
-            _batchCallData(new Execution[](0))
+            _bunkerRotateCallData(new Execution[](0), s0)
         );
-        replayS0.signature = _signBunker(accAddr, bunkerKey1, entryPoint.getUserOpHash(replayS0), abi.encodePacked(s0));
+        replayS0.signature = _signRaw(bunkerKey1, entryPoint.getUserOpHash(replayS0));
         vm.expectRevert(
             abi.encodeWithSelector(
                 IEntryPoint.FailedOpWithRevert.selector,
@@ -435,16 +433,15 @@ contract ERC7579PortableMigrationTest is Test {
         EPUserOp memory goodRot = _buildOp(
             accAddr,
             ERC7579MigrationAdapter.encodeValidatorNonce(address(migrationValidator), 0, 1),
-            _batchCallData(new Execution[](0))
+            _bunkerRotateCallData(new Execution[](0), s2)
         );
-        goodRot.signature = _signBunker(accAddr, bunkerKey1, entryPoint.getUserOpHash(goodRot), abi.encodePacked(s2));
+        goodRot.signature = _signRaw(bunkerKey1, entryPoint.getUserOpHash(goodRot));
         EPUserOp memory badOp1 = _buildOp(
             accAddr,
             ERC7579MigrationAdapter.encodeValidatorNonce(address(migrationValidator), 0, 2),
-            _batchCallData(new Execution[](0))
+            _bunkerRotateCallData(new Execution[](0), vm.addr(bunkerKey3))
         );
-        badOp1.signature =
-            _signBunker(accAddr, bunkerKey0, entryPoint.getUserOpHash(badOp1), abi.encodePacked(vm.addr(bunkerKey3)));
+        badOp1.signature = _signRaw(bunkerKey0, entryPoint.getUserOpHash(badOp1));
         vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 1, "AA24 signature error"));
         _handleTwo(goodRot, badOp1);
         assertEq(migrationValidator.bunkerSigner(accAddr), s1);
@@ -470,10 +467,9 @@ contract ERC7579PortableMigrationTest is Test {
         EPUserOp memory lifecycleAttempt = _buildOp(
             accAddr,
             ERC7579MigrationAdapter.encodeValidatorNonce(address(migrationValidator), 0, 1),
-            _batchCallData(reinstallWithRetired)
+            _bunkerRotateCallData(reinstallWithRetired, s2)
         );
-        lifecycleAttempt.signature =
-            _signBunker(accAddr, bunkerKey1, entryPoint.getUserOpHash(lifecycleAttempt), abi.encodePacked(s2));
+        lifecycleAttempt.signature = _signRaw(bunkerKey1, entryPoint.getUserOpHash(lifecycleAttempt));
         bytes32 lifecycleHash = entryPoint.getUserOpHash(lifecycleAttempt);
         vm.expectEmit(true, true, false, true, address(entryPoint));
         emit IEntryPoint.UserOperationRevertReason(
@@ -505,10 +501,9 @@ contract ERC7579PortableMigrationTest is Test {
         EPUserOp memory cleanCycle = _buildOp(
             accAddr,
             ERC7579MigrationAdapter.encodeValidatorNonce(address(migrationValidator), 0, 2),
-            _batchCallData(cleanReinstall)
+            _bunkerRotateCallData(cleanReinstall, makeAddr("sTmp"))
         );
-        cleanCycle.signature =
-            _signBunker(accAddr, bunkerKey2, entryPoint.getUserOpHash(cleanCycle), abi.encodePacked(makeAddr("sTmp")));
+        cleanCycle.signature = _signRaw(bunkerKey2, entryPoint.getUserOpHash(cleanCycle));
         _handleSingle(cleanCycle);
 
         assertEq(migrationValidator.bunkerSigner(accAddr), s3);
@@ -516,6 +511,35 @@ contract ERC7579PortableMigrationTest is Test {
         assertTrue(migrationValidator.isSignerUsed(accAddr, s1));
         assertTrue(migrationValidator.isSignerUsed(accAddr, s2));
         assertTrue(migrationValidator.isSignerUsed(accAddr, s3));
+
+        // Add independent second rotating signer (slot 1) via setSigner and rotate slot 1 independently!
+        uint256 backupKey0 = 0xE1001;
+        address b0 = vm.addr(backupKey0);
+        address b1 = makeAddr("msaBackup1");
+        address s4 = makeAddr("msaPrimary4");
+        EPUserOp memory addSlot1 = _buildOp(
+            accAddr,
+            ERC7579MigrationAdapter.encodeValidatorNonce(address(migrationValidator), 0, 3),
+            _bunkerRotateCallData(
+                _singleCall(address(migrationValidator), 0, abi.encodeCall(MigrationValidator.setSigner, (1, b0))), s4
+            )
+        );
+        addSlot1.signature = _signRaw(bunkerKey3, entryPoint.getUserOpHash(addSlot1));
+        _handleSingle(addSlot1);
+        assertEq(migrationValidator.bunkerSigner(accAddr, 0), s4);
+        assertEq(migrationValidator.bunkerSigner(accAddr, 1), b0);
+
+        EPUserOp memory rotSlot1 = _buildOp(
+            accAddr,
+            ERC7579MigrationAdapter.encodeValidatorNonce(address(migrationValidator), 0, 4),
+            _bunkerRotateCallData(new Execution[](0), b1)
+        );
+        rotSlot1.signature = _signRaw(backupKey0, entryPoint.getUserOpHash(rotSlot1));
+        _handleSingle(rotSlot1);
+        assertEq(migrationValidator.bunkerSigner(accAddr, 0), s4);
+        assertEq(migrationValidator.bunkerSigner(accAddr, 1), b1);
+        assertTrue(migrationValidator.isSignerUsed(accAddr, b0));
+        assertTrue(migrationValidator.isSignerUsed(accAddr, b1));
     }
 
     // 4. ERC-1271 through real MSAAdvanced routing in BOTH Bunker and PQ modes.
@@ -553,11 +577,9 @@ contract ERC7579PortableMigrationTest is Test {
         EPUserOp memory approveOp = _buildOp(
             accAddr,
             ERC7579MigrationAdapter.encodeValidatorNonce(address(migrationValidator), 0, 0),
-            _batchCallData(approvals)
+            _bunkerRotateCallData(approvals, vm.addr(bunkerKey1))
         );
-        approveOp.signature = _signBunker(
-            accAddr, bunkerKey0, entryPoint.getUserOpHash(approveOp), abi.encodePacked(vm.addr(bunkerKey1))
-        );
+        approveOp.signature = _signRaw(bunkerKey0, entryPoint.getUserOpHash(approveOp));
         _handleSingle(approveOp);
 
         bytes memory emptyValidatorSig = abi.encodePacked(address(migrationValidator));
@@ -576,14 +598,14 @@ contract ERC7579PortableMigrationTest is Test {
         EPUserOp memory revokeOp = _buildOp(
             accAddr,
             ERC7579MigrationAdapter.encodeValidatorNonce(address(migrationValidator), 0, 1),
-            _batchCallData(
+            _bunkerRotateCallData(
                 _singleCall(
                     address(migrationValidator), 0, abi.encodeCall(MigrationValidator.removeSignedHash, (hRevoke))
-                )
+                ),
+                vm.addr(bunkerKey2)
             )
         );
-        revokeOp.signature =
-            _signBunker(accAddr, bunkerKey1, entryPoint.getUserOpHash(revokeOp), abi.encodePacked(vm.addr(bunkerKey2)));
+        revokeOp.signature = _signRaw(bunkerKey1, entryPoint.getUserOpHash(revokeOp));
         _handleSingle(revokeOp);
         assertEq(msaBunker.isValidSignature(hRevoke, emptyValidatorSig), bytes4(0xffffffff));
 
@@ -591,9 +613,9 @@ contract ERC7579PortableMigrationTest is Test {
         EPUserOp memory migOp = _buildOp(
             accAddr,
             ERC7579MigrationAdapter.encodeValidatorNonce(address(migrationValidator), 0, 2),
-            ERC7579MigrationAdapter.encodeDedicatedMigrationCallData()
+            ERC7579MigrationAdapter.encodeDedicatedMigrationCallData(_pqCred(PK1))
         );
-        migOp.signature = _signBunker(accAddr, bunkerKey2, entryPoint.getUserOpHash(migOp), _pqCred(PK1));
+        migOp.signature = _signRaw(bunkerKey2, entryPoint.getUserOpHash(migOp));
         _handleSingle(migOp);
 
         // Unexpired Bunker approvals survive migration; revoked stays invalid
@@ -642,18 +664,18 @@ contract ERC7579PortableMigrationTest is Test {
         EPUserOp memory rot1 = _buildOp(
             accAddr,
             ERC7579MigrationAdapter.encodeValidatorNonce(address(migrationValidator), 0, 0),
-            _batchCallData(_singleCall(recipient, 1 wei, ""))
+            _bunkerRotateCallData(_singleCall(recipient, 1 wei, ""), s1)
         );
-        rot1.signature = _signBunker(accAddr, bunkerKey0, entryPoint.getUserOpHash(rot1), abi.encodePacked(s1));
+        rot1.signature = _signRaw(bunkerKey0, entryPoint.getUserOpHash(rot1));
         _handleSingle(rot1);
 
         // Steady-state Bunker rotation #2 (s1 -> s2): verify ERC-7562 associated slots & benchmark!
         EPUserOp memory rot2 = _buildOp(
             accAddr,
             ERC7579MigrationAdapter.encodeValidatorNonce(address(migrationValidator), 0, 1),
-            _batchCallData(_singleCall(recipient, 1 wei, ""))
+            _bunkerRotateCallData(_singleCall(recipient, 1 wei, ""), s2)
         );
-        rot2.signature = _signBunker(accAddr, bunkerKey1, entryPoint.getUserOpHash(rot2), abi.encodePacked(s2));
+        rot2.signature = _signRaw(bunkerKey1, entryPoint.getUserOpHash(rot2));
         uint256 bunkerPackedBytes = abi.encode(rot2).length;
 
         // Expected ERC-7562 associated slots on MigrationValidator:
@@ -697,9 +719,9 @@ contract ERC7579PortableMigrationTest is Test {
         EPUserOp memory migOp = _buildOp(
             accAddr,
             ERC7579MigrationAdapter.encodeValidatorNonce(address(migrationValidator), 0, 2),
-            ERC7579MigrationAdapter.encodeDedicatedMigrationCallData()
+            ERC7579MigrationAdapter.encodeDedicatedMigrationCallData(_pqCred(PK1))
         );
-        migOp.signature = _signBunker(accAddr, bunkerKey2, entryPoint.getUserOpHash(migOp), _pqCred(PK1));
+        migOp.signature = _signRaw(bunkerKey2, entryPoint.getUserOpHash(migOp));
         uint256 migHandleOpsGas = _handleSingle(migOp);
 
         // Warm-up leanSPHINCS op #0

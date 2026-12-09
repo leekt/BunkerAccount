@@ -28,13 +28,8 @@ bytes32 constant LEAN_SPHINCS_ACCOUNT_STORAGE_SLOT = 0x5c154150bdc851f1e8ca7c1dc
 /// @dev Standard ERC-7821 / ERC-7579 single-batch execution mode without `opData`.
 bytes32 constant BATCH_MODE = 0x0100000000000000000000000000000000000000000000000000000000000000;
 
-/// @dev Exact byte length of canonical empty ERC-7821 batch `execute(BATCH_MODE, abi.encode(new Execution[](0)))`.
-uint256 constant DEDICATED_MIGRATION_CALLDATA_LENGTH = 164;
-
-/// @dev Exact hash of canonical empty ERC-7821 batch `execute(BATCH_MODE, abi.encode(new Execution[](0)))` (164 bytes).
-bytes32 constant DEDICATED_MIGRATION_CALLDATA_HASH = keccak256(
-    abi.encodePacked(bytes4(0xe9ae5c53), BATCH_MODE, uint256(0x40), uint256(0x40), uint256(0x20), uint256(0x00))
-);
+/// @dev Standard ERC-7821 single-batch execution mode with `opData`: `abi.encode(Execution[] calls, bytes opData)`.
+bytes32 constant BATCH_OPDATA_MODE = 0x0100000000007821000200000000000000000000000000000000000000000000;
 
 /// @dev ERC-7579 validator module type identifier.
 uint256 constant ERC7579_MODULE_TYPE_VALIDATOR = 1;
@@ -53,43 +48,20 @@ bytes4 constant ERC1271_MAGIC_VALUE = 0x1626ba7e;
 bytes4 constant ERC1271_INVALID = 0xffffffff;
 
 // =========================================================================
-// EIP-712 Typehashes & Domain Constants
+// EIP-712 Domain Constants (Kernel v4 Migration Helper)
 // =========================================================================
-
-/// @dev EIP-712 typehash for standalone `BunkerAccount`.
-bytes32 constant BUNKER_ACCOUNT_AUTH_TYPEHASH = keccak256("BunkerAuthorization(bytes32 userOpHash,bytes nextAuth)");
-
-/// @dev EIP-712 typehash for shared ERC-7579 Bunker validators (`MigrationValidator`, `KernelNonceLaneValidator`).
-bytes32 constant BUNKER_VALIDATOR_AUTH_TYPEHASH =
-    keccak256("BunkerAuthorization(address account,bytes32 userOpHash,bytes nextAuth)");
 
 bytes32 constant EIP712_DOMAIN_TYPEHASH =
     keccak256("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)");
 bytes32 constant KERNEL_V4_NAME_HASH = keccak256("Kernel");
 bytes32 constant KERNEL_V4_VERSION_HASH = keccak256("0.4.0");
-bytes32 constant BUNKER_ACCOUNT_NAME_HASH = keccak256("BunkerAccount");
-bytes32 constant MIGRATION_VALIDATOR_NAME_HASH = keccak256("MigrationValidator");
-bytes32 constant KERNEL_NONCE_LANE_VALIDATOR_NAME_HASH = keccak256("KernelNonceLaneValidator");
-bytes32 constant VERSION_1_HASH = keccak256("1");
 
 // =========================================================================
-// Nonce Lanes (BunkerAccount & KernelNonceLaneValidator)
+// Nonce Lanes (KernelNonceLaneValidator)
 // =========================================================================
 
-/// @dev Dedicated EntryPoint 2D nonce key for standalone `BunkerAccount` terminal migration (bit 191 set).
-uint192 constant BUNKER_MIGRATION_NONCE_KEY = uint192(1) << 191;
-
-/// @dev Full EntryPoint nonce for standalone `BunkerAccount` terminal migration (`seq = 0`).
-uint256 constant BUNKER_MIGRATION_NONCE = uint256(BUNKER_MIGRATION_NONCE_KEY) << 64;
-
-/// @dev Fixed 2-byte lane tag for Kernel v4 Bunker rotation: `[0x00|0x00|nextSigner(20B)|0xB007|seq=0]`.
+/// @dev Fixed 2-byte lane tag for Kernel v4 Bunker signing lane: `[0x00|0x00|signingAddr(20B)|0xB007|seq=0]`.
 uint16 constant KERNEL_BUNKER_LANE_TAG = 0xB007;
-
-/// @dev Fixed 2-byte lane tag for Kernel v4 terminal migration: `[0x00|0x00|address(0)(20B)|0xB008|seq=0]`.
-uint16 constant KERNEL_MIGRATION_LANE_TAG = 0xB008;
-
-/// @dev Full EntryPoint nonce for Kernel v4 terminal migration (`seq = 0`).
-uint256 constant KERNEL_MIGRATION_NONCE = uint256(KERNEL_MIGRATION_LANE_TAG) << 64;
 
 // =========================================================================
 // EIP-1153 Transient Authorization Prefixes

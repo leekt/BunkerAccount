@@ -3,32 +3,35 @@
 ERC-4337 (v0.9) + ERC-7579 / ERC-7821 Bunker Mode and post-quantum (leanSPHINCS) smart account suite:
 
 - **Shared ERC-7579 Same-Address Migration** ([`MIGRATION.md`](MIGRATION.md)):
-  - **[`MigrationValidator`](src/modules/MigrationValidator.sol)**: Host-agnostic ERC-7579 Type 1 validator supporting mutually exclusive **Bunker Mode** (one-time rotating ECDSA, signature-only `ecdsaSig[65] || nextAuth`, ERC-7562-associated signer registry) and **ERC-7913** (e.g. leanSPHINCS) with in-place `Bunker -> leanSPHINCS` migration (no root swap, no upgrade). **Recommended default for Kernel v4 and all portable ERC-7579 accounts.**
-  - **Opt-In Kernel v4 Scoped Validation Context** ([`patches/kernel-v4-scoped-validation-context.patch`](patches/kernel-v4-scoped-validation-context.patch), [`KernelWithValidationContext`](src/kernel/KernelWithValidationContext.sol), [`KernelNonceLaneValidator`](src/modules/KernelNonceLaneValidator.sol)): Minimal ~25-line EIP-1153 transient dispatch guard enabling Kernel's `nextSigner` EntryPoint nonce lane without a duplicate per-signer mapping; benchmarked head-to-head against portable `MigrationValidator` (`-17,727` `validateUserOp` gas, `-631` full `handleOps` gas, identical `1` total fresh slot/rotation).
+  - **[`MigrationValidator`](src/modules/MigrationValidator.sol)**: Host-agnostic ERC-7579 Type 1 validator supporting mutually exclusive **Bunker Mode** (up to **2 independent one-time rotating ECDSA signers**, pure 65-byte ECDSA signature over `userOpHash`, `nextAuth` in ERC-7821 `BATCH_OPDATA_MODE` `opData`, ERC-7562-associated signer registry) and **ERC-7913** (e.g. leanSPHINCS) with in-place `Bunker -> leanSPHINCS` migration (no root swap, no upgrade). **Recommended default for Kernel v4 and all portable ERC-7579 accounts.**
+  - **Opt-In Kernel v4 Scoped Validation Context** ([`patches/kernel-v4-scoped-validation-context.patch`](patches/kernel-v4-scoped-validation-context.patch), [`KernelWithValidationContext`](src/kernel/KernelWithValidationContext.sol), [`KernelNonceLaneValidator`](src/modules/KernelNonceLaneValidator.sol)): Minimal ~25-line EIP-1153 transient dispatch guard enabling Kernel's signing-address EntryPoint nonce lane (`[0x00|0x00|signingAddr(20B)|0xB007|seq=0]`, no mode bits) without a duplicate per-signer mapping; benchmarked head-to-head against portable `MigrationValidator` (`-19,279` `validateUserOp` gas, `-2,192` full `handleOps` gas, identical `1` total fresh slot/rotation).
   - **[`KernelV4MigrationAdapter`](src/adapters/KernelV4MigrationAdapter.sol)** & **[`KernelLegacyUpgradeAdapter`](src/adapters/KernelLegacyUpgradeAdapter.sol)**: Atomic old-root-authorized same-address migration across **all Kernel versions v1 (`v1.0.1`), v2 (`v2.4`), v3 (`v3.3` in-place on EP v0.7 and upgrade to v4), and v4 (`KernelUUPS` + `KernelImmutableECDSA` + opt-in patched upgrade)** with full legacy-authority teardown.
   - **[`ERC7579MigrationAdapter`](src/adapters/ERC7579MigrationAdapter.sol)**: Portable atomic migration calldata builder proven on `erc7579/erc7579-implementation` `MSAAdvanced` (`99cbd34`).
 - **Standalone Reference Accounts** (built on shared dual-mode [`AccountBase`](src/AccountBase.sol)):
-  - **[`BunkerAccount`](src/BunkerAccount.sol)**: Rotating ECDSA Bunker Mode using the incoming signer as EntryPoint v0.9 2D nonce key (`seq = 0`), aligned to the signature-only `ecdsaSig[65] || nextAuth` wire format, with optional bundler-free cold `emergencySigner` and dedicated terminal migration to ERC-7913.
+  - **[`BunkerAccount`](src/BunkerAccount.sol)**: Rotating ECDSA Bunker Mode with **2 independent rotating ECDSA signers** (`slot 0` and optional `slot 1`, no special non-rotating emergency role), signing-address EntryPoint v0.9 2D nonce (`uint256(uint160(signingAddr)) << 64`, `seq = 0`, no mode bits), pure 65-byte ECDSA signatures over canonical `userOpHash`, `nextAuth` in ERC-7821 `BATCH_OPDATA_MODE` `opData`, and dedicated terminal migration to ERC-7913.
   - **[`MerkleBunkerAccount`](src/MerkleBunkerAccount.sol)**: Ordered Merkle-tree rotating ECDSA variant paying **0 fresh storage slots per tx** (immune to EIP-8037 state-creation gas) with cold emergency recovery and ERC-7913 migration.
-  - **[`LeanSphincsAccount`](src/LeanSphincsAccount.sol)**: Standalone direct post-quantum account backed by Keccak-256 **leanSPHINCS** verifiers (`LeanSphincsVerifierUnrolled`, `LeanSphincsVerifierEVM`, and `ERC7913LeanSphincsVerifier`).
+  - **[`LeanSphincsAccount`](src/LeanSphincsAccount.sol)**: Standalone direct post-quantum account backed by Keccak-256 **leanSPHINCS** verifiers imported via Soldeer from `zerodevapp/kernel-7579-plugins` (`LeanSphincsVerifierUnrolled`, `LeanSphincsVerifierEVM`, and `ERC7913LeanSphincsVerifier`).
 
-## Wire Format (Signature-Only Bunker Transitions)
+## Wire Format (Pure Signatures & Two Independent Rotating Signers)
 
-Both [`MigrationValidator`](src/modules/MigrationValidator.sol) and standalone [`BunkerAccount`](src/BunkerAccount.sol) keep execution calldata clean (ordinary ERC-7579 / ERC-7821 `execute(BATCH_MODE, abi.encode(calls))`, with **no** `BATCH_OPDATA_MODE`) and place all per-UserOp Bunker transition data exclusively in `userOp.signature`:
+Across [`BunkerAccount`](src/BunkerAccount.sol), [`MigrationValidator`](src/modules/MigrationValidator.sol), and [`KernelNonceLaneValidator`](src/modules/KernelNonceLaneValidator.sol), **`userOp.signature` holds strictly ONLY the signature itself**—never `nextAuth` or any auxiliary transition data, and with **no** Bunker EIP-712 wrapper:
 
-```text
-userOp.signature = ecdsaSignature[65] || nextAuth
-```
+- **In Bunker Mode**:
+  - **2 independent rotating ECDSA signers** (`slot 0` and optional `slot 1`): either registered signer can independently authorize UserOps, rotate its own slot when used, replace a lost sibling slot via `setSigner(slot, freshSigner)`, or execute terminal migration to ERC-7913 (clearing both slots).
+  - **`userOp.signature`**: strictly the **65-byte ECDSA signature** (`r || s || v`, EIP-2 low-`s`) directly over EntryPoint's canonical chain- and EntryPoint-bound `userOpHash` (which already commits to `userOp.nonce` and `userOp.callData`).
+  - **`userOp.nonce`** (strictly signer-address non-reuse, **no mode flags**):
+    - `BunkerAccount`: `uint256(uint160(signingAddr)) << 64` (`seq = 0`, high 32 bits `0`). Identifies which registered signer slot (`0` or `1`) validates this UserOp, and EntryPoint consumes `(signingAddr, 0) -> 1` so no ECDSA public key can ever authorize two UserOps.
+    - `KernelNonceLaneValidator`: `(uint256(uint160(signingAddr)) << 80) | (uint256(0xB007) << 64)` (`seq = 0`, backed by Kernel's one-shot scoped validation context).
+    - `MigrationValidator` (portable): uses the host account's normal nonce (`validator | key | seq`) and tracks used signers in ERC-7562-associated `_usedSigners[signer][account]`.
+  - **`userOp.callData`**: canonical ERC-7821 `execute(BATCH_OPDATA_MODE, abi.encode(calls, nextAuth))` (`BATCH_OPDATA_MODE = 0x0100000000007821000200...00`):
 
-| `nextAuth.length` | Meaning | Required `callData` | EIP-712 Signed Payload |
+| `nextAuth.length` (in `opData`) | Meaning | Required `calls` | Signed Payload |
 | --- | --- | --- | --- |
-| **`< 20` bytes** (sig `< 85`B) | Invalid | — | Reverts `InvalidNextAuth()` |
-| **`== 20` bytes** | Ordinary Bunker rotation to ECDSA `address(bytes20(nextAuth))` | Ordinary `execute(BATCH_MODE, abi.encode(calls))` | `BunkerAuthorization(..., userOpHash, nextAuth)` |
-| **`> 20` bytes** | Dedicated terminal migration to ERC-7913 `verifier(20) \|\| non-empty key` | **Dedicated 164B empty batch** `execute(BATCH_MODE, abi.encode([]))` | `BunkerAuthorization(..., userOpHash, nextAuth)` |
+| **`< 20` bytes** or non-`BATCH_OPDATA_MODE` | Invalid | — | Reverts `InvalidNextAuth()` |
+| **`== 20` bytes** | Ordinary Bunker rotation of the signing slot (`0` or `1`) to `address(bytes20(nextAuth))` | Arbitrary `Execution[] calls` | Canonical EntryPoint `userOpHash` (65B ECDSA sig) |
+| **`> 20` bytes** | Dedicated terminal migration to ERC-7913 `verifier(20) \|\| non-empty key` (clears both Bunker signers) | **Empty `calls = []`** (reverts `InvalidMigrationCallData()` if non-empty) | Canonical EntryPoint `userOpHash` (65B ECDSA sig) |
 
-- **In `MigrationValidator`**: EIP-712 domain `MigrationValidator` v1 (`chainId`, `verifyingContract = address(migrationValidator)`), struct `BunkerAuthorization(address account,bytes32 userOpHash,bytes nextAuth)`. Retired signers are tracked in ERC-7562-associated `_usedSigners[signer][account]` and persist across `onUninstall` / `onInstall`.
-- **In standalone `BunkerAccount`**: EIP-712 domain `BunkerAccount` v1 (`chainId`, `verifyingContract = address(account)`), struct `BunkerAuthorization(bytes32 userOpHash,bytes nextAuth)`. Ordinary rotation consumes EntryPoint v0.9 2D nonce `(uint256(uint160(nextAddr)) << 64)` (seq `0`); terminal migration consumes `MIGRATION_NONCE = uint256(1 << 191) << 64` and permanently clears `signer` and `emergencySigner`.
-- **After ERC-7913 activation**: `userOp.signature` is an ordinary verifier-defined signature over canonical EntryPoint `userOpHash`. No ECDSA or recovery fallback remains.
+- **After ERC-7913 activation**: `userOp.callData` is ordinary ERC-7821/ERC-7579 `execute(BATCH_MODE, abi.encode(calls))`, and `userOp.signature` is the verbatim verifier-defined signature (e.g. 7,740-byte leanSPHINCS signature) over canonical EntryPoint `userOpHash`. No ECDSA fallback remains.
 
 ## Same-Address Migration Summary & Support Matrix
 
@@ -52,21 +55,22 @@ Measured on real EntryPoint v0.9 (`solc 0.8.34`, `evm_version = "cancun"`, `opti
 
 | Host / Account | Mode | Packed UserOp Size | `validateUserOp` Gas | Full `handleOps` Gas | Fresh Slots / Op (Mod + EP) |
 | --- | --- | ---: | ---: | ---: | ---: |
-| **Kernel v4 `KernelUUPS`** + `MigrationValidator` (Portable) | Bunker rotation | 896 B | 84,116 | **140,085** | **1** (`1 + 0`) |
-| **Kernel v4 `KernelUUPS`** + `KernelNonceLaneValidator` (Patched) | Bunker rotation | 896 B | **66,589** | **139,655** | **1** (`0 + 1`) |
-| **Kernel v4 `KernelUUPS`** + `MigrationValidator` | leanSPHINCS (unrolled, native ERC-7913) | **8,544 B*** | **250,285** | **306,262** | **0** (`0 + 0`) |
-| **ERC-7579 `MSAAdvanced`** + `MigrationValidator` | Bunker rotation | 896 B | 83,817 | **139,493** | **1** (`1 + 0`) |
-| **ERC-7579 `MSAAdvanced`** + `MigrationValidator` | leanSPHINCS (unrolled, native ERC-7913) | **8,544 B*** | **246,521** | **305,904** | **0** (`0 + 0`) |
-| Standalone `BunkerAccount` | Bunker rotation (EP 2D nonce) | 896 B | ~55,400 | **124,021** | **1** (`0 + 1`) |
-| Standalone `BunkerAccount` | Migrated leanSPHINCS (native ERC-7913) | **8,544 B*** | ~71,000 | **309,515** | **0** (`0 + 0`) |
-| Standalone `MerkleBunkerAccount` (depth 10) | Merkle Bunker (1,024 keys) | 1,184 B | ~18,000 | **115,928** | **0** (`0 + 0`) |
-| Standalone `LeanSphincsAccount` (unrolled) | Direct leanSPHINCS (unrolled) | **8,544 B*** | ~70,000 | **291,666** | **0** (`0 + 0`) |
+| **Kernel v4 `KernelUUPS`** + `MigrationValidator` (Portable) | Bunker rotation | 992 B | 85,180 | **140,560** | **1** (`1 + 0`) |
+| **Kernel v4 `KernelUUPS`** + `KernelNonceLaneValidator` (Patched) | Bunker rotation | 992 B | **65,901** | **139,088** | **1** (`0 + 1`) |
+| **Kernel v4 `KernelUUPS`** + `MigrationValidator` | leanSPHINCS (unrolled, native ERC-7913) | **8,544 B*** | **250,278** | **306,254** | **0** (`0 + 0`) |
+| **ERC-7579 `MSAAdvanced`** + `MigrationValidator` | Bunker rotation | 992 B | 84,905 | **140,689** | **1** (`1 + 0`) |
+| **ERC-7579 `MSAAdvanced`** + `MigrationValidator` | leanSPHINCS (unrolled, native ERC-7913) | **8,544 B*** | **246,513** | **305,897** | **0** (`0 + 0`) |
+| Standalone `BunkerAccount` (1 active signer) | Bunker rotation (EP 2D signer nonce) | 992 B | ~54,567 | **123,318** | **1** (`0 + 1`) |
+| Standalone `BunkerAccount` (2 active signers) | Bunker rotation (EP 2D signer nonce) | 992 B | 54,567 | **125,518** | **1** (`0 + 1`) |
+| Standalone `BunkerAccount` | Migrated leanSPHINCS (native ERC-7913) | **8,544 B*** | ~71,000 | **309,403** | **0** (`0 + 0`) |
+| Standalone `MerkleBunkerAccount` (depth 10) | Merkle Bunker (1,024 keys) | 1,184 B | ~18,000 | **115,997** | **0** (`0 + 0`) |
+| Standalone `LeanSphincsAccount` (unrolled) | Direct leanSPHINCS (unrolled 58.8k) | **8,544 B*** | ~70,000 | **291,781** | **0** (`0 + 0`) |
 
 > **\*PQ-Only Submission Cap Warning**: A packed leanSPHINCS UserOp is **8,544 bytes**, exceeding the canonical ERC-7562 public mempool UserOp size cap (**8,192 bytes**) by **352 bytes**. Before switching an account permanently to PQ-only, wallets must verify a PQ-capable bundler (`maxUserOpSize >= 16,384`, `maxVerificationGas >= 400,000`) or direct `EntryPoint.handleOps` self-submission (see [`MIGRATION.md#6-benchmarks--canonical-bundler-size-cap-warning`](MIGRATION.md#6-benchmarks--canonical-bundler-size-cap-warning)).
 
 ## Verification & Usage
 
-- **Foundry suite**: 71 tests across 9 suites (real EntryPoint v0.6, v0.7, and v0.9 `handleOps`, real 7,740B leanSPHINCS signatures across standalone accounts, **Kernel v1 (`v1.0.1`), v2 (`v2.4`), v3 (`v3.3` in-place + upgrade), and v4 (`KernelUUPS`/`KernelImmutableECDSA` unmodified & patched)**, and portable `MSAAdvanced`, ERC-7562 storage-association checks, Kernel nonce-only refutation, scoped validation context isolation, head-to-head Portable vs. NonceLane comparison, TOB-KERNEL-3 boundary, and cross-version storage disjointness).
+- **Foundry suite**: 71 tests across 9 suites (real EntryPoint v0.6, v0.7, and v0.9 `handleOps`, real 7,740B leanSPHINCS signatures across standalone accounts, **Kernel v1 (`v1.0.1`), v2 (`v2.4`), v3 (`v3.3` in-place + upgrade), and v4 (`KernelUUPS`/`KernelImmutableECDSA` unmodified & patched)**, and portable `MSAAdvanced`, 2-independent-rotating-signer tests, ERC-7562 storage-association checks, Kernel nonce-only refutation, scoped validation context isolation, head-to-head Portable vs. NonceLane comparison, TOB-KERNEL-3 boundary, and cross-version storage disjointness).
 - **Halmos symbolic suite** ([`test/halmos/BunkerAccountHalmos.t.sol`](test/halmos/BunkerAccountHalmos.t.sol)): 13 symbolic checks covering `AccountBase`, `BunkerAccount`, `MerkleBunkerAccount`, and `MigrationValidator` with 0 truncated bounds. *(Halmos checks prove those contract-level properties symbolically; EntryPoint v0.9 `NonceManager` and bundle rollback are tested empirically in Foundry.)*
 
 ```shell

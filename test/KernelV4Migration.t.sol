@@ -50,6 +50,7 @@ contract KernelV4MigrationTest is Test {
     string private constant OPS_FIXTURE = "test/fixtures/lean_sphincs_7579_ops.bin";
     uint256 private constant SIG_SIZE = 7740;
     bytes32 private constant BATCH_MODE = 0x0100000000000000000000000000000000000000000000000000000000000000;
+    bytes32 private constant BATCH_OPDATA_MODE = 0x0100000000007821000200000000000000000000000000000000000000000000;
 
     // Deterministic leanSPHINCS public keys matching test/fixtures/lean_sphincs_7579_ops.bin
     bytes32 private constant PK1 = 0x22222222222222222222222222222222fe60d63c6af3cf61d216257da54c0aa4;
@@ -236,15 +237,6 @@ contract KernelV4MigrationTest is Test {
         return abi.encodePacked(r, s, v);
     }
 
-    function _signBunker(address account, uint256 key, bytes32 userOpHash, bytes memory nextAuth)
-        internal
-        view
-        returns (bytes memory)
-    {
-        bytes32 digest = migrationValidator.bunkerAuthDigest(account, userOpHash, nextAuth);
-        return abi.encodePacked(_signRaw(key, digest), nextAuth);
-    }
-
     function _singleCall(address target, uint256 value, bytes memory data)
         internal
         pure
@@ -256,6 +248,14 @@ contract KernelV4MigrationTest is Test {
 
     function _batchCallData(Execution[] memory calls) internal pure returns (bytes memory) {
         return abi.encodeCall(IERC7821.execute, (BATCH_MODE, abi.encode(calls)));
+    }
+
+    function _batchOpDataCallData(Execution[] memory calls, bytes memory opData) internal pure returns (bytes memory) {
+        return abi.encodeCall(IERC7821.execute, (BATCH_OPDATA_MODE, abi.encode(calls, opData)));
+    }
+
+    function _bunkerRotateCallData(Execution[] memory calls, address nextSigner) internal pure returns (bytes memory) {
+        return KernelV4MigrationAdapter.encodePortableBunkerCallData(calls, nextSigner);
     }
 
     function _buildOp(address sender, uint256 nonce, bytes memory callData) internal pure returns (EPUserOp memory op) {
@@ -380,14 +380,14 @@ contract KernelV4MigrationTest is Test {
 
         _assertAllLegacyAuthoritiesRetired(kernelUupsBunker);
 
-        // Step B: Bunker rotations s0 -> s1 -> s2 with plain ERC-7579 execute calldata (signature-only nextAuth)
+        // Step B: Bunker rotations s0 -> s1 -> s2 with `nextSigner` in `BATCH_OPDATA_MODE` `opData` and pure 65B sig
         {
             EPUserOp memory rot1 = _buildOp(
                 accAddr,
                 KernelV4MigrationAdapter.encodeRootNonce(0, 1),
-                _batchCallData(_singleCall(recipient, 1 wei, ""))
+                _bunkerRotateCallData(_singleCall(recipient, 1 wei, ""), s1)
             );
-            rot1.signature = _signBunker(accAddr, bunkerKey0, entryPoint.getUserOpHash(rot1), abi.encodePacked(s1));
+            rot1.signature = _signRaw(bunkerKey0, entryPoint.getUserOpHash(rot1));
             _handleSingle(rot1);
             assertEq(migrationValidator.bunkerSigner(accAddr), s1);
             assertEq(recipient.balance, 2 wei);
@@ -395,9 +395,9 @@ contract KernelV4MigrationTest is Test {
             EPUserOp memory rot2 = _buildOp(
                 accAddr,
                 KernelV4MigrationAdapter.encodeRootNonce(0, 2),
-                _batchCallData(_singleCall(recipient, 1 wei, ""))
+                _bunkerRotateCallData(_singleCall(recipient, 1 wei, ""), s2)
             );
-            rot2.signature = _signBunker(accAddr, bunkerKey1, entryPoint.getUserOpHash(rot2), abi.encodePacked(s2));
+            rot2.signature = _signRaw(bunkerKey1, entryPoint.getUserOpHash(rot2));
             _handleSingle(rot2);
             assertEq(migrationValidator.bunkerSigner(accAddr), s2);
             assertEq(recipient.balance, 3 wei);
@@ -411,20 +411,20 @@ contract KernelV4MigrationTest is Test {
             EPUserOp memory coupled = _buildOp(
                 accAddr,
                 KernelV4MigrationAdapter.encodeRootNonce(0, 3),
-                _batchCallData(_singleCall(recipient, 1 wei, ""))
+                _batchOpDataCallData(_singleCall(recipient, 1 wei, ""), cred)
             );
-            coupled.signature = _signBunker(accAddr, bunkerKey2, entryPoint.getUserOpHash(coupled), cred);
+            coupled.signature = _signRaw(bunkerKey2, entryPoint.getUserOpHash(coupled));
             vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA24 signature error"));
             _handleSingle(coupled);
             assertEq(uint8(migrationValidator.authMode(accAddr)), uint8(MigrationValidator.AuthMode.Bunker));
 
-            // Dedicated 164-byte empty batch migration succeeds!
+            // Dedicated empty-calls BATCH_OPDATA_MODE migration succeeds!
             EPUserOp memory migOp = _buildOp(
                 accAddr,
                 KernelV4MigrationAdapter.encodeRootNonce(0, 3),
-                KernelV4MigrationAdapter.encodeDedicatedMigrationCallData()
+                KernelV4MigrationAdapter.encodeDedicatedMigrationCallData(cred)
             );
-            migOp.signature = _signBunker(accAddr, bunkerKey2, entryPoint.getUserOpHash(migOp), cred);
+            migOp.signature = _signRaw(bunkerKey2, entryPoint.getUserOpHash(migOp));
             _handleSingle(migOp);
         }
 
@@ -437,11 +437,12 @@ contract KernelV4MigrationTest is Test {
 
         // Old Bunker ECDSA key is permanently rejected in PQ mode
         {
-            EPUserOp memory oldBunkerOp =
-                _buildOp(accAddr, KernelV4MigrationAdapter.encodeRootNonce(0, 4), _batchCallData(new Execution[](0)));
-            oldBunkerOp.signature = _signBunker(
-                accAddr, bunkerKey2, entryPoint.getUserOpHash(oldBunkerOp), abi.encodePacked(vm.addr(bunkerKey3))
+            EPUserOp memory oldBunkerOp = _buildOp(
+                accAddr,
+                KernelV4MigrationAdapter.encodeRootNonce(0, 4),
+                _bunkerRotateCallData(new Execution[](0), vm.addr(bunkerKey3))
             );
+            oldBunkerOp.signature = _signRaw(bunkerKey2, entryPoint.getUserOpHash(oldBunkerOp));
             vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA24 signature error"));
             _handleSingle(oldBunkerOp);
         }
@@ -524,9 +525,11 @@ contract KernelV4MigrationTest is Test {
 
         // Bunker rotation s0 -> s1
         EPUserOp memory rot1 = _buildOp(
-            accAddr, KernelV4MigrationAdapter.encodeRootNonce(0, 1), _batchCallData(_singleCall(recipient, 1 wei, ""))
+            accAddr,
+            KernelV4MigrationAdapter.encodeRootNonce(0, 1),
+            _bunkerRotateCallData(_singleCall(recipient, 1 wei, ""), s1)
         );
-        rot1.signature = _signBunker(accAddr, bunkerKey0, entryPoint.getUserOpHash(rot1), abi.encodePacked(s1));
+        rot1.signature = _signRaw(bunkerKey0, entryPoint.getUserOpHash(rot1));
         _handleSingle(rot1);
         assertEq(migrationValidator.bunkerSigner(accAddr), s1);
 
@@ -534,9 +537,9 @@ contract KernelV4MigrationTest is Test {
         EPUserOp memory migOp = _buildOp(
             accAddr,
             KernelV4MigrationAdapter.encodeRootNonce(0, 2),
-            KernelV4MigrationAdapter.encodeDedicatedMigrationCallData()
+            KernelV4MigrationAdapter.encodeDedicatedMigrationCallData(_pqCred(PK1))
         );
-        migOp.signature = _signBunker(accAddr, bunkerKey1, entryPoint.getUserOpHash(migOp), _pqCred(PK1));
+        migOp.signature = _signRaw(bunkerKey1, entryPoint.getUserOpHash(migOp));
         _handleSingle(migOp);
         assertEq(uint8(migrationValidator.authMode(accAddr)), uint8(MigrationValidator.AuthMode.ERC7913));
 
@@ -593,46 +596,51 @@ contract KernelV4MigrationTest is Test {
         _handleSingle(cutover);
 
         // Rotate s0 -> s1
-        EPUserOp memory rot1 =
-            _buildOp(accAddr, KernelV4MigrationAdapter.encodeRootNonce(0, 1), _batchCallData(new Execution[](0)));
-        rot1.signature = _signBunker(accAddr, bunkerKey0, entryPoint.getUserOpHash(rot1), abi.encodePacked(s1));
+        EPUserOp memory rot1 = _buildOp(
+            accAddr, KernelV4MigrationAdapter.encodeRootNonce(0, 1), _bunkerRotateCallData(new Execution[](0), s1)
+        );
+        rot1.signature = _signRaw(bunkerKey0, entryPoint.getUserOpHash(rot1));
         _handleSingle(rot1);
 
         // Retired bootstrap signer s0 cannot be re-admitted
-        EPUserOp memory replayS0 =
-            _buildOp(accAddr, KernelV4MigrationAdapter.encodeRootNonce(0, 2), _batchCallData(new Execution[](0)));
-        replayS0.signature = _signBunker(accAddr, bunkerKey1, entryPoint.getUserOpHash(replayS0), abi.encodePacked(s0));
+        EPUserOp memory replayS0 = _buildOp(
+            accAddr, KernelV4MigrationAdapter.encodeRootNonce(0, 2), _bunkerRotateCallData(new Execution[](0), s0)
+        );
+        replayS0.signature = _signRaw(bunkerKey1, entryPoint.getUserOpHash(replayS0));
         vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA24 signature error"));
         _handleSingle(replayS0);
         assertEq(migrationValidator.bunkerSigner(accAddr), s1);
 
-        // Modifying nextAuth (s2 -> s3) invalidates the signature
-        EPUserOp memory goodRot2 =
-            _buildOp(accAddr, KernelV4MigrationAdapter.encodeRootNonce(0, 2), _batchCallData(new Execution[](0)));
-        goodRot2.signature = _signBunker(accAddr, bunkerKey1, entryPoint.getUserOpHash(goodRot2), abi.encodePacked(s2));
-        bytes memory rawSig = new bytes(65);
-        for (uint256 i; i < 65; ++i) {
-            rawSig[i] = goodRot2.signature[i];
-        }
-        EPUserOp memory tamperedNextAuth =
-            _buildOp(accAddr, KernelV4MigrationAdapter.encodeRootNonce(0, 2), _batchCallData(new Execution[](0)));
-        tamperedNextAuth.signature = abi.encodePacked(rawSig, vm.addr(bunkerKey3));
+        // Modifying nextAuth in opData (s2 -> s3) invalidates the canonical userOpHash signature
+        EPUserOp memory goodRot2 = _buildOp(
+            accAddr, KernelV4MigrationAdapter.encodeRootNonce(0, 2), _bunkerRotateCallData(new Execution[](0), s2)
+        );
+        goodRot2.signature = _signRaw(bunkerKey1, entryPoint.getUserOpHash(goodRot2));
+        EPUserOp memory tamperedNextAuth = _buildOp(
+            accAddr,
+            KernelV4MigrationAdapter.encodeRootNonce(0, 2),
+            _bunkerRotateCallData(new Execution[](0), vm.addr(bunkerKey3))
+        );
+        tamperedNextAuth.signature = goodRot2.signature;
         vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA24 signature error"));
         _handleSingle(tamperedNextAuth);
 
         // Invalid EntryPoint nonce (wrong seq 99) rejected with AA25
-        EPUserOp memory badNonce =
-            _buildOp(accAddr, KernelV4MigrationAdapter.encodeRootNonce(0, 99), _batchCallData(new Execution[](0)));
-        badNonce.signature = _signBunker(accAddr, bunkerKey1, entryPoint.getUserOpHash(badNonce), abi.encodePacked(s2));
+        EPUserOp memory badNonce = _buildOp(
+            accAddr, KernelV4MigrationAdapter.encodeRootNonce(0, 99), _bunkerRotateCallData(new Execution[](0), s2)
+        );
+        badNonce.signature = _signRaw(bunkerKey1, entryPoint.getUserOpHash(badNonce));
         vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA25 invalid account nonce"));
         _handleSingle(badNonce);
         assertEq(migrationValidator.bunkerSigner(accAddr), s1);
 
         // Full bundle rollback: op0 valid rotation s1 -> s2, op1 invalid sig -> entire bundle reverts, s1 preserved!
-        EPUserOp memory badOp1 =
-            _buildOp(accAddr, KernelV4MigrationAdapter.encodeRootNonce(0, 3), _batchCallData(new Execution[](0)));
-        badOp1.signature =
-            _signBunker(accAddr, bunkerKey0, entryPoint.getUserOpHash(badOp1), abi.encodePacked(vm.addr(bunkerKey3)));
+        EPUserOp memory badOp1 = _buildOp(
+            accAddr,
+            KernelV4MigrationAdapter.encodeRootNonce(0, 3),
+            _bunkerRotateCallData(new Execution[](0), vm.addr(bunkerKey3))
+        );
+        badOp1.signature = _signRaw(bunkerKey0, entryPoint.getUserOpHash(badOp1));
         vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 1, "AA24 signature error"));
         _handleTwo(goodRot2, badOp1);
         assertEq(migrationValidator.bunkerSigner(accAddr), s1);
@@ -643,10 +651,9 @@ contract KernelV4MigrationTest is Test {
         EPUserOp memory revExecOp = _buildOp(
             accAddr,
             KernelV4MigrationAdapter.encodeRootNonce(0, 2),
-            _batchCallData(_singleCall(address(rev), 0, abi.encodeCall(RevertingTarget.boom, ())))
+            _bunkerRotateCallData(_singleCall(address(rev), 0, abi.encodeCall(RevertingTarget.boom, ())), s2)
         );
-        revExecOp.signature =
-            _signBunker(accAddr, bunkerKey1, entryPoint.getUserOpHash(revExecOp), abi.encodePacked(s2));
+        revExecOp.signature = _signRaw(bunkerKey1, entryPoint.getUserOpHash(revExecOp));
         bytes32 revHash = entryPoint.getUserOpHash(revExecOp);
         vm.expectEmit(true, true, false, true, address(entryPoint));
         emit IEntryPoint.UserOperationRevertReason(
@@ -660,23 +667,22 @@ contract KernelV4MigrationTest is Test {
         EPUserOp memory evilBunkerOp = _buildOp(
             accAddr,
             KernelV4MigrationAdapter.encodeRootNonce(0, 3),
-            _batchCallData(
+            _bunkerRotateCallData(
                 _singleCall(
                     address(migrationValidator),
                     0,
                     abi.encodeCall(MigrationValidator.updateERC7913Credential, (_pqCred(PK2)))
-                )
+                ),
+                vm.addr(bunkerKey3)
             )
         );
-        evilBunkerOp.signature = _signBunker(
-            accAddr, bunkerKey2, entryPoint.getUserOpHash(evilBunkerOp), abi.encodePacked(vm.addr(bunkerKey3))
-        );
+        evilBunkerOp.signature = _signRaw(bunkerKey2, entryPoint.getUserOpHash(evilBunkerOp));
         EPUserOp memory legitMigOp = _buildOp(
             accAddr,
             KernelV4MigrationAdapter.encodeRootNonce(0, 4),
-            KernelV4MigrationAdapter.encodeDedicatedMigrationCallData()
+            KernelV4MigrationAdapter.encodeDedicatedMigrationCallData(_pqCred(PK1))
         );
-        legitMigOp.signature = _signBunker(accAddr, bunkerKey3, entryPoint.getUserOpHash(legitMigOp), _pqCred(PK1));
+        legitMigOp.signature = _signRaw(bunkerKey3, entryPoint.getUserOpHash(legitMigOp));
 
         bytes32 evilHash = entryPoint.getUserOpHash(evilBunkerOp);
         vm.expectEmit(true, true, false, true, address(entryPoint));
@@ -721,9 +727,7 @@ contract KernelV4MigrationTest is Test {
 
         // Normal rotation 1: s0 -> s1 (EntryPoint consumes s1's lane seq 0)
         EPUserOp memory rot1 = _buildOp(address(acc), unsafeVal.encodeLaneNonce(s1), _batchCallData(new Execution[](0)));
-        rot1.signature = abi.encodePacked(
-            _signRaw(bunkerKey0, keccak256(abi.encode(address(acc), entryPoint.getUserOpHash(rot1), s1))), s1
-        );
+        rot1.signature = _signRaw(bunkerKey0, entryPoint.getUserOpHash(rot1));
         _handleSingle(rot1);
         assertEq(unsafeVal.signer(address(acc)), s1);
         assertEq(uint64(entryPoint.getNonce(address(acc), uint192(unsafeVal.encodeLaneNonce(s1) >> 64))), 1);
@@ -732,8 +736,7 @@ contract KernelV4MigrationTest is Test {
         // `unsafeVal.validateUserOp(forgedOp, forgedHash)` directly to re-admit RETIRED signer `s1`!
         bytes32 forgedHash = keccak256("forged-outside-entrypoint-validation");
         EPUserOp memory forgedOp = _buildOp(address(acc), unsafeVal.encodeLaneNonce(s1), "");
-        forgedOp.signature =
-            abi.encodePacked(_signRaw(bunkerKey2, keccak256(abi.encode(address(acc), forgedHash, s1))), s1);
+        forgedOp.signature = _signRaw(bunkerKey2, forgedHash);
 
         EPUserOp memory exploitOp = _buildOp(
             address(acc),
@@ -746,9 +749,7 @@ contract KernelV4MigrationTest is Test {
                 )
             )
         );
-        exploitOp.signature = abi.encodePacked(
-            _signRaw(bunkerKey1, keccak256(abi.encode(address(acc), entryPoint.getUserOpHash(exploitOp), s2))), s2
-        );
+        exploitOp.signature = _signRaw(bunkerKey1, entryPoint.getUserOpHash(exploitOp));
         _handleSingle(exploitOp);
 
         // Retired signer `s1` (whose EntryPoint lane seq 0 was ALREADY consumed!) has been RE-ADMITTED!
@@ -835,11 +836,12 @@ contract KernelV4MigrationTest is Test {
         approvals[2] = Execution(
             address(migrationValidator), 0, abi.encodeCall(MigrationValidator.addSignedHash, (wrapRevoke, t0 + 1_000))
         );
-        EPUserOp memory approveOp =
-            _buildOp(accAddr, KernelV4MigrationAdapter.encodeRootNonce(0, 1), _batchCallData(approvals));
-        approveOp.signature = _signBunker(
-            accAddr, bunkerKey0, entryPoint.getUserOpHash(approveOp), abi.encodePacked(vm.addr(bunkerKey1))
+        EPUserOp memory approveOp = _buildOp(
+            accAddr,
+            KernelV4MigrationAdapter.encodeRootNonce(0, 1),
+            _bunkerRotateCallData(approvals, vm.addr(bunkerKey1))
         );
+        approveOp.signature = _signRaw(bunkerKey0, entryPoint.getUserOpHash(approveOp));
         _handleSingle(approveOp);
 
         // Root prefix `0x00` + empty inner sig succeeds for approved hashes, fails for raw ECDSA sigs!
@@ -855,14 +857,14 @@ contract KernelV4MigrationTest is Test {
         EPUserOp memory revokeOp = _buildOp(
             accAddr,
             KernelV4MigrationAdapter.encodeRootNonce(0, 2),
-            _batchCallData(
+            _bunkerRotateCallData(
                 _singleCall(
                     address(migrationValidator), 0, abi.encodeCall(MigrationValidator.removeSignedHash, (wrapRevoke))
-                )
+                ),
+                vm.addr(bunkerKey2)
             )
         );
-        revokeOp.signature =
-            _signBunker(accAddr, bunkerKey1, entryPoint.getUserOpHash(revokeOp), abi.encodePacked(vm.addr(bunkerKey2)));
+        revokeOp.signature = _signRaw(bunkerKey1, entryPoint.getUserOpHash(revokeOp));
         _handleSingle(revokeOp);
         assertEq(kernelUupsBunker.isValidSignature(rawRevoke, hex"00"), bytes4(0xffffffff));
 
@@ -870,9 +872,9 @@ contract KernelV4MigrationTest is Test {
         EPUserOp memory migOp = _buildOp(
             accAddr,
             KernelV4MigrationAdapter.encodeRootNonce(0, 3),
-            KernelV4MigrationAdapter.encodeDedicatedMigrationCallData()
+            KernelV4MigrationAdapter.encodeDedicatedMigrationCallData(_pqCred(PK1))
         );
-        migOp.signature = _signBunker(accAddr, bunkerKey2, entryPoint.getUserOpHash(migOp), _pqCred(PK1));
+        migOp.signature = _signRaw(bunkerKey2, entryPoint.getUserOpHash(migOp));
         _handleSingle(migOp);
 
         // Existing unexpired Bunker approvals survive migration; revoked stays invalid
@@ -948,18 +950,20 @@ contract KernelV4MigrationTest is Test {
 
         // Warm-up Bunker rotation #1 (s0 -> s1)
         EPUserOp memory rot1 = _buildOp(
-            accAddr, KernelV4MigrationAdapter.encodeRootNonce(0, 1), _batchCallData(_singleCall(recipient, 1 wei, ""))
+            accAddr,
+            KernelV4MigrationAdapter.encodeRootNonce(0, 1),
+            _bunkerRotateCallData(_singleCall(recipient, 1 wei, ""), vm.addr(bunkerKey1))
         );
-        rot1.signature =
-            _signBunker(accAddr, bunkerKey0, entryPoint.getUserOpHash(rot1), abi.encodePacked(vm.addr(bunkerKey1)));
+        rot1.signature = _signRaw(bunkerKey0, entryPoint.getUserOpHash(rot1));
         _handleSingle(rot1);
 
         // Steady-state Bunker rotation #2 (s1 -> s2): measure packed size, validateUserOp gas, fresh slots, handleOps gas
         EPUserOp memory rot2 = _buildOp(
-            accAddr, KernelV4MigrationAdapter.encodeRootNonce(0, 2), _batchCallData(_singleCall(recipient, 1 wei, ""))
+            accAddr,
+            KernelV4MigrationAdapter.encodeRootNonce(0, 2),
+            _bunkerRotateCallData(_singleCall(recipient, 1 wei, ""), vm.addr(bunkerKey2))
         );
-        rot2.signature =
-            _signBunker(accAddr, bunkerKey1, entryPoint.getUserOpHash(rot2), abi.encodePacked(vm.addr(bunkerKey2)));
+        rot2.signature = _signRaw(bunkerKey1, entryPoint.getUserOpHash(rot2));
         uint256 bunkerPackedBytes = abi.encode(rot2).length;
 
         bytes32 rot2Hash = entryPoint.getUserOpHash(rot2);
@@ -987,9 +991,9 @@ contract KernelV4MigrationTest is Test {
         EPUserOp memory migOp = _buildOp(
             accAddr,
             KernelV4MigrationAdapter.encodeRootNonce(0, 3),
-            KernelV4MigrationAdapter.encodeDedicatedMigrationCallData()
+            KernelV4MigrationAdapter.encodeDedicatedMigrationCallData(_pqCred(PK1))
         );
-        migOp.signature = _signBunker(accAddr, bunkerKey2, entryPoint.getUserOpHash(migOp), _pqCred(PK1));
+        migOp.signature = _signRaw(bunkerKey2, entryPoint.getUserOpHash(migOp));
         uint256 migHandleOpsGas = _handleSingle(migOp);
 
         // Warm-up leanSPHINCS op #0

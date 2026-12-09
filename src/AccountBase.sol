@@ -5,6 +5,7 @@ import {OnchainSignature} from "./OnchainSignature.sol";
 import {
     ACCOUNT_BASE_STORAGE_SLOT,
     BATCH_MODE as DEFAULT_BATCH_MODE,
+    BATCH_OPDATA_MODE as DEFAULT_BATCH_OPDATA_MODE,
     POST_BUNKER_AUTHORIZED_PREFIX
 } from "./Constants.sol";
 import {BatchExecutionLib} from "./lib/BatchExecutionLib.sol";
@@ -52,6 +53,9 @@ abstract contract AccountBase is
     /// @dev Standard ERC-7821 single-batch mode without `opData`.
     bytes32 public constant BATCH_MODE = DEFAULT_BATCH_MODE;
 
+    /// @dev Standard ERC-7821 single-batch mode with `opData`: `abi.encode(Execution[] calls, bytes opData)`.
+    bytes32 public constant BATCH_OPDATA_MODE = DEFAULT_BATCH_OPDATA_MODE;
+
     error InvalidCallData();
     error InvalidPostBunkerSigner();
     error NotMigrated();
@@ -79,13 +83,18 @@ abstract contract AccountBase is
         if (msg.sender != address(ERC4337Utils.ENTRYPOINT_V09) && msg.sender != address(this)) {
             revert AccountUnauthorized(msg.sender);
         }
-        if (mode != BATCH_MODE) revert UnsupportedExecutionMode();
-        BatchExecutionLib.executeBatchCalldata(executionData);
+        if (mode == BATCH_MODE) {
+            BatchExecutionLib.executeBatchCalldata(executionData);
+        } else if (mode == BATCH_OPDATA_MODE) {
+            BatchExecutionLib.executeBatchOpDataCalldata(executionData);
+        } else {
+            revert UnsupportedExecutionMode();
+        }
     }
 
     /// @inheritdoc ERC7821
     function supportsExecutionMode(bytes32 mode) public view virtual override returns (bool) {
-        return mode == BATCH_MODE;
+        return mode == BATCH_MODE || mode == BATCH_OPDATA_MODE;
     }
 
     /// @inheritdoc ERC1155Holder

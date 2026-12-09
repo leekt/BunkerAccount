@@ -4,7 +4,7 @@ pragma solidity ^0.8.24;
 import {Execution} from "@openzeppelin/contracts/interfaces/draft-IERC7579.sol";
 import {IERC7821} from "@openzeppelin/contracts/interfaces/draft-IERC7821.sol";
 import {IERC7579Account} from "erc7579/interfaces/IERC7579Account.sol";
-import {BATCH_MODE, SENTINEL_ADDRESS} from "../Constants.sol";
+import {BATCH_MODE, BATCH_OPDATA_MODE, SENTINEL_ADDRESS} from "../Constants.sol";
 import {
     MODULE_TYPE_VALIDATOR,
     MODULE_TYPE_EXECUTOR,
@@ -86,9 +86,17 @@ library ERC7579MigrationAdapter {
         return _buildMigrationBatch(account, migrationValidator, erc7913Credential, teardown);
     }
 
-    /// @notice Returns the canonical 164-byte dedicated no-op callData required for terminal `Bunker -> ERC-7913` migration.
-    function encodeDedicatedMigrationCallData() internal pure returns (bytes memory) {
-        return abi.encodeCall(IERC7821.execute, (BATCH_MODE, abi.encode(new Execution[](0))));
+    /// @notice Returns the canonical `BATCH_OPDATA_MODE` callData carrying `nextSigner` in `opData` for portable
+    /// `MigrationValidator` Bunker rotations.
+    function encodeBunkerCallData(Execution[] memory calls, address nextSigner) internal pure returns (bytes memory) {
+        return abi.encodeCall(IERC7821.execute, (BATCH_OPDATA_MODE, abi.encode(calls, abi.encodePacked(nextSigner))));
+    }
+
+    /// @notice Returns the canonical dedicated empty-calls `BATCH_OPDATA_MODE` callData carrying `erc7913Credential`
+    /// in `opData` for terminal `Bunker -> ERC-7913` migration.
+    function encodeDedicatedMigrationCallData(bytes memory erc7913Credential) internal pure returns (bytes memory) {
+        if (erc7913Credential.length <= 20) revert InvalidERC7913Credential();
+        return abi.encodeCall(IERC7821.execute, (BATCH_OPDATA_MODE, abi.encode(new Execution[](0), erc7913Credential)));
     }
 
     /// @notice Encodes a standard `MSAAdvanced` nonce (`validator(20B) | key(4B) | seq(8B)`).

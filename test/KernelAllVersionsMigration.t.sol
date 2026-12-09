@@ -276,15 +276,6 @@ contract KernelAllVersionsMigrationTest is Test {
         return abi.encodePacked(r, s, v);
     }
 
-    function _signBunker(address account, uint256 key, bytes32 userOpHash, bytes memory nextAuth)
-        internal
-        view
-        returns (bytes memory)
-    {
-        bytes32 digest = migrationValidator.bunkerAuthDigest(account, userOpHash, nextAuth);
-        return abi.encodePacked(_signRaw(key, digest), nextAuth);
-    }
-
     function _singleCall(address target, uint256 value, bytes memory data)
         internal
         pure
@@ -296,6 +287,10 @@ contract KernelAllVersionsMigrationTest is Test {
 
     function _batchCallData(Execution[] memory calls) internal pure returns (bytes memory) {
         return abi.encodeCall(IERC7821.execute, (BATCH_MODE, abi.encode(calls)));
+    }
+
+    function _bunkerRotateCallData(Execution[] memory calls, address nextSigner) internal pure returns (bytes memory) {
+        return KernelV4MigrationAdapter.encodePortableBunkerCallData(calls, nextSigner);
     }
 
     function _pqCred() internal view returns (bytes memory) {
@@ -392,27 +387,29 @@ contract KernelAllVersionsMigrationTest is Test {
         _handleV09(oldLegacyOp);
 
         // Rotate s0 -> s1 on EP v0.9
-        EPUserOp memory rot1 = _buildPackedOp(acc, startSeq, _batchCallData(_singleCall(recipient, 1 wei, "")));
-        rot1.signature = _signBunker(acc, bunkerKey0, ep09.getUserOpHash(rot1), abi.encodePacked(s1));
+        EPUserOp memory rot1 =
+            _buildPackedOp(acc, startSeq, _bunkerRotateCallData(_singleCall(recipient, 1 wei, ""), s1));
+        rot1.signature = _signRaw(bunkerKey0, ep09.getUserOpHash(rot1));
         _handleV09(rot1);
         assertEq(migrationValidator.bunkerSigner(acc), s1);
 
         // Retired bootstrap s0 rejected
-        EPUserOp memory replayS0 = _buildPackedOp(acc, startSeq + 1, _batchCallData(new Execution[](0)));
-        replayS0.signature = _signBunker(acc, bunkerKey1, ep09.getUserOpHash(replayS0), abi.encodePacked(s0));
+        EPUserOp memory replayS0 = _buildPackedOp(acc, startSeq + 1, _bunkerRotateCallData(new Execution[](0), s0));
+        replayS0.signature = _signRaw(bunkerKey1, ep09.getUserOpHash(replayS0));
         vm.expectRevert(abi.encodeWithSelector(IEntryPointV09.FailedOp.selector, 0, "AA24 signature error"));
         _handleV09(replayS0);
 
         // Rotate s1 -> s2
-        EPUserOp memory rot2 = _buildPackedOp(acc, startSeq + 1, _batchCallData(_singleCall(recipient, 1 wei, "")));
-        rot2.signature = _signBunker(acc, bunkerKey1, ep09.getUserOpHash(rot2), abi.encodePacked(s2));
+        EPUserOp memory rot2 =
+            _buildPackedOp(acc, startSeq + 1, _bunkerRotateCallData(_singleCall(recipient, 1 wei, ""), s2));
+        rot2.signature = _signRaw(bunkerKey1, ep09.getUserOpHash(rot2));
         _handleV09(rot2);
         assertEq(migrationValidator.bunkerSigner(acc), s2);
 
         // Dedicated terminal migration s2 -> leanSPHINCS (PK1)
         EPUserOp memory migOp =
-            _buildPackedOp(acc, startSeq + 2, KernelV4MigrationAdapter.encodeDedicatedMigrationCallData());
-        migOp.signature = _signBunker(acc, bunkerKey2, ep09.getUserOpHash(migOp), _pqCred());
+            _buildPackedOp(acc, startSeq + 2, KernelV4MigrationAdapter.encodeDedicatedMigrationCallData(_pqCred()));
+        migOp.signature = _signRaw(bunkerKey2, ep09.getUserOpHash(migOp));
         _handleV09(migOp);
         assertEq(uint8(migrationValidator.authMode(acc)), uint8(MigrationValidator.AuthMode.ERC7913));
         assertEq(migrationValidator.bunkerSigner(acc), address(0));
@@ -591,25 +588,26 @@ contract KernelAllVersionsMigrationTest is Test {
         _handleV07(oldOp);
 
         // Bunker rotations s0 -> s1 -> s2 directly on Kernel v3.3 + real EntryPoint v0.7!
-        EPUserOp memory rot1 = _buildPackedOp(acc, 1, _batchCallData(_singleCall(recipient, 1 wei, "")));
-        rot1.signature = _signBunker(acc, bunkerKey0, ep07.getUserOpHash(rot1), abi.encodePacked(s1));
+        EPUserOp memory rot1 = _buildPackedOp(acc, 1, _bunkerRotateCallData(_singleCall(recipient, 1 wei, ""), s1));
+        rot1.signature = _signRaw(bunkerKey0, ep07.getUserOpHash(rot1));
         _handleV07(rot1);
         assertEq(migrationValidator.bunkerSigner(acc), s1);
 
         // Retired bootstrap s0 rejected on EP v0.7
-        EPUserOp memory replayS0 = _buildPackedOp(acc, 2, _batchCallData(new Execution[](0)));
-        replayS0.signature = _signBunker(acc, bunkerKey1, ep07.getUserOpHash(replayS0), abi.encodePacked(s0));
+        EPUserOp memory replayS0 = _buildPackedOp(acc, 2, _bunkerRotateCallData(new Execution[](0), s0));
+        replayS0.signature = _signRaw(bunkerKey1, ep07.getUserOpHash(replayS0));
         vm.expectRevert();
         _handleV07(replayS0);
 
-        EPUserOp memory rot2 = _buildPackedOp(acc, 2, _batchCallData(_singleCall(recipient, 1 wei, "")));
-        rot2.signature = _signBunker(acc, bunkerKey1, ep07.getUserOpHash(rot2), abi.encodePacked(s2));
+        EPUserOp memory rot2 = _buildPackedOp(acc, 2, _bunkerRotateCallData(_singleCall(recipient, 1 wei, ""), s2));
+        rot2.signature = _signRaw(bunkerKey1, ep07.getUserOpHash(rot2));
         _handleV07(rot2);
         assertEq(migrationValidator.bunkerSigner(acc), s2);
 
         // Dedicated terminal Bunker -> leanSPHINCS on Kernel v3.3 + EP v0.7 (no root swap, no upgrade!)
-        EPUserOp memory migOp = _buildPackedOp(acc, 3, KernelV4MigrationAdapter.encodeDedicatedMigrationCallData());
-        migOp.signature = _signBunker(acc, bunkerKey2, ep07.getUserOpHash(migOp), _pqCred());
+        EPUserOp memory migOp =
+            _buildPackedOp(acc, 3, KernelV4MigrationAdapter.encodeDedicatedMigrationCallData(_pqCred()));
+        migOp.signature = _signRaw(bunkerKey2, ep07.getUserOpHash(migOp));
         _handleV07(migOp);
         assertEq(uint8(migrationValidator.authMode(acc)), uint8(MigrationValidator.AuthMode.ERC7913));
 

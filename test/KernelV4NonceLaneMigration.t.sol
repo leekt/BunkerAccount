@@ -269,24 +269,6 @@ contract KernelV4NonceLaneMigrationTest is Test {
         return abi.encodePacked(r, s, v);
     }
 
-    function _signNonceLane(address account, uint256 key, bytes32 userOpHash, bytes memory nextAuth)
-        internal
-        view
-        returns (bytes memory)
-    {
-        bytes32 digest = nonceLaneValidator.bunkerAuthDigest(account, userOpHash, nextAuth);
-        return abi.encodePacked(_signRaw(key, digest), nextAuth);
-    }
-
-    function _signPortable(address account, uint256 key, bytes32 userOpHash, bytes memory nextAuth)
-        internal
-        view
-        returns (bytes memory)
-    {
-        bytes32 digest = portableValidator.bunkerAuthDigest(account, userOpHash, nextAuth);
-        return abi.encodePacked(_signRaw(key, digest), nextAuth);
-    }
-
     function _singleCall(address target, uint256 value, bytes memory data)
         internal
         pure
@@ -298,6 +280,14 @@ contract KernelV4NonceLaneMigrationTest is Test {
 
     function _batchCallData(Execution[] memory calls) internal pure returns (bytes memory) {
         return abi.encodeCall(IERC7821.execute, (BATCH_MODE, abi.encode(calls)));
+    }
+
+    function _portableBunkerCallData(Execution[] memory calls, address nextSigner)
+        internal
+        pure
+        returns (bytes memory)
+    {
+        return KernelV4MigrationAdapter.encodePortableBunkerCallData(calls, nextSigner);
     }
 
     function _buildOp(address sender, uint256 nonce, bytes memory callData) internal pure returns (EPUserOp memory op) {
@@ -379,7 +369,7 @@ contract KernelV4NonceLaneMigrationTest is Test {
         assertFalse(uupsToUpgrade.isModuleInstalled(MODULE_TYPE_VALIDATOR, address(legacyExtraVal), ""));
         assertFalse(uupsToUpgrade.isModuleInstalled(MODULE_TYPE_EXECUTOR, address(legacyExecutor), ""));
         assertEq(nonceLaneValidator.bunkerSigner(accAddr), s0);
-        assertEq(nonceLaneValidator.bootstrapSigner(accAddr), s0);
+        assertEq(nonceLaneValidator.bunkerSigner(accAddr, 1), address(0));
 
         // Old legacy root key is permanently rejected
         EPUserOp memory oldRoot =
@@ -388,47 +378,66 @@ contract KernelV4NonceLaneMigrationTest is Test {
         vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA24 signature error"));
         _handleSingle(oldRoot);
 
-        // Bunker rotation 1: s0 -> s1 (consumes EntryPoint lane seq 0 for s1)
-        uint256 s1Nonce = nonceLaneValidator.encodeRotationNonce(s1);
-        EPUserOp memory rot1 = _buildOp(accAddr, s1Nonce, _batchCallData(_singleCall(recipient, 1 wei, "")));
-        rot1.signature = _signNonceLane(accAddr, bunkerKey0, entryPoint.getUserOpHash(rot1), abi.encodePacked(s1));
+        // Bunker rotation 1: s0 -> s1 (consumes EntryPoint lane seq 0 for signing address s0) + add second rotating signer b0!
+        uint256 s0Nonce = nonceLaneValidator.encodeSignerNonce(s0);
+        address b0 = makeAddr("kernelSlot1_0");
+        uint256 b0Key = 0xE0001;
+        b0 = vm.addr(b0Key);
+        address b1 = makeAddr("kernelSlot1_1");
+        Execution[] memory rot1Calls = new Execution[](2);
+        rot1Calls[0] = Execution(recipient, 1 wei, "");
+        rot1Calls[1] =
+            Execution(address(nonceLaneValidator), 0, abi.encodeCall(KernelNonceLaneValidator.setSigner, (1, b0)));
+        EPUserOp memory rot1 = _buildOp(accAddr, s0Nonce, _portableBunkerCallData(rot1Calls, s1));
+        rot1.signature = _signRaw(bunkerKey0, entryPoint.getUserOpHash(rot1));
         _handleSingle(rot1);
         assertEq(nonceLaneValidator.bunkerSigner(accAddr), s1);
-        assertEq(uint64(entryPoint.getNonce(accAddr, uint192(s1Nonce >> 64))), 1);
+        assertEq(nonceLaneValidator.bunkerSigner(accAddr, 1), b0);
+        assertEq(uint64(entryPoint.getNonce(accAddr, uint192(s0Nonce >> 64))), 1);
 
-        // Bunker rotation 2: s1 -> s2
-        uint256 s2Nonce = nonceLaneValidator.encodeRotationNonce(s2);
-        EPUserOp memory rot2 = _buildOp(accAddr, s2Nonce, _batchCallData(_singleCall(recipient, 1 wei, "")));
-        rot2.signature = _signNonceLane(accAddr, bunkerKey1, entryPoint.getUserOpHash(rot2), abi.encodePacked(s2));
+        // Independent slot 1 rotation: b0 -> b1 (consumes EntryPoint lane seq 0 for b0; slot 0 stays s1!)
+        uint256 b0Nonce = nonceLaneValidator.encodeSignerNonce(b0);
+        EPUserOp memory rotSlot1 =
+            _buildOp(accAddr, b0Nonce, _portableBunkerCallData(_singleCall(recipient, 1 wei, ""), b1));
+        rotSlot1.signature = _signRaw(b0Key, entryPoint.getUserOpHash(rotSlot1));
+        _handleSingle(rotSlot1);
+        assertEq(nonceLaneValidator.bunkerSigner(accAddr), s1);
+        assertEq(nonceLaneValidator.bunkerSigner(accAddr, 1), b1);
+        assertEq(uint64(entryPoint.getNonce(accAddr, uint192(b0Nonce >> 64))), 1);
+
+        // Bunker rotation 2: s1 -> s2 (consumes EntryPoint lane seq 0 for s1)
+        uint256 s1Nonce = nonceLaneValidator.encodeSignerNonce(s1);
+        EPUserOp memory rot2 = _buildOp(accAddr, s1Nonce, _portableBunkerCallData(new Execution[](0), s2));
+        rot2.signature = _signRaw(bunkerKey1, entryPoint.getUserOpHash(rot2));
         _handleSingle(rot2);
         assertEq(nonceLaneValidator.bunkerSigner(accAddr), s2);
-        assertEq(uint64(entryPoint.getNonce(accAddr, uint192(s2Nonce >> 64))), 1);
+        assertEq(uint64(entryPoint.getNonce(accAddr, uint192(s1Nonce >> 64))), 1);
 
-        // Re-admitting retired s1 -> EntryPoint AA25 and signer rollback!
-        EPUserOp memory replayS1 = _buildOp(accAddr, s1Nonce, _batchCallData(new Execution[](0)));
-        replayS1.signature =
-            _signNonceLane(accAddr, bunkerKey2, entryPoint.getUserOpHash(replayS1), abi.encodePacked(s1));
-        vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA25 invalid account nonce"));
-        _handleSingle(replayS1);
-        assertEq(nonceLaneValidator.bunkerSigner(accAddr), s2);
+        // Re-using spent s0 (even if rotated back into slot 0) fails EntryPoint AA25!
+        uint256 s2Nonce = nonceLaneValidator.encodeSignerNonce(s2);
+        {
+            uint256 snap = vm.snapshotState();
+            EPUserOp memory rotToSpent = _buildOp(accAddr, s2Nonce, _portableBunkerCallData(new Execution[](0), s0));
+            rotToSpent.signature = _signRaw(bunkerKey2, entryPoint.getUserOpHash(rotToSpent));
+            _handleSingle(rotToSpent);
+            assertEq(nonceLaneValidator.bunkerSigner(accAddr), s0);
 
-        // Re-admitting bootstrap s0 -> InvalidNewSigner (caught by Kernel -> AA24)
-        EPUserOp memory replayS0 =
-            _buildOp(accAddr, nonceLaneValidator.encodeRotationNonce(s0), _batchCallData(new Execution[](0)));
-        replayS0.signature =
-            _signNonceLane(accAddr, bunkerKey2, entryPoint.getUserOpHash(replayS0), abi.encodePacked(s0));
-        vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA24 signature error"));
-        _handleSingle(replayS0);
-        assertEq(nonceLaneValidator.bunkerSigner(accAddr), s2);
+            EPUserOp memory replayS0 =
+                _buildOp(accAddr, s0Nonce, _portableBunkerCallData(new Execution[](0), vm.addr(bunkerKey3)));
+            replayS0.signature = _signRaw(bunkerKey0, entryPoint.getUserOpHash(replayS0));
+            vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA25 invalid account nonce"));
+            _handleSingle(replayS0);
+            vm.revertToState(snap);
+        }
 
-        // Dedicated terminal migration Bunker -> leanSPHINCS (PK1) on MIGRATION_NONCE
-        EPUserOp memory migOp = _buildOp(
-            accAddr, nonceLaneValidator.MIGRATION_NONCE(), KernelV4MigrationAdapter.encodeDedicatedMigrationCallData()
-        );
-        migOp.signature = _signNonceLane(accAddr, bunkerKey2, entryPoint.getUserOpHash(migOp), _pqCred(PK1));
+        // Dedicated terminal migration Bunker -> leanSPHINCS (PK1) using s2's own signer nonce (no mode flag!)
+        EPUserOp memory migOp =
+            _buildOp(accAddr, s2Nonce, KernelV4MigrationAdapter.encodeDedicatedMigrationCallData(_pqCred(PK1)));
+        migOp.signature = _signRaw(bunkerKey2, entryPoint.getUserOpHash(migOp));
         _handleSingle(migOp);
         assertEq(uint8(nonceLaneValidator.authMode(accAddr)), uint8(KernelNonceLaneValidator.AuthMode.ERC7913));
         assertEq(nonceLaneValidator.bunkerSigner(accAddr), address(0));
+        assertEq(nonceLaneValidator.bunkerSigner(accAddr, 1), address(0));
 
         // Real 7,740-byte leanSPHINCS UserOp succeeds at the exact same address!
         EPUserOp memory pq0 = _pqOpTransfer(accAddr, 0);
@@ -464,16 +473,20 @@ contract KernelV4NonceLaneMigrationTest is Test {
 
         // Rotate s0 -> s1
         EPUserOp memory rot1 = _buildOp(
-            accAddr, nonceLaneValidator.encodeRotationNonce(s1), _batchCallData(_singleCall(recipient, 1 wei, ""))
+            accAddr,
+            nonceLaneValidator.encodeSignerNonce(s0),
+            _portableBunkerCallData(_singleCall(recipient, 1 wei, ""), s1)
         );
-        rot1.signature = _signNonceLane(accAddr, bunkerKey0, entryPoint.getUserOpHash(rot1), abi.encodePacked(s1));
+        rot1.signature = _signRaw(bunkerKey0, entryPoint.getUserOpHash(rot1));
         _handleSingle(rot1);
 
         // Migrate s1 -> leanSPHINCS (PK1)
         EPUserOp memory migOp = _buildOp(
-            accAddr, nonceLaneValidator.MIGRATION_NONCE(), KernelV4MigrationAdapter.encodeDedicatedMigrationCallData()
+            accAddr,
+            nonceLaneValidator.encodeSignerNonce(s1),
+            KernelV4MigrationAdapter.encodeDedicatedMigrationCallData(_pqCred(PK1))
         );
-        migOp.signature = _signNonceLane(accAddr, bunkerKey1, entryPoint.getUserOpHash(migOp), _pqCred(PK1));
+        migOp.signature = _signRaw(bunkerKey1, entryPoint.getUserOpHash(migOp));
         _handleSingle(migOp);
 
         // Real 7,740-byte leanSPHINCS UserOp succeeds on upgraded KernelImmutableECDSA!
@@ -512,30 +525,32 @@ contract KernelV4NonceLaneMigrationTest is Test {
         cutover.signature = _signRaw(legacyKey, entryPoint.getUserOpHash(cutover));
         _handleSingle(cutover);
 
-        // Rotation 1: s0 -> s1 (consumes s1's EntryPoint lane)
-        uint256 s1Nonce = nonceLaneValidator.encodeRotationNonce(s1);
-        EPUserOp memory rot1 = _buildOp(accAddr, s1Nonce, _batchCallData(new Execution[](0)));
-        rot1.signature = _signNonceLane(accAddr, bunkerKey0, entryPoint.getUserOpHash(rot1), abi.encodePacked(s1));
+        // Rotation 1: s0 -> s1 (consumes s0's EntryPoint lane)
+        uint256 s0Nonce = nonceLaneValidator.encodeSignerNonce(s0);
+        EPUserOp memory rot1 = _buildOp(accAddr, s0Nonce, _portableBunkerCallData(new Execution[](0), s1));
+        rot1.signature = _signRaw(bunkerKey0, entryPoint.getUserOpHash(rot1));
         _handleSingle(rot1);
 
         // Attempt the EXACT exploit that broke unmodified Kernel:
         // Rotation 2 (s1 -> s2) tries during `Kernel.execute(...)` to call `nonceLaneValidator.validateUserOp`
-        // to re-admit retired signer `s1` without EntryPoint checking AA25!
+        // directly outside EntryPoint validation!
         bytes32 forgedHash = keccak256("forged-in-execution");
-        EPUserOp memory forgedOp = _buildOp(accAddr, s1Nonce, "");
-        forgedOp.signature = _signNonceLane(accAddr, bunkerKey2, forgedHash, abi.encodePacked(s1));
+        EPUserOp memory forgedOp = _buildOp(
+            accAddr, nonceLaneValidator.encodeSignerNonce(s2), _portableBunkerCallData(new Execution[](0), s0)
+        );
+        forgedOp.signature = _signRaw(bunkerKey2, forgedHash);
 
         EPUserOp memory exploitOp = _buildOp(
             accAddr,
-            nonceLaneValidator.encodeRotationNonce(s2),
-            _batchCallData(
+            nonceLaneValidator.encodeSignerNonce(s1),
+            _portableBunkerCallData(
                 _singleCall(
                     address(nonceLaneValidator), 0, abi.encodeCall(IValidator.validateUserOp, (forgedOp, forgedHash))
-                )
+                ),
+                s2
             )
         );
-        exploitOp.signature =
-            _signNonceLane(accAddr, bunkerKey1, entryPoint.getUserOpHash(exploitOp), abi.encodePacked(s2));
+        exploitOp.signature = _signRaw(bunkerKey1, entryPoint.getUserOpHash(exploitOp));
 
         bytes32 exploitHash = entryPoint.getUserOpHash(exploitOp);
         vm.expectEmit(true, true, false, true, address(entryPoint));
@@ -546,23 +561,23 @@ contract KernelV4NonceLaneMigrationTest is Test {
             abi.encodeWithSelector(KernelNonceLaneValidator.ValidationContextInactive.selector)
         );
         _handleSingle(exploitOp);
-        // Execution call reverted ValidationContextInactive; rotation s1 -> s2 remained, s1 NOT re-admitted!
+        // Execution call reverted ValidationContextInactive; rotation s1 -> s2 remained, s0 NOT re-admitted!
         assertEq(nonceLaneValidator.bunkerSigner(accAddr), s2);
 
         // Replayable vMode (0x40) does NOT set scoped context -> rejected!
         address s3 = vm.addr(bunkerKey3);
-        uint256 replayableNonce = (uint256(0x40) << 248) | nonceLaneValidator.encodeRotationNonce(s3);
-        EPUserOp memory replayableOp = _buildOp(accAddr, replayableNonce, _batchCallData(new Execution[](0)));
-        replayableOp.signature =
-            _signNonceLane(accAddr, bunkerKey2, entryPoint.getUserOpHash(replayableOp), abi.encodePacked(s3));
+        uint256 replayableNonce = (uint256(0x40) << 248) | nonceLaneValidator.encodeSignerNonce(s2);
+        EPUserOp memory replayableOp =
+            _buildOp(accAddr, replayableNonce, _portableBunkerCallData(new Execution[](0), s3));
+        replayableOp.signature = _signRaw(bunkerKey2, entryPoint.getUserOpHash(replayableOp));
         vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA24 signature error"));
         _handleSingle(replayableOp);
 
         // Non-root validator routing (vType = 0x01) does NOT set scoped context even if `execute` selector is granted!
         EPUserOp memory grantOp = _buildOp(
             accAddr,
-            nonceLaneValidator.encodeRotationNonce(s3),
-            _batchCallData(
+            nonceLaneValidator.encodeSignerNonce(s2),
+            _portableBunkerCallData(
                 _singleCall(
                     accAddr,
                     0,
@@ -573,18 +588,18 @@ contract KernelV4NonceLaneMigrationTest is Test {
                             abi.encodePacked(IERC7821.execute.selector)
                         )
                     )
-                )
+                ),
+                s3
             )
         );
-        grantOp.signature = _signNonceLane(accAddr, bunkerKey2, entryPoint.getUserOpHash(grantOp), abi.encodePacked(s3));
+        grantOp.signature = _signRaw(bunkerKey2, entryPoint.getUserOpHash(grantOp));
         _handleSingle(grantOp);
         assertEq(nonceLaneValidator.bunkerSigner(accAddr), s3);
 
-        address s4 = makeAddr("bunkerSigner4");
         uint256 nonRootNonce = (uint256(0x01) << 240) | (uint256(uint160(address(nonceLaneValidator))) << 80);
-        EPUserOp memory nonRootOp = _buildOp(accAddr, nonRootNonce, _batchCallData(new Execution[](0)));
-        nonRootOp.signature =
-            _signNonceLane(accAddr, bunkerKey3, entryPoint.getUserOpHash(nonRootOp), abi.encodePacked(s4));
+        EPUserOp memory nonRootOp =
+            _buildOp(accAddr, nonRootNonce, _portableBunkerCallData(new Execution[](0), makeAddr("s4")));
+        nonRootOp.signature = _signRaw(bunkerKey3, entryPoint.getUserOpHash(nonRootOp));
         vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA24 signature error"));
         _handleSingle(nonRootOp);
         assertEq(nonceLaneValidator.bunkerSigner(accAddr), s3);
@@ -627,17 +642,17 @@ contract KernelV4NonceLaneMigrationTest is Test {
         _handleSingle(badCutover);
 
         EPUserOp memory unpatchedRot = _buildOp(
-            address(unpatched), nonceLaneValidator.encodeRotationNonce(s1), _batchCallData(new Execution[](0))
+            address(unpatched),
+            nonceLaneValidator.encodeSignerNonce(s0),
+            _portableBunkerCallData(new Execution[](0), s1)
         );
-        unpatchedRot.signature = _signNonceLane(
-            address(unpatched), bunkerKey0, entryPoint.getUserOpHash(unpatchedRot), abi.encodePacked(s1)
-        );
+        unpatchedRot.signature = _signRaw(bunkerKey0, entryPoint.getUserOpHash(unpatchedRot));
         vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA24 signature error"));
         _handleSingle(unpatchedRot);
     }
 
     // 4. Forbid switching an already-active portable Bunker account to the nonce-lane policy (which would forget
-    //    previously retired signers), and forbid Bunker reinstall on KernelNonceLaneValidator.
+    //    previously retired signers), and forbid installing an already-spent signer on KernelNonceLaneValidator.
     function test_blocksSwitchingActivePortableBunkerToNonceLaneAndBlocksReinstall() public {
         address accAddr = address(uupsToUpgrade);
         address s0 = vm.addr(bunkerKey0);
@@ -655,9 +670,10 @@ contract KernelV4NonceLaneMigrationTest is Test {
         cutover.signature = _signRaw(legacyKey, entryPoint.getUserOpHash(cutover));
         _handleSingle(cutover);
 
-        EPUserOp memory rot1 =
-            _buildOp(accAddr, KernelV4MigrationAdapter.encodeRootNonce(0, 1), _batchCallData(new Execution[](0)));
-        rot1.signature = _signPortable(accAddr, bunkerKey0, entryPoint.getUserOpHash(rot1), abi.encodePacked(s1));
+        EPUserOp memory rot1 = _buildOp(
+            accAddr, KernelV4MigrationAdapter.encodeRootNonce(0, 1), _portableBunkerCallData(new Execution[](0), s1)
+        );
+        rot1.signature = _signRaw(bunkerKey0, entryPoint.getUserOpHash(rot1));
         _handleSingle(rot1);
         assertTrue(portableValidator.hasEverUsedBunker(accAddr));
 
@@ -678,10 +694,10 @@ contract KernelV4NonceLaneMigrationTest is Test {
             Execution(accAddr, 0, abi.encodeCall(UUPSUpgradeable.upgradeToAndCall, (address(patchedUupsImpl), "")));
         directSwitch[1] = Execution(accAddr, 0, abi.encodeCall(IKernelSetRoot.setRoot, (switchPkg, true, "")));
 
-        EPUserOp memory switchOp =
-            _buildOp(accAddr, KernelV4MigrationAdapter.encodeRootNonce(0, 2), _batchCallData(directSwitch));
-        switchOp.signature =
-            _signPortable(accAddr, bunkerKey1, entryPoint.getUserOpHash(switchOp), abi.encodePacked(s2));
+        EPUserOp memory switchOp = _buildOp(
+            accAddr, KernelV4MigrationAdapter.encodeRootNonce(0, 2), _portableBunkerCallData(directSwitch, s2)
+        );
+        switchOp.signature = _signRaw(bunkerKey1, entryPoint.getUserOpHash(switchOp));
         _handleSingle(switchOp);
 
         // setRoot reverted (ModuleInstallFailed because KernelNonceLaneValidator.onInstall reverted ActivePortableBunkerCannotSwitchPolicy);
@@ -692,13 +708,17 @@ contract KernelV4NonceLaneMigrationTest is Test {
         );
         assertFalse(nonceLaneValidator.isInitialized(accAddr));
 
-        // 3. Bunker reinstall after uninstall on KernelNonceLaneValidator is forbidden (prevents overwriting bootstrapSigner)
+        // 3. Reinstalling KernelNonceLaneValidator with an already-spent signer (EntryPoint lane seq == 1) reverts InvalidNewSigner
         address freshAcc = makeAddr("reinstallTestAcc");
         vm.startPrank(freshAcc);
         nonceLaneValidator.onInstall(abi.encodePacked(s0));
+        entryPoint.incrementNonce(uint192(nonceLaneValidator.encodeSignerNonce(s0) >> 64));
         nonceLaneValidator.onUninstall("");
-        vm.expectRevert(KernelNonceLaneValidator.BunkerReinstallForbidden.selector);
+        vm.expectRevert(KernelNonceLaneValidator.InvalidNewSigner.selector);
+        nonceLaneValidator.onInstall(abi.encodePacked(s0));
+        // Fresh unused signer s1 IS allowed because EntryPoint permanently guards s0's lane!
         nonceLaneValidator.onInstall(abi.encodePacked(s1));
+        assertEq(nonceLaneValidator.bunkerSigner(freshAcc), s1);
         vm.stopPrank();
     }
 
@@ -794,25 +814,23 @@ contract KernelV4NonceLaneMigrationTest is Test {
         vm.deal(address(accB), 2 ether);
         entryPoint.depositTo{value: 1 ether}(address(accB));
 
-        bytes memory xferCd = _batchCallData(_singleCall(recipient, 1 wei, ""));
-
         // Warm-up rotation #1 (s0 -> s1) on both accounts
         {
-            EPUserOp memory rotA1 = _buildOp(address(accA), KernelV4MigrationAdapter.encodeRootNonce(0, 0), xferCd);
-            rotA1.signature =
-                _signPortable(address(accA), bunkerKey0, entryPoint.getUserOpHash(rotA1), abi.encodePacked(s1));
+            bytes memory rot1Cd = _portableBunkerCallData(_singleCall(recipient, 1 wei, ""), s1);
+            EPUserOp memory rotA1 = _buildOp(address(accA), KernelV4MigrationAdapter.encodeRootNonce(0, 0), rot1Cd);
+            rotA1.signature = _signRaw(bunkerKey0, entryPoint.getUserOpHash(rotA1));
             _handleSingle(rotA1);
 
-            EPUserOp memory rotB1 = _buildOp(address(accB), nonceLaneValidator.encodeRotationNonce(s1), xferCd);
-            rotB1.signature =
-                _signNonceLane(address(accB), bunkerKey0, entryPoint.getUserOpHash(rotB1), abi.encodePacked(s1));
+            EPUserOp memory rotB1 = _buildOp(address(accB), nonceLaneValidator.encodeSignerNonce(s0), rot1Cd);
+            rotB1.signature = _signRaw(bunkerKey0, entryPoint.getUserOpHash(rotB1));
             _handleSingle(rotB1);
         }
 
         // Steady-state rotation #2 (s1 -> s2) on Account A (Portable MigrationValidator)
-        EPUserOp memory rotA2 = _buildOp(address(accA), KernelV4MigrationAdapter.encodeRootNonce(0, 1), xferCd);
+        bytes memory rot2Cd = _portableBunkerCallData(_singleCall(recipient, 1 wei, ""), s2);
+        EPUserOp memory rotA2 = _buildOp(address(accA), KernelV4MigrationAdapter.encodeRootNonce(0, 1), rot2Cd);
         bytes32 hashA2 = entryPoint.getUserOpHash(rotA2);
-        rotA2.signature = _signPortable(address(accA), bunkerKey1, hashA2, abi.encodePacked(s2));
+        rotA2.signature = _signRaw(bunkerKey1, hashA2);
 
         uint256 snap = vm.snapshotState();
         vm.record();
@@ -839,10 +857,10 @@ contract KernelV4NonceLaneMigrationTest is Test {
         uint256 portableHandleOpsGas = _handleSingle(rotA2);
 
         // Steady-state rotation #2 (s1 -> s2) on Account B (KernelNonceLaneValidator + scoped context)
-        uint256 s2Nonce = nonceLaneValidator.encodeRotationNonce(s2);
-        EPUserOp memory rotB2 = _buildOp(address(accB), s2Nonce, xferCd);
+        uint256 s1Nonce = nonceLaneValidator.encodeSignerNonce(s1);
+        EPUserOp memory rotB2 = _buildOp(address(accB), s1Nonce, rot2Cd);
         bytes32 hashB2 = entryPoint.getUserOpHash(rotB2);
-        rotB2.signature = _signNonceLane(address(accB), bunkerKey1, hashB2, abi.encodePacked(s2));
+        rotB2.signature = _signRaw(bunkerKey1, hashB2);
 
         snap = vm.snapshotState();
         vm.record();
@@ -865,8 +883,8 @@ contract KernelV4NonceLaneMigrationTest is Test {
             assertEq(kernWrites[i], kernBase, "ERC-7562: unexpected write slot on KernelNonceLaneValidator");
             if (vm.load(address(nonceLaneValidator), kernWrites[i]) == bytes32(0)) ++kernelFreshValidatorSlots;
         }
-        // EntryPoint nonce slot for (accB, s2Lane) is FRESH (0 -> 1): 1 fresh EntryPoint slot!
-        uint256 kernelFreshEpSlots = uint64(entryPoint.getNonce(address(accB), uint192(s2Nonce >> 64))) == 0 ? 1 : 0;
+        // EntryPoint nonce slot for (accB, s1Lane) is FRESH (0 -> 1): 1 fresh EntryPoint slot!
+        uint256 kernelFreshEpSlots = uint64(entryPoint.getNonce(address(accB), uint192(s1Nonce >> 64))) == 0 ? 1 : 0;
         uint256 kernelHandleOpsGas = _handleSingle(rotB2);
 
         console2.log("=== Head-to-Head Kernel v4 Bunker Rotation (Real EntryPoint v0.9) ===");
