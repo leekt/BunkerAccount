@@ -114,24 +114,24 @@ From [`test_gasBenchmark_entryPointNonceVsLocalMapping`](test/BunkerAccountEntry
 
 | Implementation | Steady-state `handleOps` gas | Notes |
 | --- | ---: | --- |
-| `BunkerAccount` (EntryPoint 2D incoming-signer nonce key) | **132,186** | Zero-copy `BATCH_OPDATA_MODE` + cold EntryPoint nonce slot (`0 -> 1`); no account-local mapping; also checks `postBunkerSigner`, `bootstrapSigner`, `emergencySigner` |
+| `BunkerAccount` (EntryPoint 2D incoming-signer nonce key) | **130,812** | Zero-copy `BATCH_OPDATA_MODE` + scratch `ecrecover` + cold EntryPoint nonce slot (`0 -> 1`); checks `bootstrapSigner` + `emergencySigner` (`128,648` when `emergencySigner == address(0)` via packed `hasEmergency` flag) |
 | `LocalMappingBunkerAccount` (account `mapping(address => bool)` + EP seq key `0`) | **134,459** | `abi.decode` `BATCH_OPDATA_MODE` + cold account mapping slot (`0 -> 1`) + warm EntryPoint nonce slot (`1 -> 2`) |
 
 ### All Account / Auth Paths Head-to-Head
-From [`test_gasBenchmark_bunkerVsPlainLeanSphincsVsMigratedBunker`](test/LeanSphincsEntryPoint.t.sol) and [`test_gasBenchmark_merkleBunkerDepth10`](test/MerkleBunkerAccount.t.sol) (real 7,740-byte leanSPHINCS signatures):
+From [`test_gasBenchmark_bunkerVsPlainLeanSphincsVsMigratedBunker`](test/LeanSphincsEntryPoint.t.sol) and [`test_gasBenchmark_merkleBunkerDepth10`](test/MerkleBunkerAccount.t.sol) (real 7,740-byte leanSPHINCS signatures; showing both EntryPoint `handleOps` frame gas and per-phase `validateUserOp` / `execute` gas):
 
-| Account / Auth Path | Steady-state `handleOps` gas | New storage slots / tx | Notes |
-| --- | ---: | ---: | --- |
-| `MerkleBunkerAccount` (depth 10 / 1,024 keys) | **126,138** | **0** | Warm `nextLeafIndex++` + warm EP seq nonce `key = 0`; immune to EIP-8037 state-creation gas |
-| `BunkerAccount` (ECDSA Bunker rotation) | **132,166** | 1 | Zero-copy `BATCH_OPDATA_MODE` + cold EntryPoint 2D nonce slot (`0 -> 1`) |
-| `LeanSphincsAccount` (`LeanSphincsVerifierUnrolled`) | **315,722** | **0** | Plain `BATCH_MODE`; direct `ILeanSphincsVerifier` call; warm seq nonce `key = 0` |
-| `BunkerAccount` post-migration (`ERC7913LeanSphincsVerifier` + unrolled) | **341,216** | **0** | Plain `BATCH_MODE`; single-copy `staticcall` + ERC-7913 adapter hop |
-| `LeanSphincsAccount` (`LeanSphincsVerifierEVM`) | **395,148** | **0** | Plain `BATCH_MODE`; loop-based reference verifier |
+| Account / Auth Path | `handleOps` frame gas | `validateUserOp` | `execute` (1 wei xfer) | New slots / tx | Notes |
+| --- | ---: | ---: | ---: | ---: | --- |
+| `MerkleBunkerAccount` (depth 10 / 1,024 keys) | **107,368** | 17,946 | 10,549 | **0** | Warm `nextLeafIndex++` + warm EP seq nonce `key = 0`; immune to EIP-8037 state-creation gas |
+| `BunkerAccount` (ECDSA rotation, `emergencySigner == 0`) | **120,211** | 17,300 | 11,184 | 1 | Zero-copy `BATCH_OPDATA_MODE` + cold EP 2D nonce slot (`0 -> 1`) |
+| `LeanSphincsAccount` (`LeanSphincsVerifierUnrolled`) | **298,890** | 89,246 | 10,549 | **0** | Plain `BATCH_MODE`; single-copy `staticcall` to unrolled verifier |
+| `BunkerAccount` post-migration (`ERC7913LeanSphincsVerifier` + unrolled) | **302,415** | 92,768 | 10,564 | **0** | Inline 32B key slot + single-copy `staticcall`; only **+3,525 gas** over standalone `LeanSphincsAccount` |
+| `LeanSphincsAccount` (`LeanSphincsVerifierEVM`) | **368,609** | 158,989 | 10,549 | **0** | Plain `BATCH_MODE`; loop-based reference verifier |
 
 ### Bundler `eth_estimateUserOperationGas` Buffer Note
 Because `BunkerAccount._validatePrimaryUserOp` never mutates `signer` or `postBunkerSigner` when a signature is invalid (defense-in-depth + Halmos invariant), dummy-signature gas estimation omits the auth storage write:
-- **Ordinary rotation**: real `validateUserOp` uses **+5,032 gas** over dummy estimation (`58,173` vs. `53,141`).
-- **Terminal migration (52B credential)**: real `validateUserOp` uses **+78,794 gas** over dummy estimation (`130,152` vs. `51,358`). Wallet SDKs estimating migration ops with a dummy signature should add at least **+85,000 gas** (plus ~22,100 gas per extra 32B storage slot for larger credentials) to `verificationGasLimit`.
+- **Ordinary rotation**: real `validateUserOp` uses **+8,215 gas** over dummy estimation (`57,132` vs. `48,917`).
+- **Terminal migration (52B credential)**: real `validateUserOp` uses **+62,018 gas** over dummy estimation (`109,455` vs. `47,437`, down from `130,152` thanks to inline 32B key storage). Wallet SDKs estimating migration ops with a dummy signature should add at least **+70,000 gas** (plus ~22,100 gas per extra 32B storage slot for credentials with `key.length > 32`) to `verificationGasLimit`.
 
 ## Remaining Follow-Ups & Operational Notes
 

@@ -5,9 +5,6 @@ import {AccountBase} from "./AccountBase.sol";
 import {PackedUserOperation} from "@openzeppelin/contracts/interfaces/IERC4337.sol";
 import {ERC4337Utils} from "@openzeppelin/contracts/account/utils/ERC4337Utils.sol";
 import {ERC7821} from "@openzeppelin/contracts/account/extensions/draft-ERC7821.sol";
-import {ERC7579Utils} from "@openzeppelin/contracts/account/utils/draft-ERC7579Utils.sol";
-import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
-import {Address} from "@openzeppelin/contracts/utils/Address.sol";
 
 /// @dev Minimal EntryPoint v0.9 nonce increment interface used by emergency recovery.
 interface IEntryPointNonceManager {
@@ -33,21 +30,18 @@ bytes32 constant BUNKER_ACCOUNT_STORAGE_SLOT = 0x1f51ac9109d9e1e60571f13a2a1c7f8
 ///   consuming EntryPoint nonce sequence 0 for both the burned emergency key and the recovered signer.
 /// - ERC-1271 is approved-hash-only (`_validatePrimarySignature` returns `false`).
 contract BunkerAccount is AccountBase {
-    using ERC7579Utils for bytes;
-
     /// @custom:storage-location erc7201:bunker.storage.BunkerAccount
     struct BunkerStorage {
         /// @dev active ECDSA signer in Bunker Mode (cleared to address(0) once migrated to `AuthMode.ERC7913`)
         address signer;
+        /// @dev packed in Slot 0 alongside `signer`; skips cold SLOAD of `emergencySigner` when unset
+        bool hasEmergency;
         /// @dev initial ECDSA signer set in `initialize`; stored once so it can never be re-admitted
         /// (unlike rotated signers, it did not enter through an EntryPoint nonce-consuming rotation)
         address bootstrapSigner;
         /// @dev optional cold emergency ECDSA recovery key (pubkey hidden until recovery; cleared on ERC-7913 migration)
         address emergencySigner;
     }
-
-    /// @dev Standard ERC-7821 single-batch mode without `opData`.
-    bytes32 public constant BATCH_MODE = 0x0100000000000000000000000000000000000000000000000000000000000000;
 
     /// @dev Standard ERC-7821 single-batch mode with `opData`: `abi.encode(Execution[] calls, bytes opData)`.
     bytes32 public constant BATCH_OPDATA_MODE = 0x0100000000007821000100000000000000000000000000000000000000000000;
@@ -106,7 +100,7 @@ contract BunkerAccount is AccountBase {
                 InvalidNewSigner()
             );
             require(
-                uint64(entryPoint().getNonce(address(this), uint192(uint160(newEmergencySigner)))) == 0,
+                uint64(ERC4337Utils.ENTRYPOINT_V09.getNonce(address(this), uint192(uint160(newEmergencySigner)))) == 0,
                 InvalidNewSigner()
             );
         }
@@ -127,7 +121,10 @@ contract BunkerAccount is AccountBase {
                 && newSigner != oldEmergency,
             InvalidNewSigner()
         );
-        require(uint64(entryPoint().getNonce(address(this), uint192(uint160(newSigner)))) == 0, InvalidNewSigner());
+        require(
+            uint64(ERC4337Utils.ENTRYPOINT_V09.getNonce(address(this), uint192(uint160(newSigner)))) == 0,
+            InvalidNewSigner()
+        );
 
         if (newEmergencySigner != address(0)) {
             require(
@@ -136,12 +133,12 @@ contract BunkerAccount is AccountBase {
                 InvalidNewSigner()
             );
             require(
-                uint64(entryPoint().getNonce(address(this), uint192(uint160(newEmergencySigner)))) == 0,
+                uint64(ERC4337Utils.ENTRYPOINT_V09.getNonce(address(this), uint192(uint160(newEmergencySigner)))) == 0,
                 InvalidNewSigner()
             );
         }
 
-        IEntryPointNonceManager epNonce = IEntryPointNonceManager(address(entryPoint()));
+        IEntryPointNonceManager epNonce = IEntryPointNonceManager(address(ERC4337Utils.ENTRYPOINT_V09));
         epNonce.incrementNonce(uint192(uint160(oldEmergency)));
         epNonce.incrementNonce(uint192(uint160(newSigner)));
 
@@ -160,17 +157,17 @@ contract BunkerAccount is AccountBase {
         _activateERC7913(newPostBunkerSigner);
         _updateSigner(address(0));
         _updateEmergencySigner(address(0));
-        IEntryPointNonceManager(address(entryPoint())).incrementNonce(uint192(uint160(oldEmergency)));
+        IEntryPointNonceManager(address(ERC4337Utils.ENTRYPOINT_V09)).incrementNonce(uint192(uint160(oldEmergency)));
         emit EmergencyRecoveredToERC7913(oldEmergency, newPostBunkerSigner);
     }
 
     /// @inheritdoc ERC7821
     function execute(bytes32 mode, bytes calldata executionData) public payable virtual override {
-        if (!_erc7821AuthorizedExecutor(msg.sender, mode, executionData)) {
+        if (msg.sender != address(ERC4337Utils.ENTRYPOINT_V09) && msg.sender != address(this)) {
             revert AccountUnauthorized(msg.sender);
         }
         if (mode == BATCH_MODE) {
-            executionData.execBatch(ERC7579Utils.EXECTYPE_DEFAULT);
+            _execBatchCalldata(executionData);
         } else if (mode == BATCH_OPDATA_MODE) {
             _extractCanonicalOpData(executionData);
             _execCanonicalBatchCalls(executionData);
@@ -196,40 +193,50 @@ contract BunkerAccount is AccountBase {
         returns (uint256)
     {
         // Bunker Mode: strictly extract `opData` directly from calldata without decoding/copying `calls`.
-        bytes calldata executionData = _extractBatchOpDataExecution(userOp.callData);
-        bytes calldata opData = _extractCanonicalOpData(executionData);
+        bytes calldata opData = _extractCanonicalOpData(_extractBatchOpDataExecution(userOp.callData));
         if (opData.length < 20) revert InvalidNextAuth();
 
-        uint192 nonceKey = uint192(userOp.nonce >> 64);
-        uint64 nonceSeq = uint64(userOp.nonce);
+        // Single SLOAD of Slot 0 yields both `signer` (low 160 bits) and `hasEmergency` (bit 160).
+        address currentSigner;
+        bool hasEmergency;
+        assembly ("memory-safe") {
+            let slot0 := sload(BUNKER_ACCOUNT_STORAGE_SLOT)
+            currentSigner := and(slot0, 0xffffffffffffffffffffffffffffffffffffffff)
+            hasEmergency := and(shr(160, slot0), 1)
+        }
 
         if (opData.length == 20) {
             BunkerStorage storage $ = _bunkerStorage();
             address nextAddr = address(bytes20(opData));
-            // Reject zero, current, bootstrap, or emergency signer.
+            // Reject zero, current, bootstrap, or active emergency signer.
             // NOTE (multichain / off-chain): the on-chain EntryPoint nonce invariant is scoped to this account on
             // this chain and EntryPoint. Wallets MUST derive disjoint signer streams per chainId and MUST NOT
             // admit keys previously exposed off-chain, on another chain, or in an unfinalized/dropped tx.
-            require(
-                nextAddr != address(0) && nextAddr != $.signer && nextAddr != $.bootstrapSigner
-                    && nextAddr != $.emergencySigner,
-                InvalidNewSigner()
-            );
+            if (
+                nextAddr == address(0) || nextAddr == currentSigner || nextAddr == $.bootstrapSigner
+                    || (hasEmergency && nextAddr == $.emergencySigner)
+            ) {
+                revert InvalidNewSigner();
+            }
             // Incoming signer is the EntryPoint 2D nonce key at sequence 0. EntryPoint v0.9 validates and consumes
             // sequence 0 after validateUserOp returns (and rolls back this write if AA25 fails).
-            require(nonceKey == uint192(uint160(nextAddr)) && nonceSeq == 0, InvalidNonce());
+            require(userOp.nonce == (uint256(uint160(nextAddr)) << 64), InvalidNonce());
 
-            if (!_isSignerSig(userOpHash, signature)) return ERC4337Utils.SIG_VALIDATION_FAILED;
+            if (currentSigner == address(0) || _recoverECDSA(userOpHash, signature) != currentSigner) {
+                return ERC4337Utils.SIG_VALIDATION_FAILED;
+            }
             _updateSigner(nextAddr);
         } else {
             // Terminal Bunker-to-ERC-7913 transition (`verifier(20) || non-empty key`) on dedicated nonce lane.
-            require(nonceKey == MIGRATION_NONCE_KEY && nonceSeq == 0, InvalidNonce());
+            require(userOp.nonce == MIGRATION_NONCE, InvalidNonce());
             _checkPostBunkerSigner(opData);
 
-            if (!_isSignerSig(userOpHash, signature)) return ERC4337Utils.SIG_VALIDATION_FAILED;
+            if (currentSigner == address(0) || _recoverECDSA(userOpHash, signature) != currentSigner) {
+                return ERC4337Utils.SIG_VALIDATION_FAILED;
+            }
             _activateERC7913(opData);
             _updateSigner(address(0));
-            if (_bunkerStorage().emergencySigner != address(0)) {
+            if (hasEmergency) {
                 _updateEmergencySigner(address(0));
             }
         }
@@ -240,13 +247,6 @@ contract BunkerAccount is AccountBase {
     /// @dev Bunker Mode rejects off-chain ECDSA ERC-1271 signatures so pubkeys are never exposed outside a UserOp.
     function _validatePrimarySignature(bytes32, bytes calldata) internal pure override returns (bool) {
         return false;
-    }
-
-    function _isSignerSig(bytes32 hash, bytes calldata sig) internal view returns (bool) {
-        address currentSigner = _bunkerStorage().signer;
-        if (currentSigner == address(0)) return false;
-        (address recovered, ECDSA.RecoverError err,) = ECDSA.tryRecoverCalldata(hash, sig);
-        return err == ECDSA.RecoverError.NoError && recovered == currentSigner;
     }
 
     /// @dev Strictly extracts `executionData` from canonical `execute(BATCH_OPDATA_MODE, executionData)` callData.
@@ -376,27 +376,25 @@ contract BunkerAccount is AccountBase {
         }
     }
 
-    /// @dev Executes `Execution[]` directly from already-validated canonical `BATCH_OPDATA_MODE` calldata.
+    /// @dev Zero-allocation executor for already-validated canonical `BATCH_OPDATA_MODE` calldata.
+    /// Skips copying `returndata` on success and bubbles exact revert data on failure.
     function _execCanonicalBatchCalls(bytes calldata executionData) internal {
-        uint256 count;
         assembly ("memory-safe") {
-            count := calldataload(add(executionData.offset, 0x40))
-        }
-        for (uint256 i; i < count; ++i) {
-            address target;
-            uint256 value;
-            bytes calldata cd;
-            assembly ("memory-safe") {
-                let base := executionData.offset
+            let base := executionData.offset
+            let count := calldataload(add(base, 0x40))
+            let ptr := mload(0x40)
+            for { let i := 0 } lt(i, count) { i := add(i, 1) } {
                 let elemPtr := add(base, add(0x60, calldataload(add(base, add(0x60, shl(5, i))))))
-                target := calldataload(elemPtr)
+                let target := calldataload(elemPtr)
                 if iszero(target) { target := address() }
-                value := calldataload(add(elemPtr, 0x20))
-                cd.offset := add(elemPtr, 0x80)
-                cd.length := calldataload(add(elemPtr, 0x60))
+                let value := calldataload(add(elemPtr, 0x20))
+                let cdLen := calldataload(add(elemPtr, 0x60))
+                calldatacopy(ptr, add(elemPtr, 0x80), cdLen)
+                if iszero(call(gas(), target, value, ptr, cdLen, 0, 0)) {
+                    returndatacopy(0, 0, returndatasize())
+                    revert(0, returndatasize())
+                }
             }
-            (bool success, bytes memory returndata) = target.call{value: value}(cd);
-            Address.verifyCallResult(success, returndata);
         }
     }
 
@@ -406,7 +404,9 @@ contract BunkerAccount is AccountBase {
     }
 
     function _updateEmergencySigner(address newEmergencySigner) internal {
-        _bunkerStorage().emergencySigner = newEmergencySigner;
+        BunkerStorage storage $ = _bunkerStorage();
+        $.emergencySigner = newEmergencySigner;
+        $.hasEmergency = newEmergencySigner != address(0);
         emit EmergencySignerUpdated(newEmergencySigner);
     }
 }

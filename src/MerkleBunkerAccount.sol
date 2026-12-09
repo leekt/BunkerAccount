@@ -4,7 +4,6 @@ pragma solidity ^0.8.24;
 import {AccountBase} from "./AccountBase.sol";
 import {PackedUserOperation} from "@openzeppelin/contracts/interfaces/IERC4337.sol";
 import {ERC4337Utils} from "@openzeppelin/contracts/account/utils/ERC4337Utils.sol";
-import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
 
 /// @dev ERC-7201 slot: keccak256(abi.encode(uint256(keccak256("bunker.storage.MerkleBunkerAccount")) - 1)) & ~bytes32(uint256(0xff))
 bytes32 constant MERKLE_BUNKER_ACCOUNT_STORAGE_SLOT =
@@ -147,49 +146,67 @@ contract MerkleBunkerAccount is AccountBase {
         override
         returns (uint256)
     {
-        MerkleBunkerStorage storage $ = _merkleStorage();
-        bytes32 root = $.merkleRoot;
-        uint64 leafIndex = $.nextLeafIndex;
-        uint64 count = $.leafCount;
-        uint8 depth = $.treeDepth;
+        bytes32 root;
+        uint256 packed;
+        assembly ("memory-safe") {
+            root := sload(MERKLE_BUNKER_ACCOUNT_STORAGE_SLOT)
+            packed := sload(add(MERKLE_BUNKER_ACCOUNT_STORAGE_SLOT, 1))
+        }
+        uint256 leafIndex = packed & 0xffffffffffffffff;
+        uint256 count = (packed >> 64) & 0xffffffffffffffff;
+        uint256 depth = (packed >> 128) & 0xff;
 
         if (root == bytes32(0) || leafIndex >= count) revert MerkleTreeExhausted();
 
-        uint256 expectedSigLen = 65 + (uint256(depth) << 5);
-        if (signature.length != expectedSigLen) return ERC4337Utils.SIG_VALIDATION_FAILED;
+        if (signature.length != 65 + (depth << 5)) return ERC4337Utils.SIG_VALIDATION_FAILED;
 
-        (address recovered, ECDSA.RecoverError err,) = ECDSA.tryRecoverCalldata(userOpHash, signature[:65]);
-        if (err != ECDSA.RecoverError.NoError || recovered == address(0)) {
-            return ERC4337Utils.SIG_VALIDATION_FAILED;
+        address recovered = _recoverECDSA(userOpHash, signature[:65]);
+        if (recovered == address(0)) return ERC4337Utils.SIG_VALIDATION_FAILED;
+
+        bytes32 domain = LEAF_DOMAIN;
+        bytes32 computed;
+        assembly ("memory-safe") {
+            let ptr := mload(0x40)
+            mstore(ptr, domain)
+            mstore(add(ptr, 0x20), address())
+            mstore(add(ptr, 0x40), chainid())
+            mstore(add(ptr, 0x60), leafIndex)
+            mstore(add(ptr, 0x80), and(recovered, 0xffffffffffffffffffffffffffffffffffffffff))
+            let node := keccak256(ptr, 0xa0)
+
+            let idx := leafIndex
+            let proofPtr := add(signature.offset, 65)
+            let proofEnd := add(proofPtr, shl(5, depth))
+            for {} lt(proofPtr, proofEnd) { proofPtr := add(proofPtr, 0x20) } {
+                let sibling := calldataload(proofPtr)
+                switch and(idx, 1)
+                case 0 {
+                    mstore(0x00, node)
+                    mstore(0x20, sibling)
+                }
+                default {
+                    mstore(0x00, sibling)
+                    mstore(0x20, node)
+                }
+                node := keccak256(0x00, 0x40)
+                idx := shr(1, idx)
+            }
+            computed := node
         }
 
-        bytes32 node = computeLeaf(leafIndex, recovered);
-        uint256 idx = leafIndex;
-        for (uint256 level; level < depth; ++level) {
-            uint256 off = 65 + (level << 5);
-            bytes32 sibling = bytes32(signature[off:off + 32]);
-            node = (idx & 1) == 0 ? _hashPair(node, sibling) : _hashPair(sibling, node);
-            idx >>= 1;
+        if (computed != root) return ERC4337Utils.SIG_VALIDATION_FAILED;
+
+        // `leafIndex < count <= 2^32`, so `packed + 1` increments the low 64-bit `nextLeafIndex` with zero overflow risk.
+        assembly ("memory-safe") {
+            sstore(add(MERKLE_BUNKER_ACCOUNT_STORAGE_SLOT, 1), add(packed, 1))
         }
-
-        if (node != root) return ERC4337Utils.SIG_VALIDATION_FAILED;
-
-        $.nextLeafIndex = leafIndex + 1;
-        emit MerkleKeyUsed(leafIndex, recovered);
+        emit MerkleKeyUsed(uint64(leafIndex), recovered);
         return ERC4337Utils.SIG_VALIDATION_SUCCESS;
     }
 
     /// @dev Primary Merkle Bunker Mode rejects off-chain ECDSA ERC-1271 signatures (approved-hash-only).
     function _validatePrimarySignature(bytes32, bytes calldata) internal pure override returns (bool) {
         return false;
-    }
-
-    function _hashPair(bytes32 left, bytes32 right) internal pure returns (bytes32 result) {
-        assembly ("memory-safe") {
-            mstore(0x00, left)
-            mstore(0x20, right)
-            result := keccak256(0x00, 0x40)
-        }
     }
 
     function _setMerkleTree(bytes32 newRoot, uint8 newDepth, uint64 newLeafCount) internal {

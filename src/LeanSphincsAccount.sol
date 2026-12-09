@@ -69,14 +69,38 @@ contract LeanSphincsAccount is AccountBase {
         }
     }
 
-    function _validatePrimarySignature(bytes32 hash, bytes calldata signature) internal view override returns (bool) {
-        LeanSphincsStorage storage $ = _leanSphincsStorage();
-        address v = address($.verifier);
-        if (v == address(0) || $.publicKey == bytes32(0)) return false;
-        try ILeanSphincsVerifier(v).verify($.publicKey, hash, signature) returns (bool valid) {
-            return valid;
-        } catch {
-            return false;
+    function _validatePrimarySignature(bytes32 hash, bytes calldata signature)
+        internal
+        view
+        override
+        returns (bool valid)
+    {
+        bytes32 pk;
+        address v;
+        assembly ("memory-safe") {
+            pk := sload(LEAN_SPHINCS_ACCOUNT_STORAGE_SLOT)
+            v := and(sload(add(LEAN_SPHINCS_ACCOUNT_STORAGE_SLOT, 1)), 0xffffffffffffffffffffffffffffffffffffffff)
+        }
+        if (v == address(0) || pk == bytes32(0)) return false;
+
+        bytes4 selector = ILeanSphincsVerifier.verify.selector;
+        assembly ("memory-safe") {
+            let sigLen := signature.length
+            let paddedSigLen := and(add(sigLen, 31), not(31))
+            let ptr := mload(0x40)
+            mstore(ptr, selector)
+            mstore(add(ptr, 0x04), pk)
+            mstore(add(ptr, 0x24), hash)
+            mstore(add(ptr, 0x44), 0x60)
+            mstore(add(ptr, 0x64), sigLen)
+            let sigDst := add(ptr, 0x84)
+            let sigRem := and(sigLen, 31)
+            if sigRem { mstore(add(sigDst, sub(sigLen, sigRem)), 0) }
+            calldatacopy(sigDst, signature.offset, sigLen)
+
+            mstore(0x00, 0)
+            let ok := staticcall(gas(), v, ptr, add(0x84, paddedSigLen), 0x00, 0x20)
+            valid := and(and(ok, iszero(lt(returndatasize(), 0x20))), eq(mload(0x00), 1))
         }
     }
 
