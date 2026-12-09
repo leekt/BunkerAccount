@@ -10,7 +10,7 @@ Both `BunkerAccount` and `LeanSphincsAccount` inherit [`AccountBase`](src/Accoun
 - **`AuthMode.ERC7913`** (`postBunkerSigner.length > 20`): delegates both UserOp validation (over bare `userOpHash`) and ERC-1271 message verification exclusively to `postBunkerSigner` (`verifier(20) || non-empty key`) stored in ERC-7201 `ACCOUNT_BASE_STORAGE_SLOT` via OpenZeppelin `SignatureChecker.isValidSignatureNow`.
 
 ### Execution Calldata (`UserOp.callData`) & `opData`
-- **All UserOps** validated by [`AccountBase`](src/AccountBase.sol) (both `AuthMode.Primary` and `AuthMode.ERC7913`, on both `BunkerAccount` and `LeanSphincsAccount`) **must** start with the ERC-7821 `execute(bytes32,bytes)` selector (`0xe9ae5c53`); otherwise `validateUserOp` reverts `InvalidCallData()`. Self-calls (`updatePostBunkerSigner`, `addSignedHash`, `removeSignedHash`, `updatePublicKey`, `updateVerifier`, `migrateToERC7913`, `upgradeToAndCall`) are executed as batch entries targeting `address(this)` (or `address(0)`).
+- **EntryPoint surface**: `validateUserOp` and ERC-7821 `execute(bytes32,bytes)` (`0xe9ae5c53`) are the **only two functions** the EntryPoint can call on the account. All UserOps validated by [`AccountBase`](src/AccountBase.sol) (both `AuthMode.Primary` and `AuthMode.ERC7913`, on both `BunkerAccount` and `LeanSphincsAccount`) must start with `ERC7821.execute.selector` (otherwise `validateUserOp` reverts `InvalidCallData()`), and all admin/self-call functions (`updatePostBunkerSigner`, `addSignedHash`, `removeSignedHash`, `updatePublicKey`, `updateVerifier`, `migrateToERC7913`, `_authorizeUpgrade`) are restricted to `onlySelf` (`msg.sender == address(this)`), reachable only via an ERC-7821 batch entry targeting `address(this)` (or `address(0)`).
 - `BunkerAccount` supports both ERC-7821 single-batch modes:
   - `BATCH_MODE = 0x0100000000000000000000000000000000000000000000000000000000000000` (`abi.encode(Execution[] calls)`)
   - `BATCH_OPDATA_MODE = 0x0100000000007821000100000000000000000000000000000000000000000000` (`abi.encode(Execution[] calls, bytes opData)`)
@@ -41,7 +41,7 @@ In Bunker Mode, `opData` is interpreted strictly by length (no mode byte or extr
 - There is only **one** Bunker-to-7913 entry path (the `opData.length > 20` transition on `MIGRATION_NONCE_KEY`).
 - `updatePostBunkerSigner(bytes calldata newPostBunkerSigner)` is strictly for **post-Bunker** credential updates. Because EntryPoint v0.9 validates all UserOps in a bundle before executing any of them, checking `postBunkerSigner.length > 20` during execution is not sufficient to prove which signer authorized the executing operation. Instead:
   1. `_validateUserOp` records `userOpHash` in account-local EIP-1153 transient storage **only** when authenticated by the active post-Bunker verifier.
-  2. `updatePostBunkerSigner` requires `onlyEntryPointOrSelf`, `postBunkerSigner.length > 20`, and `_isPostBunkerAuthorized(entryPoint.getCurrentUserOpHash())`.
+  2. `updatePostBunkerSigner` requires `onlySelf`, `postBunkerSigner.length > 20`, and `_isPostBunkerAuthorized(entryPoint.getCurrentUserOpHash())`.
   3. Neither a Bunker rotation bundled ahead of migration nor the migration op itself can call `updatePostBunkerSigner`, while a subsequent post-Bunker op in the same bundle can.
 
 ## On-Chain Key-Retirement Invariant & Proof Sketch
@@ -79,7 +79,7 @@ In Bunker Mode, `opData` is interpreted strictly by length (no mode byte or extr
 
 Alongside `BunkerAccount`, this repo includes a standalone post-quantum account built on the same [`AccountBase`](src/AccountBase.sol) and the Keccak-256 **leanSPHINCS** (7,740-byte signature, 32-byte public key) verifiers adapted from [`zerodevapp/kernel-7579-plugins` PR #65](https://github.com/zerodevapp/kernel-7579-plugins/pull/65):
 
-- [`src/LeanSphincsAccount.sol`](src/LeanSphincsAccount.sol): Inherits `AccountBase`, storing `(bytes32 publicKey, ILeanSphincsVerifier verifier)` in ERC-7201 storage (`LEAN_SPHINCS_ACCOUNT_STORAGE_SLOT`), with `updatePublicKey`, `updateVerifier`, and `migrateToERC7913` (`onlyEntryPointOrSelf`). Signs canonical EntryPoint `userOpHash` and ERC-1271 message hashes directly in `AuthMode.Primary`, and can transition to `AuthMode.ERC7913` without upgrading the implementation.
+- [`src/LeanSphincsAccount.sol`](src/LeanSphincsAccount.sol): Inherits `AccountBase`, storing `(bytes32 publicKey, ILeanSphincsVerifier verifier)` in ERC-7201 storage (`LEAN_SPHINCS_ACCOUNT_STORAGE_SLOT`), with `updatePublicKey`, `updateVerifier`, and `migrateToERC7913` (`onlySelf`). Signs canonical EntryPoint `userOpHash` and ERC-1271 message hashes directly in `AuthMode.Primary`, and can transition to `AuthMode.ERC7913` without upgrading the implementation.
 - [`src/interfaces/ILeanSphincsVerifier.sol`](src/interfaces/ILeanSphincsVerifier.sol): Direct verifier interface `verify(bytes32 publicKey, bytes32 digest, bytes calldata signature) returns (bool)`.
 - [`src/verifiers/LeanSphincsVerifierUnrolled.sol`](src/verifiers/LeanSphincsVerifierUnrolled.sol): Unrolled Solidity verifier (~80k gas per `verify`).
 - [`src/verifiers/LeanSphincsVerifierEVM.sol`](src/verifiers/LeanSphincsVerifierEVM.sol): Compact reference Solidity verifier (~152k gas per `verify`).

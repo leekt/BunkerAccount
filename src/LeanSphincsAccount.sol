@@ -41,13 +41,13 @@ contract LeanSphincsAccount is AccountBase {
         return address(_leanSphincsStorage().verifier);
     }
 
-    function updatePublicKey(bytes32 newPublicKey) external onlyEntryPointOrSelf {
+    function updatePublicKey(bytes32 newPublicKey) external onlySelf {
         require(!_isERC7913Mode(), AlreadyMigrated());
         require(newPublicKey != bytes32(0), InvalidPublicKey());
         _setPublicKey(newPublicKey);
     }
 
-    function updateVerifier(address newVerifier) external onlyEntryPointOrSelf {
+    function updateVerifier(address newVerifier) external onlySelf {
         require(!_isERC7913Mode(), AlreadyMigrated());
         require(newVerifier != address(0) && newVerifier.code.length > 0, InvalidVerifier());
         _setVerifier(newVerifier);
@@ -55,7 +55,7 @@ contract LeanSphincsAccount is AccountBase {
 
     /// @dev Terminal transition from direct leanSPHINCS (`AuthMode.Primary`) to `AuthMode.ERC7913`.
     /// Clears `publicKey` and `verifier` so subsequent ops authenticate exclusively via `postBunkerSigner`.
-    function migrateToERC7913(bytes calldata newPostBunkerSigner) external onlyEntryPointOrSelf {
+    function migrateToERC7913(bytes calldata newPostBunkerSigner) external onlySelf {
         require(!_isERC7913Mode(), AlreadyMigrated());
         _activateERC7913(newPostBunkerSigner);
         _setPublicKey(bytes32(0));

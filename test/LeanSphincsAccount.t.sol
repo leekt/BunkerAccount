@@ -196,22 +196,28 @@ contract LeanSphincsAccountTest is Test {
         (bytes32 pk2, bytes memory katSig) = _kat();
         LeanSphincsAccount acc = _deployAccount(pk1, address(unrolled));
 
-        // Unauthorized calls revert
+        // Unauthorized calls (including direct EntryPoint calls) revert
         vm.expectRevert(abi.encodeWithSelector(OZAccount.AccountUnauthorized.selector, address(this)));
         acc.updatePublicKey(pk2);
+        vm.prank(ep);
+        vm.expectRevert(abi.encodeWithSelector(OZAccount.AccountUnauthorized.selector, ep));
+        acc.updatePublicKey(pk2);
         vm.expectRevert(abi.encodeWithSelector(OZAccount.AccountUnauthorized.selector, address(this)));
+        acc.updateVerifier(address(evmVerifier));
+        vm.prank(ep);
+        vm.expectRevert(abi.encodeWithSelector(OZAccount.AccountUnauthorized.selector, ep));
         acc.updateVerifier(address(evmVerifier));
         vm.expectRevert(abi.encodeWithSelector(OZAccount.AccountUnauthorized.selector, address(this)));
         acc.execute(BATCH_MODE, abi.encode(new Execution[](0)));
 
-        // Invalid updates revert
-        vm.prank(ep);
+        // Invalid updates revert (via self-call)
+        vm.prank(address(acc));
         vm.expectRevert(LeanSphincsAccount.InvalidPublicKey.selector);
         acc.updatePublicKey(bytes32(0));
-        vm.prank(ep);
+        vm.prank(address(acc));
         vm.expectRevert(LeanSphincsAccount.InvalidVerifier.selector);
         acc.updateVerifier(address(0));
-        vm.prank(ep);
+        vm.prank(address(acc));
         vm.expectRevert(LeanSphincsAccount.InvalidVerifier.selector);
         acc.updateVerifier(address(0xCAFE));
 
@@ -228,9 +234,12 @@ contract LeanSphincsAccountTest is Test {
         assertEq(acc.verifier(), address(evmVerifier));
         assertEq(_validate(acc, katSig, KAT_MESSAGE), ERC4337Utils.SIG_VALIDATION_SUCCESS);
 
-        // UUPS upgrade
+        // UUPS upgrade (self-only; direct EntryPoint call rejected)
         address newImpl = address(new LeanSphincsAccount());
         vm.expectRevert(abi.encodeWithSelector(OZAccount.AccountUnauthorized.selector, address(this)));
+        acc.upgradeToAndCall(newImpl, "");
+        vm.prank(ep);
+        vm.expectRevert(abi.encodeWithSelector(OZAccount.AccountUnauthorized.selector, ep));
         acc.upgradeToAndCall(newImpl, "");
         _execSingle(acc, address(acc), 0, abi.encodeCall(acc.upgradeToAndCall, (newImpl, "")));
         assertEq(address(uint160(uint256(vm.load(address(acc), ERC1967Utils.IMPLEMENTATION_SLOT)))), newImpl);
@@ -251,12 +260,15 @@ contract LeanSphincsAccountTest is Test {
         );
         assertEq(acc.isValidSignature(approvedHash, ""), IERC1271.isValidSignature.selector);
 
-        // Rejects unauthorized / empty-key / EOA migration
+        // Rejects unauthorized / direct EntryPoint / empty-key / EOA migration
         bytes memory cred2 = abi.encodePacked(address(erc7913Verifier), pk2);
         vm.expectRevert(abi.encodeWithSelector(OZAccount.AccountUnauthorized.selector, address(this)));
         acc.migrateToERC7913(cred2);
-
         vm.prank(ep);
+        vm.expectRevert(abi.encodeWithSelector(OZAccount.AccountUnauthorized.selector, ep));
+        acc.migrateToERC7913(cred2);
+
+        vm.prank(address(acc));
         vm.expectRevert(AccountBase.InvalidPostBunkerSigner.selector);
         acc.migrateToERC7913(abi.encodePacked(address(erc7913Verifier)));
 
@@ -268,13 +280,13 @@ contract LeanSphincsAccountTest is Test {
         assertEq(acc.postBunkerSigner(), cred2);
 
         // Primary-mode setters & re-migration now revert AlreadyMigrated
-        vm.prank(ep);
+        vm.prank(address(acc));
         vm.expectRevert(AccountBase.AlreadyMigrated.selector);
         acc.updatePublicKey(pk1);
-        vm.prank(ep);
+        vm.prank(address(acc));
         vm.expectRevert(AccountBase.AlreadyMigrated.selector);
         acc.updateVerifier(address(evmVerifier));
-        vm.prank(ep);
+        vm.prank(address(acc));
         vm.expectRevert(AccountBase.AlreadyMigrated.selector);
         acc.migrateToERC7913(cred2);
 

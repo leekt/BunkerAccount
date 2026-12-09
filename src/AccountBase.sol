@@ -66,9 +66,9 @@ abstract contract AccountBase is OnchainSignature, ERC7821, Initializable, UUPSU
     }
 
     /// @dev Post-migration ERC-7913 credential update (new verifier and/or non-empty key).
-    /// Restricted to operations validated in `AuthMode.ERC7913` (not `Primary` mode),
-    /// verified via transient authorization bound to EntryPoint v0.9's `getCurrentUserOpHash()`.
-    function updatePostBunkerSigner(bytes calldata newPostBunkerSigner) external onlyEntryPointOrSelf {
+    /// Restricted to self-calls (via ERC-7821 `execute`) from operations validated in `AuthMode.ERC7913`
+    /// (not `Primary` mode), verified via transient authorization bound to EntryPoint v0.9's `getCurrentUserOpHash()`.
+    function updatePostBunkerSigner(bytes calldata newPostBunkerSigner) external onlySelf {
         require(_isERC7913Mode(), NotMigrated());
         bytes32 currentOpHash = IEntryPointCurrentOp(address(entryPoint())).getCurrentUserOpHash();
         require(currentOpHash != bytes32(0) && _isPostBunkerAuthorized(currentOpHash), PostBunkerUpdateNotAuthorized());
@@ -177,5 +177,5 @@ abstract contract AccountBase is OnchainSignature, ERC7821, Initializable, UUPSU
         return caller == address(entryPoint()) || super._erc7821AuthorizedExecutor(caller, mode, executionData);
     }
 
-    function _authorizeUpgrade(address) internal override onlyEntryPointOrSelf {}
+    function _authorizeUpgrade(address) internal override onlySelf {}
 }

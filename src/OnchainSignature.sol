@@ -23,19 +23,32 @@ abstract contract OnchainSignature is Account, IERC1271 {
     event SignedHashAdded(bytes32 indexed hash, uint48 validUntil);
     event SignedHashRemoved(bytes32 indexed hash);
 
+    /// @dev Restricts admin/self-call functions to the account itself (reachable only via ERC-7821 `execute`).
+    /// EntryPoint can call only `validateUserOp` and ERC-7821 `execute`.
+    modifier onlySelf() {
+        _checkSelf();
+        _;
+    }
+
+    function _checkSelf() internal view virtual {
+        if (msg.sender != address(this)) {
+            revert AccountUnauthorized(msg.sender);
+        }
+    }
+
     function _onchainSigStorage() internal pure returns (OnchainSig storage strg) {
         assembly {
             strg.slot := ONCHAIN_SIG_STORAGE_SLOT
         }
     }
 
-    function addSignedHash(bytes32 _hash, uint48 _validUntil) external onlyEntryPointOrSelf {
+    function addSignedHash(bytes32 _hash, uint48 _validUntil) external onlySelf {
         require(_validUntil >= block.timestamp, ExpiredSignature());
         _onchainSigStorage().validUntil[_hash] = _validUntil;
         emit SignedHashAdded(_hash, _validUntil);
     }
 
-    function removeSignedHash(bytes32 _hash) external onlyEntryPointOrSelf {
+    function removeSignedHash(bytes32 _hash) external onlySelf {
         delete _onchainSigStorage().validUntil[_hash];
         emit SignedHashRemoved(_hash);
     }

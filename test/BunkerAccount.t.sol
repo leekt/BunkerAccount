@@ -441,19 +441,35 @@ contract BunkerAccountTest is Test {
         account.execute(BATCH_OPDATA_MODE, abi.encode(calls, ""));
         assertEq(account.isValidSignature(hashToApprove, ""), account.isValidSignature.selector);
 
-        // updatePostBunkerSigner rejected in Bunker Mode & for unauthorized callers
+        // EntryPoint cannot directly call admin/self-only functions (only validateUserOp and execute)
         MockERC7913Verifier v = new MockERC7913Verifier();
         bytes memory cred = abi.encodePacked(address(v), hex"01");
         vm.expectRevert(abi.encodeWithSelector(OZAccount.AccountUnauthorized.selector, address(this)));
         account.updatePostBunkerSigner(cred);
 
         vm.prank(ep);
+        vm.expectRevert(abi.encodeWithSelector(OZAccount.AccountUnauthorized.selector, ep));
+        account.updatePostBunkerSigner(cred);
+
+        vm.prank(ep);
+        vm.expectRevert(abi.encodeWithSelector(OZAccount.AccountUnauthorized.selector, ep));
+        account.addSignedHash(hashToApprove, uint48(block.timestamp + 100));
+
+        vm.prank(ep);
+        vm.expectRevert(abi.encodeWithSelector(OZAccount.AccountUnauthorized.selector, ep));
+        account.removeSignedHash(hashToApprove);
+
+        // Self-call updatePostBunkerSigner still rejected in Bunker Mode
+        vm.prank(address(account));
         vm.expectRevert(AccountBase.NotMigrated.selector);
         account.updatePostBunkerSigner(cred);
 
-        // UUPS upgrade authorized only via EntryPoint or self
+        // UUPS upgrade authorized only via self-call (not direct EntryPoint call)
         address newImpl = address(new BunkerAccount());
         vm.expectRevert(abi.encodeWithSelector(OZAccount.AccountUnauthorized.selector, address(this)));
+        account.upgradeToAndCall(newImpl, "");
+        vm.prank(ep);
+        vm.expectRevert(abi.encodeWithSelector(OZAccount.AccountUnauthorized.selector, ep));
         account.upgradeToAndCall(newImpl, "");
 
         _execBatch(_singleCall(address(account), 0, abi.encodeCall(account.upgradeToAndCall, (newImpl, ""))));
