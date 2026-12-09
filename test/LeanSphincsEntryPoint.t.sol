@@ -7,7 +7,7 @@ import {BunkerAccount} from "../src/BunkerAccount.sol";
 import {LeanSphincsAccount} from "../src/LeanSphincsAccount.sol";
 import {LeanSphincsVerifierEVM} from "kernel-7579-plugins/utils/LeanSphincsVerifierEVM.sol";
 import {LeanSphincsVerifierUnrolled} from "kernel-7579-plugins/utils/LeanSphincsVerifierUnrolled.sol";
-import {ERC7913LeanSphincsVerifier} from "../src/verifiers/ERC7913LeanSphincsVerifier.sol";
+import {ERC7913LeanSphincsVerifier} from "kernel-7579-plugins/utils/ERC7913LeanSphincsVerifier.sol";
 import {EntryPoint} from "account-abstraction-0.9.0/contracts/core/EntryPoint.sol";
 import {IEntryPoint} from "account-abstraction-0.9.0/contracts/interfaces/IEntryPoint.sol";
 import {PackedUserOperation as EPUserOp} from "account-abstraction-0.9.0/contracts/interfaces/PackedUserOperation.sol";

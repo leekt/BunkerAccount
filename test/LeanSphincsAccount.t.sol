@@ -7,7 +7,7 @@ import {LeanSphincsAccount, LEAN_SPHINCS_ACCOUNT_STORAGE_SLOT} from "../src/Lean
 import {ILeanSphincsVerifier} from "kernel-7579-plugins/interfaces/ILeanSphincsVerifier.sol";
 import {LeanSphincsVerifierEVM} from "kernel-7579-plugins/utils/LeanSphincsVerifierEVM.sol";
 import {LeanSphincsVerifierUnrolled} from "kernel-7579-plugins/utils/LeanSphincsVerifierUnrolled.sol";
-import {ERC7913LeanSphincsVerifier} from "../src/verifiers/ERC7913LeanSphincsVerifier.sol";
+import {ERC7913LeanSphincsVerifier} from "kernel-7579-plugins/utils/ERC7913LeanSphincsVerifier.sol";
 import {Account as OZAccount} from "@openzeppelin/contracts/account/Account.sol";
 import {ERC7821} from "@openzeppelin/contracts/account/extensions/draft-ERC7821.sol";
 import {IERC7913SignatureVerifier} from "@openzeppelin/contracts/interfaces/IERC7913.sol";

@@ -24,7 +24,7 @@ import {CALLTYPE_SINGLE} from "erc7579/lib/ModeLib.sol";
 import {MigrationValidator} from "../src/modules/MigrationValidator.sol";
 import {ERC7579MigrationAdapter} from "../src/adapters/ERC7579MigrationAdapter.sol";
 import {LeanSphincsVerifierUnrolled} from "kernel-7579-plugins/utils/LeanSphincsVerifierUnrolled.sol";
-import {ERC7913LeanSphincsVerifier} from "../src/verifiers/ERC7913LeanSphincsVerifier.sol";
+import {ERC7913LeanSphincsVerifier} from "kernel-7579-plugins/utils/ERC7913LeanSphincsVerifier.sol";
 import {
     LegacyECDSAValidator,
     LegacyExecutor,
