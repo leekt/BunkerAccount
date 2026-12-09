@@ -77,7 +77,10 @@ contract ERC7579PortableMigrationTest is Test {
     uint256 bunkerKey3 = 0xB00004;
 
     function setUp() public {
-        deployCodeTo("EntryPoint.sol:EntryPoint", address(ERC4337Utils.ENTRYPOINT_V09));
+        deployCodeTo(
+            "dependencies/account-abstraction-0.9.0/contracts/core/EntryPoint.sol:EntryPoint",
+            address(ERC4337Utils.ENTRYPOINT_V09)
+        );
         entryPoint = EntryPoint(payable(address(ERC4337Utils.ENTRYPOINT_V09)));
 
         migrationValidator = new MigrationValidator();

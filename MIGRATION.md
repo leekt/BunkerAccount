@@ -1,4 +1,4 @@
-# Same-Address Migration Guide (Kernel v4 & Portable ERC-7579)
+# Same-Address Migration Guide (Kernel v1–v4 & Portable ERC-7579)
 
 This document specifies same-address migration from legacy ECDSA smart accounts to mutually exclusive **Bunker Mode** (one-time rotating ECDSA) and **post-quantum ERC-7913 (leanSPHINCS)** authentication without deploying a new account or changing the account address.
 
@@ -132,20 +132,26 @@ bytes memory dedicatedMigCallData = KernelV4MigrationAdapter.encodeDedicatedMigr
 - **TOB-KERNEL-3 Cutover Bundle Boundary** (verified in [`test_kernelCutoverBundleBoundary_TOB_KERNEL_3`](test/KernelV4Migration.t.sol)): EntryPoint validates every UserOp in a `handleOps` bundle before executing any of them. An old-root UserOp validated in the **same** bundle as the `setRoot` cutover op still executes in that bundle; revocation is final for all subsequent bundles.
 - **`Kernel7702` Ineligibility** (verified in [`test_kernel7702RetainsEOAFallbackAuthority`](test/KernelV4Migration.t.sol)): Even after installing `MigrationValidator` as root, `Kernel7702` retains `_erc1271RawAllowed() == true` (raw EOA fallback signatures) and the underlying EIP-7702 EOA key can always submit a Type-4 re-delegation/clear-code transaction. `Kernel7702` MUST NOT be classified as strict Bunker or PQ-only while EOA authority remains (requires EIP-7851 / EIP-8151).
 
-### Separate Kernel v3.3 Migration Path (`changeRootValidator`)
-Kernel v3.3 predates Kernel v4's `setRoot(Install[],bool,bytes)` and instead exposes:
-```solidity
-function changeRootValidator(
-    ValidationId _rootValidator,
-    IHook hook,
-    bytes calldata validatorData,
-    bytes calldata hookData
-) external payable;
-```
-On Kernel v3.3, an old-root-authorized atomic batch must:
-1. Call `changeRootValidator(validatorToIdentifier(migrationValidator), IHook(address(1)), initData, "")` (where `initData` is `abi.encodePacked(freshBunkerSigner)` or `abi.encodePacked(verifier, pk)`).
-2. Explicitly call `uninstallValidation(oldRootVId, deInitData, hookDeInitData)` (unlike v4 `setRoot(..., true, ...)`, v3.3 `changeRootValidator` does not automatically clear the previous root validator's non-root installation state if it was enabled) plus `uninstallModule` for all remaining validators, permissions, executors, and fallbacks in the same batch.
-3. Call `invalidateNonce(currentNonce + 1)` to invalidate any outstanding v3.3 enable-mode signatures.
+### Kernel v1 (`v1.0.1`), v2 (`v2.4`), and v3 (`v3.3`) Same-Address Migration Paths
+All upstream Kernel versions share `ERC1967_IMPLEMENTATION_SLOT` (`0x360894...bbc`), while Kernel v4's `kernel.v4.*` storage namespaces and Solady `Initializable` slot are completely disjoint from Kernel v1/v2 (`keccak256("zerodev.kernel") - 1`) and Kernel v3 (`kernel.v3.*`) (verified in [`test_kernelV1ToV4_storageSlotsDisjointAndMigratorGuards`](test/KernelAllVersionsMigration.t.sol)).
+
+[`src/adapters/KernelLegacyUpgradeAdapter.sol`](src/adapters/KernelLegacyUpgradeAdapter.sol) provides atomic single-UserOp same-address migration for every legacy Kernel version, tested end-to-end against real EntryPoint v0.6, v0.7, and v0.9 with real 7,740-byte leanSPHINCS signatures in [`test/KernelAllVersionsMigration.t.sol`](test/KernelAllVersionsMigration.t.sol):
+
+1. **Kernel v1 (`zerodevapp/kernel@v1.0.1`, EntryPoint v0.6 -> Kernel v4, EntryPoint v0.9)**:
+   - Because Kernel v1 only exposes `upgradeTo(address)` (not `upgradeToAndCall`), calling `upgradeTo` alone would leave the upgraded Kernel v4 proxy uninitialized between transactions.
+   - Instead, the legacy owner submits a single EntryPoint v0.6 UserOp calling `executeAndRevert(migrator, 0, migrateFromV1(kernelV4Impl, migrationValidator, initData), DelegateCall)` on [`KernelLegacyUpgradeMigrator`](src/adapters/KernelLegacyUpgradeAdapter.sol).
+   - Atomically: clears the v1 `owner` slot (enforcing `freshSigner != legacyOwner` in Bunker Mode), writes `ERC1967_IMPLEMENTATION_SLOT = kernelV4Impl`, and immediately invokes `KernelUUPS.initialize([MigrationValidator(initData)])` in the same transaction. EntryPoint v0.6 is no longer accepted after cutover; subsequent Bunker rotations and leanSPHINCS UserOps run on EntryPoint v0.9 at the exact same address.
+2. **Kernel v2 (`zerodevapp/kernel@v2.4`, EntryPoint v0.6 -> Kernel v4, EntryPoint v0.9)**:
+   - Legacy `ECDSAValidator` (v2 sudo prefix `0x00000000`) submits a single EntryPoint v0.6 UserOp calling `executeDelegateCall(migrator, migrateFromV2(kernelV4Impl, migrationValidator, initData, legacyOwner, legacySelectors))`.
+   - Atomically: clears `KERNEL_V2_STORAGE_SLOT_1` (`defaultValidator`, `disabledMode`) and any custom `execution[sel]` entries, invokes best-effort `oldDefaultValidator.disable("")`, upgrades `ERC1967_IMPLEMENTATION_SLOT = kernelV4Impl`, and initializes Kernel v4 + `MigrationValidator`.
+3. **Kernel v3 (`zerodevapp/kernel@v3.3`, EntryPoint v0.7) — Two Tested Paths**:
+   - **Path 3A — In-place on Kernel v3.3 + EntryPoint v0.7 (no proxy upgrade)** via `KernelLegacyUpgradeAdapter.buildV3InPlaceMigrationCallData`:
+     1. `invalidateNonce(currentNonce + 1)` (revokes prior enable-mode signatures and bumps `validNonceFrom` before installing the new root).
+     2. `changeRootValidator(v3ValidatorId(migrationValidator), address(1), initData, "")` (installs `MigrationValidator` as root at the new nonce).
+     3. Explicit `uninstallValidation(oldRootVId, deInitData, hookDeInitData)` plus `uninstallModule` for every extra validator, executor, and fallback selector in the same atomic batch.
+     - Both `Legacy -> Bunker -> leanSPHINCS` and `Legacy -> leanSPHINCS` directly work unmodified on Kernel v3.3 + EntryPoint v0.7. *(Note: `MigrationValidator.updateERC7913Credential` checks `ENTRYPOINT_V09.getCurrentUserOpHash()`, so post-PQ credential rotation requires upgrading to Kernel v4 on EntryPoint v0.9 via Path 3B.)*
+   - **Path 3B — Same-address upgrade Kernel v3.3 -> Kernel v4 (EntryPoint v0.7 -> EntryPoint v0.9)** via `KernelLegacyUpgradeAdapter.buildV3UpgradeToV4CallData`:
+     - Atomic EntryPoint v0.7 batch calling `upgradeTo(kernelV4Impl)` followed immediately by `KernelUUPS.initialize([MigrationValidator(initData)])`. Because Kernel v4 uses disjoint `kernel.v4.*` storage slots, legacy v3.3 validators, executors, and fallbacks are immediately unreachable, EntryPoint v0.7 is retired, and all post-cutover operations run on Kernel v4 + EntryPoint v0.9 (including `updateERC7913Credential`).
 
 ---
 
@@ -184,7 +190,10 @@ In ERC-7562 (`[STO-021]` / `[STO-022]`), a storage slot in a non-account entity 
 | **Kernel v4 `KernelUUPS`** | `zerodevapp/kernel@c960b42` | **Yes** | `Legacy->Bunker->PQ`, `Legacy->PQ` | `setRoot(pkg, true, uninstallData)` + atomic `uninstallModule` of extra validators, permissions, executors, fallbacks | **Eligible** (tested on real EP v0.9; TOB-KERNEL-3 cutover bundle boundary applies) |
 | **Kernel v4 `KernelImmutableECDSA`** | `zerodevapp/kernel@c960b42` | **Yes** | `Legacy->Bunker->PQ`, `Legacy->PQ` | `setRoot(pkg, false, "")` (disables immutable ECDSA fallback) + atomic module teardown | **Eligible** (tested on real EP v0.9) |
 | **Kernel v4 `Kernel7702`** | `zerodevapp/kernel@c960b42` | **No** | Module-compatible only | EOA fallback (`_erc1271RawAllowed`) & EIP-7702 Type-4 re-delegation remain active | **Ineligible** for strict Bunker / PQ-only until EIP-7851 + EIP-8151 |
-| **Kernel v3.3** | `zerodevapp/kernel` v3.3 | **Yes** (separate adapter) | `Legacy->Bunker->PQ`, `Legacy->PQ` | `changeRootValidator` + explicit `uninstallValidation` / module teardown + `invalidateNonce` | **Eligible** via v3.3 path (documented above; not tested in v4 harness) |
+| **Kernel v3.3 (In-Place)** | `zerodevapp/kernel@v3.3` | **Yes** | `Legacy->Bunker->PQ`, `Legacy->PQ` | `invalidateNonce` + `changeRootValidator` + explicit `uninstallValidation` & module teardown | **Eligible** (tested on real EP v0.7; no upgrade; post-PQ `updateERC7913Credential` requires v4/EP v0.9) |
+| **Kernel v3.3 -> v4 Upgrade** | `zerodevapp/kernel@v3.3` -> `c960b42` | **Yes** (same-address upgrade) | `Legacy->Bunker->PQ`, `Legacy->PQ` | Atomic `upgradeTo(v4)` + `KernelUUPS.initialize([MigrationValidator])` (disjoint `kernel.v4.*` slots) | **Eligible** (tested on real EP v0.7 -> EP v0.9) |
+| **Kernel v2.4 -> v4 Upgrade** | `zerodevapp/kernel@v2.4` -> `c960b42` | **Yes** (same-address upgrade) | `Legacy->Bunker->PQ`, `Legacy->PQ` | Atomic delegatecall `migrateFromV2`: clears v2 slot + selectors, upgrades to v4, initializes `MigrationValidator` | **Eligible** (tested on real EP v0.6 -> EP v0.9) |
+| **Kernel v1.0.1 -> v4 Upgrade** | `zerodevapp/kernel@v1.0.1` -> `c960b42` | **Yes** (same-address upgrade) | `Legacy->Bunker->PQ`, `Legacy->PQ` | Atomic delegatecall `migrateFromV1`: clears v1 `owner`, upgrades to v4, initializes `MigrationValidator` | **Eligible** (tested on real EP v0.6 -> EP v0.9) |
 | **ERC-7579 `MSAAdvanced`** | `erc7579/erc7579-implementation@99cbd34` (+EP v0.9 override) | **Yes** | `Legacy->Bunker->PQ`, `Legacy->PQ` | `installModule(VALIDATOR, MigrationValidator)` + `uninstallModule` of legacy validators, executors, fallbacks, hooks | **Eligible** (tested on real EP v0.9; ERC-7562 storage-verified) |
 | **Biconomy `Nexus` (Proxy)** | `bcnmy/nexus@v1.2.0` | **Yes** (proxy only) | `Legacy->Bunker->PQ`, `Legacy->PQ` | `installModule(MigrationValidator)` + `K1Validator.onUninstall("")` (sets `getOwner == address(proxy)`, unspendable) + module teardown | **Eligible (proxy)**; **7702 Nexus EOA is ineligible** (`getOwner(eoa) == eoa`) |
 | **Safe + `Safe7579`** | Safe v1.4.1 + Safe7579 | **No** (by default) | Module-compatible only | Native Safe `execTransaction` owners/threshold remain callable outside ERC-7579 unless owners are rotated to an unspendable sentinel or blocked by a Safe guard | **Module-compatible only** unless native Safe owner authority is provably disabled |

@@ -50,7 +50,10 @@ contract LeanSphincsEntryPointTest is Test {
     uint256 ecdsaKey2 = 0xB0B02;
 
     function setUp() public {
-        deployCodeTo("EntryPoint.sol:EntryPoint", address(ERC4337Utils.ENTRYPOINT_V09));
+        deployCodeTo(
+            "dependencies/account-abstraction-0.9.0/contracts/core/EntryPoint.sol:EntryPoint",
+            address(ERC4337Utils.ENTRYPOINT_V09)
+        );
         entryPoint = EntryPoint(payable(address(ERC4337Utils.ENTRYPOINT_V09)));
 
         unrolled = new LeanSphincsVerifierUnrolled();
