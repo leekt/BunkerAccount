@@ -125,16 +125,19 @@ abstract contract AccountBase is OnchainSignature, ERC7821, Initializable, UUPSU
     function _validatePrimarySignature(bytes32 hash, bytes calldata signature) internal view virtual returns (bool);
 
     /// @dev Validates and installs an ERC-7913 credential (`verifier(20) || non-empty key`).
-    function _activateERC7913(bytes calldata newPostBunkerSigner) internal {
+    function _activateERC7913(bytes memory newPostBunkerSigner) internal {
         _checkPostBunkerSigner(newPostBunkerSigner);
         _accountBaseStorage().postBunkerSigner = newPostBunkerSigner;
         emit PostBunkerSignerUpdated(newPostBunkerSigner);
     }
 
     /// @dev Requires a non-empty key (`length > 20`, rejecting 20-byte address credentials) and a deployed verifier.
-    function _checkPostBunkerSigner(bytes calldata credential) internal view {
+    function _checkPostBunkerSigner(bytes memory credential) internal view {
         require(credential.length > 20, InvalidPostBunkerSigner());
-        address verifier = address(bytes20(credential[0:20]));
+        address verifier;
+        assembly ("memory-safe") {
+            verifier := shr(96, mload(add(credential, 32)))
+        }
         require(verifier != address(0) && verifier.code.length > 0, InvalidPostBunkerSigner());
     }
 
