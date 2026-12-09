@@ -26,7 +26,6 @@ contract LeanSphincsEntryPointTest is Test {
     uint256 private constant SIG_SIZE = 7740;
 
     bytes32 private constant BATCH_MODE = 0x0100000000000000000000000000000000000000000000000000000000000000;
-    bytes32 private constant BATCH_OPDATA_MODE = 0x0100000000007821000100000000000000000000000000000000000000000000;
 
     // Public keys from deterministic test seeds in test/fixtures/lean_sphincs_entrypoint_ops.bin:
     // pk1 = seed(0x11..11, 0x22..22), pk2 = seed(0x33..33, 0x44..44)
@@ -122,13 +121,14 @@ contract LeanSphincsEntryPointTest is Test {
         op.gasFees = _packGas(1 gwei, 2 gwei);
     }
 
-    function _opDataCallData(Execution[] memory calls, bytes memory opData) internal pure returns (bytes memory) {
-        return abi.encodeCall(ERC7821.execute, (BATCH_OPDATA_MODE, abi.encode(calls, opData)));
-    }
-
-    function _signRaw(uint256 signingKey, bytes32 hash) internal pure returns (bytes memory) {
-        (uint8 v, bytes32 r, bytes32 s) = vm.sign(signingKey, hash);
-        return abi.encodePacked(r, s, v);
+    function _signBunker(BunkerAccount acc, uint256 signingKey, bytes32 opHash, bytes memory nextAuth)
+        internal
+        view
+        returns (bytes memory)
+    {
+        bytes32 digest = acc.bunkerAuthDigest(opHash, nextAuth);
+        (uint8 v, bytes32 r, bytes32 s) = vm.sign(signingKey, digest);
+        return abi.encodePacked(r, s, v, nextAuth);
     }
 
     function _handleSingle(EPUserOp memory op) internal returns (uint256 gasUsed) {
@@ -240,8 +240,8 @@ contract LeanSphincsEntryPointTest is Test {
         // Migrate BunkerAccount from ECDSA key0 -> ERC7913LeanSphincsVerifier(LeanSphincsVerifierUnrolled) || PK1
         bytes memory cred = abi.encodePacked(address(erc7913Verifier), PK1);
         EPUserOp memory migOp =
-            _buildOp(address(bunkerAcc), bunkerAcc.MIGRATION_NONCE(), _opDataCallData(new Execution[](0), cred));
-        migOp.signature = _signRaw(ecdsaKey0, entryPoint.getUserOpHash(migOp));
+            _buildOp(address(bunkerAcc), bunkerAcc.MIGRATION_NONCE(), _batchCallData(new Execution[](0)));
+        migOp.signature = _signBunker(bunkerAcc, ecdsaKey0, entryPoint.getUserOpHash(migOp), cred);
         _handleSingle(migOp);
 
         assertEq(bunkerAcc.signer(), address(0));
@@ -249,11 +249,10 @@ contract LeanSphincsEntryPointTest is Test {
 
         // Old ECDSA key fails AA24
         EPUserOp memory oldEcdsa = _buildOp(
-            address(bunkerAcc),
-            uint256(uint160(vm.addr(ecdsaKey1))) << 64,
-            _opDataCallData(new Execution[](0), abi.encodePacked(vm.addr(ecdsaKey1)))
+            address(bunkerAcc), uint256(uint160(vm.addr(ecdsaKey1))) << 64, _batchCallData(new Execution[](0))
         );
-        oldEcdsa.signature = _signRaw(ecdsaKey0, entryPoint.getUserOpHash(oldEcdsa));
+        oldEcdsa.signature =
+            _signBunker(bunkerAcc, ecdsaKey0, entryPoint.getUserOpHash(oldEcdsa), abi.encodePacked(vm.addr(ecdsaKey1)));
         vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA24 signature error"));
         _handleSingle(oldEcdsa);
 
@@ -283,20 +282,16 @@ contract LeanSphincsEntryPointTest is Test {
         ) = _allOps();
 
         // 1. BunkerAccount ECDSA rotation (warm-up #1, measure #2)
-        Execution[] memory xferCalls = _singleCall(recipient, 1 wei, "");
+        bytes memory xferCd = _batchCallData(_singleCall(recipient, 1 wei, ""));
         {
             address s1 = vm.addr(ecdsaKey1);
-            EPUserOp memory rot1 = _buildOp(
-                address(bunkerAcc), uint256(uint160(s1)) << 64, _opDataCallData(xferCalls, abi.encodePacked(s1))
-            );
-            rot1.signature = _signRaw(ecdsaKey0, entryPoint.getUserOpHash(rot1));
+            EPUserOp memory rot1 = _buildOp(address(bunkerAcc), uint256(uint160(s1)) << 64, xferCd);
+            rot1.signature = _signBunker(bunkerAcc, ecdsaKey0, entryPoint.getUserOpHash(rot1), abi.encodePacked(s1));
             _handleSingle(rot1);
 
             address s2 = vm.addr(ecdsaKey2);
-            EPUserOp memory rot2 = _buildOp(
-                address(bunkerAcc), uint256(uint160(s2)) << 64, _opDataCallData(xferCalls, abi.encodePacked(s2))
-            );
-            rot2.signature = _signRaw(ecdsaKey1, entryPoint.getUserOpHash(rot2));
+            EPUserOp memory rot2 = _buildOp(address(bunkerAcc), uint256(uint160(s2)) << 64, xferCd);
+            rot2.signature = _signBunker(bunkerAcc, ecdsaKey1, entryPoint.getUserOpHash(rot2), abi.encodePacked(s2));
             uint256 bunkerEcdsaGas = _handleSingle(rot2);
             console2.log("handleOps gas - BunkerAccount ECDSA rotation:             ", bunkerEcdsaGas);
         }
@@ -319,8 +314,8 @@ contract LeanSphincsEntryPointTest is Test {
         {
             bytes memory cred = abi.encodePacked(address(erc7913Verifier), PK1);
             EPUserOp memory migOp =
-                _buildOp(address(bunkerAcc), bunkerAcc.MIGRATION_NONCE(), _opDataCallData(new Execution[](0), cred));
-            migOp.signature = _signRaw(ecdsaKey2, entryPoint.getUserOpHash(migOp));
+                _buildOp(address(bunkerAcc), bunkerAcc.MIGRATION_NONCE(), _batchCallData(new Execution[](0)));
+            migOp.signature = _signBunker(bunkerAcc, ecdsaKey2, entryPoint.getUserOpHash(migOp), cred);
             _handleSingle(migOp);
         }
         op6.signature = _sig(6);

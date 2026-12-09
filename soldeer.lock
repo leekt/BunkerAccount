@@ -14,8 +14,33 @@ git = "https://github.com/eth-infinitism/account-abstraction.git"
 rev = "b36a1ed52ae00da6f8a4c8d50181e2877e4fa410"
 
 [[dependencies]]
+name = "erc7579-implementation"
+version = "0.3.1-99cbd34"
+git = "https://github.com/erc7579/erc7579-implementation.git"
+rev = "99cbd34479b9d125651316ff2d92f38611ddf665"
+
+[[dependencies]]
 name = "forge-std"
 version = "1.17.0"
 url = "https://soldeer-revisions.s3.amazonaws.com/forge-std/1_17_0_01-10-2026_10:59:49_forge-std-1.17.zip"
 checksum = "a77ad38d5fbef0ec10d1f4d191698e5fbaa2bffbee5d1aced91a39da5e9b908c"
 integrity = "fa706c8a7caf3426c90f75e6aafa3224b0a6c899b490800cf6944e4ec42f9344"
+
+[[dependencies]]
+name = "kernel"
+version = "4.0.0-c960b42"
+git = "https://github.com/zerodevapp/kernel.git"
+rev = "c960b42d2ed4adb0d5328f6e762962debdf8e57a"
+
+[[dependencies]]
+name = "sentinellist"
+version = "1.0.0"
+git = "https://github.com/rhinestonewtf/sentinellist.git"
+rev = "v1.0.0"
+
+[[dependencies]]
+name = "solady"
+version = "0.1.26"
+url = "https://soldeer-revisions.s3.amazonaws.com/solady/0_1_26_25-08-2025_15:30:06_solady.zip"
+checksum = "9872ac7cfd32c1eba32800508a1325c49f4a4aa8c6f670454db91971a583e26b"
+integrity = "5da4b5ca9cbad98812a4b75ad528ff34c72a0b84433204be6d1420c81de1d6ff"

@@ -4,6 +4,7 @@ pragma solidity ^0.8.24;
 import {AccountBase} from "../../src/AccountBase.sol";
 import {BunkerAccount} from "../../src/BunkerAccount.sol";
 import {MerkleBunkerAccount} from "../../src/MerkleBunkerAccount.sol";
+import {MigrationValidator} from "../../src/modules/MigrationValidator.sol";
 import {PackedUserOperation} from "@openzeppelin/contracts/interfaces/IERC4337.sol";
 import {Execution} from "@openzeppelin/contracts/interfaces/draft-IERC7579.sol";
 import {ERC4337Utils} from "@openzeppelin/contracts/account/utils/ERC4337Utils.sol";
@@ -30,14 +31,15 @@ contract BunkerAccountHalmosTest {
     IHalmosVm constant vm = IHalmosVm(address(uint160(uint256(keccak256("hevm cheat code")))));
     address constant EP = address(ERC4337Utils.ENTRYPOINT_V09);
     bytes32 constant BATCH_MODE = 0x0100000000000000000000000000000000000000000000000000000000000000;
-    bytes32 constant BATCH_OPDATA_MODE = 0x0100000000007821000100000000000000000000000000000000000000000000;
     uint256 constant KEY0 = 0xA11CE;
 
     BunkerAccount bunker;
     MerkleBunkerAccount merkle;
+    MigrationValidator migrationValidator;
     HalmosRejecting7913Verifier rejectingVerifier;
     address constant SIGNER0 = address(0xa11ce);
     address constant EMERGENCY0 = address(0xe0001);
+    address constant HOST_ACCOUNT = address(0x7579a0);
 
     function setUp() public {
         BunkerAccount bunkerImpl = new BunkerAccount();
@@ -55,12 +57,11 @@ contract BunkerAccountHalmosTest {
                 ))
         );
 
-        rejectingVerifier = new HalmosRejecting7913Verifier();
-    }
+        migrationValidator = new MigrationValidator();
+        vm.prank(HOST_ACCOUNT);
+        migrationValidator.onInstall(abi.encodePacked(SIGNER0));
 
-    function _rotateCallData(address nextSigner) internal pure returns (bytes memory) {
-        Execution[] memory empty = new Execution[](0);
-        return abi.encodeCall(ERC7821.execute, (BATCH_OPDATA_MODE, abi.encode(empty, abi.encodePacked(nextSigner))));
+        rejectingVerifier = new HalmosRejecting7913Verifier();
     }
 
     function _emptyBatchCallData() internal pure returns (bytes memory) {
@@ -126,8 +127,8 @@ contract BunkerAccountHalmosTest {
         PackedUserOperation memory op;
         op.sender = address(bunker);
         op.nonce = nonce;
-        op.callData = _rotateCallData(forbidden);
-        op.signature = new bytes(65);
+        op.callData = _emptyBatchCallData();
+        op.signature = abi.encodePacked(new bytes(65), forbidden);
 
         vm.prank(EP);
         (bool ok, bytes memory ret) = address(bunker).call(abi.encodeCall(bunker.validateUserOp, (op, opHash, 0)));
@@ -147,8 +148,8 @@ contract BunkerAccountHalmosTest {
         PackedUserOperation memory op;
         op.sender = address(bunker);
         op.nonce = nonce;
-        op.callData = _rotateCallData(nextAddr);
-        op.signature = new bytes(65);
+        op.callData = _emptyBatchCallData();
+        op.signature = abi.encodePacked(new bytes(65), nextAddr);
 
         vm.prank(EP);
         (bool ok, bytes memory ret) = address(bunker).call(abi.encodeCall(bunker.validateUserOp, (op, opHash, 0)));
@@ -161,18 +162,18 @@ contract BunkerAccountHalmosTest {
         assert(uint192(uint160(a)) != bunker.MIGRATION_NONCE_KEY());
     }
 
-    /// @dev 6. Any `opData` shorter than 20 bytes reverts `InvalidNextAuth` in Bunker Mode.
-    function check_bunkerShortOpDataAlwaysReverts(uint8 shortCase, uint256 nonce, bytes32 opHash) public {
-        bytes memory shortOp;
-        if (shortCase == 0) shortOp = "";
-        else if (shortCase == 1) shortOp = hex"ab";
-        else shortOp = new bytes(19);
+    /// @dev 6. Any `signature` shorter than 85 bytes (`ecdsaSig[65] || nextAuth[>=20]`) reverts `InvalidNextAuth` in Bunker Mode.
+    function check_bunkerShortSignatureAlwaysReverts(uint8 shortCase, uint256 nonce, bytes32 opHash) public {
+        bytes memory shortSig;
+        if (shortCase == 0) shortSig = "";
+        else if (shortCase == 1) shortSig = new bytes(65);
+        else shortSig = new bytes(84);
 
         PackedUserOperation memory op;
         op.sender = address(bunker);
         op.nonce = nonce;
-        op.callData = abi.encodeCall(ERC7821.execute, (BATCH_OPDATA_MODE, abi.encode(new Execution[](0), shortOp)));
-        op.signature = new bytes(65);
+        op.callData = _emptyBatchCallData();
+        op.signature = shortSig;
 
         vm.prank(EP);
         (bool ok, bytes memory ret) = address(bunker).call(abi.encodeCall(bunker.validateUserOp, (op, opHash, 0)));
@@ -189,9 +190,9 @@ contract BunkerAccountHalmosTest {
         PackedUserOperation memory op;
         op.sender = address(bunker);
         op.nonce = uint256(uint160(nextAddr)) << 64;
-        op.callData = _rotateCallData(nextAddr);
-        // Malformed 32-byte signature is guaranteed invalid without symbolic ecrecover branching
-        op.signature = new bytes(32);
+        op.callData = _emptyBatchCallData();
+        // Zero 65-byte ECDSA prefix (invalid v=0) + 20B nextAddr is guaranteed invalid without symbolic ecrecover branching
+        op.signature = abi.encodePacked(new bytes(65), nextAddr);
 
         vm.prank(EP);
         uint256 res = bunker.validateUserOp(op, opHash, 0);
@@ -248,5 +249,54 @@ contract BunkerAccountHalmosTest {
         vm.prank(EP);
         uint256 res = merkle.validateUserOp(op, opHash, 0);
         assert(res == ERC4337Utils.SIG_VALIDATION_FAILED);
+    }
+
+    /// @dev 11. MigrationValidator Bunker mode rejects any signature shorter than 85 bytes (`ecdsaSig[65] || nextAuth[>=20]`).
+    function check_migrationValidatorShortSignatureAlwaysReverts(uint8 shortCase, uint256 nonce, bytes32 opHash)
+        public
+    {
+        bytes memory shortSig;
+        if (shortCase == 0) shortSig = "";
+        else if (shortCase == 1) shortSig = new bytes(65);
+        else shortSig = new bytes(84);
+
+        PackedUserOperation memory op;
+        op.sender = HOST_ACCOUNT;
+        op.nonce = nonce;
+        op.callData = _emptyBatchCallData();
+        op.signature = shortSig;
+
+        vm.prank(HOST_ACCOUNT);
+        (bool ok, bytes memory ret) =
+            address(migrationValidator).call(abi.encodeCall(migrationValidator.validateUserOp, (op, opHash)));
+        assert(!ok);
+        assert(bytes4(ret) == MigrationValidator.InvalidNextAuth.selector);
+    }
+
+    /// @dev 12. MigrationValidator terminal Bunker->ERC-7913 migration rejects any non-dedicated callData.
+    function check_migrationValidatorRejectsCoupledMigrationCallData(bytes4 sel, bytes32 arg, bytes32 opHash) public {
+        PackedUserOperation memory op;
+        op.sender = HOST_ACCOUNT;
+        op.callData = abi.encodePacked(sel, arg);
+        op.signature = abi.encodePacked(new bytes(65), address(rejectingVerifier), hex"01");
+
+        vm.prank(HOST_ACCOUNT);
+        (bool ok, bytes memory ret) =
+            address(migrationValidator).call(abi.encodeCall(migrationValidator.validateUserOp, (op, opHash)));
+        assert(!ok);
+        assert(bytes4(ret) == MigrationValidator.InvalidMigrationCallData.selector);
+    }
+
+    /// @dev 13. MigrationValidator in Bunker mode rejects any off-chain ERC-1271 signature for an unapproved hash.
+    function check_migrationValidatorBunkerERC1271RejectsOffchainSignatures(
+        address requester,
+        bytes32 hash,
+        bytes32 word0,
+        bytes32 word1,
+        bytes1 v
+    ) public {
+        bytes memory sig = abi.encodePacked(word0, word1, v);
+        vm.prank(HOST_ACCOUNT);
+        assert(migrationValidator.isValidSignatureWithSender(requester, hash, sig) == bytes4(0xffffffff));
     }
 }

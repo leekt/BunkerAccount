@@ -1,0 +1,205 @@
+# Same-Address Migration Guide (Kernel v4 & Portable ERC-7579)
+
+This document specifies same-address migration from legacy ECDSA smart accounts to mutually exclusive **Bunker Mode** (one-time rotating ECDSA) and **post-quantum ERC-7913 (leanSPHINCS)** authentication without deploying a new account or changing the account address.
+
+Both supported migration paths are provided on every eligible host:
+1. **`Legacy -> Bunker -> leanSPHINCS`**: Legacy owner installs [`MigrationValidator`](src/modules/MigrationValidator.sol) with a **fresh** Bunker ECDSA signer (`freshSigner != legacyOwner`) and atomically retires all legacy authorities. Later, a dedicated Bunker UserOp terminally transitions inside `MigrationValidator` to `ERC7913LeanSphincsVerifier || publicKey` without swapping the root validator or upgrading the account.
+2. **`Legacy -> leanSPHINCS` directly**: Legacy owner installs `MigrationValidator` directly with `ERC7913LeanSphincsVerifier || publicKey` and atomically retires all legacy authorities.
+
+Bunker and ERC-7913 are **mutually exclusive active modes** (`AuthMode.Bunker` vs. `AuthMode.ERC7913`). After ERC-7913 activation, the Bunker ECDSA signer is cleared to `address(0)` with no ECDSA or recovery fallback.
+
+> **Terminology note**: ERC-7913 is algorithm-agnostic (`verifier(20) || non-empty key`). An account in `AuthMode.ERC7913` is PQ-only **only** when pinned to a post-quantum verifier such as [`ERC7913LeanSphincsVerifier`](src/verifiers/ERC7913LeanSphincsVerifier.sol) wrapping [`LeanSphincsVerifierUnrolled`](src/verifiers/LeanSphincsVerifierUnrolled.sol) (Keccak-256 leanSPHINCS, 32-byte public key, 7,740-byte signature).
+
+---
+
+## 1. Shared ERC-7579 Type 1 Validator (`MigrationValidator`)
+
+[`src/modules/MigrationValidator.sol`](src/modules/MigrationValidator.sol) is completely host-agnostic; account-specific installation and legacy-authority removal live in separate host adapters ([`KernelV4MigrationAdapter`](src/adapters/KernelV4MigrationAdapter.sol) and [`ERC7579MigrationAdapter`](src/adapters/ERC7579MigrationAdapter.sol)).
+
+### Install Data (`onInstall(bytes calldata data)`)
+Interpreted strictly by length (no mode byte):
+- `data.length == 20`: installs in `AuthMode.Bunker` with `initialSigner = address(bytes20(data))`. Rejects `address(0)` or any signer previously used for that account; immediately records `_usedSigners[initialSigner][account] = true`.
+- `data.length > 20`: installs directly in `AuthMode.ERC7913` with `verifier = address(bytes20(data[:20]))` (must have deployed bytecode) and `key = data[20:]` (non-empty). Keys `<= 32` bytes (including 32-byte leanSPHINCS keys) are stored inline in one fixed slot.
+- `data.length < 20`: reverts `InvalidInitData()`.
+
+### Signature-Only Bunker Wire Format (`validateUserOp`)
+Per-UserOp Bunker rotation and terminal migration data live **exclusively in `userOp.signature`**—never in ERC-7821 `opData` or a custom execution wrapper:
+
+```text
+userOp.signature = ecdsaSignature[65] || nextAuth
+```
+
+- `userOp.callData` remains plain ERC-7579 / ERC-7821 `execute(BATCH_MODE, abi.encode(calls))`.
+- The 65-byte ECDSA signature (`r || s || v`, EIP-2 low-`s` enforced) signs the EIP-712 digest (domain `MigrationValidator`, version `1`, `chainId`, `verifyingContract = address(migrationValidator)`):
+  ```solidity
+  BunkerAuthorization(address account,bytes32 userOpHash,bytes nextAuth)
+  ```
+- `nextAuth` is interpreted strictly by length:
+  - `< 20` bytes (total signature `< 85` bytes): reverts `InvalidNextAuth()`.
+  - `== 20` bytes: ordinary Bunker rotation to `nextAddr = address(bytes20(nextAuth))`. Rejects `address(0)` or `_usedSigners[nextAddr][account]`. Marks `_usedSigners[nextAddr][account] = true` and sets `signer = nextAddr` during `validateUserOp`.
+  - `> 20` bytes: **dedicated terminal migration** to ERC-7913 `verifier(20) || non-empty key`. Requires `userOp.callData` to be the exact 164-byte canonical empty batch `execute(BATCH_MODE, abi.encode(new Execution[](0)))` (`DEDICATED_MIGRATION_CALLDATA_HASH`), preventing wallets from coupling terminal migration to an application action. Installs the ERC-7913 credential, clears `signer = address(0)`, and sets `mode = AuthMode.ERC7913` during `validateUserOp`.
+- **Execution revert vs. bundle rollback**: Because transitions apply during `validateUserOp`, an application execution revert in a settling `handleOps` bundle preserves the rotation, whereas a validation failure or full EntryPoint bundle revert rolls everything back atomically.
+- **Lifecycle persistence**: `onUninstall` clears active credentials and increments `hashEpoch` (invalidating stale ERC-1271 hash approvals), while **never** clearing `_usedSigners[signer][account]`. Uninstalling and reinstalling `MigrationValidator` cannot resurrect any retired Bunker signer.
+
+### ERC-1271 Routing Policy
+- **Bunker Mode**: `isValidSignatureWithSender` accepts **only** unexpired, unrevoked on-chain hash approvals registered by the account via `addSignedHash(hash, validUntil)` (`validUntil != 0 && validUntil >= block.timestamp`) and revocable via `removeSignedHash(hash)`. Raw ECDSA signatures are always rejected.
+  - On **Kernel v4** (ERC-7739 nested EIP-712), approve `KernelV4MigrationAdapter.kernelPersonalSignDigest(account, chainId, rawHash)` and pass `hex"00"` (root prefix + empty inner signature) to `kernel.isValidSignature(rawHash, hex"00")`.
+  - On **MSAAdvanced**, approve `rawHash` directly and pass `abi.encodePacked(address(migrationValidator))` to `msa.isValidSignature(rawHash, ...)`.
+- **Across Migration**: Existing on-chain hash approvals survive in-place `Bunker -> ERC-7913` migration until expiry or revocation.
+- **ERC-7913 Mode**: Non-empty signatures over unapproved hashes delegate via single-copy `staticcall` to `IERC7913SignatureVerifier.verify(key, hash, signature)`. Old ECDSA signatures are rejected.
+
+---
+
+## 2. Kernel v4 Nonce-Only Optimization Evaluation (Why Portable Registry Is Used)
+
+We evaluated the Kernel-specific Bunker nonce optimization:
+```text
+STANDARD (0x00) | ROOT (0x00) | nextSigner (20B) | fixed lane tag (2B) | seq = 0 (8B)
+```
+where EntryPoint consumes the full 192-bit nonce key while Kernel root routing ignores `vId` and dispatches to the installed root validator.
+
+**Result: The invariant DOES NOT HOLD on unchanged Kernel v4 (`zerodevapp/kernel@c960b42d2ed4adb0d5328f6e762962debdf8e57a`).**
+
+**Reason**:
+1. Unlike standalone `BunkerAccount` (where `validateUserOp` runs on the account with `onlyEntryPoint`, guaranteeing `msg.sender == ENTRYPOINT_V09` and immediate EntryPoint `NonceManager` consumption), `MigrationValidator` is an external ERC-7579 Type 1 contract whose `msg.sender` is `address(kernelAccount)`.
+2. Unchanged `Kernel.sol` blocks recursive calls to `kernel.validateUserOp` (lines 158–166), **not** calls from `kernel.execute(...)` (or any installed executor / fallback module) directly to `migrationValidator.validateUserOp(forgedOp, forgedHash)`.
+3. In EntryPoint v0.9 (`EntryPoint.sol` line 235), `getCurrentUserOpHash()` is `bytes32(0)` throughout `_validatePrepayment` (it is only populated inside `_executeUserOp`), and calling `EntryPoint` during validation violates ERC-7562. Consequently, `MigrationValidator` cannot distinguish a genuine EntryPoint `_validatePrepayment` call from an out-of-band `kernel.execute` / executor / fallback call.
+4. **Exploit proof** ([`test_refutesKernelNonceOnlyOptimizationOnUnchangedKernel`](test/KernelV4Migration.t.sol)): After `s0 -> s1 -> s2`, a `Kernel.execute(...)` call to `UnsafeKernelNonceOnlyValidator.validateUserOp(forgedOp, forgedHash)` with `forgedOp.nonce = STANDARD | ROOT | s1 | tag | 0` and `nextAuth = s1` re-admits retired signer `s1` without EntryPoint ever running `_validateAndUpdateNonce` (`AA25`).
+
+Per design requirements, `MigrationValidator` therefore uses the **portable ERC-7562-associated signer registry** (`_usedSigners[signer][account]`) on both Kernel v4 and non-Kernel ERC-7579 hosts, and does **not** double-pay with a per-signer EntryPoint nonce lane.
+
+---
+
+## 3. Kernel v4 Specifics, v3.3 Path & Cutover Boundaries
+
+### Example Migration — Kernel v4 (`KernelUUPS` & `KernelImmutableECDSA`)
+Use [`KernelV4MigrationAdapter`](src/adapters/KernelV4MigrationAdapter.sol) to construct a single atomic old-root-authorized `execute(BATCH_MODE, ...)` UserOp:
+
+```solidity
+// Path 1: Legacy -> Bunker (enforces freshBunkerSigner != legacyOwner)
+bytes memory cutoverCallData = KernelV4MigrationAdapter.buildBunkerMigrationCallData(
+    kernelAccount,
+    address(migrationValidator),
+    isImmutableECDSA, // false for KernelUUPS (removeCurrent=true), true for KernelImmutableECDSA (removeCurrent=false)
+    rootUninstallData,
+    legacyOwner,
+    freshBunkerSigner,
+    teardownPlan // extra non-root validators, permissions (hook -> policies LIFO -> signer), executors, fallbacks
+);
+
+// Path 2: Legacy -> leanSPHINCS directly
+bytes memory directPqCallData = KernelV4MigrationAdapter.buildDirectERC7913MigrationCallData(
+    kernelAccount,
+    address(migrationValidator),
+    isImmutableECDSA,
+    rootUninstallData,
+    abi.encodePacked(address(erc7913LeanSphincsVerifier), leanSphincsPublicKey),
+    teardownPlan
+);
+
+// Later (Path 1): Dedicated terminal Bunker -> leanSPHINCS (no root swap, no upgrade)
+bytes memory dedicatedMigCallData = KernelV4MigrationAdapter.encodeDedicatedMigrationCallData();
+// Sign EIP-712 BunkerAuthorization(account, userOpHash, abi.encodePacked(verifier, pk)) with current Bunker signer.
+```
+
+- **`KernelUUPS`**: Calls `setRoot(packages, true, rootUninstallData)` — installs `MigrationValidator`, sets it as root, revokes the legacy root validator, and fires `legacyRoot.onUninstall`.
+- **`KernelImmutableECDSA`**: Initial `root == bytes21(0)` (immutable ECDSA fallback active). Calling `setRoot(..., true, ...)` reverts `InvalidRootValidation()`. Must call `setRoot(packages, false, "")`; once `root != bytes21(0)`, `_checkValidation` never falls back to `_verifyFallbackSignature`, permanently retiring the immutable ECDSA key.
+- **TOB-KERNEL-3 Cutover Bundle Boundary** (verified in [`test_kernelCutoverBundleBoundary_TOB_KERNEL_3`](test/KernelV4Migration.t.sol)): EntryPoint validates every UserOp in a `handleOps` bundle before executing any of them. An old-root UserOp validated in the **same** bundle as the `setRoot` cutover op still executes in that bundle; revocation is final for all subsequent bundles.
+- **`Kernel7702` Ineligibility** (verified in [`test_kernel7702RetainsEOAFallbackAuthority`](test/KernelV4Migration.t.sol)): Even after installing `MigrationValidator` as root, `Kernel7702` retains `_erc1271RawAllowed() == true` (raw EOA fallback signatures) and the underlying EIP-7702 EOA key can always submit a Type-4 re-delegation/clear-code transaction. `Kernel7702` MUST NOT be classified as strict Bunker or PQ-only while EOA authority remains (requires EIP-7851 / EIP-8151).
+
+### Separate Kernel v3.3 Migration Path (`changeRootValidator`)
+Kernel v3.3 predates Kernel v4's `setRoot(Install[],bool,bytes)` and instead exposes:
+```solidity
+function changeRootValidator(
+    ValidationId _rootValidator,
+    IHook hook,
+    bytes calldata validatorData,
+    bytes calldata hookData
+) external payable;
+```
+On Kernel v3.3, an old-root-authorized atomic batch must:
+1. Call `changeRootValidator(validatorToIdentifier(migrationValidator), IHook(address(1)), initData, "")` (where `initData` is `abi.encodePacked(freshBunkerSigner)` or `abi.encodePacked(verifier, pk)`).
+2. Explicitly call `uninstallValidation(oldRootVId, deInitData, hookDeInitData)` (unlike v4 `setRoot(..., true, ...)`, v3.3 `changeRootValidator` does not automatically clear the previous root validator's non-root installation state if it was enabled) plus `uninstallModule` for all remaining validators, permissions, executors, and fallbacks in the same batch.
+3. Call `invalidateNonce(currentNonce + 1)` to invalidate any outstanding v3.3 enable-mode signatures.
+
+---
+
+## 4. Portable ERC-7579 Migration & ERC-7562 Storage Audit
+
+### Example Migration — `MSAAdvanced` (`erc7579/erc7579-implementation@99cbd34`)
+Use [`ERC7579MigrationAdapter`](src/adapters/ERC7579MigrationAdapter.sol) to build a single atomic `execute(BATCH_MODE, ...)` batch authorized by the legacy validator:
+
+```solidity
+// 1. Install MigrationValidator first (pushes to SentinelList head: SENTINEL -> migrationValidator -> legacyValidator)
+// 2. Uninstall legacyValidator (prev = address(migrationValidator)) + any executors, fallbacks, hooks, pre-validation hooks
+bytes memory cutoverCallData = ERC7579MigrationAdapter.buildBunkerMigrationCallData(
+    msaAccount,
+    address(migrationValidator),
+    legacyOwner,
+    freshBunkerSigner,
+    teardownPlan
+);
+```
+
+`MSAAdvanced` packs `validator(20B) | key(4B) | seq(8B)` into `userOp.nonce`, leaving no room for a 20-byte `nextSigner` in `nonce`. `MigrationValidator` works unmodified using `MSAAdvanced`'s normal nonce encoding.
+
+### ERC-7562 Validation Storage Audit
+In ERC-7562 (`[STO-021]` / `[STO-022]`), a storage slot in a non-account entity (`MigrationValidator`) is **associated with `sender` (`account`)** iff it is derived as `keccak256(account || x) + offset` (`0 <= offset <= 128`)—meaning `account` must be the **innermost** mapping key in Solidity:
+- `_accounts[account]` (Slot `0`): `keccak256(abi.encode(account, 0)) + 0..2` (active `signer`/`mode`/`hashEpoch`, `verifier`/`keyLen`, inline `keyInline` for `<= 32B` keys such as 32-byte leanSPHINCS public keys).
+- `_usedSigners[signer][account]` (Slot `1`): `keccak256(abi.encode(account, keccak256(abi.encode(signer, 1))))`.
+- Transient ERC-7913 auth slot (`TSTORE` in PQ mode): `keccak256(abi.encode(account, keccak256(abi.encode(ERC7913_AUTH_PREFIX, userOpHash))))`.
+- Verified empirically in [`test_erc7562StorageAssociationAndBenchmarks_msaAdvanced`](test/ERC7579PortableMigration.t.sol) via `vm.record()` / `vm.accesses()`: every `SLOAD` and `SSTORE` in `MigrationValidator` during both Bunker and 32-byte leanSPHINCS `validateUserOp` accesses **only** `account`-associated slots, and `ERC7913LeanSphincsVerifier` / `LeanSphincsVerifierUnrolled` perform **zero** storage reads or writes. *(Note: arbitrary ERC-7913 keys `> 32` bytes overflow into dynamic `bytes keyLong`, whose `keccak256(base + 3)` slot is not ERC-7562 associated; 32-byte leanSPHINCS keys stay strictly inline at `base + 2`.)*
+
+---
+
+## 5. Host Support Matrix
+
+| Host Account | Pinned Commit / Version | Strict In-Place Migration | Paths Supported | Legacy Authority Retirement Mechanism | Classification & Notes |
+| --- | --- | :---: | --- | --- | --- |
+| **Kernel v4 `KernelUUPS`** | `zerodevapp/kernel@c960b42` | **Yes** | `Legacy->Bunker->PQ`, `Legacy->PQ` | `setRoot(pkg, true, uninstallData)` + atomic `uninstallModule` of extra validators, permissions, executors, fallbacks | **Eligible** (tested on real EP v0.9; TOB-KERNEL-3 cutover bundle boundary applies) |
+| **Kernel v4 `KernelImmutableECDSA`** | `zerodevapp/kernel@c960b42` | **Yes** | `Legacy->Bunker->PQ`, `Legacy->PQ` | `setRoot(pkg, false, "")` (disables immutable ECDSA fallback) + atomic module teardown | **Eligible** (tested on real EP v0.9) |
+| **Kernel v4 `Kernel7702`** | `zerodevapp/kernel@c960b42` | **No** | Module-compatible only | EOA fallback (`_erc1271RawAllowed`) & EIP-7702 Type-4 re-delegation remain active | **Ineligible** for strict Bunker / PQ-only until EIP-7851 + EIP-8151 |
+| **Kernel v3.3** | `zerodevapp/kernel` v3.3 | **Yes** (separate adapter) | `Legacy->Bunker->PQ`, `Legacy->PQ` | `changeRootValidator` + explicit `uninstallValidation` / module teardown + `invalidateNonce` | **Eligible** via v3.3 path (documented above; not tested in v4 harness) |
+| **ERC-7579 `MSAAdvanced`** | `erc7579/erc7579-implementation@99cbd34` (+EP v0.9 override) | **Yes** | `Legacy->Bunker->PQ`, `Legacy->PQ` | `installModule(VALIDATOR, MigrationValidator)` + `uninstallModule` of legacy validators, executors, fallbacks, hooks | **Eligible** (tested on real EP v0.9; ERC-7562 storage-verified) |
+| **Biconomy `Nexus` (Proxy)** | `bcnmy/nexus@v1.2.0` | **Yes** (proxy only) | `Legacy->Bunker->PQ`, `Legacy->PQ` | `installModule(MigrationValidator)` + `K1Validator.onUninstall("")` (sets `getOwner == address(proxy)`, unspendable) + module teardown | **Eligible (proxy)**; **7702 Nexus EOA is ineligible** (`getOwner(eoa) == eoa`) |
+| **Safe + `Safe7579`** | Safe v1.4.1 + Safe7579 | **No** (by default) | Module-compatible only | Native Safe `execTransaction` owners/threshold remain callable outside ERC-7579 unless owners are rotated to an unspendable sentinel or blocked by a Safe guard | **Module-compatible only** unless native Safe owner authority is provably disabled |
+| **Standalone `BunkerAccount` / `MerkleBunkerAccount` / `LeanSphincsAccount`** | This repo (`src/`) | Reference accounts | `Bunker->PQ` / direct PQ | Built-in `AccountBase` dual-mode (`validateUserOp` + `execute` only; signature-only Bunker format) | **Reference implementations** |
+
+---
+
+## 6. Benchmarks & Canonical Bundler Size-Cap Warning
+
+### Test Environment & Pinned Profile
+- **EntryPoint**: Real `account-abstraction v0.9.0` (`0x433709009B8330FDa32311DF1C2AFA402eD8D009`)
+- **Compiler**: `solc 0.8.34`, `evm_version = "cancun"`, `optimizer = true`, `optimizer_runs = 200`, `via_ir = true`
+- **PQ Profile**: Keccak-256 **leanSPHINCS** (`32`-byte public key, `7,740`-byte signature) via [`ERC7913LeanSphincsVerifier`](src/verifiers/ERC7913LeanSphincsVerifier.sol) -> [`LeanSphincsVerifierUnrolled`](src/verifiers/LeanSphincsVerifierUnrolled.sol)
+- **Workload**: Steady-state 1 wei ETH transfer to a warm recipient (`execute(BATCH_MODE, ...)`), excluding outer L1 tx intrinsic calldata gas.
+
+### Measured Results (`forge test -vv`)
+
+| Host & Auth Mode | Packed UserOp Size | `validateUserOp` Gas | Full `handleOps` Gas | Fresh Slots / Op | ERC-7562 8,192B Cap |
+| --- | ---: | ---: | ---: | ---: | --- |
+| **Kernel v4 `KernelUUPS`** — Bunker rotation | **896 B** | **86,218** | **140,235** | **1** (validator `_usedSigners`) | Pass (896 <= 8,192) |
+| **Kernel v4 `KernelUUPS`** — Terminal `Bunker -> PQ` | 928 B | — | **158,091** | 2 (inline 32B cred) | Pass |
+| **Kernel v4 `KernelUUPS`** — leanSPHINCS (unrolled) | **8,544 B** | **274,499** | **330,474** | **0** | **EXCEEDS (+352 B)** |
+| **ERC-7579 `MSAAdvanced`** — Bunker rotation | **896 B** | **84,677** | **140,354** | **1** (validator `_usedSigners`) | Pass (896 <= 8,192) |
+| **ERC-7579 `MSAAdvanced`** — Terminal `Bunker -> PQ` | 928 B | — | **158,290** | 2 (inline 32B cred) | Pass |
+| **ERC-7579 `MSAAdvanced`** — leanSPHINCS (unrolled) | **8,544 B** | **270,767** | **330,428** | **0** | **EXCEEDS (+352 B)** |
+| Standalone `BunkerAccount` — Bunker rotation | 896 B | 56,250 | **124,653** | 1 (EP 2D nonce) | Pass |
+| Standalone `BunkerAccount` — Migrated leanSPHINCS | 8,544 B | ~93,000 | **331,582** | **0** | **EXCEEDS (+352 B)** |
+| Standalone `MerkleBunkerAccount` (depth 10) | ~1,184 B | ~18,000 | **116,030** | **0** | Pass |
+| Standalone `LeanSphincsAccount` (unrolled) | 8,544 B | ~89,000 | **308,701** | **0** | **EXCEEDS (+352 B)** |
+
+### CRITICAL: Verified Submission Path for PQ-Only Mode (8,544 B > 8,192 B Cap)
+ERC-7562 canonical public mempool rules enforce a **maximum packed UserOperation size of 8,192 bytes** (`MAX_USEROP_SIZE`). With a 7,740-byte leanSPHINCS signature plus standard ERC-7579 `execute(BATCH_MODE, ...)` calldata and ABI framing, a packed leanSPHINCS UserOp is **8,544 bytes** (exceeding the canonical public mempool cap by **352 bytes**), and `validateUserOp` consumes **~271k–275k gas** on ERC-7579 hosts.
+
+Before a wallet lets a user execute the **irreversible** terminal switch to PQ-only (`Bunker -> leanSPHINCS` or `Legacy -> leanSPHINCS`), the wallet UI **MUST** surface this requirement and verify at least one working submission path:
+1. **PQ-enabled / private bundler** configured with `maxUserOpSize >= 16,384` bytes and `maxVerificationGas >= 400,000` (with ERC-7562 storage rules still satisfied—our `MigrationValidator` passes strict ERC-7562 associated-storage checks), OR
+2. **Direct self-submission to `EntryPoint.handleOps`** via any funded relayer / L1 EOA transaction (`entryPoint.handleOps([userOp], beneficiary)`), which has **no** 8,192-byte cap and is verified end-to-end by every test in this repository.
+
+---
+
+## 7. Security Scope & Future Frames (EIP-8141) Separation
+
+- **EntryPoint-backed guarantee scope**: All on-chain key-retirement and `updateERC7913Credential` transient-auth guarantees are scoped to the same `account`, `chainId`, pinned EntryPoint v0.9 (`0x433709009B8330FDa32311DF1C2AFA402eD8D009`), and implementations preserving `MigrationValidator`'s rules. Do not enable a second transaction transport under that guarantee.
+- **No EIP-8141 in this patch**: Native EIP-8141 Frames support is intentionally omitted. Because `MigrationValidator` stores account credentials (`verifier`, `keyLen`, `keyInline`/`keyLong`) independently of ERC-4337 transport, a future audited Frames adapter or account upgrade can reuse the exact same ERC-7913 credential state once EIP-8141 finalizes.

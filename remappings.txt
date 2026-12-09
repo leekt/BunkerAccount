@@ -1,3 +1,12 @@
 @openzeppelin/contracts/=dependencies/@openzeppelin-contracts-5.7.0/
 account-abstraction-0.9.0/=dependencies/account-abstraction-0.9.0/
+account-abstraction/=dependencies/account-abstraction-0.9.0/contracts/
+erc7579-implementation-0.3.1-99cbd34/=dependencies/erc7579-implementation-0.3.1-99cbd34/
+erc7579/=dependencies/erc7579-implementation-0.3.1-99cbd34/src/
 forge-std/=dependencies/forge-std-1.17.0/src/
+kernel-4.0.0-c960b42/=dependencies/kernel-4.0.0-c960b42/
+kernel/=dependencies/kernel-4.0.0-c960b42/src/
+sentinellist-1.0.0/=dependencies/sentinellist-1.0.0/
+sentinellist/=dependencies/sentinellist-1.0.0/src/
+solady-0.1.26/=dependencies/solady-0.1.26/
+solady/=dependencies/solady-0.1.26/src/
