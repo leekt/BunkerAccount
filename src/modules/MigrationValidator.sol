@@ -9,36 +9,24 @@ import {
     BUNKER_VALIDATOR_AUTH_TYPEHASH,
     DEDICATED_MIGRATION_CALLDATA_HASH as CANONICAL_MIGRATION_CALLDATA_HASH,
     MIGRATION_VALIDATOR_ERC7913_AUTH_PREFIX,
+    MIGRATION_VALIDATOR_NAME_HASH,
+    VERSION_1_HASH,
     ERC1271_MAGIC_VALUE,
     ERC1271_INVALID
 } from "../Constants.sol";
 import {BatchExecutionLib} from "../lib/BatchExecutionLib.sol";
+import {BunkerAuthLib} from "../lib/BunkerAuthLib.sol";
 import {ECDSALib} from "../lib/ECDSALib.sol";
 import {ERC7913Lib} from "../lib/ERC7913Lib.sol";
 import {TransientAuthLib} from "../lib/TransientAuthLib.sol";
 
 /// @notice Shared ERC-7579 Type 1 validator supporting mutually exclusive Bunker Mode (one-time rotating ECDSA)
 /// and ERC-7913 (e.g. leanSPHINCS) authentication with in-place same-address migration.
-/// @dev Design highlights:
-/// - **Host-agnostic ERC-7579 Type 1 validator**: account-specific installation and legacy-authority teardown live in
-///   separate host adapters (`KernelV4MigrationAdapter`, `ERC7579MigrationAdapter`). Once installed, `Bunker -> ERC-7913`
-///   updates credentials inside this module without swapping the account root or upgrading the account implementation.
-/// - **Mutually exclusive modes**: each account is in `Uninitialized`, `Bunker`, or `ERC7913`. After `ERC7913`
-///   activation, the Bunker ECDSA signer is permanently cleared and no ECDSA or recovery fallback exists.
-/// - **Signature-only Bunker wire format**: `userOp.signature = ecdsaSig[65] || nextAuth` (min 85 bytes).
-///     * `nextAuth.length == 20`: rotates to next ECDSA signer `address(bytes20(nextAuth))`.
-///     * `nextAuth.length > 20`: dedicated terminal migration to ERC-7913 (`verifier(20) || non-empty key`), requiring
-///       canonical empty batch `execute(BATCH_MODE, abi.encode([]))` calldata so migration is never coupled to app calls.
-///     * `nextAuth.length < 20`: reverts `InvalidNextAuth`.
-///   The 65-byte ECDSA signature authenticates EIP-712 `BunkerAuthorization(address account,bytes32 userOpHash,bytes nextAuth)`,
-///   binding the full `nextAuth` payload to the chain-bound `userOpHash` and `account`.
-/// - **Portable ERC-7562-associated signer registry**: retired Bunker signers (including the bootstrap signer) are stored
-///   in `mapping(address signer => mapping(address account => bool))` so `account` is the innermost key (`keccak256(account || h)`),
-///   satisfying ERC-7562 associated-storage rules during `validateUserOp` without relying on host-specific nonce bits.
-///   Retired signers are NEVER cleared on `onUninstall`, keeping signer retirement intact across lifecycle operations.
-/// - **ERC-1271**: in Bunker Mode, accepts only explicit on-chain hash approvals (`addSignedHash` / `removeSignedHash`)
-///   with expiry and revocation (never raw ECDSA signatures). Existing approvals survive `Bunker -> ERC-7913` migration
-///   until expiry or revocation; in `ERC7913` mode, non-empty signatures fall through to the registered ERC-7913 verifier.
+/// @dev Storage layout packs mutually exclusive `signer` (Bunker) / `verifier` (ERC-7913) + `mode` + `bunkerEverUsed`
+/// + `hashEpoch` + `keyLen` into Slot `+0` of `_accounts[account]` (256 bits) and 32-byte inline keys at Slot `+1`:
+/// - Steady-state ERC-7913 / leanSPHINCS `validateUserOp` reads only 2 associated slots (`+0`, `+1`).
+/// - Terminal `Bunker -> leanSPHINCS` migration reuses warm Slot `+0` and writes only 1 fresh slot (`+1`).
+/// - Retired signers live in ERC-7562-associated `_usedSigners[signer][account]` and persist across `onUninstall`.
 contract MigrationValidator is EIP712 {
     enum AuthMode {
         Uninitialized,
@@ -47,25 +35,31 @@ contract MigrationValidator is EIP712 {
     }
 
     struct AccountState {
-        // Slot +0 (240 bits)
-        address signer;
+        // Slot +0 (exact 256 bits: 160 + 8 + 8 + 40 + 40)
+        // `activeAddr` stores Bunker ECDSA signer in `AuthMode.Bunker` and ERC-7913 verifier in `AuthMode.ERC7913`.
+        address activeAddr;
         AuthMode mode;
         bool bunkerEverUsed;
-        uint64 hashEpoch;
-        // Slots +1..+3 (verifier|keyLen, keyInline at ERC-7562 associated offset +2, keyLong overflow)
-        ERC7913Lib.Credential credential;
+        uint40 hashEpoch;
+        uint40 keyLen;
+        // Slot +1 (inline key <= 32B, e.g. 32B leanSPHINCS public key; ERC-7562 associated offset +1)
+        bytes32 keyInline;
+        // Slot +2 (overflow key > 32B)
+        bytes keyLong;
     }
 
-    /// @dev ERC-7579 validator module type identifier.
     uint256 public constant MODULE_TYPE_VALIDATOR = ERC7579_MODULE_TYPE_VALIDATOR;
-
-    /// @dev EIP-712 typehash binding account, EntryPoint `userOpHash`, and the full `nextAuth` suffix.
     bytes32 public constant BUNKER_AUTHORIZATION_TYPEHASH = BUNKER_VALIDATOR_AUTH_TYPEHASH;
-
-    /// @dev Exact hash of canonical empty ERC-7579/ERC-7821 batch `execute(BATCH_MODE, abi.encode([]))` (164 bytes).
     bytes32 public constant DEDICATED_MIGRATION_CALLDATA_HASH = CANONICAL_MIGRATION_CALLDATA_HASH;
 
-    /// @dev Per-account active state (slot `keccak256(account || slot)` + offset `0..2`: ERC-7562 associated).
+    /// @dev Mask preserving `bunkerEverUsed` (bits 168..175) and `hashEpoch` (bits 176..215) in Slot +0.
+    uint256 private constant _KEEP_FLAGS_AND_EPOCH_MASK =
+        0x0000000000ffffffffffff000000000000000000000000000000000000000000;
+
+    bytes32 private immutable _CACHED_DOMAIN_SEPARATOR;
+    uint256 private immutable _CACHED_CHAIN_ID;
+
+    /// @dev Per-account active state (Slot 0: `keccak256(account || 0) + 0..1`, ERC-7562 associated).
     mapping(address account => AccountState) private _accounts;
 
     /// @dev Retired Bunker ECDSA signers per account (`account` innermost for ERC-7562 associated storage).
@@ -95,6 +89,12 @@ contract MigrationValidator is EIP712 {
     event ERC7913CredentialUpdated(address indexed account, bytes credential);
     event SignedHashAdded(address indexed account, bytes32 indexed hash, uint48 validUntil);
     event SignedHashRemoved(address indexed account, bytes32 indexed hash);
+
+    constructor() {
+        _CACHED_CHAIN_ID = block.chainid;
+        _CACHED_DOMAIN_SEPARATOR =
+            BunkerAuthLib.computeDomainSeparator(MIGRATION_VALIDATOR_NAME_HASH, VERSION_1_HASH, address(this));
+    }
 
     function _domainNameAndVersion() internal pure override returns (string memory name, string memory version) {
         name = "MigrationValidator";
@@ -126,14 +126,13 @@ contract MigrationValidator is EIP712 {
                 revert InvalidNewSigner();
             }
             _usedSigners[initialSigner][msg.sender] = true;
-            $.signer = initialSigner;
+            $.activeAddr = initialSigner;
             $.mode = AuthMode.Bunker;
             $.bunkerEverUsed = true;
+            $.keyLen = 0;
             emit BunkerInstalled(msg.sender, initialSigner);
         } else {
             _setERC7913Credential($, data);
-            $.signer = address(0);
-            $.mode = AuthMode.ERC7913;
             emit ERC7913Installed(msg.sender, data);
         }
     }
@@ -144,12 +143,14 @@ contract MigrationValidator is EIP712 {
         AccountState storage $ = _accounts[msg.sender];
         if ($.mode == AuthMode.Uninitialized) revert NotInitialized();
 
-        $.signer = address(0);
+        $.activeAddr = address(0);
         $.mode = AuthMode.Uninitialized;
         unchecked {
             ++$.hashEpoch;
         }
-        ERC7913Lib.clear($.credential);
+        $.keyLen = 0;
+        if ($.keyInline != bytes32(0)) $.keyInline = bytes32(0);
+        if ($.keyLong.length != 0) delete $.keyLong;
         emit Uninstalled(msg.sender);
     }
 
@@ -161,52 +162,101 @@ contract MigrationValidator is EIP712 {
         if (userOp.sender != account) revert InvalidSender();
 
         AccountState storage $ = _accounts[account];
-        AuthMode mode = $.mode;
+        uint256 state0;
+        assembly ("memory-safe") {
+            state0 := sload($.slot)
+        }
+        uint256 mode = (state0 >> 160) & 0xff;
+        // casting to 'uint160' is safe because low 160 bits hold `activeAddr`
+        // forge-lint: disable-next-line(unsafe-typecast)
+        address activeAddr = address(uint160(state0));
 
-        if (mode == AuthMode.Bunker) {
+        if (mode == uint256(AuthMode.Bunker)) {
             bytes calldata signature = userOp.signature;
             if (signature.length < 85) revert InvalidNextAuth();
 
             bytes calldata ecdsaSig = signature[:65];
             bytes calldata nextAuth = signature[65:];
-            address currentSigner = $.signer;
 
             if (nextAuth.length == 20) {
                 address nextAddr = address(bytes20(nextAuth));
-                // Reject zero or any previously admitted Bunker signer (including bootstrap and current).
-                if (nextAddr == address(0) || _usedSigners[nextAddr][account]) {
-                    revert InvalidNewSigner();
+                if (nextAddr == address(0)) revert InvalidNewSigner();
+
+                // Compute ERC-7562-associated `_usedSigners[nextAddr][account]` slot once for both read and write.
+                bytes32 usedSlot;
+                uint256 alreadyUsed;
+                assembly ("memory-safe") {
+                    mstore(0x00, nextAddr)
+                    mstore(0x20, _usedSigners.slot)
+                    let inner := keccak256(0x00, 0x40)
+                    mstore(0x00, account)
+                    mstore(0x20, inner)
+                    usedSlot := keccak256(0x00, 0x40)
+                    alreadyUsed := sload(usedSlot)
                 }
+                if (alreadyUsed != 0) revert InvalidNewSigner();
+
                 bytes32 digest = _bunkerAuthDigest(account, userOpHash, nextAuth);
-                if (currentSigner == address(0) || ECDSALib.recoverCalldata(digest, ecdsaSig) != currentSigner) {
+                if (activeAddr == address(0) || ECDSALib.recoverCalldata(digest, ecdsaSig) != activeAddr) {
                     return ERC4337Utils.SIG_VALIDATION_FAILED;
                 }
-                _usedSigners[nextAddr][account] = true;
-                $.signer = nextAddr;
-                emit SignerRotated(account, currentSigner, nextAddr);
+
+                bytes32 rotatedTopic = SignerRotated.selector;
+                assembly ("memory-safe") {
+                    sstore(usedSlot, 1)
+                    sstore($.slot, or(and(state0, not(0xffffffffffffffffffffffffffffffffffffffff)), nextAddr))
+                    log4(0x00, 0x00, rotatedTopic, account, activeAddr, nextAddr)
+                }
                 return ERC4337Utils.SIG_VALIDATION_SUCCESS;
             } else {
                 // Dedicated terminal Bunker -> ERC-7913 migration: reject any coupled application execution.
                 if (!BatchExecutionLib.isDedicatedMigrationCallData(userOp.callData)) {
                     revert InvalidMigrationCallData();
                 }
-                (bool ok, address verifier, uint256 keyLen) = ERC7913Lib.tryParseCalldata(nextAuth);
+                (bool ok, address verifier, uint256 keyLen) =
+                    ERC7913Lib.tryParseCalldataBounded(nextAuth, type(uint40).max);
                 if (!ok) revert InvalidERC7913Credential();
 
                 bytes32 digest = _bunkerAuthDigest(account, userOpHash, nextAuth);
-                if (currentSigner == address(0) || ECDSALib.recoverCalldata(digest, ecdsaSig) != currentSigner) {
+                if (activeAddr == address(0) || ECDSALib.recoverCalldata(digest, ecdsaSig) != activeAddr) {
                     return ERC4337Utils.SIG_VALIDATION_FAILED;
                 }
-                ERC7913Lib.storeCalldata($.credential, nextAuth, verifier, keyLen);
-                $.signer = address(0);
-                $.mode = AuthMode.ERC7913;
+
+                // Single warm Slot +0 SSTORE packs `verifier | ERC7913 | preserved(bunkerEverUsed, hashEpoch) | keyLen`.
+                // For 32-byte leanSPHINCS keys, only 1 fresh SSTORE (`keyInline` at Slot +1) is needed.
+                uint256 newState0 = (state0 & _KEEP_FLAGS_AND_EPOCH_MASK) | uint256(uint160(verifier))
+                    | (uint256(AuthMode.ERC7913) << 160) | (keyLen << 216);
+                assembly ("memory-safe") {
+                    sstore($.slot, newState0)
+                }
+                if (keyLen <= 32) {
+                    bytes32 inlineKey = ERC7913Lib.loadInlineKeyCalldata(nextAuth, keyLen);
+                    assembly ("memory-safe") {
+                        sstore(add($.slot, 1), inlineKey)
+                    }
+                    if ($.keyLong.length != 0) delete $.keyLong;
+                } else {
+                    if ($.keyInline != bytes32(0)) $.keyInline = bytes32(0);
+                    $.keyLong = nextAuth[20:];
+                }
                 emit MigratedToERC7913(account, nextAuth);
                 return ERC4337Utils.SIG_VALIDATION_SUCCESS;
             }
         }
 
-        if (mode == AuthMode.ERC7913) {
-            if (ERC7913Lib.verify($.credential, userOpHash, userOp.signature)) {
+        if (mode == uint256(AuthMode.ERC7913)) {
+            uint256 keyLen = state0 >> 216;
+            bool valid;
+            if (keyLen <= 32) {
+                bytes32 inlineKey;
+                assembly ("memory-safe") {
+                    inlineKey := sload(add($.slot, 1))
+                }
+                valid = ERC7913Lib.verifyInline(activeAddr, keyLen, inlineKey, userOpHash, userOp.signature);
+            } else {
+                valid = ERC7913Lib.verifyLong(activeAddr, keyLen, $.keyLong, userOpHash, userOp.signature);
+            }
+            if (valid) {
                 TransientAuthLib.markForAccount(MIGRATION_VALIDATOR_ERC7913_AUTH_PREFIX, account, userOpHash);
                 return ERC4337Utils.SIG_VALIDATION_SUCCESS;
             }
@@ -227,16 +277,28 @@ contract MigrationValidator is EIP712 {
     {
         address account = msg.sender;
         AccountState storage $ = _accounts[account];
-        AuthMode mode = $.mode;
-        if (mode == AuthMode.Uninitialized) return ERC1271_INVALID;
+        uint256 state0;
+        assembly ("memory-safe") {
+            state0 := sload($.slot)
+        }
+        uint256 mode = (state0 >> 160) & 0xff;
+        if (mode == uint256(AuthMode.Uninitialized)) return ERC1271_INVALID;
 
-        uint48 validUntil = _approvedHashes[_scopedHash(hash, $.hashEpoch)][account];
+        uint256 epoch = (state0 >> 176) & 0xffffffffff;
+        uint48 validUntil = _approvedHashes[_scopedHash(hash, epoch)][account];
         if (validUntil != 0 && validUntil >= block.timestamp) {
             return ERC1271_MAGIC_VALUE;
         }
 
-        if (mode == AuthMode.ERC7913 && signature.length != 0 && ERC7913Lib.verify($.credential, hash, signature)) {
-            return ERC1271_MAGIC_VALUE;
+        if (mode == uint256(AuthMode.ERC7913) && signature.length != 0) {
+            // casting to 'uint160' is safe because low 160 bits hold `verifier`
+            // forge-lint: disable-next-line(unsafe-typecast)
+            address verifier = address(uint160(state0));
+            uint256 keyLen = state0 >> 216;
+            bool valid = keyLen <= 32
+                ? ERC7913Lib.verifyInline(verifier, keyLen, $.keyInline, hash, signature)
+                : ERC7913Lib.verifyLong(verifier, keyLen, $.keyLong, hash, signature);
+            if (valid) return ERC1271_MAGIC_VALUE;
         }
         return ERC1271_INVALID;
     }
@@ -246,7 +308,6 @@ contract MigrationValidator is EIP712 {
     // -------------------------------------------------------------------------
 
     /// @notice Approves an ERC-1271 `hash` on-chain for `msg.sender` until `validUntil` (inclusive).
-    /// @dev On ERC-7739 hosts (e.g. Kernel v4), approve the exact wrapped hash forwarded to `isValidSignatureWithSender`.
     function addSignedHash(bytes32 hash, uint48 validUntil) external {
         AccountState storage $ = _accounts[msg.sender];
         if ($.mode == AuthMode.Uninitialized) revert NotInitialized();
@@ -264,8 +325,6 @@ contract MigrationValidator is EIP712 {
     }
 
     /// @notice Updates the ERC-7913 credential for `msg.sender` after ERC-7913 activation.
-    /// @dev Guarded by EntryPoint v0.9's transient `getCurrentUserOpHash()` so an op validated in Bunker Mode
-    /// (or a non-ERC-7913 path) bundled ahead of migration cannot overwrite the newly installed ERC-7913 credential.
     function updateERC7913Credential(bytes calldata newCredential) external {
         AccountState storage $ = _accounts[msg.sender];
         if ($.mode != AuthMode.ERC7913) revert NotERC7913Mode();
@@ -291,16 +350,14 @@ contract MigrationValidator is EIP712 {
     }
 
     function bunkerSigner(address account) external view returns (address) {
-        return _accounts[account].signer;
+        AccountState storage $ = _accounts[account];
+        return $.mode == AuthMode.Bunker ? $.activeAddr : address(0);
     }
 
     function isSignerUsed(address account, address signerAddr) external view returns (bool) {
         return _usedSigners[signerAddr][account];
     }
 
-    /// @notice Returns true if `account` has ever been initialized in Bunker Mode on this validator
-    /// (persists across `onUninstall` so opt-in nonce-lane validators can refuse policy switches that would
-    /// forget previously retired signers).
     function hasEverUsedBunker(address account) external view returns (bool) {
         return _accounts[account].bunkerEverUsed;
     }
@@ -312,7 +369,9 @@ contract MigrationValidator is EIP712 {
     }
 
     function erc7913Credential(address account) external view returns (bytes memory) {
-        return ERC7913Lib.encode(_accounts[account].credential);
+        AccountState storage $ = _accounts[account];
+        if ($.mode != AuthMode.ERC7913) return "";
+        return ERC7913Lib.encodeParts($.activeAddr, $.keyLen, $.keyInline, $.keyLong);
     }
 
     function bunkerAuthDigest(address account, bytes32 userOpHash, bytes calldata nextAuth)
@@ -332,18 +391,34 @@ contract MigrationValidator is EIP712 {
         view
         returns (bytes32)
     {
-        return _hashTypedData(
-            keccak256(abi.encode(BUNKER_AUTHORIZATION_TYPEHASH, account, userOpHash, keccak256(nextAuth)))
-        );
+        bytes32 domSep = block.chainid == _CACHED_CHAIN_ID
+            ? _CACHED_DOMAIN_SEPARATOR
+            : BunkerAuthLib.computeDomainSeparator(MIGRATION_VALIDATOR_NAME_HASH, VERSION_1_HASH, address(this));
+        return BunkerAuthLib.hashForValidator(domSep, account, userOpHash, nextAuth);
     }
 
-    function _scopedHash(bytes32 hash, uint64 epoch) internal pure returns (bytes32) {
-        return keccak256(abi.encode(epoch, hash));
+    function _scopedHash(bytes32 hash, uint256 epoch) internal pure returns (bytes32 scoped) {
+        assembly ("memory-safe") {
+            mstore(0x00, epoch)
+            mstore(0x20, hash)
+            scoped := keccak256(0x00, 0x40)
+        }
     }
 
     function _setERC7913Credential(AccountState storage $, bytes calldata credential) internal {
-        (bool ok, address verifier, uint256 keyLen) = ERC7913Lib.tryParseCalldata(credential);
+        (bool ok, address verifier, uint256 keyLen) = ERC7913Lib.tryParseCalldataBounded(credential, type(uint40).max);
         if (!ok) revert InvalidERC7913Credential();
-        ERC7913Lib.storeCalldata($.credential, credential, verifier, keyLen);
+        $.activeAddr = verifier;
+        $.mode = AuthMode.ERC7913;
+        // casting to 'uint40' is safe because tryParseCalldataBounded bounds keyLen <= type(uint40).max
+        // forge-lint: disable-next-line(unsafe-typecast)
+        $.keyLen = uint40(keyLen);
+        if (keyLen <= 32) {
+            $.keyInline = ERC7913Lib.loadInlineKeyCalldata(credential, keyLen);
+            if ($.keyLong.length != 0) delete $.keyLong;
+        } else {
+            if ($.keyInline != bytes32(0)) $.keyInline = bytes32(0);
+            $.keyLong = credential[20:];
+        }
     }
 }

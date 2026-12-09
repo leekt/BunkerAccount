@@ -56,7 +56,7 @@ library BatchExecutionLib {
                 let cdData := add(cdPtr, 0x20)
                 if gt(cdLen, sub(cdRem, 0x20)) { revert(0, 0) }
 
-                calldatacopy(ptr, cdData, cdLen)
+                if cdLen { calldatacopy(ptr, cdData, cdLen) }
                 if iszero(call(gas(), target, value, ptr, cdLen, 0, 0)) {
                     returndatacopy(0, 0, returndatasize())
                     revert(0, returndatasize())

@@ -5,11 +5,14 @@ import {AccountBase} from "./AccountBase.sol";
 import {
     BUNKER_ACCOUNT_STORAGE_SLOT,
     BUNKER_ACCOUNT_AUTH_TYPEHASH,
+    BUNKER_ACCOUNT_NAME_HASH,
+    VERSION_1_HASH,
     BUNKER_MIGRATION_NONCE_KEY,
     BUNKER_MIGRATION_NONCE,
     DEDICATED_MIGRATION_CALLDATA_HASH as CANONICAL_MIGRATION_CALLDATA_HASH
 } from "./Constants.sol";
 import {BatchExecutionLib} from "./lib/BatchExecutionLib.sol";
+import {BunkerAuthLib} from "./lib/BunkerAuthLib.sol";
 import {ECDSALib} from "./lib/ECDSALib.sol";
 import {PackedUserOperation} from "@openzeppelin/contracts/interfaces/IERC4337.sol";
 import {ERC4337Utils} from "@openzeppelin/contracts/account/utils/ERC4337Utils.sol";
@@ -188,7 +191,8 @@ contract BunkerAccount is AccountBase, EIP712 {
     }
 
     function _bunkerAuthDigest(bytes32 userOpHash, bytes calldata nextAuth) internal view returns (bytes32) {
-        return _hashTypedData(keccak256(abi.encode(BUNKER_AUTHORIZATION_TYPEHASH, userOpHash, keccak256(nextAuth))));
+        bytes32 domSep = BunkerAuthLib.computeDomainSeparator(BUNKER_ACCOUNT_NAME_HASH, VERSION_1_HASH, address(this));
+        return BunkerAuthLib.hashForAccount(domSep, userOpHash, nextAuth);
     }
 
     function _validatePrimaryUserOp(PackedUserOperation calldata userOp, bytes32 userOpHash, bytes calldata signature)
@@ -202,25 +206,24 @@ contract BunkerAccount is AccountBase, EIP712 {
         bytes calldata nextAuth = signature[65:];
 
         // Single SLOAD of the packed struct header yields both `signer` (low 160 bits) and `hasEmergency` (bit 160).
+        uint256 packedHeader;
         address currentSigner;
         bool hasEmergency;
         assembly ("memory-safe") {
-            let packedHeader := sload(BUNKER_ACCOUNT_STORAGE_SLOT)
+            packedHeader := sload(BUNKER_ACCOUNT_STORAGE_SLOT)
             currentSigner := and(packedHeader, 0xffffffffffffffffffffffffffffffffffffffff)
             hasEmergency := and(shr(160, packedHeader), 1)
         }
 
         if (nextAuth.length == 20) {
-            BunkerStorage storage $ = _bunkerStorage();
             address nextAddr = address(bytes20(nextAuth));
             // Reject zero, current, bootstrap, or active emergency signer.
             // NOTE (multichain / off-chain): the on-chain EntryPoint nonce invariant is scoped to this account on
             // this chain and EntryPoint. Wallets MUST derive disjoint signer streams per chainId and MUST NOT
             // admit keys previously exposed off-chain, on another chain, or in an unfinalized/dropped tx.
-            if (
-                nextAddr == address(0) || nextAddr == currentSigner || nextAddr == $.bootstrapSigner
-                    || (hasEmergency && nextAddr == $.emergencySigner)
-            ) {
+            if (nextAddr == address(0) || nextAddr == currentSigner) revert InvalidNewSigner();
+            BunkerStorage storage $ = _bunkerStorage();
+            if (nextAddr == $.bootstrapSigner || (hasEmergency && nextAddr == $.emergencySigner)) {
                 revert InvalidNewSigner();
             }
             // Incoming signer is the EntryPoint 2D nonce key at sequence 0. EntryPoint v0.9 validates and consumes
@@ -231,7 +234,14 @@ contract BunkerAccount is AccountBase, EIP712 {
             if (currentSigner == address(0) || ECDSALib.recoverCalldata(digest, ecdsaSig) != currentSigner) {
                 return ERC4337Utils.SIG_VALIDATION_FAILED;
             }
-            _updateSigner(nextAddr);
+            bytes32 signerUpdatedTopic = SignerUpdated.selector;
+            assembly ("memory-safe") {
+                sstore(
+                    BUNKER_ACCOUNT_STORAGE_SLOT,
+                    or(and(packedHeader, not(0xffffffffffffffffffffffffffffffffffffffff)), nextAddr)
+                )
+                log2(0x00, 0x00, signerUpdatedTopic, nextAddr)
+            }
         } else {
             // Dedicated terminal Bunker-to-ERC-7913 transition (`verifier(20) || non-empty key`) on dedicated nonce lane.
             require(userOp.nonce == MIGRATION_NONCE, InvalidNonce());

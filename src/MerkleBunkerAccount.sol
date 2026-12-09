@@ -169,23 +169,16 @@ contract MerkleBunkerAccount is AccountBase {
             mstore(add(ptr, 0x20), address())
             mstore(add(ptr, 0x40), chainid())
             mstore(add(ptr, 0x60), leafIndex)
-            mstore(add(ptr, 0x80), and(recovered, 0xffffffffffffffffffffffffffffffffffffffff))
+            mstore(add(ptr, 0x80), recovered)
             let node := keccak256(ptr, 0xa0)
 
             let idx := leafIndex
             let proofPtr := add(signature.offset, 65)
             let proofEnd := add(proofPtr, shl(5, depth))
             for {} lt(proofPtr, proofEnd) { proofPtr := add(proofPtr, 0x20) } {
-                let sibling := calldataload(proofPtr)
-                switch and(idx, 1)
-                case 0 {
-                    mstore(0x00, node)
-                    mstore(0x20, sibling)
-                }
-                default {
-                    mstore(0x00, sibling)
-                    mstore(0x20, node)
-                }
+                let offset := shl(5, and(idx, 1))
+                mstore(offset, node)
+                mstore(xor(offset, 0x20), calldataload(proofPtr))
                 node := keccak256(0x00, 0x40)
                 idx := shr(1, idx)
             }
@@ -195,10 +188,11 @@ contract MerkleBunkerAccount is AccountBase {
         if (computed != root) return ERC4337Utils.SIG_VALIDATION_FAILED;
 
         // `leafIndex < count <= 2^32`, so `packed + 1` increments the low 64-bit `nextLeafIndex` with zero overflow risk.
+        bytes32 merkleKeyUsedTopic = MerkleKeyUsed.selector;
         assembly ("memory-safe") {
             sstore(add(MERKLE_BUNKER_ACCOUNT_STORAGE_SLOT, 1), add(packed, 1))
+            log3(0x00, 0x00, merkleKeyUsedTopic, leafIndex, recovered)
         }
-        emit MerkleKeyUsed(uint64(leafIndex), recovered);
         return ERC4337Utils.SIG_VALIDATION_SUCCESS;
     }
 

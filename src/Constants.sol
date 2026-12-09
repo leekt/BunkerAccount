@@ -67,6 +67,10 @@ bytes32 constant EIP712_DOMAIN_TYPEHASH =
     keccak256("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)");
 bytes32 constant KERNEL_V4_NAME_HASH = keccak256("Kernel");
 bytes32 constant KERNEL_V4_VERSION_HASH = keccak256("0.4.0");
+bytes32 constant BUNKER_ACCOUNT_NAME_HASH = keccak256("BunkerAccount");
+bytes32 constant MIGRATION_VALIDATOR_NAME_HASH = keccak256("MigrationValidator");
+bytes32 constant KERNEL_NONCE_LANE_VALIDATOR_NAME_HASH = keccak256("KernelNonceLaneValidator");
+bytes32 constant VERSION_1_HASH = keccak256("1");
 
 // =========================================================================
 // Nonce Lanes (BunkerAccount & KernelNonceLaneValidator)
