@@ -2,6 +2,7 @@
 pragma solidity ^0.8.24;
 
 import {Test, console2} from "forge-std/Test.sol";
+import {AccountBase} from "../src/AccountBase.sol";
 import {BunkerAccount} from "../src/BunkerAccount.sol";
 import {LeanSphincsAccount} from "../src/LeanSphincsAccount.sol";
 import {LeanSphincsVerifierEVM} from "../src/verifiers/LeanSphincsVerifierEVM.sol";
@@ -182,6 +183,20 @@ contract LeanSphincsEntryPointTest is Test {
 
     function test_leanSphincsAccount_handleOpsAndKeyRotation() public {
         (EPUserOp memory op0, EPUserOp memory op1, EPUserOp memory op2, EPUserOp memory op3,,,,) = _allOps();
+
+        // Non-ERC7821 callData rejected during validation with InvalidCallData
+        EPUserOp memory directOp =
+            _buildOp(address(sphincsUnrolledAcc), 0, abi.encodeCall(LeanSphincsAccount.updatePublicKey, (PK2)));
+        directOp.signature = _sig(0);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                IEntryPoint.FailedOpWithRevert.selector,
+                0,
+                "AA23 reverted",
+                abi.encodeWithSelector(AccountBase.InvalidCallData.selector)
+            )
+        );
+        _handleSingle(directOp);
 
         // Tampered signature rejected with AA24
         bytes memory badSig = _sig(0);

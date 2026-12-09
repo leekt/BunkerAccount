@@ -154,9 +154,9 @@ contract BunkerAccount is AccountBase {
     }
 
     /// @dev Strictly extracts `executionData` from a canonical `execute(BATCH_OPDATA_MODE, executionData)` callData.
+    /// Assumes `AccountBase._validateUserOp` already verified `ERC7821.execute.selector`.
     function _extractBatchOpDataExecution(bytes calldata callData) internal pure returns (bytes calldata) {
         if (callData.length < 100) revert InvalidNextAuth();
-        if (bytes4(callData[0:4]) != this.execute.selector) revert InvalidNextAuth();
         if (bytes32(callData[4:36]) != BATCH_OPDATA_MODE) revert InvalidNextAuth();
         if (uint256(bytes32(callData[36:68])) != 0x40) revert InvalidNextAuth();
 

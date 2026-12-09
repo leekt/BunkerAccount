@@ -43,6 +43,7 @@ abstract contract AccountBase is OnchainSignature, ERC7821, Initializable, UUPSU
     /// @dev Transient storage namespace recording `userOpHash` values authenticated in `AuthMode.ERC7913`.
     bytes32 internal constant POST_BUNKER_AUTHORIZED_PREFIX = keccak256("bunker.transient.PostBunkerAuthorized");
 
+    error InvalidCallData();
     error InvalidPostBunkerSigner();
     error NotMigrated();
     error AlreadyMigrated();
@@ -89,6 +90,9 @@ abstract contract AccountBase is OnchainSignature, ERC7821, Initializable, UUPSU
         override
         returns (uint256)
     {
+        require(
+            userOp.callData.length >= 4 && bytes4(userOp.callData[:4]) == ERC7821.execute.selector, InvalidCallData()
+        );
         if (_isERC7913Mode()) {
             uint256 res = super._validateUserOp(userOp, userOpHash, signature);
             if (res == ERC4337Utils.SIG_VALIDATION_SUCCESS) {

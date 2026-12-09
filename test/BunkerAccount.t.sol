@@ -81,6 +81,10 @@ contract BunkerAccountTest is Test {
         return abi.encodePacked(r, s, v);
     }
 
+    function _batchCallData(Execution[] memory calls) internal pure returns (bytes memory) {
+        return abi.encodeCall(ERC7821.execute, (BATCH_MODE, abi.encode(calls)));
+    }
+
     function _opDataCallData(Execution[] memory calls, bytes memory opData) internal pure returns (bytes memory) {
         return abi.encodeCall(ERC7821.execute, (BATCH_OPDATA_MODE, abi.encode(calls, opData)));
     }
@@ -234,11 +238,17 @@ contract BunkerAccountTest is Test {
         uint256 nonce = _rotateNonce(s1, 0);
 
         {
-            vm.expectRevert(BunkerAccount.InvalidNextAuth.selector);
+            vm.expectRevert(AccountBase.InvalidCallData.selector);
+            _validateOp("", nonce, sig, h);
+
+            vm.expectRevert(AccountBase.InvalidCallData.selector);
+            _validateOp(hex"123456", nonce, sig, h);
+
+            vm.expectRevert(AccountBase.InvalidCallData.selector);
             _validateOp(hex"deadbeef", nonce, sig, h);
 
             bytes memory addHashCd = abi.encodeCall(account.addSignedHash, (h, uint48(block.timestamp + 10)));
-            vm.expectRevert(BunkerAccount.InvalidNextAuth.selector);
+            vm.expectRevert(AccountBase.InvalidCallData.selector);
             _validateOp(addHashCd, nonce, sig, h);
 
             bytes memory plainBatchCd = abi.encodeCall(ERC7821.execute, (BATCH_MODE, abi.encode(empty)));
@@ -335,12 +345,13 @@ contract BunkerAccountTest is Test {
 
     function test_erc7913VerifierReturnEdgeCases() public {
         bytes32 opHash = keccak256("check-7913");
+        bytes memory emptyBatchCd = _batchCallData(new Execution[](0));
 
         {
             BunkerAccount acc = _freshAccount();
             WrongMagicERC7913Verifier v = new WrongMagicERC7913Verifier();
             _migrateAccount(acc, address(v), hex"aa");
-            assertEq(_validateOn(acc, "", 0, hex"1234", opHash), ERC4337Utils.SIG_VALIDATION_FAILED);
+            assertEq(_validateOn(acc, emptyBatchCd, 0, hex"1234", opHash), ERC4337Utils.SIG_VALIDATION_FAILED);
             assertEq(acc.isValidSignature(opHash, hex"1234"), bytes4(0xffffffff));
         }
 
@@ -348,7 +359,7 @@ contract BunkerAccountTest is Test {
             BunkerAccount acc = _freshAccount();
             RevertingERC7913Verifier v = new RevertingERC7913Verifier();
             _migrateAccount(acc, address(v), hex"aa");
-            assertEq(_validateOn(acc, "", 0, hex"1234", opHash), ERC4337Utils.SIG_VALIDATION_FAILED);
+            assertEq(_validateOn(acc, emptyBatchCd, 0, hex"1234", opHash), ERC4337Utils.SIG_VALIDATION_FAILED);
             assertEq(acc.isValidSignature(opHash, hex"1234"), bytes4(0xffffffff));
         }
 
@@ -356,7 +367,7 @@ contract BunkerAccountTest is Test {
             BunkerAccount acc = _freshAccount();
             MalformedShortReturnVerifier v = new MalformedShortReturnVerifier();
             _migrateAccount(acc, address(v), hex"aa");
-            assertEq(_validateOn(acc, "", 0, hex"1234", opHash), ERC4337Utils.SIG_VALIDATION_FAILED);
+            assertEq(_validateOn(acc, emptyBatchCd, 0, hex"1234", opHash), ERC4337Utils.SIG_VALIDATION_FAILED);
             assertEq(acc.isValidSignature(opHash, hex"1234"), bytes4(0xffffffff));
         }
 
@@ -364,7 +375,7 @@ contract BunkerAccountTest is Test {
             BunkerAccount acc = _freshAccount();
             MalformedDirtyBitsReturnVerifier v = new MalformedDirtyBitsReturnVerifier();
             _migrateAccount(acc, address(v), hex"aa");
-            assertEq(_validateOn(acc, "", 0, hex"1234", opHash), ERC4337Utils.SIG_VALIDATION_FAILED);
+            assertEq(_validateOn(acc, emptyBatchCd, 0, hex"1234", opHash), ERC4337Utils.SIG_VALIDATION_FAILED);
             assertEq(acc.isValidSignature(opHash, hex"1234"), bytes4(0xffffffff));
         }
 
@@ -373,11 +384,21 @@ contract BunkerAccountTest is Test {
             MockERC7913Verifier v = new MockERC7913Verifier();
             bytes memory key = hex"c0ffee";
             _migrateAccount(acc, address(v), key);
-            assertEq(_validateOn(acc, "", 0, abi.encode(key, opHash), opHash), ERC4337Utils.SIG_VALIDATION_SUCCESS);
-            assertEq(acc.isValidSignature(opHash, abi.encode(key, opHash)), acc.isValidSignature.selector);
-            assertEq(_validateOn(acc, "", 0, hex"bad0", opHash), ERC4337Utils.SIG_VALIDATION_FAILED);
+
+            // Post-Bunker validation also enforces ERC-7821 execute selector
+            bytes memory validSig = abi.encode(key, opHash);
+            vm.expectRevert(AccountBase.InvalidCallData.selector);
+            _validateOn(acc, "", 0, validSig, opHash);
+            vm.expectRevert(AccountBase.InvalidCallData.selector);
+            _validateOn(acc, abi.encodeCall(acc.removeSignedHash, (opHash)), 0, validSig, opHash);
+
+            assertEq(_validateOn(acc, emptyBatchCd, 0, validSig, opHash), ERC4337Utils.SIG_VALIDATION_SUCCESS);
+            assertEq(acc.isValidSignature(opHash, validSig), acc.isValidSignature.selector);
+            assertEq(_validateOn(acc, emptyBatchCd, 0, hex"bad0", opHash), ERC4337Utils.SIG_VALIDATION_FAILED);
             assertEq(acc.isValidSignature(opHash, hex"bad0"), bytes4(0xffffffff));
-            assertEq(_validateOn(acc, "", 0, _signRaw(key0, opHash), opHash), ERC4337Utils.SIG_VALIDATION_FAILED);
+            assertEq(
+                _validateOn(acc, emptyBatchCd, 0, _signRaw(key0, opHash), opHash), ERC4337Utils.SIG_VALIDATION_FAILED
+            );
             assertEq(acc.isValidSignature(opHash, _signRaw(key0, opHash)), bytes4(0xffffffff));
         }
     }

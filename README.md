@@ -10,11 +10,12 @@ Both `BunkerAccount` and `LeanSphincsAccount` inherit [`AccountBase`](src/Accoun
 - **`AuthMode.ERC7913`** (`postBunkerSigner.length > 20`): delegates both UserOp validation (over bare `userOpHash`) and ERC-1271 message verification exclusively to `postBunkerSigner` (`verifier(20) || non-empty key`) stored in ERC-7201 `ACCOUNT_BASE_STORAGE_SLOT` via OpenZeppelin `SignatureChecker.isValidSignatureNow`.
 
 ### Execution Calldata (`UserOp.callData`) & `opData`
+- **All UserOps** validated by [`AccountBase`](src/AccountBase.sol) (both `AuthMode.Primary` and `AuthMode.ERC7913`, on both `BunkerAccount` and `LeanSphincsAccount`) **must** start with the ERC-7821 `execute(bytes32,bytes)` selector (`0xe9ae5c53`); otherwise `validateUserOp` reverts `InvalidCallData()`. Self-calls (`updatePostBunkerSigner`, `addSignedHash`, `removeSignedHash`, `updatePublicKey`, `updateVerifier`, `migrateToERC7913`, `upgradeToAndCall`) are executed as batch entries targeting `address(this)` (or `address(0)`).
 - `BunkerAccount` supports both ERC-7821 single-batch modes:
   - `BATCH_MODE = 0x0100000000000000000000000000000000000000000000000000000000000000` (`abi.encode(Execution[] calls)`)
   - `BATCH_OPDATA_MODE = 0x0100000000007821000100000000000000000000000000000000000000000000` (`abi.encode(Execution[] calls, bytes opData)`)
 - In **Bunker Mode** (`postBunkerSigner.length == 0`), `userOp.callData` **must** be the canonical ERC-7821 `execute(BATCH_OPDATA_MODE, abi.encode(calls, opData))` call. Validation and execution share the exact same canonical parser (`_decodeBatchWithOpData`), rejecting non-canonical ABI offsets, trailing bytes, non-zero padding, or aliased encodings.
-- In **Post-Bunker Mode** (`postBunkerSigner.length > 20`), `userOp.callData` can be ordinary `BATCH_MODE`, `BATCH_OPDATA_MODE`, direct self-calls (e.g., `updatePostBunkerSigner`, `addSignedHash`), or empty calldata.
+- In **Post-Bunker Mode** (`postBunkerSigner.length > 20`), `userOp.callData` uses ERC-7821 `execute` with either `BATCH_MODE` or `BATCH_OPDATA_MODE`.
 
 ### Signature Format (`UserOp.signature`)
 `userOp.signature` stays a **pure signature** over the canonical EntryPoint v0.9 `userOpHash` (`entryPoint.getUserOpHash(userOp)`), with no Bunker-specific EIP-712 wrapper or trailing transition suffix:
@@ -93,20 +94,20 @@ From [`test_gasBenchmark_entryPointNonceVsLocalMapping`](test/BunkerAccountEntry
 
 | Implementation | Steady-state `handleOps` gas | Notes |
 | --- | ---: | --- |
-| `BunkerAccount` (EntryPoint 2D incoming-signer nonce key) | **134,721** | `BATCH_OPDATA_MODE` + cold EntryPoint nonce slot (`0 -> 1`); no account-local mapping; also reads `postBunkerSigner` + `bootstrapSigner` |
+| `BunkerAccount` (EntryPoint 2D incoming-signer nonce key) | **135,152** | `BATCH_OPDATA_MODE` + cold EntryPoint nonce slot (`0 -> 1`); no account-local mapping; also reads `postBunkerSigner` + `bootstrapSigner` |
 | `LocalMappingBunkerAccount` (account `mapping(address => bool)` + EP seq key `0`) | **134,459** | `BATCH_OPDATA_MODE` + cold account mapping slot (`0 -> 1`) + warm EntryPoint nonce slot (`1 -> 2`) |
 
-A fresh EntryPoint 2D nonce slot still pays the cold `0 -> 1` state write, so runtime gas is effectively parity (+262 gas, ~0.19%) rather than cheaper; the benefit is eliminating per-key account storage and anchoring admission directly to EntryPoint nonce consumption.
+A fresh EntryPoint 2D nonce slot still pays the cold `0 -> 1` state write, so runtime gas is effectively parity (+693 gas, ~0.52%) rather than cheaper; the benefit is eliminating per-key account storage and anchoring admission directly to EntryPoint nonce consumption.
 
 ### Bunker Mode vs. Plain `LeanSphincsAccount` vs. Migrated `BunkerAccount`
 From [`test_gasBenchmark_bunkerVsPlainLeanSphincsVsMigratedBunker`](test/LeanSphincsEntryPoint.t.sol) (real 7,740-byte leanSPHINCS signatures):
 
 | Account / Auth Path | Steady-state `handleOps` gas | Notes |
 | --- | ---: | --- |
-| `BunkerAccount` (ECDSA Bunker rotation) | **134,701** | `BATCH_OPDATA_MODE` + cold EntryPoint 2D nonce slot (`0 -> 1`) |
-| `LeanSphincsAccount` (`LeanSphincsVerifierUnrolled`) | **315,025** | Plain `BATCH_MODE`; direct `ILeanSphincsVerifier` call; warm seq nonce `key = 0` (0 new slots) |
-| `BunkerAccount` post-migration (`ERC7913LeanSphincsVerifier` + unrolled) | **345,847** | Plain `BATCH_MODE`; adds ERC-7913 adapter hop + `SignatureChecker` memory copy of 7,740B sig |
-| `LeanSphincsAccount` (`LeanSphincsVerifierEVM`) | **394,451** | Plain `BATCH_MODE`; loop-based reference verifier |
+| `BunkerAccount` (ECDSA Bunker rotation) | **135,132** | `BATCH_OPDATA_MODE` + cold EntryPoint 2D nonce slot (`0 -> 1`) |
+| `LeanSphincsAccount` (`LeanSphincsVerifierUnrolled`) | **315,722** | Plain `BATCH_MODE`; direct `ILeanSphincsVerifier` call; warm seq nonce `key = 0` (0 new slots) |
+| `BunkerAccount` post-migration (`ERC7913LeanSphincsVerifier` + unrolled) | **346,544** | Plain `BATCH_MODE`; adds ERC-7913 adapter hop + `SignatureChecker` memory copy of 7,740B sig |
+| `LeanSphincsAccount` (`LeanSphincsVerifierEVM`) | **395,148** | Plain `BATCH_MODE`; loop-based reference verifier |
 
 ## Intentional Differences from Yoav's Design (Follow-Ups) & Operational Notes
 

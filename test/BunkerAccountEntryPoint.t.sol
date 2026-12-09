@@ -489,12 +489,37 @@ contract BunkerAccountEntryPointTest is Test {
             assertEq(recipient.balance, 0.5 ether);
         }
 
+        // Direct non-execute callData is rejected during validation even in post-Bunker mode
+        {
+            EPUserOp memory directCallOp = _buildOp(
+                address(account),
+                entryPoint.getNonce(address(account), 0),
+                abi.encodeCall(account.updatePostBunkerSigner, (cred2))
+            );
+            directCallOp.signature = abi.encode(keyA, entryPoint.getUserOpHash(directCallOp));
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    IEntryPoint.FailedOpWithRevert.selector,
+                    0,
+                    "AA23 reverted",
+                    abi.encodeWithSelector(AccountBase.InvalidCallData.selector)
+                )
+            );
+            _handleSingle(directCallOp);
+        }
+
         // Post-Bunker updatePostBunkerSigner rejects 20-byte empty-key credential
         {
             EPUserOp memory badUpdate = _buildOp(
                 address(account),
                 entryPoint.getNonce(address(account), 0),
-                abi.encodeCall(account.updatePostBunkerSigner, (abi.encodePacked(address(v2))))
+                _batchCallData(
+                    _singleCall(
+                        address(account),
+                        0,
+                        abi.encodeCall(account.updatePostBunkerSigner, (abi.encodePacked(address(v2))))
+                    )
+                )
             );
             bytes32 badUpdateHash = entryPoint.getUserOpHash(badUpdate);
             badUpdate.signature = abi.encode(keyA, badUpdateHash);
@@ -636,7 +661,7 @@ contract BunkerAccountEntryPointTest is Test {
         EPUserOp memory pbUpdateOp = _buildOp(
             address(account),
             entryPoint.getNonce(address(account), 0),
-            abi.encodeCall(account.updatePostBunkerSigner, (cred2))
+            _batchCallData(_singleCall(address(account), 0, abi.encodeCall(account.updatePostBunkerSigner, (cred2))))
         );
         pbUpdateOp.signature = abi.encode(keyA, entryPoint.getUserOpHash(pbUpdateOp));
 
@@ -664,14 +689,13 @@ contract BunkerAccountEntryPointTest is Test {
         bytes32 hRevoke = keccak256("revoked-in-bunker");
         bytes32 hUnapproved = keccak256("never-approved");
 
-        address s1 = vm.addr(key1);
-        address s2 = vm.addr(key2);
-
-        Execution[] memory approvals = new Execution[](3);
-        approvals[0] = Execution(address(account), 0, abi.encodeCall(account.addSignedHash, (hSurvive, t0 + 1_000)));
-        approvals[1] = Execution(address(account), 0, abi.encodeCall(account.addSignedHash, (hExpire, t0 + 100)));
-        approvals[2] = Execution(address(account), 0, abi.encodeCall(account.addSignedHash, (hRevoke, t0 + 1_000)));
-        _handleSingle(_buildSignedRotateOp(key0, s1, approvals));
+        {
+            Execution[] memory approvals = new Execution[](3);
+            approvals[0] = Execution(address(account), 0, abi.encodeCall(account.addSignedHash, (hSurvive, t0 + 1_000)));
+            approvals[1] = Execution(address(account), 0, abi.encodeCall(account.addSignedHash, (hExpire, t0 + 100)));
+            approvals[2] = Execution(address(account), 0, abi.encodeCall(account.addSignedHash, (hRevoke, t0 + 1_000)));
+            _handleSingle(_buildSignedRotateOp(key0, vm.addr(key1), approvals));
+        }
 
         assertEq(account.isValidSignature(hSurvive, ""), account.isValidSignature.selector);
         assertEq(account.isValidSignature(hExpire, ""), account.isValidSignature.selector);
@@ -680,15 +704,18 @@ contract BunkerAccountEntryPointTest is Test {
 
         _handleSingle(
             _buildSignedRotateOp(
-                key1, s2, _singleCall(address(account), 0, abi.encodeCall(account.removeSignedHash, (hRevoke)))
+                key1,
+                vm.addr(key2),
+                _singleCall(address(account), 0, abi.encodeCall(account.removeSignedHash, (hRevoke)))
             )
         );
         assertEq(account.isValidSignature(hRevoke, ""), bytes4(0xffffffff));
 
-        Mock7913Verifier v1 = new Mock7913Verifier();
         bytes memory key = hex"aabbcc";
-        bytes memory cred = abi.encodePacked(address(v1), key);
-        _handleSingle(_buildSignedMigrateOp(key2, cred, new Execution[](0)));
+        {
+            Mock7913Verifier v1 = new Mock7913Verifier();
+            _handleSingle(_buildSignedMigrateOp(key2, abi.encodePacked(address(v1), key), new Execution[](0)));
+        }
 
         assertEq(account.isValidSignature(hSurvive, ""), account.isValidSignature.selector);
         assertEq(account.isValidSignature(hExpire, ""), account.isValidSignature.selector);
@@ -706,7 +733,7 @@ contract BunkerAccountEntryPointTest is Test {
         EPUserOp memory revokeOp = _buildOp(
             address(account),
             entryPoint.getNonce(address(account), 0),
-            abi.encodeCall(account.removeSignedHash, (hSurvive))
+            _batchCallData(_singleCall(address(account), 0, abi.encodeCall(account.removeSignedHash, (hSurvive))))
         );
         revokeOp.signature = abi.encode(key, entryPoint.getUserOpHash(revokeOp));
         _handleSingle(revokeOp);

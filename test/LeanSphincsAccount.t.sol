@@ -9,6 +9,7 @@ import {LeanSphincsVerifierEVM} from "../src/verifiers/LeanSphincsVerifierEVM.so
 import {LeanSphincsVerifierUnrolled} from "../src/verifiers/LeanSphincsVerifierUnrolled.sol";
 import {ERC7913LeanSphincsVerifier} from "../src/verifiers/ERC7913LeanSphincsVerifier.sol";
 import {Account as OZAccount} from "@openzeppelin/contracts/account/Account.sol";
+import {ERC7821} from "@openzeppelin/contracts/account/extensions/draft-ERC7821.sol";
 import {IERC7913SignatureVerifier} from "@openzeppelin/contracts/interfaces/IERC7913.sol";
 import {IERC1271} from "@openzeppelin/contracts/interfaces/IERC1271.sol";
 import {PackedUserOperation} from "@openzeppelin/contracts/interfaces/IERC4337.sol";
@@ -67,12 +68,22 @@ contract LeanSphincsAccountTest is Test {
         vm.deal(address(acc), 1 ether);
     }
 
-    function _validate(LeanSphincsAccount acc, bytes memory sig, bytes32 opHash) internal returns (uint256) {
+    function _validateWithCallData(LeanSphincsAccount acc, bytes memory callData, bytes memory sig, bytes32 opHash)
+        internal
+        returns (uint256)
+    {
         PackedUserOperation memory op;
         op.sender = address(acc);
+        op.callData = callData;
         op.signature = sig;
         vm.prank(ep);
         return acc.validateUserOp(op, opHash, 0);
+    }
+
+    function _validate(LeanSphincsAccount acc, bytes memory sig, bytes32 opHash) internal returns (uint256) {
+        return _validateWithCallData(
+            acc, abi.encodeCall(ERC7821.execute, (BATCH_MODE, abi.encode(new Execution[](0)))), sig, opHash
+        );
     }
 
     function _execSingle(LeanSphincsAccount acc, address target, uint256 value, bytes memory data) internal {
@@ -152,6 +163,12 @@ contract LeanSphincsAccountTest is Test {
 
         assertEq(acc.publicKey(), pk);
         assertEq(acc.verifier(), address(unrolled));
+
+        // Non-ERC7821 execute callData reverts InvalidCallData
+        vm.expectRevert(AccountBase.InvalidCallData.selector);
+        _validateWithCallData(acc, "", first, DIGEST_1);
+        vm.expectRevert(AccountBase.InvalidCallData.selector);
+        _validateWithCallData(acc, abi.encodeCall(acc.updatePublicKey, (pk)), first, DIGEST_1);
 
         // validateUserOp accepts valid 7,740-byte signatures and rejects bad/dummy sigs
         assertEq(_validate(acc, first, DIGEST_1), ERC4337Utils.SIG_VALIDATION_SUCCESS);
@@ -262,6 +279,8 @@ contract LeanSphincsAccountTest is Test {
         acc.migrateToERC7913(cred2);
 
         // Old primary key rejected; ERC-7913 credential validates both validateUserOp and ERC-1271; approved hash survives
+        vm.expectRevert(AccountBase.InvalidCallData.selector);
+        _validateWithCallData(acc, "", katSig, KAT_MESSAGE);
         assertEq(_validate(acc, first, DIGEST_1), ERC4337Utils.SIG_VALIDATION_FAILED);
         assertEq(_validate(acc, katSig, KAT_MESSAGE), ERC4337Utils.SIG_VALIDATION_SUCCESS);
         assertEq(acc.isValidSignature(KAT_MESSAGE, katSig), IERC1271.isValidSignature.selector);
