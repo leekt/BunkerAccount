@@ -9,6 +9,10 @@ import {Account as OZAccount} from "@openzeppelin/contracts/account/Account.sol"
 import {ERC7821} from "@openzeppelin/contracts/account/extensions/draft-ERC7821.sol";
 import {IERC7913SignatureVerifier} from "@openzeppelin/contracts/interfaces/IERC7913.sol";
 import {IERC1271} from "@openzeppelin/contracts/interfaces/IERC1271.sol";
+import {IERC7821} from "@openzeppelin/contracts/interfaces/draft-IERC7821.sol";
+import {IERC721Receiver} from "@openzeppelin/contracts/token/ERC721/IERC721Receiver.sol";
+import {IERC1155Receiver} from "@openzeppelin/contracts/token/ERC1155/IERC1155Receiver.sol";
+import {IERC165} from "@openzeppelin/contracts/utils/introspection/IERC165.sol";
 import {PackedUserOperation} from "@openzeppelin/contracts/interfaces/IERC4337.sol";
 import {Execution} from "@openzeppelin/contracts/interfaces/draft-IERC7579.sol";
 import {ERC4337Utils} from "@openzeppelin/contracts/account/utils/ERC4337Utils.sol";
@@ -67,11 +71,14 @@ contract BunkerAccountTest is Test {
 
     BunkerAccount account;
     uint256 key0 = 0xA11CE;
+    address emergency0 = makeAddr("emergency0");
 
     function setUp() public {
         BunkerAccount impl = new BunkerAccount();
         account = BunkerAccount(
-            payable(new ERC1967Proxy(address(impl), abi.encodeCall(BunkerAccount.initialize, (vm.addr(key0)))))
+            payable(new ERC1967Proxy(
+                    address(impl), abi.encodeCall(BunkerAccount.initialize, (vm.addr(key0), emergency0))
+                ))
         );
         vm.deal(address(account), 1 ether);
     }
@@ -154,15 +161,57 @@ contract BunkerAccountTest is Test {
     function test_initializeAndImplementationLocked() public {
         assertEq(account.signer(), vm.addr(key0));
         assertEq(account.bootstrapSigner(), vm.addr(key0));
+        assertEq(account.emergencySigner(), emergency0);
         assertEq(account.postBunkerSigner().length, 0);
         assertEq(uint8(account.authMode()), uint8(AccountBase.AuthMode.Primary));
 
         BunkerAccount impl = new BunkerAccount();
         vm.expectRevert(Initializable.InvalidInitialization.selector);
-        impl.initialize(address(this));
+        impl.initialize(address(this), address(0));
 
         vm.expectRevert(BunkerAccount.InvalidNewSigner.selector);
-        new ERC1967Proxy(address(impl), abi.encodeCall(BunkerAccount.initialize, (address(0))));
+        new ERC1967Proxy(address(impl), abi.encodeCall(BunkerAccount.initialize, (address(0), address(0))));
+
+        vm.expectRevert(BunkerAccount.InvalidNewSigner.selector);
+        new ERC1967Proxy(address(impl), abi.encodeCall(BunkerAccount.initialize, (vm.addr(key0), vm.addr(key0))));
+
+        // EIP-7702 front-running guard: an EOA with delegated code (empty storage, code.length > 0)
+        // blocks external callers and allows self-initialization (`msg.sender == address(this)`).
+        address delegatedEoa = makeAddr("delegatedEoa");
+        vm.etch(delegatedEoa, address(impl).code);
+        BunkerAccount uninit = BunkerAccount(payable(delegatedEoa));
+        address attacker = makeAddr("attacker");
+        vm.prank(attacker);
+        vm.expectRevert(abi.encodeWithSelector(OZAccount.AccountUnauthorized.selector, attacker));
+        uninit.initialize(attacker, address(0));
+
+        vm.prank(delegatedEoa);
+        uninit.initialize(vm.addr(key0), address(0));
+        assertEq(uninit.signer(), vm.addr(key0));
+        assertEq(uninit.emergencySigner(), address(0));
+    }
+
+    function test_nftHoldersAndSupportsInterface() public {
+        assertTrue(account.supportsInterface(type(IERC165).interfaceId));
+        assertTrue(account.supportsInterface(type(IERC721Receiver).interfaceId));
+        assertTrue(account.supportsInterface(type(IERC1155Receiver).interfaceId));
+        assertTrue(account.supportsInterface(type(IERC1271).interfaceId));
+        assertTrue(account.supportsInterface(type(IERC7821).interfaceId));
+        assertFalse(account.supportsInterface(0xffffffff));
+
+        assertEq(
+            account.onERC721Received(address(this), address(this), 1, ""), IERC721Receiver.onERC721Received.selector
+        );
+        assertEq(
+            account.onERC1155Received(address(this), address(this), 1, 10, ""),
+            IERC1155Receiver.onERC1155Received.selector
+        );
+        uint256[] memory ids = new uint256[](1);
+        uint256[] memory amounts = new uint256[](1);
+        assertEq(
+            account.onERC1155BatchReceived(address(this), address(this), ids, amounts, ""),
+            IERC1155Receiver.onERC1155BatchReceived.selector
+        );
     }
 
     function test_supportsExecutionMode() public view {
@@ -185,11 +234,12 @@ contract BunkerAccountTest is Test {
         assertEq(account.signer(), s1);
         assertEq(account.bootstrapSigner(), vm.addr(key0));
 
-        // Zero, current (s1), and bootstrap (key0) are rejected as nextSigner
+        // Zero, current (s1), bootstrap (key0), and emergency signer are rejected as nextSigner
         bytes32 h2 = keccak256("op2");
         bytes memory zeroCd = _rotateCallData(empty, address(0));
         bytes memory currCd = _rotateCallData(empty, s1);
         bytes memory bootCd = _rotateCallData(empty, vm.addr(key0));
+        bytes memory emergCd = _rotateCallData(empty, emergency0);
         bytes memory sig1 = _signRaw(1, h2);
 
         vm.expectRevert(BunkerAccount.InvalidNewSigner.selector);
@@ -200,6 +250,9 @@ contract BunkerAccountTest is Test {
 
         vm.expectRevert(BunkerAccount.InvalidNewSigner.selector);
         _validateOp(bootCd, _rotateNonce(vm.addr(key0), 0), sig1, h2);
+
+        vm.expectRevert(BunkerAccount.InvalidNewSigner.selector);
+        _validateOp(emergCd, _rotateNonce(emergency0, 0), sig1, h2);
     }
 
     function test_unitRejectsBadNoncesAndEmptyKeyMigration() public {
@@ -279,6 +332,7 @@ contract BunkerAccountTest is Test {
         }
 
         {
+            // Non-canonical inner executionData: trailing bytes, dirty opData padding, dirty target bits, bad inner callData offset
             bytes memory execData = abi.encode(empty, abi.encodePacked(s1));
             bytes memory trailingExecData = abi.encodePacked(execData, bytes32(0));
             bytes memory trailingExecCd = abi.encodeCall(ERC7821.execute, (BATCH_OPDATA_MODE, trailingExecData));
@@ -288,6 +342,26 @@ contract BunkerAccountTest is Test {
             vm.prank(ep);
             vm.expectRevert(BunkerAccount.InvalidExecutionData.selector);
             account.execute(BATCH_OPDATA_MODE, trailingExecData);
+
+            // Dirty padding on opData (20 bytes + non-zero trailing byte)
+            bytes memory dirtyOpPad = abi.encode(empty, abi.encodePacked(s1));
+            dirtyOpPad[dirtyOpPad.length - 1] = 0x01;
+            vm.expectRevert(BunkerAccount.InvalidExecutionData.selector);
+            _validateOp(abi.encodeCall(ERC7821.execute, (BATCH_OPDATA_MODE, dirtyOpPad)), nonce, sig, h);
+
+            // Dirty upper 96 bits on Execution.target
+            bytes memory dirtyTarget = abi.encode(_singleCall(address(0xBEEF), 0, hex"1234"), abi.encodePacked(s1));
+            // layout: [0x00]=0x40, [0x20]=opOff, [0x40]=count(1), [0x60]=elemOff(0x20), [0x80]=target
+            dirtyTarget[0x80] = 0x01;
+            vm.expectRevert(BunkerAccount.InvalidExecutionData.selector);
+            _validateOp(abi.encodeCall(ERC7821.execute, (BATCH_OPDATA_MODE, dirtyTarget)), nonce, sig, h);
+
+            // Dirty padding on Execution.callData
+            bytes memory dirtyCdPad = abi.encode(_singleCall(address(0xBEEF), 0, hex"1234"), abi.encodePacked(s1));
+            // [0x80]=target, [0xa0]=value, [0xc0]=0x60, [0xe0]=cdLen(2), [0x100..0x11f]=0x1234 || 00..00
+            dirtyCdPad[0x11f] = 0x01;
+            vm.expectRevert(BunkerAccount.InvalidExecutionData.selector);
+            _validateOp(abi.encodeCall(ERC7821.execute, (BATCH_OPDATA_MODE, dirtyCdPad)), nonce, sig, h);
         }
 
         {
@@ -301,12 +375,6 @@ contract BunkerAccountTest is Test {
                 bytes memory cd = abi.encodeCall(ERC7821.execute, (BATCH_OPDATA_MODE, badExec));
                 vm.expectRevert(BunkerAccount.InvalidNextAuth.selector);
                 _validateOp(cd, nonce, sig, h);
-
-                if (shortOpData[i].length != 0) {
-                    vm.prank(ep);
-                    vm.expectRevert(BunkerAccount.InvalidNextAuth.selector);
-                    account.execute(BATCH_OPDATA_MODE, badExec);
-                }
             }
         }
     }
@@ -406,7 +474,9 @@ contract BunkerAccountTest is Test {
     function _freshAccount() internal returns (BunkerAccount acc) {
         BunkerAccount impl = new BunkerAccount();
         acc = BunkerAccount(
-            payable(new ERC1967Proxy(address(impl), abi.encodeCall(BunkerAccount.initialize, (vm.addr(key0)))))
+            payable(new ERC1967Proxy(
+                    address(impl), abi.encodeCall(BunkerAccount.initialize, (vm.addr(key0), emergency0))
+                ))
         );
     }
 

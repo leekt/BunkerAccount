@@ -73,7 +73,7 @@ contract LeanSphincsEntryPointTest is Test {
         BunkerAccount bunkerImpl = new BunkerAccount();
         bunkerAcc = BunkerAccount(
             payable(new ERC1967Proxy(
-                    address(bunkerImpl), abi.encodeCall(BunkerAccount.initialize, (vm.addr(ecdsaKey0)))
+                    address(bunkerImpl), abi.encodeCall(BunkerAccount.initialize, (vm.addr(ecdsaKey0), address(0)))
                 ))
         );
 

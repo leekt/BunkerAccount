@@ -153,6 +153,7 @@ contract BunkerAccountEntryPointTest is Test {
     uint256 key1 = 0xB0B01;
     uint256 key2 = 0xB0B02;
     uint256 key3 = 0xB0B03;
+    address emergency0 = makeAddr("emergency0");
 
     function setUp() public {
         deployCodeTo("EntryPoint.sol:EntryPoint", address(ERC4337Utils.ENTRYPOINT_V09));
@@ -160,7 +161,9 @@ contract BunkerAccountEntryPointTest is Test {
 
         BunkerAccount impl = new BunkerAccount();
         account = BunkerAccount(
-            payable(new ERC1967Proxy(address(impl), abi.encodeCall(BunkerAccount.initialize, (vm.addr(key0)))))
+            payable(new ERC1967Proxy(
+                    address(impl), abi.encodeCall(BunkerAccount.initialize, (vm.addr(key0), emergency0))
+                ))
         );
         vm.deal(address(account), 5 ether);
         entryPoint.depositTo{value: 1 ether}(address(account));
@@ -596,7 +599,9 @@ contract BunkerAccountEntryPointTest is Test {
         for (uint256 i; i < badVerifiers.length; ++i) {
             BunkerAccount impl = new BunkerAccount();
             BunkerAccount acc = BunkerAccount(
-                payable(new ERC1967Proxy(address(impl), abi.encodeCall(BunkerAccount.initialize, (vm.addr(key0)))))
+                payable(new ERC1967Proxy(
+                        address(impl), abi.encodeCall(BunkerAccount.initialize, (vm.addr(key0), address(0)))
+                    ))
             );
             vm.deal(address(acc), 2 ether);
             entryPoint.depositTo{value: 1 ether}(address(acc));
@@ -820,5 +825,166 @@ contract BunkerAccountEntryPointTest is Test {
             )
         );
         _handleSingle(originalOp);
+    }
+
+    // 11. Bundler-free cold emergency recovery (`recover`, `recoverToERC7913`, `setEmergencySigner`) preserves
+    //     one-time key admission via EntryPoint nonces and is permanently disabled after ERC-7913 migration.
+    function test_emergencyRecoveryAndNonceRetirementViaEntryPoint() public {
+        address s0 = vm.addr(key0);
+        address s1 = vm.addr(key1);
+        address s2 = vm.addr(key2);
+        address s3 = vm.addr(key3);
+        address emergency1 = makeAddr("emergency1");
+        address emergency2 = makeAddr("emergency2");
+        address attacker = makeAddr("attacker");
+
+        // Rotate s0 -> s1 first so s1's EntryPoint nonce seq 0 is consumed
+        _handleSingle(_buildSignedRotateOp(key0, s1, new Execution[](0)));
+
+        // Non-emergency caller cannot call recover or recoverToERC7913
+        vm.prank(attacker);
+        vm.expectRevert(abi.encodeWithSelector(OZAccount.AccountUnauthorized.selector, attacker));
+        account.recover(s2, emergency1);
+
+        // Cannot recover to bootstrap s0, current s1, or old emergency0
+        vm.startPrank(emergency0);
+        vm.expectRevert(BunkerAccount.InvalidNewSigner.selector);
+        account.recover(s0, emergency1);
+        vm.expectRevert(BunkerAccount.InvalidNewSigner.selector);
+        account.recover(s1, emergency1);
+        vm.expectRevert(BunkerAccount.InvalidNewSigner.selector);
+        account.recover(emergency0, emergency1);
+        vm.expectRevert(BunkerAccount.InvalidNewSigner.selector);
+        account.recover(s2, s1);
+
+        // Valid bundler-free L1 recovery: installs s2 + rotates emergency0 -> emergency1
+        account.recover(s2, emergency1);
+        vm.stopPrank();
+
+        assertEq(account.signer(), s2);
+        assertEq(account.emergencySigner(), emergency1);
+        assertEq(uint64(entryPoint.getNonce(address(account), uint192(uint160(emergency0)))), 1);
+        assertEq(uint64(entryPoint.getNonce(address(account), uint192(uint160(s2)))), 1);
+
+        // Burned emergency0 cannot recover again and cannot be admitted via rotation or setEmergencySigner
+        vm.prank(emergency0);
+        vm.expectRevert(abi.encodeWithSelector(OZAccount.AccountUnauthorized.selector, emergency0));
+        account.recover(s3, address(0));
+
+        EPUserOp memory admitBurnedEmergency = _buildSignedRotateOp(key2, emergency0, new Execution[](0));
+        vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA25 invalid account nonce"));
+        _handleSingle(admitBurnedEmergency);
+
+        // Rotate s2 -> s3 while replacing emergency1 -> emergency2 via setEmergencySigner
+        _handleSingle(
+            _buildSignedRotateOp(
+                key2, s3, _singleCall(address(account), 0, abi.encodeCall(account.setEmergencySigner, (emergency2)))
+            )
+        );
+        assertEq(account.signer(), s3);
+        assertEq(account.emergencySigner(), emergency2);
+
+        // Re-admitting recovered s2 fails AA25 because recover() consumed s2's EntryPoint nonce seq 0
+        EPUserOp memory replayRecoveredS2 = _buildSignedRotateOp(key3, s2, new Execution[](0));
+        vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA25 invalid account nonce"));
+        _handleSingle(replayRecoveredS2);
+
+        // Emergency recovery directly to ERC-7913 retires both ECDSA keys permanently
+        Mock7913Verifier v = new Mock7913Verifier();
+        bytes memory key = hex"cafebabe";
+        bytes memory cred = abi.encodePacked(address(v), key);
+
+        vm.prank(emergency2);
+        account.recoverToERC7913(cred);
+
+        assertEq(account.signer(), address(0));
+        assertEq(account.emergencySigner(), address(0));
+        assertEq(account.postBunkerSigner(), cred);
+        assertEq(uint8(account.authMode()), uint8(AccountBase.AuthMode.ERC7913));
+        assertEq(uint64(entryPoint.getNonce(address(account), uint192(uint160(emergency2)))), 1);
+
+        // Emergency recovery and setEmergencySigner are permanently disabled after migration
+        vm.prank(emergency2);
+        vm.expectRevert(AccountBase.AlreadyMigrated.selector);
+        account.recover(vm.addr(999), address(0));
+
+        // Registered ERC-7913 credential immediately authorizes post-Bunker UserOps
+        EPUserOp memory pbOp =
+            _buildOp(address(account), entryPoint.getNonce(address(account), 0), _batchCallData(new Execution[](0)));
+        pbOp.signature = abi.encode(key, entryPoint.getUserOpHash(pbOp));
+        _handleSingle(pbOp);
+    }
+
+    // 12. Measure dummy-sig vs real-sig validateUserOp gas delta (documents wallet SDK verificationGasLimit buffer).
+    function test_estimationGasDelta_dummySigVsRealSig() public {
+        address s1 = vm.addr(key1);
+        EPUserOp memory rotOp = _buildSignedRotateOp(key0, s1, new Execution[](0));
+        bytes32 rotHash = entryPoint.getUserOpHash(rotOp);
+
+        OZUserOp memory ozRot = OZUserOp({
+            sender: rotOp.sender,
+            nonce: rotOp.nonce,
+            initCode: rotOp.initCode,
+            callData: rotOp.callData,
+            accountGasLimits: rotOp.accountGasLimits,
+            preVerificationGas: rotOp.preVerificationGas,
+            gasFees: rotOp.gasFees,
+            paymasterAndData: rotOp.paymasterAndData,
+            signature: new bytes(65)
+        });
+
+        uint256 snap = vm.snapshotState();
+        vm.prank(address(entryPoint));
+        uint256 g0 = gasleft();
+        uint256 dummyRes = account.validateUserOp(ozRot, rotHash, 0);
+        uint256 dummyRotGas = g0 - gasleft();
+        assertEq(dummyRes, ERC4337Utils.SIG_VALIDATION_FAILED);
+        assertEq(account.signer(), vm.addr(key0));
+        vm.revertToState(snap);
+
+        ozRot.signature = rotOp.signature;
+        snap = vm.snapshotState();
+        vm.prank(address(entryPoint));
+        uint256 g1 = gasleft();
+        uint256 realRes = account.validateUserOp(ozRot, rotHash, 0);
+        uint256 realRotGas = g1 - gasleft();
+        assertEq(realRes, ERC4337Utils.SIG_VALIDATION_SUCCESS);
+        vm.revertToState(snap);
+
+        Mock7913Verifier v = new Mock7913Verifier();
+        bytes memory cred52 = abi.encodePacked(address(v), bytes32(uint256(0x1234)));
+        EPUserOp memory migOp = _buildSignedMigrateOp(key0, cred52, new Execution[](0));
+        bytes32 migHash = entryPoint.getUserOpHash(migOp);
+        OZUserOp memory ozMig = OZUserOp({
+            sender: migOp.sender,
+            nonce: migOp.nonce,
+            initCode: migOp.initCode,
+            callData: migOp.callData,
+            accountGasLimits: migOp.accountGasLimits,
+            preVerificationGas: migOp.preVerificationGas,
+            gasFees: migOp.gasFees,
+            paymasterAndData: migOp.paymasterAndData,
+            signature: new bytes(65)
+        });
+
+        snap = vm.snapshotState();
+        vm.prank(address(entryPoint));
+        uint256 g2 = gasleft();
+        assertEq(account.validateUserOp(ozMig, migHash, 0), ERC4337Utils.SIG_VALIDATION_FAILED);
+        uint256 dummyMigGas = g2 - gasleft();
+        assertEq(account.postBunkerSigner().length, 0);
+        vm.revertToState(snap);
+
+        ozMig.signature = migOp.signature;
+        vm.prank(address(entryPoint));
+        uint256 g3 = gasleft();
+        assertEq(account.validateUserOp(ozMig, migHash, 0), ERC4337Utils.SIG_VALIDATION_SUCCESS);
+        uint256 realMigGas = g3 - gasleft();
+
+        console2.log("validateUserOp gas - dummy rotation:", dummyRotGas);
+        console2.log("validateUserOp gas - real rotation: ", realRotGas);
+        console2.log("validateUserOp gas - dummy migration (52B cred):", dummyMigGas);
+        console2.log("validateUserOp gas - real migration  (52B cred):", realMigGas);
+        assertGt(realMigGas, dummyMigGas);
     }
 }

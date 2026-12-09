@@ -155,6 +155,19 @@ contract LeanSphincsAccountTest is Test {
         new ERC1967Proxy(
             address(impl), abi.encodeCall(LeanSphincsAccount.initialize, (bytes32(uint256(1)), address(0xCAFE)))
         );
+
+        // EIP-7702 front-running guard: an EOA with delegated code blocks external callers and allows self-init
+        address delegatedEoa = makeAddr("delegatedEoa");
+        vm.etch(delegatedEoa, address(impl).code);
+        LeanSphincsAccount uninit = LeanSphincsAccount(payable(delegatedEoa));
+        address attacker = makeAddr("attacker");
+        vm.prank(attacker);
+        vm.expectRevert(abi.encodeWithSelector(OZAccount.AccountUnauthorized.selector, attacker));
+        uninit.initialize(bytes32(uint256(1)), address(unrolled));
+
+        vm.prank(delegatedEoa);
+        uninit.initialize(bytes32(uint256(1)), address(unrolled));
+        assertEq(uninit.publicKey(), bytes32(uint256(1)));
     }
 
     function test_validateUserOpAndERC1271() public {

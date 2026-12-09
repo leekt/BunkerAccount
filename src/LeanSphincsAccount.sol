@@ -27,6 +27,7 @@ contract LeanSphincsAccount is AccountBase {
     event VerifierUpdated(address indexed verifier);
 
     function initialize(bytes32 _publicKey, address _verifier) external initializer {
+        _checkInitializer();
         require(_publicKey != bytes32(0), InvalidPublicKey());
         require(_verifier != address(0) && _verifier.code.length > 0, InvalidVerifier());
         _setPublicKey(_publicKey);
