@@ -7,6 +7,7 @@ import {Kernel} from "kernel/Kernel.sol";
 import {Install} from "kernel/types/Structs.sol";
 import {UUPSUpgradeable} from "solady/utils/UUPSUpgradeable.sol";
 import {MigrationValidator} from "../modules/MigrationValidator.sol";
+import {BATCH_MODE, EIP712_DOMAIN_TYPEHASH, KERNEL_V4_NAME_HASH, KERNEL_V4_VERSION_HASH} from "../Constants.sol";
 import {
     MODULE_TYPE_VALIDATOR,
     MODULE_TYPE_EXECUTOR,
@@ -37,12 +38,6 @@ interface IKernelSetRoot {
 /// NOTE: `Kernel7702` is intentionally excluded from strict Bunker / PQ-only classification while EIP-7702 EOA
 /// delegation authority remains active (the EOA key can sign fallback / Type-4 re-delegation transactions).
 library KernelV4MigrationAdapter {
-    bytes32 internal constant BATCH_MODE = 0x0100000000000000000000000000000000000000000000000000000000000000;
-    bytes32 internal constant EIP712_DOMAIN_TYPEHASH =
-        keccak256("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)");
-    bytes32 internal constant KERNEL_NAME_HASH = keccak256("Kernel");
-    bytes32 internal constant KERNEL_VERSION_HASH = keccak256("0.4.0");
-
     error ReusedLegacySigner();
     error InvalidERC7913Credential();
     error ActivePortableBunkerCannotSwitchPolicy();
@@ -180,7 +175,7 @@ library KernelV4MigrationAdapter {
         returns (bytes32)
     {
         bytes32 domainSeparator = keccak256(
-            abi.encode(EIP712_DOMAIN_TYPEHASH, KERNEL_NAME_HASH, KERNEL_VERSION_HASH, chainId, kernelAccount)
+            abi.encode(EIP712_DOMAIN_TYPEHASH, KERNEL_V4_NAME_HASH, KERNEL_V4_VERSION_HASH, chainId, kernelAccount)
         );
         bytes32 structHash = keccak256(abi.encode(PERSONAL_SIGN_TYPEHASH, rawHash));
         return keccak256(abi.encodePacked("\x19\x01", domainSeparator, structHash));

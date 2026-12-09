@@ -2,6 +2,11 @@
 pragma solidity ^0.8.24;
 
 import {OnchainSignature} from "./OnchainSignature.sol";
+import {
+    ACCOUNT_BASE_STORAGE_SLOT,
+    BATCH_MODE as DEFAULT_BATCH_MODE,
+    POST_BUNKER_AUTHORIZED_PREFIX
+} from "./Constants.sol";
 import {BatchExecutionLib} from "./lib/BatchExecutionLib.sol";
 import {ERC7913Lib} from "./lib/ERC7913Lib.sol";
 import {TransientAuthLib} from "./lib/TransientAuthLib.sol";
@@ -15,9 +20,6 @@ import {ERC721Holder} from "@openzeppelin/contracts/token/ERC721/utils/ERC721Hol
 import {ERC1155Holder} from "@openzeppelin/contracts/token/ERC1155/utils/ERC1155Holder.sol";
 import {Initializable} from "@openzeppelin/contracts/proxy/utils/Initializable.sol";
 import {UUPSUpgradeable} from "@openzeppelin/contracts/proxy/utils/UUPSUpgradeable.sol";
-
-/// @dev ERC-7201 slot: keccak256(abi.encode(uint256(keccak256("bunker.storage.AccountBase")) - 1)) & ~bytes32(uint256(0xff))
-bytes32 constant ACCOUNT_BASE_STORAGE_SLOT = 0xc97ce59f9b3417264c1fe31ff33f2a4efc38923b6ea9d33f1c96ab4a66977b00;
 
 /// @notice Shared ERC-4337 v0.9 + ERC-7821 + ERC-1271 + UUPS account base defining the dual authentication mode.
 /// @dev Two mutually exclusive authentication modes:
@@ -48,10 +50,7 @@ abstract contract AccountBase is
     }
 
     /// @dev Standard ERC-7821 single-batch mode without `opData`.
-    bytes32 public constant BATCH_MODE = BatchExecutionLib.BATCH_MODE;
-
-    /// @dev Transient storage namespace recording `userOpHash` values authenticated in `AuthMode.ERC7913`.
-    bytes32 internal constant POST_BUNKER_AUTHORIZED_PREFIX = keccak256("bunker.transient.PostBunkerAuthorized");
+    bytes32 public constant BATCH_MODE = DEFAULT_BATCH_MODE;
 
     error InvalidCallData();
     error InvalidPostBunkerSigner();
@@ -124,17 +123,17 @@ abstract contract AccountBase is
     {
         if (!BatchExecutionLib.hasExecuteSelector(userOp.callData)) revert InvalidCallData();
 
-        // Single SLOAD of Slot 0 yields both `verifier` (low 160 bits) and `keyLen` (high 96 bits).
-        uint256 slot0;
+        // Single SLOAD of the packed credential header yields both `verifier` (low 160 bits) and `keyLen` (high 96 bits).
+        uint256 packedHeader;
         assembly ("memory-safe") {
-            slot0 := sload(ACCOUNT_BASE_STORAGE_SLOT)
+            packedHeader := sload(ACCOUNT_BASE_STORAGE_SLOT)
         }
         // casting to 'uint160' is safe because low 160 bits hold `address verifier`
         // forge-lint: disable-next-line(unsafe-typecast)
-        address verifier = address(uint160(slot0));
+        address verifier = address(uint160(packedHeader));
         if (verifier != address(0)) {
-            if (ERC7913Lib.verifyWithSlot0(
-                    _accountBaseStorage().postBunker, verifier, slot0 >> 160, userOpHash, signature
+            if (ERC7913Lib.verifyWithHeader(
+                    _accountBaseStorage().postBunker, verifier, packedHeader >> 160, userOpHash, signature
                 )) {
                 TransientAuthLib.mark(POST_BUNKER_AUTHORIZED_PREFIX, userOpHash);
                 return ERC4337Utils.SIG_VALIDATION_SUCCESS;
@@ -146,15 +145,17 @@ abstract contract AccountBase is
 
     /// @dev Dual-mode raw signature validation (used by `OnchainSignature.isValidSignature`).
     function _rawSignatureValidation(bytes32 hash, bytes calldata signature) internal view override returns (bool) {
-        uint256 slot0;
+        uint256 packedHeader;
         assembly ("memory-safe") {
-            slot0 := sload(ACCOUNT_BASE_STORAGE_SLOT)
+            packedHeader := sload(ACCOUNT_BASE_STORAGE_SLOT)
         }
         // casting to 'uint160' is safe because low 160 bits hold `address verifier`
         // forge-lint: disable-next-line(unsafe-typecast)
-        address verifier = address(uint160(slot0));
+        address verifier = address(uint160(packedHeader));
         if (verifier != address(0)) {
-            return ERC7913Lib.verifyWithSlot0(_accountBaseStorage().postBunker, verifier, slot0 >> 160, hash, signature);
+            return ERC7913Lib.verifyWithHeader(
+                _accountBaseStorage().postBunker, verifier, packedHeader >> 160, hash, signature
+            );
         }
         return _validatePrimarySignature(hash, signature);
     }

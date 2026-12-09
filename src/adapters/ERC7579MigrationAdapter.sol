@@ -4,6 +4,7 @@ pragma solidity ^0.8.24;
 import {Execution} from "@openzeppelin/contracts/interfaces/draft-IERC7579.sol";
 import {IERC7821} from "@openzeppelin/contracts/interfaces/draft-IERC7821.sol";
 import {IERC7579Account} from "erc7579/interfaces/IERC7579Account.sol";
+import {BATCH_MODE, SENTINEL_ADDRESS} from "../Constants.sol";
 import {
     MODULE_TYPE_VALIDATOR,
     MODULE_TYPE_EXECUTOR,
@@ -27,8 +28,7 @@ import {
 /// `MigrationValidator` therefore uses the host's normal nonce and tracks retired Bunker signers in
 /// ERC-7562-associated validator storage.
 library ERC7579MigrationAdapter {
-    bytes32 internal constant BATCH_MODE = 0x0100000000000000000000000000000000000000000000000000000000000000;
-    address internal constant SENTINEL = address(0x01);
+    address internal constant SENTINEL = SENTINEL_ADDRESS;
 
     error ReusedLegacySigner();
     error InvalidERC7913Credential();

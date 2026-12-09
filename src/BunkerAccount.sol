@@ -2,6 +2,13 @@
 pragma solidity ^0.8.24;
 
 import {AccountBase} from "./AccountBase.sol";
+import {
+    BUNKER_ACCOUNT_STORAGE_SLOT,
+    BUNKER_ACCOUNT_AUTH_TYPEHASH,
+    BUNKER_MIGRATION_NONCE_KEY,
+    BUNKER_MIGRATION_NONCE,
+    DEDICATED_MIGRATION_CALLDATA_HASH as CANONICAL_MIGRATION_CALLDATA_HASH
+} from "./Constants.sol";
 import {BatchExecutionLib} from "./lib/BatchExecutionLib.sol";
 import {ECDSALib} from "./lib/ECDSALib.sol";
 import {PackedUserOperation} from "@openzeppelin/contracts/interfaces/IERC4337.sol";
@@ -12,9 +19,6 @@ import {EIP712} from "solady/utils/EIP712.sol";
 interface IEntryPointNonceManager {
     function incrementNonce(uint192 key) external;
 }
-
-/// @dev ERC-7201 slot: keccak256(abi.encode(uint256(keccak256("bunker.storage.BunkerAccount")) - 1)) & ~bytes32(uint256(0xff))
-bytes32 constant BUNKER_ACCOUNT_STORAGE_SLOT = 0x1f51ac9109d9e1e60571f13a2a1c7f880e16a3b751b6d489aa0db672a3ea2900;
 
 /// @notice ERC-4337 v0.9 + ERC-7821 Bunker Mode smart account built on `AccountBase`.
 /// @dev In `AuthMode.Primary` (Bunker Mode):
@@ -38,7 +42,7 @@ contract BunkerAccount is AccountBase, EIP712 {
     struct BunkerStorage {
         /// @dev active ECDSA signer in Bunker Mode (cleared to address(0) once migrated to `AuthMode.ERC7913`)
         address signer;
-        /// @dev packed in Slot 0 alongside `signer`; skips cold SLOAD of `emergencySigner` when unset
+        /// @dev packed in the first struct word alongside `signer`; skips cold SLOAD of `emergencySigner` when unset
         bool hasEmergency;
         /// @dev initial ECDSA signer set in `initialize`; stored once so it can never be re-admitted
         /// (unlike rotated signers, it did not enter through an EntryPoint nonce-consuming rotation)
@@ -48,19 +52,16 @@ contract BunkerAccount is AccountBase, EIP712 {
     }
 
     /// @dev EIP-712 typehash binding EntryPoint `userOpHash` to the full `nextAuth` suffix in `userOp.signature`.
-    bytes32 public constant BUNKER_AUTHORIZATION_TYPEHASH =
-        keccak256("BunkerAuthorization(bytes32 userOpHash,bytes nextAuth)");
+    bytes32 public constant BUNKER_AUTHORIZATION_TYPEHASH = BUNKER_ACCOUNT_AUTH_TYPEHASH;
 
     /// @dev Dedicated EntryPoint 2D nonce key for terminal Bunker-to-7913 migration.
-    /// Bit 191 is set, so it lies strictly outside the 160-bit address space used for successor admission.
-    uint192 public constant MIGRATION_NONCE_KEY = uint192(1) << 191;
+    uint192 public constant MIGRATION_NONCE_KEY = BUNKER_MIGRATION_NONCE_KEY;
 
     /// @dev Full EntryPoint nonce for terminal Bunker-to-7913 migration (`MIGRATION_NONCE_KEY`, sequence 0).
-    uint256 public constant MIGRATION_NONCE = uint256(MIGRATION_NONCE_KEY) << 64;
+    uint256 public constant MIGRATION_NONCE = BUNKER_MIGRATION_NONCE;
 
     /// @dev Exact hash of canonical empty ERC-7821 batch `execute(BATCH_MODE, abi.encode(new Execution[](0)))` (164 bytes).
-    /// Terminal Bunker -> ERC-7913 migration must be a dedicated operation using this exact no-op calldata.
-    bytes32 public constant DEDICATED_MIGRATION_CALLDATA_HASH = BatchExecutionLib.DEDICATED_MIGRATION_CALLDATA_HASH;
+    bytes32 public constant DEDICATED_MIGRATION_CALLDATA_HASH = CANONICAL_MIGRATION_CALLDATA_HASH;
 
     error InvalidNewSigner();
     error InvalidNextAuth();
@@ -200,13 +201,13 @@ contract BunkerAccount is AccountBase, EIP712 {
         bytes calldata ecdsaSig = signature[:65];
         bytes calldata nextAuth = signature[65:];
 
-        // Single SLOAD of Slot 0 yields both `signer` (low 160 bits) and `hasEmergency` (bit 160).
+        // Single SLOAD of the packed struct header yields both `signer` (low 160 bits) and `hasEmergency` (bit 160).
         address currentSigner;
         bool hasEmergency;
         assembly ("memory-safe") {
-            let slot0 := sload(BUNKER_ACCOUNT_STORAGE_SLOT)
-            currentSigner := and(slot0, 0xffffffffffffffffffffffffffffffffffffffff)
-            hasEmergency := and(shr(160, slot0), 1)
+            let packedHeader := sload(BUNKER_ACCOUNT_STORAGE_SLOT)
+            currentSigner := and(packedHeader, 0xffffffffffffffffffffffffffffffffffffffff)
+            hasEmergency := and(shr(160, packedHeader), 1)
         }
 
         if (nextAuth.length == 20) {

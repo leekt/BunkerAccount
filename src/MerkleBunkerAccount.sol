@@ -2,13 +2,10 @@
 pragma solidity ^0.8.24;
 
 import {AccountBase} from "./AccountBase.sol";
+import {MERKLE_BUNKER_ACCOUNT_STORAGE_SLOT, MERKLE_LEAF_DOMAIN, MERKLE_MAX_TREE_DEPTH} from "./Constants.sol";
 import {ECDSALib} from "./lib/ECDSALib.sol";
 import {PackedUserOperation} from "@openzeppelin/contracts/interfaces/IERC4337.sol";
 import {ERC4337Utils} from "@openzeppelin/contracts/account/utils/ERC4337Utils.sol";
-
-/// @dev ERC-7201 slot: keccak256(abi.encode(uint256(keccak256("bunker.storage.MerkleBunkerAccount")) - 1)) & ~bytes32(uint256(0xff))
-bytes32 constant MERKLE_BUNKER_ACCOUNT_STORAGE_SLOT =
-    0xecfefceac0dd0f176b9ee2fe23164b7f02eb6096ccf4bbd6e4447d981de8d500;
 
 /// @notice Ordered Merkle-tree rotating ECDSA Bunker Mode account built on `AccountBase`.
 /// @dev Glamsterdam / EIP-8037-friendly Bunker Mode variant:
@@ -36,8 +33,8 @@ contract MerkleBunkerAccount is AccountBase {
         address emergencySigner;
     }
 
-    bytes32 public constant LEAF_DOMAIN = keccak256("bunker.merkle.leaf.v1");
-    uint8 public constant MAX_TREE_DEPTH = 32;
+    bytes32 public constant LEAF_DOMAIN = MERKLE_LEAF_DOMAIN;
+    uint8 public constant MAX_TREE_DEPTH = MERKLE_MAX_TREE_DEPTH;
 
     error InvalidMerkleTree();
     error MerkleTreeExhausted();

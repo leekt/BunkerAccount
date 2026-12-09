@@ -5,6 +5,13 @@ import {Execution} from "@openzeppelin/contracts/interfaces/draft-IERC7579.sol";
 import {IERC7821} from "@openzeppelin/contracts/interfaces/draft-IERC7821.sol";
 import {Install} from "kernel/types/Structs.sol";
 import {MODULE_TYPE_VALIDATOR, ERC1967_IMPLEMENTATION_SLOT} from "kernel/types/Constants.sol";
+import {
+    BATCH_MODE,
+    KERNEL_V1_STORAGE_SLOT as LEGACY_V1_STORAGE_SLOT,
+    KERNEL_V2_STORAGE_SLOT as LEGACY_V2_STORAGE_SLOT,
+    KERNEL_V2_STORAGE_SLOT_1 as LEGACY_V2_STORAGE_SLOT_1,
+    KERNEL_V3_HOOK_INSTALLED
+} from "../Constants.sol";
 
 /// @dev Minimal interface for initializing Kernel v4 (`KernelUUPS`) immediately after an atomic proxy upgrade.
 interface IKernelV4Initialize {
@@ -39,14 +46,13 @@ interface IKernelV3 {
 /// 3. Immediately invokes `KernelUUPS.initialize([MigrationValidator(initData)])` on `address(this)` in the same tx.
 contract KernelLegacyUpgradeMigrator {
     /// @dev Kernel v1 (`v1.0.1`) storage slot: `bytes32(uint256(keccak256("zerodev.kernel")) - 1)`.
-    bytes32 public constant KERNEL_V1_STORAGE_SLOT = bytes32(uint256(keccak256("zerodev.kernel")) - 1);
+    bytes32 public constant KERNEL_V1_STORAGE_SLOT = LEGACY_V1_STORAGE_SLOT;
 
     /// @dev Kernel v2 (`v2.4`) `WalletKernelStorage` base slot (`mapping(bytes4 => ExecutionDetail) execution`).
-    bytes32 public constant KERNEL_V2_STORAGE_SLOT = 0x439ffe7df606b78489639bc0b827913bd09e1246fa6802968a5b3694c53e0dd8;
+    bytes32 public constant KERNEL_V2_STORAGE_SLOT = LEGACY_V2_STORAGE_SLOT;
 
     /// @dev Kernel v2 (`v2.4`) slot +1 holding packed `(disabledMode, lastDisabledTime, defaultValidator)`.
-    bytes32 public constant KERNEL_V2_STORAGE_SLOT_1 =
-        0x439ffe7df606b78489639bc0b827913bd09e1246fa6802968a5b3694c53e0dd9;
+    bytes32 public constant KERNEL_V2_STORAGE_SLOT_1 = LEGACY_V2_STORAGE_SLOT_1;
 
     address private immutable _SELF;
 
@@ -95,17 +101,17 @@ contract KernelLegacyUpgradeMigrator {
             revert ReusedLegacySigner();
         }
 
-        bytes32 slot0 = KERNEL_V2_STORAGE_SLOT;
-        bytes32 slot1 = KERNEL_V2_STORAGE_SLOT_1;
+        bytes32 v2BaseSlot = KERNEL_V2_STORAGE_SLOT;
+        bytes32 v2Slot1 = KERNEL_V2_STORAGE_SLOT_1;
         address oldDefaultValidator;
         assembly ("memory-safe") {
-            oldDefaultValidator := shr(80, sload(slot1))
-            sstore(slot1, 0)
+            oldDefaultValidator := shr(80, sload(v2Slot1))
+            sstore(v2Slot1, 0)
         }
 
         // Clear any custom execution selector entries in v2's `mapping(bytes4 => ExecutionDetail) execution` (2 slots/entry)
         for (uint256 i; i < legacySelectors.length; ++i) {
-            bytes32 entrySlot = keccak256(abi.encode(legacySelectors[i], slot0));
+            bytes32 entrySlot = keccak256(abi.encode(legacySelectors[i], v2BaseSlot));
             assembly ("memory-safe") {
                 sstore(entrySlot, 0)
                 sstore(add(entrySlot, 1), 0)
@@ -139,9 +145,6 @@ contract KernelLegacyUpgradeMigrator {
 /// @notice Calldata builders for migrating Kernel v1 (`v1.0.1`), Kernel v2 (`v2.4`), and Kernel v3 (`v3.3`)
 /// accounts at the same address to `MigrationValidator` (Bunker Mode or direct leanSPHINCS / ERC-7913).
 library KernelLegacyUpgradeAdapter {
-    bytes32 internal constant BATCH_MODE = 0x0100000000000000000000000000000000000000000000000000000000000000;
-    address internal constant V3_HOOK_INSTALLED = address(1);
-
     error ReusedLegacySigner();
     error InvalidERC7913Credential();
 
@@ -193,7 +196,8 @@ library KernelLegacyUpgradeAdapter {
             target: account,
             value: 0,
             callData: abi.encodeCall(
-                IKernelV3.changeRootValidator, (v3ValidatorId(migrationValidator), V3_HOOK_INSTALLED, initData, "")
+                IKernelV3.changeRootValidator,
+                (v3ValidatorId(migrationValidator), KERNEL_V3_HOOK_INSTALLED, initData, "")
             )
         });
 

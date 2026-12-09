@@ -2,21 +2,10 @@
 pragma solidity ^0.8.24;
 
 import {ERC7821} from "@openzeppelin/contracts/account/extensions/draft-ERC7821.sol";
+import {DEDICATED_MIGRATION_CALLDATA_LENGTH, DEDICATED_MIGRATION_CALLDATA_HASH} from "../Constants.sol";
 
 /// @notice Zero-copy ERC-7821 `BATCH_MODE` execution and canonical dedicated-migration calldata checks.
 library BatchExecutionLib {
-    /// @dev Standard ERC-7821 single-batch mode without `opData`.
-    bytes32 internal constant BATCH_MODE = 0x0100000000000000000000000000000000000000000000000000000000000000;
-
-    /// @dev Exact byte length of canonical empty ERC-7821 batch `execute(BATCH_MODE, abi.encode(new Execution[](0)))`.
-    uint256 internal constant DEDICATED_MIGRATION_CALLDATA_LENGTH = 164;
-
-    /// @dev Exact hash of canonical empty ERC-7821 batch `execute(BATCH_MODE, abi.encode(new Execution[](0)))` (164 bytes).
-    /// Terminal Bunker -> ERC-7913 migration must be a dedicated operation using this exact no-op calldata.
-    bytes32 internal constant DEDICATED_MIGRATION_CALLDATA_HASH = keccak256(
-        abi.encodePacked(bytes4(0xe9ae5c53), BATCH_MODE, uint256(0x40), uint256(0x40), uint256(0x20), uint256(0x00))
-    );
-
     /// @dev Returns true iff `cd` starts with `ERC7821.execute.selector` (`0xe9ae5c53`).
     function hasExecuteSelector(bytes calldata cd) internal pure returns (bool ok) {
         bytes4 expectedSel = ERC7821.execute.selector;

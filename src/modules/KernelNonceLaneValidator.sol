@@ -2,9 +2,19 @@
 pragma solidity ^0.8.24;
 
 import {PackedUserOperation} from "@openzeppelin/contracts/interfaces/IERC4337.sol";
-import {IERC1271} from "@openzeppelin/contracts/interfaces/IERC1271.sol";
 import {ERC4337Utils} from "@openzeppelin/contracts/account/utils/ERC4337Utils.sol";
 import {EIP712} from "solady/utils/EIP712.sol";
+import {
+    ERC7579_MODULE_TYPE_VALIDATOR,
+    KERNEL_BUNKER_LANE_TAG,
+    KERNEL_MIGRATION_LANE_TAG,
+    KERNEL_MIGRATION_NONCE,
+    BUNKER_VALIDATOR_AUTH_TYPEHASH,
+    DEDICATED_MIGRATION_CALLDATA_HASH as CANONICAL_MIGRATION_CALLDATA_HASH,
+    KERNEL_NONCE_LANE_ERC7913_AUTH_PREFIX,
+    ERC1271_MAGIC_VALUE,
+    ERC1271_INVALID
+} from "../Constants.sol";
 import {BatchExecutionLib} from "../lib/BatchExecutionLib.sol";
 import {ECDSALib} from "../lib/ECDSALib.sol";
 import {ERC7913Lib} from "../lib/ERC7913Lib.sol";
@@ -51,28 +61,23 @@ contract KernelNonceLaneValidator is EIP712 {
         ERC7913Lib.Credential credential;
     }
 
-    uint256 public constant MODULE_TYPE_VALIDATOR = 1;
+    uint256 public constant MODULE_TYPE_VALIDATOR = ERC7579_MODULE_TYPE_VALIDATOR;
 
     /// @dev Fixed 2-byte lane tag for ordinary Bunker successor admission:
     /// `[0x00 vMode | 0x00 vType | nextSigner(20B) | BUNKER_LANE_TAG(2B) | seq=0(8B)]`.
-    uint16 public constant BUNKER_LANE_TAG = 0xB007;
+    uint16 public constant BUNKER_LANE_TAG = KERNEL_BUNKER_LANE_TAG;
 
     /// @dev Fixed 2-byte lane tag for dedicated terminal Bunker -> ERC-7913 migration:
     /// `[0x00 vMode | 0x00 vType | address(0)(20B) | MIGRATION_LANE_TAG(2B) | seq=0(8B)]`.
-    uint16 public constant MIGRATION_LANE_TAG = 0xB008;
+    uint16 public constant MIGRATION_LANE_TAG = KERNEL_MIGRATION_LANE_TAG;
 
     /// @dev Full 256-bit EntryPoint nonce for dedicated terminal migration (disjoint from all non-zero `nextSigner` lanes).
-    uint256 public constant MIGRATION_NONCE = uint256(MIGRATION_LANE_TAG) << 64;
+    uint256 public constant MIGRATION_NONCE = KERNEL_MIGRATION_NONCE;
 
-    bytes32 public constant BUNKER_AUTHORIZATION_TYPEHASH =
-        keccak256("BunkerAuthorization(address account,bytes32 userOpHash,bytes nextAuth)");
+    bytes32 public constant BUNKER_AUTHORIZATION_TYPEHASH = BUNKER_VALIDATOR_AUTH_TYPEHASH;
 
     /// @dev Exact hash of canonical 164-byte empty batch `execute(BATCH_MODE, abi.encode(new Execution[](0)))`.
-    bytes32 public constant DEDICATED_MIGRATION_CALLDATA_HASH = BatchExecutionLib.DEDICATED_MIGRATION_CALLDATA_HASH;
-
-    bytes32 private constant ERC7913_AUTH_PREFIX = keccak256("bunker.kernelNonceLaneValidator.transient.ERC7913Auth");
-    bytes4 private constant ERC1271_MAGIC_VALUE = IERC1271.isValidSignature.selector;
-    bytes4 private constant ERC1271_INVALID = 0xffffffff;
+    bytes32 public constant DEDICATED_MIGRATION_CALLDATA_HASH = CANONICAL_MIGRATION_CALLDATA_HASH;
 
     /// @dev Optional reference to the portable `MigrationValidator` so on-chain `onInstall` refuses switching
     /// any account with prior portable Bunker history onto the EntryPoint nonce-lane policy.
@@ -234,7 +239,7 @@ contract KernelNonceLaneValidator is EIP712 {
 
         if (mode == AuthMode.ERC7913) {
             if (ERC7913Lib.verify($.credential, userOpHash, userOp.signature)) {
-                TransientAuthLib.markForAccount(ERC7913_AUTH_PREFIX, account, userOpHash);
+                TransientAuthLib.markForAccount(KERNEL_NONCE_LANE_ERC7913_AUTH_PREFIX, account, userOpHash);
                 return ERC4337Utils.SIG_VALIDATION_SUCCESS;
             }
             return ERC4337Utils.SIG_VALIDATION_FAILED;
@@ -289,7 +294,9 @@ contract KernelNonceLaneValidator is EIP712 {
         bytes32 currentOpHash = TransientAuthLib.currentUserOpHash();
         if (
             currentOpHash == bytes32(0)
-                || !TransientAuthLib.isAuthorizedForAccount(ERC7913_AUTH_PREFIX, msg.sender, currentOpHash)
+                || !TransientAuthLib.isAuthorizedForAccount(
+                    KERNEL_NONCE_LANE_ERC7913_AUTH_PREFIX, msg.sender, currentOpHash
+                )
         ) {
             revert CredentialUpdateNotAuthorized();
         }

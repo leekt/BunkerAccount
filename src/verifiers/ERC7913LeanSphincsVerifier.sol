@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import {ILeanSphincsVerifier} from "../interfaces/ILeanSphincsVerifier.sol";
+import {ILeanSphincsVerifier} from "kernel-7579-plugins/interfaces/ILeanSphincsVerifier.sol";
 import {IERC7913SignatureVerifier} from "@openzeppelin/contracts/interfaces/IERC7913.sol";
 
 /// @notice ERC-7913 adapter wrapping an `ILeanSphincsVerifier` contract.

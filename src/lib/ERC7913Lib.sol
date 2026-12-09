@@ -112,21 +112,21 @@ library ERC7913Lib {
     }
 
     /// @dev Single-copy low-level `staticcall` to `IERC7913SignatureVerifier.verify(key, hash, signature)`.
-    /// Reads Slot +0 (`verifier | keyLen`) once, then dispatches to `verifyWithSlot0`.
+    /// Reads the packed credential header (`verifier | keyLen`) once, then dispatches to `verifyWithHeader`.
     function verify(Credential storage c, bytes32 hash, bytes calldata signature) internal view returns (bool) {
-        uint256 slot0;
+        uint256 packedHeader;
         assembly ("memory-safe") {
-            slot0 := sload(c.slot)
+            packedHeader := sload(c.slot)
         }
         // casting to 'uint160' is safe because low 160 bits hold `address verifier`
         // forge-lint: disable-next-line(unsafe-typecast)
-        return verifyWithSlot0(c, address(uint160(slot0)), slot0 >> 160, hash, signature);
+        return verifyWithHeader(c, address(uint160(packedHeader)), packedHeader >> 160, hash, signature);
     }
 
-    /// @dev Single-copy `staticcall` using already-loaded `(verifier, keyLen)` from Slot +0.
-    /// Reads inline keys (`<= 32` bytes) directly from Slot +1 and copies `signature` once straight from calldata.
+    /// @dev Single-copy `staticcall` using already-loaded `(verifier, keyLen)` from the packed credential header.
+    /// Reads inline keys (`<= 32` bytes) directly from offset `+1` and copies `signature` once straight from calldata.
     /// Strictly requires `returndatasize >= 32` and exact right-padded `verify.selector`.
-    function verifyWithSlot0(
+    function verifyWithHeader(
         Credential storage c,
         address verifier,
         uint256 keyLen,

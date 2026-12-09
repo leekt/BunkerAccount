@@ -28,7 +28,7 @@ import {
 import {MigrationValidator} from "../src/modules/MigrationValidator.sol";
 import {KernelV4MigrationAdapter} from "../src/adapters/KernelV4MigrationAdapter.sol";
 import {KernelLegacyUpgradeMigrator, KernelLegacyUpgradeAdapter} from "../src/adapters/KernelLegacyUpgradeAdapter.sol";
-import {LeanSphincsVerifierUnrolled} from "../src/verifiers/LeanSphincsVerifierUnrolled.sol";
+import {LeanSphincsVerifierUnrolled} from "kernel-7579-plugins/utils/LeanSphincsVerifierUnrolled.sol";
 import {ERC7913LeanSphincsVerifier} from "../src/verifiers/ERC7913LeanSphincsVerifier.sol";
 import {LegacyECDSAValidator, LegacyExecutor, LegacyFallback} from "./helpers/MigrationTestHelpers.sol";
 import {KernelV1Deployer} from "./helpers/DeployKernelV1.sol";

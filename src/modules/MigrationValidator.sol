@@ -2,9 +2,16 @@
 pragma solidity ^0.8.24;
 
 import {PackedUserOperation} from "@openzeppelin/contracts/interfaces/IERC4337.sol";
-import {IERC1271} from "@openzeppelin/contracts/interfaces/IERC1271.sol";
 import {ERC4337Utils} from "@openzeppelin/contracts/account/utils/ERC4337Utils.sol";
 import {EIP712} from "solady/utils/EIP712.sol";
+import {
+    ERC7579_MODULE_TYPE_VALIDATOR,
+    BUNKER_VALIDATOR_AUTH_TYPEHASH,
+    DEDICATED_MIGRATION_CALLDATA_HASH as CANONICAL_MIGRATION_CALLDATA_HASH,
+    MIGRATION_VALIDATOR_ERC7913_AUTH_PREFIX,
+    ERC1271_MAGIC_VALUE,
+    ERC1271_INVALID
+} from "../Constants.sol";
 import {BatchExecutionLib} from "../lib/BatchExecutionLib.sol";
 import {ECDSALib} from "../lib/ECDSALib.sol";
 import {ERC7913Lib} from "../lib/ERC7913Lib.sol";
@@ -50,20 +57,13 @@ contract MigrationValidator is EIP712 {
     }
 
     /// @dev ERC-7579 validator module type identifier.
-    uint256 public constant MODULE_TYPE_VALIDATOR = 1;
+    uint256 public constant MODULE_TYPE_VALIDATOR = ERC7579_MODULE_TYPE_VALIDATOR;
 
     /// @dev EIP-712 typehash binding account, EntryPoint `userOpHash`, and the full `nextAuth` suffix.
-    bytes32 public constant BUNKER_AUTHORIZATION_TYPEHASH =
-        keccak256("BunkerAuthorization(address account,bytes32 userOpHash,bytes nextAuth)");
+    bytes32 public constant BUNKER_AUTHORIZATION_TYPEHASH = BUNKER_VALIDATOR_AUTH_TYPEHASH;
 
     /// @dev Exact hash of canonical empty ERC-7579/ERC-7821 batch `execute(BATCH_MODE, abi.encode([]))` (164 bytes).
-    bytes32 public constant DEDICATED_MIGRATION_CALLDATA_HASH = BatchExecutionLib.DEDICATED_MIGRATION_CALLDATA_HASH;
-
-    /// @dev Transient storage namespace for ERC-7913-authorized `userOpHash` values (associated with `account`).
-    bytes32 private constant ERC7913_AUTH_PREFIX = keccak256("bunker.migrationValidator.transient.ERC7913Auth");
-
-    bytes4 private constant ERC1271_MAGIC_VALUE = IERC1271.isValidSignature.selector;
-    bytes4 private constant ERC1271_INVALID = 0xffffffff;
+    bytes32 public constant DEDICATED_MIGRATION_CALLDATA_HASH = CANONICAL_MIGRATION_CALLDATA_HASH;
 
     /// @dev Per-account active state (slot `keccak256(account || slot)` + offset `0..2`: ERC-7562 associated).
     mapping(address account => AccountState) private _accounts;
@@ -207,7 +207,7 @@ contract MigrationValidator is EIP712 {
 
         if (mode == AuthMode.ERC7913) {
             if (ERC7913Lib.verify($.credential, userOpHash, userOp.signature)) {
-                TransientAuthLib.markForAccount(ERC7913_AUTH_PREFIX, account, userOpHash);
+                TransientAuthLib.markForAccount(MIGRATION_VALIDATOR_ERC7913_AUTH_PREFIX, account, userOpHash);
                 return ERC4337Utils.SIG_VALIDATION_SUCCESS;
             }
             return ERC4337Utils.SIG_VALIDATION_FAILED;
@@ -272,7 +272,9 @@ contract MigrationValidator is EIP712 {
         bytes32 currentOpHash = TransientAuthLib.currentUserOpHash();
         if (
             currentOpHash == bytes32(0)
-                || !TransientAuthLib.isAuthorizedForAccount(ERC7913_AUTH_PREFIX, msg.sender, currentOpHash)
+                || !TransientAuthLib.isAuthorizedForAccount(
+                    MIGRATION_VALIDATOR_ERC7913_AUTH_PREFIX, msg.sender, currentOpHash
+                )
         ) {
             revert CredentialUpdateNotAuthorized();
         }

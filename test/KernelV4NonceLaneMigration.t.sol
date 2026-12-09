@@ -36,7 +36,7 @@ import {IKernelValidationContext} from "../src/interfaces/IKernelValidationConte
 import {MigrationValidator} from "../src/modules/MigrationValidator.sol";
 import {KernelNonceLaneValidator} from "../src/modules/KernelNonceLaneValidator.sol";
 import {KernelV4MigrationAdapter, IKernelSetRoot} from "../src/adapters/KernelV4MigrationAdapter.sol";
-import {LeanSphincsVerifierUnrolled} from "../src/verifiers/LeanSphincsVerifierUnrolled.sol";
+import {LeanSphincsVerifierUnrolled} from "kernel-7579-plugins/utils/LeanSphincsVerifierUnrolled.sol";
 import {ERC7913LeanSphincsVerifier} from "../src/verifiers/ERC7913LeanSphincsVerifier.sol";
 import {
     LegacyECDSAValidator,
