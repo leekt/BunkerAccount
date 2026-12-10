@@ -11,7 +11,6 @@ import {CompressedEntryPoint} from "../../src/experimental/CompressedEntryPoint.
 import {MerkleWotsCVerifier} from "../../src/experimental/MerkleWotsCVerifier.sol";
 import {StatefulMerkleWotsCAccount} from "../../src/experimental/StatefulMerkleWotsCAccount.sol";
 import {LeanSphincsAccount} from "../../src/LeanSphincsAccount.sol";
-import {LeanSphincsVerifierUnrolled} from "kernel-7579-plugins/utils/LeanSphincsVerifierUnrolled.sol";
 import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 import {ERC7821} from "@openzeppelin/contracts/account/extensions/draft-ERC7821.sol";
 import {Execution} from "@openzeppelin/contracts/interfaces/draft-IERC7579.sol";
@@ -300,12 +299,13 @@ contract Part6CompressionAndWotsCTest is Test {
 
     function test_compression_rawSigAndHandleOpsCalldata() public view {
         bytes memory blob = vm.readFileBinary(OPS_FIXTURE);
-        bytes memory sig1 = new bytes(7740);
-        for (uint256 i; i < 7740; ++i) {
-            sig1[i] = blob[7740 + i];
+        uint256 sigSize = 5646;
+        bytes memory sig1 = new bytes(sigSize);
+        for (uint256 i; i < sigSize; ++i) {
+            sig1[i] = blob[sigSize + i];
         }
 
-        // Raw 7,740-byte leanSPHINCS signature is high-entropy and EXPANDS under Solady LibZip.
+        // Raw 5,646-byte leanSPHINCS signature is high-entropy and EXPANDS under Solady LibZip.
         bytes memory cdSig = LibZip.cdCompress(sig1);
         bytes memory flzSig = LibZip.flzCompress(sig1);
         assertEq(keccak256(LibZip.cdDecompress(cdSig)), keccak256(sig1));

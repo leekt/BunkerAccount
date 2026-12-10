@@ -28,7 +28,9 @@ import {
 import {MigrationValidator} from "../src/modules/MigrationValidator.sol";
 import {KernelV4MigrationAdapter} from "../src/adapters/KernelV4MigrationAdapter.sol";
 import {KernelLegacyUpgradeMigrator, KernelLegacyUpgradeAdapter} from "../src/adapters/KernelLegacyUpgradeAdapter.sol";
-import {LeanSphincsVerifierUnrolled} from "kernel-7579-plugins/utils/LeanSphincsVerifierUnrolled.sol";
+import {LEAN_SPHINCS_SIGNATURE_BYTES} from "../src/Constants.sol";
+import {ILeanSphincs} from "kernel-7579-plugins/interfaces/ILeanSphincs.sol";
+import {LeanSphincs} from "lean-sphincs/LeanSphincs.sol";
 import {ERC7913LeanSphincsVerifier} from "kernel-7579-plugins/utils/ERC7913LeanSphincsVerifier.sol";
 import {LegacyECDSAValidator, LegacyExecutor, LegacyFallback} from "./helpers/MigrationTestHelpers.sol";
 import {KernelV1Deployer} from "./helpers/DeployKernelV1.sol";
@@ -101,12 +103,12 @@ interface IKernelV3Min {
 ///     * Path 3B: atomic same-address upgrade Kernel v3.3 -> Kernel v4 (EntryPoint v0.7 -> EntryPoint v0.9)
 /// - **Kernel v4 (`c960b42`)**: covered in `KernelV4MigrationTest` & `KernelV4NonceLaneMigrationTest`
 /// Every version tests BOTH `Legacy -> Bunker -> leanSPHINCS` AND `Legacy -> leanSPHINCS` directly with REAL
-/// 7,740-byte leanSPHINCS signatures through `ERC7913LeanSphincsVerifier(LeanSphincsVerifierUnrolled)`.
+/// 5,646-byte Ethereum leanSPHINCS signatures through `ERC7913LeanSphincs(LeanSphincs)`.
 contract KernelAllVersionsMigrationTest is Test {
     string private constant OPS_FIXTURE = "test/fixtures/lean_sphincs_kernel_v1_v3_ops.bin";
-    uint256 private constant SIG_SIZE = 7740;
+    uint256 private constant SIG_SIZE = LEAN_SPHINCS_SIGNATURE_BYTES;
     bytes32 private constant BATCH_MODE = 0x0100000000000000000000000000000000000000000000000000000000000000;
-    bytes32 private constant PK1 = 0x22222222222222222222222222222222fe60d63c6af3cf61d216257da54c0aa4;
+    bytes private constant PK1 = hex"afab9b56e6b60e0bd022251a539abb0431a1934cca1352a970f81f21710b59e0f69046a7";
 
     IEntryPointV06Min ep06;
     IEntryPointV07Min ep07;
@@ -114,7 +116,7 @@ contract KernelAllVersionsMigrationTest is Test {
 
     MigrationValidator migrationValidator;
     KernelLegacyUpgradeMigrator legacyMigrator;
-    LeanSphincsVerifierUnrolled sphincsVerifier;
+    LeanSphincs sphincsVerifier;
     ERC7913LeanSphincsVerifier erc7913Sphincs;
 
     address kernelV1Impl;
@@ -160,8 +162,8 @@ contract KernelAllVersionsMigrationTest is Test {
 
         migrationValidator = new MigrationValidator();
         legacyMigrator = new KernelLegacyUpgradeMigrator();
-        sphincsVerifier = new LeanSphincsVerifierUnrolled();
-        erc7913Sphincs = new ERC7913LeanSphincsVerifier(sphincsVerifier);
+        sphincsVerifier = new LeanSphincs();
+        erc7913Sphincs = new ERC7913LeanSphincsVerifier(ILeanSphincs(address(sphincsVerifier)));
 
         // Deploy REAL upstream Kernel v1.0.1, v2.4, v3.3, and v4 implementations
         kernelV1Impl = KernelV1Deployer.deployKernelV1Impl(address(ep06));
@@ -294,7 +296,7 @@ contract KernelAllVersionsMigrationTest is Test {
     }
 
     function _pqCred() internal view returns (bytes memory) {
-        return abi.encodePacked(address(sphincsVerifier), PK1);
+        return abi.encodePacked(address(erc7913Sphincs), PK1);
     }
 
     function _buildV06Op(address sender, uint256 nonce, bytes memory callData)

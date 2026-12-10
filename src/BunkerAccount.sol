@@ -185,11 +185,21 @@ contract BunkerAccount is AccountBase {
             }
 
             _activateERC7913(nextAuth);
+            // Single SSTORE clears both `signer0` and `hasSigner1`; clear Slot +1 only when `hasSigner1`.
+            bytes32 signerUpdatedTopic = SignerUpdated.selector;
+            assembly ("memory-safe") {
+                sstore(BUNKER_ACCOUNT_STORAGE_SLOT, 0)
+            }
             if (s0 != address(0)) {
-                _setSlot(0, address(0));
+                assembly ("memory-safe") {
+                    log3(0x00, 0x00, signerUpdatedTopic, 0, 0)
+                }
             }
             if (hasSigner1) {
-                _setSlot(1, address(0));
+                assembly ("memory-safe") {
+                    sstore(add(BUNKER_ACCOUNT_STORAGE_SLOT, 1), 0)
+                    log3(0x00, 0x00, signerUpdatedTopic, 1, 0)
+                }
             }
         }
 

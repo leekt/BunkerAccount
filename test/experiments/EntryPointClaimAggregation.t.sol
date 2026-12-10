@@ -14,14 +14,12 @@ import {KernelUUPS} from "kernel/KernelUUPS.sol";
 import {Install} from "kernel/types/Structs.sol";
 import {MODULE_TYPE_VALIDATOR} from "kernel/types/Constants.sol";
 
-import {LeanSphincsVerifierUnrolled} from "kernel-7579-plugins/utils/LeanSphincsVerifierUnrolled.sol";
+import {LeanSphincsVerifierHandrolled} from "kernel-7579-plugins/utils/LeanSphincsVerifierHandrolled.sol";
 import {LeanSphincsEncoding as Encoding} from "kernel-7579-plugins/utils/LeanSphincsEncoding.sol";
 import {LeanSphincsValidator} from "kernel-7579-plugins/validators/LeanSphincsValidator.sol";
-import {
-    LeanSphincsAggregator,
-    ILeanSphincsVerifier,
-    ILeanSphincsAggregateVerifier
-} from "kernel-7579-plugins/aggregators/LeanSphincsAggregator.sol";
+import {ILeanSphincs} from "kernel-7579-plugins/interfaces/ILeanSphincs.sol";
+import {ILeanSphincsAggregateVerifier} from "kernel-7579-plugins/interfaces/ILeanSphincsAggregateVerifier.sol";
+import {LeanSphincsAggregator} from "kernel-7579-plugins/aggregators/LeanSphincsAggregator.sol";
 
 import {EntryPointClaimAgg} from "../../src/entrypoint/EntryPointClaimAgg.sol";
 import {
@@ -107,13 +105,15 @@ contract DoubleRegisteringValidator {
 contract EntryPointClaimAggregationTest is Test {
     bytes32 private constant BATCH_MODE = 0x0100000000000000000000000000000000000000000000000000000000000000;
     bytes32 private constant PK1 = 0x22222222222222222222222222222222fe60d63c6af3cf61d216257da54c0aa4;
+    bytes4 private constant PK1_TAIL = 0x11111111;
     bytes32 private constant PK2 = 0x444444444444444444444444444444441f8a58f684f0842ad0dc821cbfa60acc;
+    bytes4 private constant PK2_TAIL = 0x22222222;
     bytes32 private constant PK3 = 0x6666666666666666666666666666666600000000000000000000000000000003;
 
     EntryPoint stockEp;
     EntryPointClaimAgg patchedEp;
 
-    LeanSphincsVerifierUnrolled directVerifier;
+    LeanSphincsVerifierHandrolled directVerifier;
     StatementBoundAggregateVerifier mockAggVerifier;
 
     // Path B (Stock v0.9 handleAggregatedOps)
@@ -138,24 +138,24 @@ contract EntryPointClaimAggregationTest is Test {
         stockEp = new EntryPoint();
         patchedEp = new EntryPointClaimAgg();
 
-        directVerifier = new LeanSphincsVerifierUnrolled();
+        directVerifier = new LeanSphincsVerifierHandrolled();
         mockAggVerifier = new StatementBoundAggregateVerifier();
 
         stockAggregator = new LeanSphincsAggregator(
             IEntryPoint(address(stockEp)),
-            ILeanSphincsVerifier(address(directVerifier)),
+            ILeanSphincs(address(directVerifier)),
             ILeanSphincsAggregateVerifier(address(mockAggVerifier))
         );
-        stockValidator =
-            new LeanSphincsValidator(ILeanSphincsVerifier(address(directVerifier)), address(stockAggregator));
+        stockValidator = new LeanSphincsValidator(ILeanSphincs(address(directVerifier)), address(stockAggregator));
         stockKernelImpl = new KernelUUPS(stockEp);
-        stockAccA = _deployKernel(stockEp, stockKernelImpl, address(stockValidator), PK1);
-        stockAccB = _deployKernel(stockEp, stockKernelImpl, address(stockValidator), PK2);
+        stockAccA =
+            _deployKernelBytes(stockEp, stockKernelImpl, address(stockValidator), abi.encodePacked(PK1, PK1_TAIL));
+        stockAccB =
+            _deployKernelBytes(stockEp, stockKernelImpl, address(stockValidator), abi.encodePacked(PK2, PK2_TAIL));
 
         claimAggregator = new LeanSphincsClaimAggregator(mockAggVerifier);
-        claimValidator = new LeanSphincsClaimValidator(
-            patchedEp, ILeanSphincsVerifier(address(directVerifier)), address(claimAggregator)
-        );
+        claimValidator =
+            new LeanSphincsClaimValidator(patchedEp, ILeanSphincs(address(directVerifier)), address(claimAggregator));
         patchedKernelImpl = new KernelUUPS(patchedEp);
         patchedAccA = _deployKernel(patchedEp, patchedKernelImpl, address(claimValidator), PK1);
         patchedAccB = _deployKernel(patchedEp, patchedKernelImpl, address(claimValidator), PK2);
@@ -167,10 +167,16 @@ contract EntryPointClaimAggregationTest is Test {
         internal
         returns (KernelUUPS acc)
     {
+        return _deployKernelBytes(ep, impl, validator, abi.encodePacked(pk));
+    }
+
+    function _deployKernelBytes(EntryPoint ep, KernelUUPS impl, address validator, bytes memory moduleData)
+        internal
+        returns (KernelUUPS acc)
+    {
         Install[] memory pkgs = new Install[](1);
-        pkgs[0] = Install({
-            moduleType: MODULE_TYPE_VALIDATOR, module: validator, moduleData: abi.encodePacked(pk), internalData: ""
-        });
+        pkgs[0] =
+            Install({moduleType: MODULE_TYPE_VALIDATOR, module: validator, moduleData: moduleData, internalData: ""});
         acc = KernelUUPS(payable(new ERC1967Proxy(address(impl), abi.encodeCall(KernelUUPS.initialize, (pkgs)))));
         vm.deal(address(acc), 5 ether);
         ep.depositTo{value: 1 ether}(address(acc));
@@ -423,20 +429,31 @@ contract EntryPointClaimAggregationTest is Test {
         patchedEp.handleClaimAggregatedOps(groups, beneficiary);
     }
 
-    // 6. Stock Path B sanity check with compact 36-byte envelope alongside Path C.
+    // 6. Stock Path B sanity check with compact 40-byte envelope alongside Path C.
     function test_stockPathBCompactEnvelopeMatchesStatement() public {
         EPUserOp[] memory opsB = new EPUserOp[](2);
         opsB[0] = _buildOp(
-            address(stockAccA), stockEp.getNonce(address(stockAccA), 0), _singleTransferCd(1 wei), Encoding.compact(PK1)
+            address(stockAccA),
+            stockEp.getNonce(address(stockAccA), 0),
+            _singleTransferCd(1 wei),
+            Encoding.compact(PK1, PK1_TAIL)
         );
         opsB[1] = _buildOp(
-            address(stockAccB), stockEp.getNonce(address(stockAccB), 0), _singleTransferCd(2 wei), Encoding.compact(PK2)
+            address(stockAccB),
+            stockEp.getNonce(address(stockAccB), 0),
+            _singleTransferCd(2 wei),
+            Encoding.compact(PK2, PK2_TAIL)
         );
         bytes memory stmtB = stockAggregator.claimsFor(opsB);
-        bytes32[] memory pks = new bytes32[](2);
-        pks[0] = PK1;
-        pks[1] = PK2;
-        assertEq(stmtB, _expectedStatement(stockEp, opsB, pks));
+        bytes memory expectedStmtB = abi.encodePacked(
+            PK1,
+            PK1_TAIL,
+            Encoding.userOpDigest(stockEp.getUserOpHash(opsB[0])),
+            PK2,
+            PK2_TAIL,
+            Encoding.userOpDigest(stockEp.getUserOpHash(opsB[1]))
+        );
+        assertEq(stmtB, expectedStmtB);
 
         bytes memory proof = hex"112233";
         mockAggVerifier.setExpected(stmtB, proof);

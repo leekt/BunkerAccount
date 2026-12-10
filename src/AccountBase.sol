@@ -41,7 +41,7 @@ abstract contract AccountBase is
 {
     /// @custom:storage-location erc7201:bunker.storage.AccountBase
     struct AccountBaseStorage {
-        /// @dev Registered ERC-7913 credential (3 slots: `verifier|keyLen`, `keyInline`, `keyLong`).
+        /// @dev Registered ERC-7913 credential (3 slots: `verifier|keyLen|keyTail`, `keyInline`, `keyLong`).
         ERC7913Lib.Credential postBunker;
     }
 
@@ -132,7 +132,8 @@ abstract contract AccountBase is
     {
         if (!BatchExecutionLib.hasExecuteSelector(userOp.callData)) revert InvalidCallData();
 
-        // Single SLOAD of the packed credential header yields both `verifier` (low 160 bits) and `keyLen` (high 96 bits).
+        // Single SLOAD of the packed credential header yields `verifier` (bits 0..159),
+        // `keyLen` (bits 160..223), and `keyTail` (bits 224..255).
         uint256 packedHeader;
         assembly ("memory-safe") {
             packedHeader := sload(ACCOUNT_BASE_STORAGE_SLOT)
@@ -141,8 +142,12 @@ abstract contract AccountBase is
         // forge-lint: disable-next-line(unsafe-typecast)
         address verifier = address(uint160(packedHeader));
         if (verifier != address(0)) {
+            uint256 keyLen = (packedHeader >> 160) & type(uint64).max;
+            // casting to 'uint32' is safe because bits 224..255 hold `bytes4 keyTail`
+            // forge-lint: disable-next-line(unsafe-typecast)
+            bytes4 keyTail = bytes4(uint32(packedHeader >> 224));
             if (ERC7913Lib.verifyWithHeader(
-                    _accountBaseStorage().postBunker, verifier, packedHeader >> 160, userOpHash, signature
+                    _accountBaseStorage().postBunker, verifier, keyLen, keyTail, userOpHash, signature
                 )) {
                 TransientAuthLib.mark(POST_BUNKER_AUTHORIZED_PREFIX, userOpHash);
                 return ERC4337Utils.SIG_VALIDATION_SUCCESS;
@@ -162,9 +167,14 @@ abstract contract AccountBase is
         // forge-lint: disable-next-line(unsafe-typecast)
         address verifier = address(uint160(packedHeader));
         if (verifier != address(0)) {
-            return ERC7913Lib.verifyWithHeader(
-                _accountBaseStorage().postBunker, verifier, packedHeader >> 160, hash, signature
-            );
+            uint256 keyLen = (packedHeader >> 160) & type(uint64).max;
+            // casting to 'uint32' is safe because bits 224..255 hold `bytes4 keyTail`
+            // forge-lint: disable-next-line(unsafe-typecast)
+            bytes4 keyTail = bytes4(uint32(packedHeader >> 224));
+            return
+                ERC7913Lib.verifyWithHeader(
+                    _accountBaseStorage().postBunker, verifier, keyLen, keyTail, hash, signature
+                );
         }
         return _validatePrimarySignature(hash, signature);
     }

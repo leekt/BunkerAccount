@@ -8,8 +8,8 @@ import {KernelUUPS} from "kernel/KernelUUPS.sol";
 import {Install} from "kernel/types/Structs.sol";
 import {MODULE_TYPE_VALIDATOR} from "kernel/types/Constants.sol";
 
-import {LeanSphincsVerifierUnrolled} from "kernel-7579-plugins/utils/LeanSphincsVerifierUnrolled.sol";
-import {ILeanSphincsVerifier} from "kernel-7579-plugins/aggregators/LeanSphincsAggregator.sol";
+import {LeanSphincsVerifierHandrolled} from "kernel-7579-plugins/utils/LeanSphincsVerifierHandrolled.sol";
+import {ILeanSphincs} from "kernel-7579-plugins/interfaces/ILeanSphincs.sol";
 
 import {EntryPointCompactChunkAgg, IChunkRootAggregator} from "../../src/entrypoint/EntryPointCompactChunkAgg.sol";
 import {AuthenticatedClaim, IClaimAggregator} from "../../src/interfaces/IClaimAggregator.sol";
@@ -49,7 +49,7 @@ contract EntryPointCompactChunkAggTest is Test {
     uint256 private constant R = 21888242871839275222246405745257275088548364400416034343698204186575808495617;
 
     EntryPointCompactChunkAgg ep;
-    LeanSphincsVerifierUnrolled directVerifier;
+    LeanSphincsVerifierHandrolled directVerifier;
     StatementBoundAggregateVerifier mockAggVerifier;
     LeanSphincsClaimAggregator claimAgg;
     LeanSphincsClaimValidator claimVal;
@@ -64,10 +64,10 @@ contract EntryPointCompactChunkAggTest is Test {
 
     function setUp() public {
         ep = new EntryPointCompactChunkAgg();
-        directVerifier = new LeanSphincsVerifierUnrolled();
+        directVerifier = new LeanSphincsVerifierHandrolled();
         mockAggVerifier = new StatementBoundAggregateVerifier();
         claimAgg = new LeanSphincsClaimAggregator(mockAggVerifier);
-        claimVal = new LeanSphincsClaimValidator(ep, ILeanSphincsVerifier(address(directVerifier)), address(claimAgg));
+        claimVal = new LeanSphincsClaimValidator(ep, ILeanSphincs(address(directVerifier)), address(claimAgg));
         chunkRootAgg = new StatementBoundChunkRootAggregator();
         kernelImpl = new KernelUUPS(ep);
         revertTarget = new RevertingCallTarget();

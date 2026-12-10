@@ -3,10 +3,14 @@ pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
 import {AccountBase} from "../src/AccountBase.sol";
-import {LeanSphincsAccount, LEAN_SPHINCS_ACCOUNT_STORAGE_SLOT} from "../src/LeanSphincsAccount.sol";
-import {ILeanSphincsVerifier} from "kernel-7579-plugins/interfaces/ILeanSphincsVerifier.sol";
-import {LeanSphincsVerifierEVM} from "kernel-7579-plugins/utils/LeanSphincsVerifierEVM.sol";
-import {LeanSphincsVerifierUnrolled} from "kernel-7579-plugins/utils/LeanSphincsVerifierUnrolled.sol";
+import {LeanSphincsAccount} from "../src/LeanSphincsAccount.sol";
+import {
+    LEAN_SPHINCS_ACCOUNT_STORAGE_SLOT,
+    LEAN_SPHINCS_PUBLIC_KEY_BYTES,
+    LEAN_SPHINCS_SIGNATURE_BYTES
+} from "../src/Constants.sol";
+import {ILeanSphincs} from "kernel-7579-plugins/interfaces/ILeanSphincs.sol";
+import {LeanSphincs} from "lean-sphincs/LeanSphincs.sol";
 import {ERC7913LeanSphincsVerifier} from "kernel-7579-plugins/utils/ERC7913LeanSphincsVerifier.sol";
 import {Account as OZAccount} from "@openzeppelin/contracts/account/Account.sol";
 import {ERC7821} from "@openzeppelin/contracts/account/extensions/draft-ERC7821.sol";
@@ -19,10 +23,10 @@ import {Initializable} from "@openzeppelin/contracts/proxy/utils/Initializable.s
 import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 import {ERC1967Utils} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol";
 
-contract RevertingSphincsVerifier is ILeanSphincsVerifier {
+contract RevertingSphincsVerifier is ILeanSphincs {
     error Boom();
 
-    function verify(bytes32, bytes32, bytes calldata) external pure returns (bool) {
+    function verify(bytes32, bytes32, bytes32, bytes32, bytes calldata) external pure returns (bool) {
         revert Boom();
     }
 }
@@ -37,33 +41,41 @@ contract LeanSphincsAccountTest is Test {
     address ep = address(ERC4337Utils.ENTRYPOINT_V09);
     bytes32 constant BATCH_MODE = 0x0100000000000000000000000000000000000000000000000000000000000000;
 
-    LeanSphincsVerifierUnrolled unrolled;
-    LeanSphincsVerifierEVM evmVerifier;
+    LeanSphincs verifier;
+    LeanSphincs verifier2;
     ERC7913LeanSphincsVerifier erc7913Verifier;
 
     function setUp() public {
-        unrolled = new LeanSphincsVerifierUnrolled();
-        evmVerifier = new LeanSphincsVerifierEVM();
-        erc7913Verifier = new ERC7913LeanSphincsVerifier(unrolled);
+        verifier = new LeanSphincs();
+        verifier2 = new LeanSphincs();
+        erc7913Verifier = new ERC7913LeanSphincsVerifier(ILeanSphincs(address(verifier)));
     }
 
-    function _kat() private returns (bytes32 pk, bytes memory signature) {
-        pk = vm.parseBytes32(string.concat("0x", vm.readLine(KAT)));
+    function _kat() private returns (bytes memory pk, bytes memory signature) {
+        pk = vm.parseBytes(string.concat("0x", vm.readLine(KAT)));
         signature = vm.parseBytes(string.concat("0x", vm.readLine(KAT)));
         vm.closeFile(KAT);
     }
 
-    function _endToEnd() private returns (bytes32 pk, bytes memory first, bytes memory second) {
-        pk = vm.parseBytes32(string.concat("0x", vm.readLine(END_TO_END)));
+    function _endToEnd() private returns (bytes memory pk, bytes memory first, bytes memory second) {
+        pk = vm.parseBytes(string.concat("0x", vm.readLine(END_TO_END)));
         first = vm.parseBytes(string.concat("0x", vm.readLine(END_TO_END)));
         second = vm.parseBytes(string.concat("0x", vm.readLine(END_TO_END)));
         vm.closeFile(END_TO_END);
     }
 
-    function _deployAccount(bytes32 pk, address verifier) internal returns (LeanSphincsAccount acc) {
+    function _dummyPk() internal pure returns (bytes memory pk) {
+        pk = new bytes(LEAN_SPHINCS_PUBLIC_KEY_BYTES);
+        pk[0] = 0x11;
+        pk[17] = 0x22;
+        pk[18] = 0x33;
+        pk[35] = 0x44;
+    }
+
+    function _deployAccount(bytes memory pk, address v) internal returns (LeanSphincsAccount acc) {
         LeanSphincsAccount impl = new LeanSphincsAccount();
         acc = LeanSphincsAccount(
-            payable(new ERC1967Proxy(address(impl), abi.encodeCall(LeanSphincsAccount.initialize, (pk, verifier))))
+            payable(new ERC1967Proxy(address(impl), abi.encodeCall(LeanSphincsAccount.initialize, (pk, v))))
         );
         vm.deal(address(acc), 1 ether);
     }
@@ -99,62 +111,53 @@ contract LeanSphincsAccountTest is Test {
         assertEq(LEAN_SPHINCS_ACCOUNT_STORAGE_SLOT, expected);
     }
 
-    function test_verifiersAgreeOnKnownAnswerAndEndToEndVectors() public {
-        (bytes32 katPk, bytes memory katSig) = _kat();
-        assertTrue(unrolled.verify(katPk, KAT_MESSAGE, katSig));
-        assertTrue(evmVerifier.verify(katPk, KAT_MESSAGE, katSig));
-        assertFalse(unrolled.verify(katPk, ~KAT_MESSAGE, katSig));
-        assertFalse(evmVerifier.verify(katPk, ~KAT_MESSAGE, katSig));
-        assertFalse(unrolled.verify(~katPk, KAT_MESSAGE, katSig));
-        assertFalse(unrolled.verify(katPk, KAT_MESSAGE, hex"1234"));
+    function test_verifierAndAdapterOnKnownAnswerAndEndToEndVectors() public {
+        (bytes memory katPk, bytes memory katSig) = _kat();
+        assertEq(katPk.length, LEAN_SPHINCS_PUBLIC_KEY_BYTES);
+        assertEq(katSig.length, LEAN_SPHINCS_SIGNATURE_BYTES);
+        assertEq(erc7913Verifier.verify(katPk, KAT_MESSAGE, katSig), IERC7913SignatureVerifier.verify.selector);
+        assertEq(erc7913Verifier.verify(katPk, ~KAT_MESSAGE, katSig), bytes4(0xffffffff));
+        assertEq(erc7913Verifier.verify(hex"1234", KAT_MESSAGE, katSig), bytes4(0xffffffff));
+        assertEq(erc7913Verifier.verify(katPk, KAT_MESSAGE, hex"1234"), bytes4(0xffffffff));
 
-        // Bit flip invalidates signature on both verifiers
+        // Bit flip invalidates signature
         katSig[100] ^= bytes1(0x01);
-        assertFalse(unrolled.verify(katPk, KAT_MESSAGE, katSig));
-        assertFalse(evmVerifier.verify(katPk, KAT_MESSAGE, katSig));
+        assertEq(erc7913Verifier.verify(katPk, KAT_MESSAGE, katSig), bytes4(0xffffffff));
 
-        (bytes32 pk, bytes memory first, bytes memory second) = _endToEnd();
-        assertTrue(unrolled.verify(pk, DIGEST_1, first));
-        assertTrue(evmVerifier.verify(pk, DIGEST_1, first));
-        assertTrue(unrolled.verify(pk, DIGEST_2, second));
-        assertTrue(evmVerifier.verify(pk, DIGEST_2, second));
-        assertFalse(unrolled.verify(pk, DIGEST_2, first));
-        assertFalse(unrolled.verify(pk, DIGEST_1, second));
-    }
-
-    function test_erc7913Adapter() public {
-        vm.expectRevert(ERC7913LeanSphincsVerifier.InvalidVerifier.selector);
-        new ERC7913LeanSphincsVerifier(ILeanSphincsVerifier(address(0)));
-        vm.expectRevert(ERC7913LeanSphincsVerifier.InvalidVerifier.selector);
-        new ERC7913LeanSphincsVerifier(ILeanSphincsVerifier(address(0xCAFE)));
-
-        (bytes32 pk, bytes memory first,) = _endToEnd();
-        assertEq(
-            erc7913Verifier.verify(abi.encodePacked(pk), DIGEST_1, first), IERC7913SignatureVerifier.verify.selector
-        );
-        // Wrong key length, wrong digest, or wrong sig returns 0xffffffff
-        assertEq(erc7913Verifier.verify(hex"1234", DIGEST_1, first), bytes4(0xffffffff));
-        assertEq(erc7913Verifier.verify(abi.encodePacked(pk), DIGEST_2, first), bytes4(0xffffffff));
-        assertEq(erc7913Verifier.verify(abi.encodePacked(pk), DIGEST_1, hex"00"), bytes4(0xffffffff));
+        (bytes memory pk, bytes memory first, bytes memory second) = _endToEnd();
+        assertEq(erc7913Verifier.verify(pk, DIGEST_1, first), IERC7913SignatureVerifier.verify.selector);
+        assertEq(erc7913Verifier.verify(pk, DIGEST_2, second), IERC7913SignatureVerifier.verify.selector);
+        assertEq(erc7913Verifier.verify(pk, DIGEST_2, first), bytes4(0xffffffff));
+        assertEq(erc7913Verifier.verify(pk, DIGEST_1, second), bytes4(0xffffffff));
     }
 
     function test_initializeAndImplementationLocked() public {
+        bytes memory dummyPk = _dummyPk();
         LeanSphincsAccount impl = new LeanSphincsAccount();
         vm.expectRevert(Initializable.InvalidInitialization.selector);
-        impl.initialize(bytes32(uint256(1)), address(unrolled));
+        impl.initialize(dummyPk, address(verifier));
 
+        // Rejects wrong lengths (0, 32, 35, 37) and all-zero 36-byte key
         vm.expectRevert(LeanSphincsAccount.InvalidPublicKey.selector);
-        new ERC1967Proxy(address(impl), abi.encodeCall(LeanSphincsAccount.initialize, (bytes32(0), address(unrolled))));
-
-        vm.expectRevert(LeanSphincsAccount.InvalidVerifier.selector);
+        new ERC1967Proxy(address(impl), abi.encodeCall(LeanSphincsAccount.initialize, ("", address(verifier))));
+        vm.expectRevert(LeanSphincsAccount.InvalidPublicKey.selector);
         new ERC1967Proxy(
-            address(impl), abi.encodeCall(LeanSphincsAccount.initialize, (bytes32(uint256(1)), address(0)))
+            address(impl), abi.encodeCall(LeanSphincsAccount.initialize, (new bytes(32), address(verifier)))
+        );
+        vm.expectRevert(LeanSphincsAccount.InvalidPublicKey.selector);
+        new ERC1967Proxy(
+            address(impl), abi.encodeCall(LeanSphincsAccount.initialize, (new bytes(36), address(verifier)))
+        );
+        vm.expectRevert(LeanSphincsAccount.InvalidPublicKey.selector);
+        new ERC1967Proxy(
+            address(impl), abi.encodeCall(LeanSphincsAccount.initialize, (new bytes(37), address(verifier)))
         );
 
         vm.expectRevert(LeanSphincsAccount.InvalidVerifier.selector);
-        new ERC1967Proxy(
-            address(impl), abi.encodeCall(LeanSphincsAccount.initialize, (bytes32(uint256(1)), address(0xCAFE)))
-        );
+        new ERC1967Proxy(address(impl), abi.encodeCall(LeanSphincsAccount.initialize, (dummyPk, address(0))));
+
+        vm.expectRevert(LeanSphincsAccount.InvalidVerifier.selector);
+        new ERC1967Proxy(address(impl), abi.encodeCall(LeanSphincsAccount.initialize, (dummyPk, address(0xCAFE))));
 
         // EIP-7702 front-running guard: an EOA with delegated code blocks external callers and allows self-init
         address delegatedEoa = makeAddr("delegatedEoa");
@@ -163,19 +166,26 @@ contract LeanSphincsAccountTest is Test {
         address attacker = makeAddr("attacker");
         vm.prank(attacker);
         vm.expectRevert(abi.encodeWithSelector(OZAccount.AccountUnauthorized.selector, attacker));
-        uninit.initialize(bytes32(uint256(1)), address(unrolled));
+        uninit.initialize(dummyPk, address(verifier));
 
         vm.prank(delegatedEoa);
-        uninit.initialize(bytes32(uint256(1)), address(unrolled));
-        assertEq(uninit.publicKey(), bytes32(uint256(1)));
+        uninit.initialize(dummyPk, address(verifier));
+        assertEq(uninit.publicKey(), dummyPk);
     }
 
     function test_validateUserOpAndERC1271() public {
-        (bytes32 pk, bytes memory first, bytes memory second) = _endToEnd();
-        LeanSphincsAccount acc = _deployAccount(pk, address(unrolled));
+        (bytes memory pk, bytes memory first, bytes memory second) = _endToEnd();
+        LeanSphincsAccount acc = _deployAccount(pk, address(verifier));
 
         assertEq(acc.publicKey(), pk);
-        assertEq(acc.verifier(), address(unrolled));
+        assertEq(acc.verifier(), address(verifier));
+
+        // Verify publicKeyParts() matches left-aligned P(18B) and root(18B)
+        (bytes32 pWord, bytes32 rootWord) = acc.publicKeyParts();
+        bytes memory reconstructed = abi.encodePacked(bytes18(pWord), bytes18(rootWord));
+        assertEq(reconstructed, pk);
+        assertEq(uint112(uint256(pWord)), 0);
+        assertEq(uint112(uint256(rootWord)), 0);
 
         // Non-ERC7821 execute callData reverts InvalidCallData
         vm.expectRevert(AccountBase.InvalidCallData.selector);
@@ -183,7 +193,7 @@ contract LeanSphincsAccountTest is Test {
         vm.expectRevert(AccountBase.InvalidCallData.selector);
         _validateWithCallData(acc, abi.encodeCall(acc.updatePublicKey, (pk)), first, DIGEST_1);
 
-        // validateUserOp accepts valid 7,740-byte signatures and rejects bad/dummy sigs
+        // validateUserOp accepts valid 5,646-byte signatures and rejects bad/dummy sigs
         assertEq(_validate(acc, first, DIGEST_1), ERC4337Utils.SIG_VALIDATION_SUCCESS);
         assertEq(_validate(acc, second, DIGEST_2), ERC4337Utils.SIG_VALIDATION_SUCCESS);
         assertEq(_validate(acc, first, DIGEST_2), ERC4337Utils.SIG_VALIDATION_FAILED);
@@ -199,15 +209,16 @@ contract LeanSphincsAccountTest is Test {
 
     function test_revertingVerifierReturnsFailed() public {
         RevertingSphincsVerifier rv = new RevertingSphincsVerifier();
-        LeanSphincsAccount acc = _deployAccount(bytes32(uint256(1)), address(rv));
-        assertEq(_validate(acc, hex"1234", DIGEST_1), ERC4337Utils.SIG_VALIDATION_FAILED);
-        assertEq(acc.isValidSignature(DIGEST_1, hex"1234"), bytes4(0xffffffff));
+        LeanSphincsAccount acc = _deployAccount(_dummyPk(), address(rv));
+        bytes memory fakeSig = new bytes(LEAN_SPHINCS_SIGNATURE_BYTES);
+        assertEq(_validate(acc, fakeSig, DIGEST_1), ERC4337Utils.SIG_VALIDATION_FAILED);
+        assertEq(acc.isValidSignature(DIGEST_1, fakeSig), bytes4(0xffffffff));
     }
 
     function test_updateKeyVerifierExecuteAndUpgrade() public {
-        (bytes32 pk1, bytes memory first,) = _endToEnd();
-        (bytes32 pk2, bytes memory katSig) = _kat();
-        LeanSphincsAccount acc = _deployAccount(pk1, address(unrolled));
+        (bytes memory pk1, bytes memory first,) = _endToEnd();
+        (bytes memory pk2, bytes memory katSig) = _kat();
+        LeanSphincsAccount acc = _deployAccount(pk1, address(verifier));
 
         // Unauthorized calls (including direct EntryPoint calls) revert
         vm.expectRevert(abi.encodeWithSelector(OZAccount.AccountUnauthorized.selector, address(this)));
@@ -216,17 +227,20 @@ contract LeanSphincsAccountTest is Test {
         vm.expectRevert(abi.encodeWithSelector(OZAccount.AccountUnauthorized.selector, ep));
         acc.updatePublicKey(pk2);
         vm.expectRevert(abi.encodeWithSelector(OZAccount.AccountUnauthorized.selector, address(this)));
-        acc.updateVerifier(address(evmVerifier));
+        acc.updateVerifier(address(verifier2));
         vm.prank(ep);
         vm.expectRevert(abi.encodeWithSelector(OZAccount.AccountUnauthorized.selector, ep));
-        acc.updateVerifier(address(evmVerifier));
+        acc.updateVerifier(address(verifier2));
         vm.expectRevert(abi.encodeWithSelector(OZAccount.AccountUnauthorized.selector, address(this)));
         acc.execute(BATCH_MODE, abi.encode(new Execution[](0)));
 
         // Invalid updates revert (via self-call)
         vm.prank(address(acc));
         vm.expectRevert(LeanSphincsAccount.InvalidPublicKey.selector);
-        acc.updatePublicKey(bytes32(0));
+        acc.updatePublicKey(new bytes(36));
+        vm.prank(address(acc));
+        vm.expectRevert(LeanSphincsAccount.InvalidPublicKey.selector);
+        acc.updatePublicKey(new bytes(32));
         vm.prank(address(acc));
         vm.expectRevert(LeanSphincsAccount.InvalidVerifier.selector);
         acc.updateVerifier(address(0));
@@ -243,8 +257,8 @@ contract LeanSphincsAccountTest is Test {
         assertEq(_validate(acc, first, DIGEST_1), ERC4337Utils.SIG_VALIDATION_FAILED);
         assertEq(_validate(acc, katSig, KAT_MESSAGE), ERC4337Utils.SIG_VALIDATION_SUCCESS);
 
-        _execSingle(acc, address(acc), 0, abi.encodeCall(acc.updateVerifier, (address(evmVerifier))));
-        assertEq(acc.verifier(), address(evmVerifier));
+        _execSingle(acc, address(acc), 0, abi.encodeCall(acc.updateVerifier, (address(verifier2))));
+        assertEq(acc.verifier(), address(verifier2));
         assertEq(_validate(acc, katSig, KAT_MESSAGE), ERC4337Utils.SIG_VALIDATION_SUCCESS);
 
         // UUPS upgrade (self-only; direct EntryPoint call rejected)
@@ -259,9 +273,9 @@ contract LeanSphincsAccountTest is Test {
     }
 
     function test_dualMode_migrateToERC7913AndOnchainHashes() public {
-        (bytes32 pk1, bytes memory first,) = _endToEnd();
-        (bytes32 pk2, bytes memory katSig) = _kat();
-        LeanSphincsAccount acc = _deployAccount(pk1, address(unrolled));
+        (bytes memory pk1, bytes memory first,) = _endToEnd();
+        (bytes memory pk2, bytes memory katSig) = _kat();
+        LeanSphincsAccount acc = _deployAccount(pk1, address(verifier));
 
         assertEq(uint8(acc.authMode()), uint8(AccountBase.AuthMode.Primary));
         assertEq(acc.postBunkerSigner().length, 0);
@@ -285,10 +299,10 @@ contract LeanSphincsAccountTest is Test {
         vm.expectRevert(AccountBase.InvalidPostBunkerSigner.selector);
         acc.migrateToERC7913(abi.encodePacked(address(erc7913Verifier)));
 
-        // Migrate LeanSphincsAccount from Primary -> ERC7913 mode
+        // Migrate LeanSphincsAccount from Primary -> ERC7913 mode (36-byte inline key!)
         _execSingle(acc, address(acc), 0, abi.encodeCall(acc.migrateToERC7913, (cred2)));
         assertEq(uint8(acc.authMode()), uint8(AccountBase.AuthMode.ERC7913));
-        assertEq(acc.publicKey(), bytes32(0));
+        assertEq(acc.publicKey().length, 0);
         assertEq(acc.verifier(), address(0));
         assertEq(acc.postBunkerSigner(), cred2);
 
@@ -298,7 +312,7 @@ contract LeanSphincsAccountTest is Test {
         acc.updatePublicKey(pk1);
         vm.prank(address(acc));
         vm.expectRevert(AccountBase.AlreadyMigrated.selector);
-        acc.updateVerifier(address(evmVerifier));
+        acc.updateVerifier(address(verifier2));
         vm.prank(address(acc));
         vm.expectRevert(AccountBase.AlreadyMigrated.selector);
         acc.migrateToERC7913(cred2);
