@@ -64,6 +64,34 @@ Use the pinned Poseidon1 width-16 permutation and `ProofHashProfile::Poseidon1`.
 
 WHIR uses the Johnson bound, security parameter 100, PoW budget 8, initial log inverse rate 1, folds 6 then 3, initial RS reduction 4 and final coefficient threshold 3. Exported per-dimension query counts, grinding schedules and generators come directly from `WhirConfig::new`. The format uses ordinary per-commitment WHIR openings. Reuse the supplied recursion files `whir.py` and `fiat_shamir.py` with these parameters.
 
+## Track 2A recursive proof for 16 permutations
+
+The zkDSL guest implements steps 1–9 above for one raw-block shard. Its trace has 21 WHIR variables and its accumulator has 12. The fixture contains the first 16 calls in `key0-0.calls`, in capture order, with Ethereum padding applied to each message. The release regression reconstructs those blocks and checks the public commitment and endpoint against the captured digests. The original one-permutation vector is in `fixtures/port-vector-1/`. [Guest](zkdsl/verify_keccak_batch.py) · [16-call inner statement](fixtures/port-vector/statement.json)
+
+```sh
+cargo run --release -- check-recursive fixtures/port-vector
+cargo run --release -- prove-recursive fixtures/port-vector exports/recursive_16
+```
+
+The host expands the portable inner proof into 35,096 transcript words and 583 Merkle openings. The guest consumes these as private witness hints. It checks the AIR, Horner identity and both WHIR openings using the pinned recursion library. The grouped proof binds the eight public input words and a 32-word memory region at address 16,384. The input is `[0, 16, 32, 0, 0, 0, 0, 0]`. Memory words 0–15 are zero, 16–23 contain the I/O commitment, 24–28 contain the five basis coefficients of `claimed_h`, and 29–31 are zero. The caller supplies both values according to the outer statement above. [Rust host and mutation regression](src/bin/keccak_batch/recursive.rs)
+
+| Committed Keccak240 proof | Measured value |
+| --- | ---: |
+| VM cycles | 235,898 |
+| Bytecode log₂ size | 18 |
+| Stacked cells / variables | 13,205,504 / 24 |
+| Execution / extension / Poseidon padded table heights | 262,144 / 131,072 / 16,384 |
+| Extension operations / Poseidon16 calls | 93,522 / 15,253 |
+| Grouped prover / native verifier | 41,862 ms / 2 ms |
+| Transcript / multiproof openings | 12,672 B / 101,516 B |
+| Total Solidity proof payload | 114,188 B |
+
+The outer WHIR profile uses log inverse rate 5, Pow28, first fold 5, subsequent folds 4 and security parameter 100. Proving time measures `prove_execution_with_grouped_logup` after fixed-program preprocessing. The full command also compiles and executes the guest, checks rejection of a changed endpoint, and calls `verify_execution_with_grouped_logup` before writing the export. Release tests also change a sibling in the final accumulator Merkle opening and require a VM arithmetic constraint failure.
+
+**Solidity integration.** The export combines the XMSS prover’s config fields and proof fields in one JSON file. Decode `transcriptHex` as little-endian u32 words. Pass `openingsHex` directly as codec 1 (`multiproof30`), and use `fixedBytecodeValue` as the packed quintic-field word. Pin the exported capacity, secondary root, bytecode geometry and WHIR rounds in the application. Use the XMSS single-zero-anchor configuration with mode tag 844562433, batching PoW 2, program dimensions `[1, 0, 0]`, secondary actual data length `1 << 24`, an empty secondary point prefix and two packed EF ones as the execution bytecode prefix. The fixed group opens the anchor at index zero and the fixed bytecode. The generic `verifySingleProgramGroupedLogup` convenience wrapper requires zero secondary statements. The XMSS-style entry point calls `LeanVmGroupedExecution.verifyWithPublicMemory` and supports the required anchor. [Solidity fixture](exports/recursive_16/proof.json)
+
+The exported proof returned true on local Anvil 1.9.0 with the Osaka and Amsterdam rules. The same test transaction used 9,235,188 and 9,230,388 gas respectively, including calldata and a test adapter that receives the verifier configuration as an argument. Both runs used the Osaka-deployed engine bytecode. Amsterdam started from its post-deployment snapshot. [Local transaction receipts](exports/recursive_16/anvil-receipts.json)
+
 ## Signature fixtures and security scope
 
 `fixtures/capture.py` replays the pinned Python signature verifier on four distinct upstream EVM test signatures and four distinct repository signatures (known answer, two end-to-end messages, and ERC-1271). It captures the input and digest of every call to the verifier's reference Keccak function. The binary corpus is split after the first signature. Each signature has 616 messages of 58 bytes, three of 62, 188 of 76, one of 132, one of 328, and three of 688. The CLI independently checks all captured digests before benchmarking. Rebuild with `python3 fixtures/capture.py` and PyCryptodome installed. [Capture script](fixtures/capture.py) · [Upstream vectors](https://github.com/ethereum/lean-sphincs/blob/164608f/evm/test/LeanSphincs.t.sol)

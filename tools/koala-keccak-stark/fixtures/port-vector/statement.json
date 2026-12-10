@@ -1,85 +1,100 @@
 {
   "accumulator_roots": [
     [
-      274551857,
-      1142640274,
-      1556515632,
-      1982406400,
-      1343460748,
-      1871935562,
-      1640278014,
-      140797815
+      391412863,
+      745074704,
+      1889963826,
+      80024952,
+      1268778466,
+      391741718,
+      607400926,
+      1236487093
     ]
   ],
   "alpha": [
-    318096778,
-    1143840286,
-    2016665320,
-    1059788406,
-    1379034727
+    1047256514,
+    1131567476,
+    570481465,
+    1352405903,
+    1229423025
   ],
   "beta": [
-    1792684479,
-    81735934,
-    1868115480,
-    2008092158,
-    2008582069
+    1368162562,
+    1419044399,
+    2096465031,
+    80988874,
+    1834702688
   ],
   "metrics": {
     "accumulator_whir_n_vars": 12,
     "degree": 4,
     "fixed_columns": 149,
     "messages": null,
-    "permutations": 1,
-    "postcard_proof_bytes": 276306,
-    "proof_field_elements": 63303,
-    "prove_ns": 53350208,
+    "permutations": 16,
+    "postcard_proof_bytes": 355374,
+    "proof_field_elements": 76529,
+    "prove_ns": 148465792,
     "rows_per_permutation": 32,
     "shard_sizes": [
-      1
+      16
     ],
     "trace_log_n_rows": [
-      5
+      9
     ],
     "trace_whir_n_vars": [
-      17
+      21
     ],
-    "verify_ns": 37372250,
+    "verify_ns": 39964375,
     "witness_columns": 3840
   },
   "public": {
     "claimed_h": [
-      611148937,
-      1469735856,
-      452216167,
-      934404489,
-      2077736170
+      1203399996,
+      10010359,
+      366269271,
+      2068378081,
+      778858791
     ],
     "io_commitment": [
-      1303882487,
-      1522563780,
-      577528924,
-      900820613,
-      571850464,
-      832129107,
-      935234791,
-      198522842
+      160971286,
+      1946962055,
+      877647956,
+      95412728,
+      532217701,
+      493572117,
+      735842433,
+      1124767029
     ],
     "lengths": [
+      136,
+      136,
+      136,
+      136,
+      136,
+      136,
+      136,
+      136,
+      136,
+      136,
+      136,
+      136,
+      136,
+      136,
+      136,
       136
     ],
     "messages": false
   },
   "trace_roots": [
     [
-      1608626576,
-      285873749,
-      1112242094,
-      857713355,
-      1801950006,
-      1075031450,
-      891696121,
-      1362415291
+      194083625,
+      1632181063,
+      429910272,
+      1777797668,
+      895733821,
+      1975875666,
+      1194850035,
+      1558796466
     ]
   ],
   "whir": [
@@ -126,57 +141,68 @@
     },
     {
       "commitment_ood_samples": 1,
-      "final_log_inv_rate": 7,
-      "final_sumcheck_rounds": 2,
+      "final_log_inv_rate": 9,
+      "final_sumcheck_rounds": 3,
       "folds": [
         6,
         3
       ],
       "max_num_variables_to_send_coeffs": 3,
-      "n_vars": 17,
+      "n_vars": 21,
       "pow_bits": 8,
       "rounds_including_final": [
         {
-          "domain_size": 262144,
-          "folded_domain_gen": 1989134074,
+          "domain_size": 4194304,
+          "folded_domain_gen": 1848593786,
           "folding_factor": 6,
           "folding_pow_bits": 0,
           "log_inv_rate": 1,
           "num_queries": 187,
-          "num_variables": 11,
+          "num_variables": 15,
           "ood_samples": 1,
           "query_pow_bits": 8
         },
         {
-          "domain_size": 16384,
-          "folded_domain_gen": 2000983452,
+          "domain_size": 262144,
+          "folded_domain_gen": 1168510561,
           "folding_factor": 3,
           "folding_pow_bits": 0,
           "log_inv_rate": 3,
           "num_queries": 62,
-          "num_variables": 8,
+          "num_variables": 12,
           "ood_samples": 1,
           "query_pow_bits": 8
         },
         {
-          "domain_size": 8192,
-          "folded_domain_gen": 860702919,
+          "domain_size": 131072,
+          "folded_domain_gen": 1047035213,
           "folding_factor": 3,
           "folding_pow_bits": 0,
           "log_inv_rate": 5,
           "num_queries": 37,
-          "num_variables": 5,
+          "num_variables": 9,
           "ood_samples": 1,
           "query_pow_bits": 8
         },
         {
-          "domain_size": 4096,
-          "folded_domain_gen": 665670555,
+          "domain_size": 65536,
+          "folded_domain_gen": 809067698,
           "folding_factor": 3,
           "folding_pow_bits": 0,
-          "log_inv_rate": 5,
+          "log_inv_rate": 7,
           "num_queries": 27,
-          "num_variables": 2,
+          "num_variables": 6,
+          "ood_samples": 1,
+          "query_pow_bits": 8
+        },
+        {
+          "domain_size": 32768,
+          "folded_domain_gen": 1989134074,
+          "folding_factor": 3,
+          "folding_pow_bits": 0,
+          "log_inv_rate": 7,
+          "num_queries": 21,
+          "num_variables": 3,
           "ood_samples": 1,
           "query_pow_bits": 8
         }
@@ -184,7 +210,7 @@
       "rs_domain_initial_reduction_factor": 4,
       "security_level": 100,
       "soundness_type": "JohnsonBound",
-      "starting_folding_pow_bits": 0,
+      "starting_folding_pow_bits": 1,
       "starting_log_inv_rate": 1
     }
   ]

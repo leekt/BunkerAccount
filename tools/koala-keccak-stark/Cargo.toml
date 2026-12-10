@@ -5,6 +5,10 @@ edition = "2024"
 publish = false
 
 [dependencies]
+lean_compiler = { path = "/tmp/csp-leanvm-rec/crates/lean_compiler" }
+lean_vm = { path = "/tmp/csp-leanvm-rec/crates/lean_vm" }
+lean_prover = { path = "/tmp/csp-leanvm-rec/crates/lean_prover" }
+hex = "0.4"
 backend = { path = "/tmp/csp-leanvm-rec/crates/backend" }
 whir = { path = "/tmp/csp-leanvm-rec/crates/whir" }
 anyhow = "1"

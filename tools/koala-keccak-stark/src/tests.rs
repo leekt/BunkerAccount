@@ -224,9 +224,9 @@ fn check_binding_vector(vector: &serde_json::Value, io: [F; 8], ab: &BindingChal
 #[test]
 fn portable_vector_replays_with_explicit_poseidon_permutations() {
     let vector: serde_json::Value =
-        serde_json::from_slice(include_bytes!("../fixtures/port-vector/statement.json")).unwrap();
+        serde_json::from_slice(include_bytes!("../fixtures/port-vector-1/statement.json")).unwrap();
     let p: KeccakBatchProof =
-        postcard::from_bytes(include_bytes!("../fixtures/port-vector/proof.bin")).unwrap();
+        postcard::from_bytes(include_bytes!("../fixtures/port-vector-1/proof.bin")).unwrap();
     let input: [u8; 136] = std::array::from_fn(|i| (37 * i) as u8);
     let mut state = [0u64; 25];
     for (lane, bytes) in state.iter_mut().zip(input.chunks_exact(8)) {

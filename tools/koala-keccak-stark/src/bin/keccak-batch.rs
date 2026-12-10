@@ -1,3 +1,5 @@
+#[path = "keccak_batch/recursive.rs"]
+mod recursive;
 use anyhow::{Context, Result, bail, ensure};
 use backend::{BasedVectorSpace, PrimeCharacteristicRing, PrimeField32};
 use koala_keccak_stark::{
@@ -196,10 +198,12 @@ fn verify(dir: &Path, use_json: bool, expand: Option<&Path>) -> Result<()> {
 }
 fn run() -> Result<()> {
     let args = env::args().skip(1).collect::<Vec<_>>();
-    let usage = "keccak-batch bench 1|16|829|6632 [export-directory] | messages records.calls [export-directory] | blocks raw.bin [export-directory] | verify|verify-json export-directory | expand export-directory recursion.json";
+    let usage = "keccak-batch bench 1|16|829|6632 [export-directory] | messages records.calls [export-directory] | blocks raw.bin [export-directory] | verify|verify-json export-directory | expand export-directory recursion.json | prove-recursive input-directory output-directory | check-recursive input-directory";
     ensure!((2..=3).contains(&args.len()), "{usage}");
     let dir = args.get(2).map(Path::new);
     match args[0].as_str() {
+        "prove-recursive" if dir.is_some() => recursive::run(Path::new(&args[1]), dir),
+        "check-recursive" if dir.is_none() => recursive::run(Path::new(&args[1]), None),
         "verify" | "verify-json" if dir.is_none() => {
             verify(Path::new(&args[1]), args[0] == "verify-json", None)
         }
