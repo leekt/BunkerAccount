@@ -1,0 +1,500 @@
+{
+  "osaka": {
+    "fork": "osaka",
+    "clientVersion": "anvil/v1.9.0",
+    "byBatchSize": {
+      "1": {
+        "N": 1,
+        "pathC_abiClaimAgg_mockVerify": {
+          "gasUsed": 122248,
+          "gasPerOp": 122248.0,
+          "calldataBytes": 964,
+          "bytesPerOp": 964.0
+        },
+        "pathD0_compactLayers123_mockVerify": {
+          "gasUsed": 83931,
+          "gasPerOp": 83931.0,
+          "calldataBytes": 580,
+          "bytesPerOp": 580.0,
+          "savingsVsPathC_gasPerOp": -38317.0,
+          "savingsVsPathC_bytesPerOp": -384.0
+        },
+        "pathD1_compactPlusRealGroth16": {
+          "gasUsed": 268432,
+          "gasPerOp": 268432.0,
+          "calldataBytes": 804,
+          "bytesPerOp": 804.0,
+          "eip7623Floor": 39450,
+          "eip7976Floor": 72456,
+          "groth16AddedGas": 184501
+        }
+      },
+      "2": {
+        "N": 2,
+        "pathC_abiClaimAgg_mockVerify": {
+          "gasUsed": 187580,
+          "gasPerOp": 93790.0,
+          "calldataBytes": 1604,
+          "bytesPerOp": 802.0
+        },
+        "pathD0_compactLayers123_mockVerify": {
+          "gasUsed": 114589,
+          "gasPerOp": 57294.5,
+          "calldataBytes": 772,
+          "bytesPerOp": 386.0,
+          "savingsVsPathC_gasPerOp": -36495.5,
+          "savingsVsPathC_bytesPerOp": -416.0
+        },
+        "pathD1_compactPlusRealGroth16": {
+          "gasUsed": 299200,
+          "gasPerOp": 149600.0,
+          "calldataBytes": 996,
+          "bytesPerOp": 498.0,
+          "eip7623Floor": 42390,
+          "eip7976Floor": 84744,
+          "groth16AddedGas": 184611
+        }
+      },
+      "8": {
+        "N": 8,
+        "pathC_abiClaimAgg_mockVerify": {
+          "gasUsed": 586810,
+          "gasPerOp": 73351.2,
+          "calldataBytes": 5444,
+          "bytesPerOp": 680.5
+        },
+        "pathD0_compactLayers123_mockVerify": {
+          "gasUsed": 306319,
+          "gasPerOp": 38289.9,
+          "calldataBytes": 1892,
+          "bytesPerOp": 236.5,
+          "savingsVsPathC_gasPerOp": -35061.4,
+          "savingsVsPathC_bytesPerOp": -444.0
+        },
+        "pathD1_compactPlusRealGroth16": {
+          "gasUsed": 485970,
+          "gasPerOp": 60746.2,
+          "calldataBytes": 2116,
+          "bytesPerOp": 264.5,
+          "eip7623Floor": 59170,
+          "eip7976Floor": 156424,
+          "groth16AddedGas": 179651
+        }
+      },
+      "32": {
+        "N": 32,
+        "pathC_abiClaimAgg_mockVerify": {
+          "gasUsed": 2239244,
+          "gasPerOp": 69976.4,
+          "calldataBytes": 20804,
+          "bytesPerOp": 650.1
+        },
+        "pathD0_compactLayers123_mockVerify": {
+          "gasUsed": 1128826,
+          "gasPerOp": 35275.8,
+          "calldataBytes": 6404,
+          "bytesPerOp": 200.1,
+          "savingsVsPathC_gasPerOp": -34700.6,
+          "savingsVsPathC_bytesPerOp": -450.0
+        },
+        "pathD1_compactPlusRealGroth16": {
+          "gasUsed": 1333883,
+          "gasPerOp": 41683.8,
+          "calldataBytes": 6628,
+          "bytesPerOp": 207.1,
+          "eip7623Floor": 126550,
+          "eip7976Floor": 445192,
+          "groth16AddedGas": 205057
+        }
+      },
+      "64": {
+        "N": 64,
+        "pathC_abiClaimAgg_mockVerify": {
+          "gasUsed": 4488742,
+          "gasPerOp": 70136.6,
+          "calldataBytes": 41284,
+          "bytesPerOp": 645.1
+        },
+        "pathD0_compactLayers123_mockVerify": {
+          "gasUsed": 2276502,
+          "gasPerOp": 35570.3,
+          "calldataBytes": 12388,
+          "bytesPerOp": 193.6,
+          "savingsVsPathC_gasPerOp": -34566.2,
+          "savingsVsPathC_bytesPerOp": -451.5
+        },
+        "pathD1_compactPlusRealGroth16": {
+          "gasUsed": 2648345,
+          "gasPerOp": 41380.4,
+          "calldataBytes": 12612,
+          "bytesPerOp": 197.1,
+          "eip7623Floor": 216000,
+          "eip7976Floor": 828168,
+          "groth16AddedGas": 371843
+        }
+      }
+    },
+    "twoPhase64_2x32_realGroth16": {
+      "phase1Gas": 988429,
+      "phase1CalldataBytes": 4580,
+      "phase2TxsGas": [
+        942520,
+        942484
+      ],
+      "totalGasUsed": 2873433,
+      "gasPerOp": 44897.4
+    },
+    "stagingMicrobench": {
+      "chunkBytes": 24575,
+      "lvc1CreateGas": 5367760,
+      "lvc1GasPerByte": 218.42,
+      "ringBufferPreallocGas": 17746927,
+      "ringBufferWarmWriteGas": 4566599,
+      "ringBufferGasPerByte": 185.82,
+      "projectedFor271852B_lvc1": 59377914,
+      "projectedFor271852B_ringBuffer": 50516341,
+      "savingsPercent": 14.9
+    }
+  },
+  "amsterdam": {
+    "fork": "amsterdam",
+    "clientVersion": "anvil/v1.9.0",
+    "byBatchSize": {
+      "1": {
+        "N": 1,
+        "pathC_abiClaimAgg_mockVerify": {
+          "gasUsed": 137948,
+          "gasPerOp": 137948.0,
+          "calldataBytes": 964,
+          "bytesPerOp": 964.0
+        },
+        "pathD0_compactLayers123_mockVerify": {
+          "gasUsed": 91931,
+          "gasPerOp": 91931.0,
+          "calldataBytes": 580,
+          "bytesPerOp": 580.0,
+          "savingsVsPathC_gasPerOp": -46017.0,
+          "savingsVsPathC_bytesPerOp": -384.0
+        },
+        "pathD1_compactPlusRealGroth16": {
+          "gasUsed": 276032,
+          "gasPerOp": 276032.0,
+          "calldataBytes": 804,
+          "bytesPerOp": 804.0,
+          "eip7623Floor": 39450,
+          "eip7976Floor": 66456,
+          "groth16AddedGas": 184101
+        }
+      },
+      "2": {
+        "N": 2,
+        "pathC_abiClaimAgg_mockVerify": {
+          "gasUsed": 220480,
+          "gasPerOp": 110240.0,
+          "calldataBytes": 1604,
+          "bytesPerOp": 802.0
+        },
+        "pathD0_compactLayers123_mockVerify": {
+          "gasUsed": 132489,
+          "gasPerOp": 66244.5,
+          "calldataBytes": 772,
+          "bytesPerOp": 386.0,
+          "savingsVsPathC_gasPerOp": -43995.5,
+          "savingsVsPathC_bytesPerOp": -416.0
+        },
+        "pathD1_compactPlusRealGroth16": {
+          "gasUsed": 316700,
+          "gasPerOp": 158350.0,
+          "calldataBytes": 996,
+          "bytesPerOp": 498.0,
+          "eip7623Floor": 42390,
+          "eip7976Floor": 78744,
+          "groth16AddedGas": 184211
+        }
+      },
+      "8": {
+        "N": 8,
+        "pathC_abiClaimAgg_mockVerify": {
+          "gasUsed": 722910,
+          "gasPerOp": 90363.8,
+          "calldataBytes": 5444,
+          "bytesPerOp": 680.5
+        },
+        "pathD0_compactLayers123_mockVerify": {
+          "gasUsed": 383619,
+          "gasPerOp": 47952.4,
+          "calldataBytes": 1892,
+          "bytesPerOp": 236.5,
+          "savingsVsPathC_gasPerOp": -42411.4,
+          "savingsVsPathC_bytesPerOp": -444.0
+        },
+        "pathD1_compactPlusRealGroth16": {
+          "gasUsed": 562870,
+          "gasPerOp": 70358.8,
+          "calldataBytes": 2116,
+          "bytesPerOp": 264.5,
+          "eip7623Floor": 59170,
+          "eip7976Floor": 150424,
+          "groth16AddedGas": 179251
+        }
+      },
+      "32": {
+        "N": 32,
+        "pathC_abiClaimAgg_mockVerify": {
+          "gasUsed": 2788144,
+          "gasPerOp": 87129.5,
+          "calldataBytes": 20804,
+          "bytesPerOp": 650.1
+        },
+        "pathD0_compactLayers123_mockVerify": {
+          "gasUsed": 1443726,
+          "gasPerOp": 45116.4,
+          "calldataBytes": 6404,
+          "bytesPerOp": 200.1,
+          "savingsVsPathC_gasPerOp": -42013.1,
+          "savingsVsPathC_bytesPerOp": -450.0
+        },
+        "pathD1_compactPlusRealGroth16": {
+          "gasUsed": 1648383,
+          "gasPerOp": 51512.0,
+          "calldataBytes": 6628,
+          "bytesPerOp": 207.1,
+          "eip7623Floor": 126550,
+          "eip7976Floor": 439192,
+          "groth16AddedGas": 204657
+        }
+      },
+      "64": {
+        "N": 64,
+        "pathC_abiClaimAgg_mockVerify": {
+          "gasUsed": 5588042,
+          "gasPerOp": 87313.2,
+          "calldataBytes": 41284,
+          "bytesPerOp": 645.1
+        },
+        "pathD0_compactLayers123_mockVerify": {
+          "gasUsed": 2908202,
+          "gasPerOp": 45440.7,
+          "calldataBytes": 12388,
+          "bytesPerOp": 193.6,
+          "savingsVsPathC_gasPerOp": -41872.5,
+          "savingsVsPathC_bytesPerOp": -451.5
+        },
+        "pathD1_compactPlusRealGroth16": {
+          "gasUsed": 3279645,
+          "gasPerOp": 51244.5,
+          "calldataBytes": 12612,
+          "bytesPerOp": 197.1,
+          "eip7623Floor": 216000,
+          "eip7976Floor": 822168,
+          "groth16AddedGas": 371443
+        }
+      }
+    },
+    "twoPhase64_2x32_realGroth16": {
+      "phase1Gas": 1159069,
+      "phase1CalldataBytes": 4580,
+      "phase2TxsGas": [
+        1256904,
+        1256868
+      ],
+      "totalGasUsed": 3672841,
+      "gasPerOp": 57388.1
+    },
+    "stagingMicrobench": {
+      "chunkBytes": 24575,
+      "lvc1CreateGas": 38213048,
+      "lvc1GasPerByte": 1554.96,
+      "ringBufferPreallocGas": 87443487,
+      "ringBufferWarmWriteGas": 10184899,
+      "ringBufferGasPerByte": 414.44,
+      "projectedFor271852B_lvc1": 422718986,
+      "projectedFor271852B_ringBuffer": 112666741,
+      "savingsPercent": 73.3
+    }
+  },
+  "nitroRealStylus": {
+    "chain": {
+      "clientVersion": "nitro/v3.12.2+5f02f3f-20261014T220458Z/linux-arm64/go1.25.12",
+      "chainId": 412346
+    },
+    "stylusAggregateVerifier": "0x9587471AFf4a1b7941d19Bfdc46851704DA82cF1",
+    "direct64Measured": {
+      "txs": 7,
+      "totalGasUsed": 16396138,
+      "gasPerOp": 256189.7,
+      "totalCalldataBytes": 539324
+    },
+    "byBatchSize": {
+      "64": {
+        "N": 64,
+        "directBaselineGas": 16396138,
+        "directGasPerOp": 256189.7,
+        "singleTxCompact_Layers123": {
+          "succeeded": true,
+          "finalGasUsed": 7663603,
+          "finalCalldataBytes": 12644,
+          "stagingTotalGas": 56876204,
+          "stagingChunks": 11,
+          "totalGasUsed": 64539807,
+          "gasPerOpTotal": 1008434.5,
+          "gasPerOpFinalOnly": 119743.8,
+          "proof": {
+            "logInvRate": 4,
+            "signingSeconds": 1.431,
+            "provingSeconds": 1.978,
+            "augmentingSeconds": 1.309,
+            "nativeProofBytes": 153544,
+            "augmentedProofBytes": 260960
+          }
+        },
+        "twoPhaseChunked_Layer4": {
+          "proof": {
+            "logInvRate": 4,
+            "signingSeconds": 1.479,
+            "provingSeconds": 1.969,
+            "augmentingSeconds": 1.336,
+            "nativeProofBytes": 153736,
+            "augmentedProofBytes": 261120
+          },
+          "stagingTotalGas": 56913657,
+          "stagingChunks": 11,
+          "stagingGasPerByte": 217.96,
+          "phase1VerifyGas": 5991123,
+          "phase1CalldataBytes": 4612,
+          "phase2ChunkCount": 1,
+          "phase2TxsGas": [
+            1848980
+          ],
+          "phase2TxsCalldataBytes": [
+            12356
+          ],
+          "verifyPlusExecGas": 7840103,
+          "verifyPlusExecPerOp": 122501.6,
+          "totalGasUsed": 64753760,
+          "gasPerOpTotal": 1011777.5,
+          "breakevenProofDeliveryBudget": 8556035
+        }
+      },
+      "128": {
+        "N": 128,
+        "directBaselineGas": 32792282,
+        "directGasPerOp": 256189.7,
+        "singleTxCompact_Layers123": {
+          "succeeded": true,
+          "finalGasUsed": 10170150,
+          "finalCalldataBytes": 24612,
+          "stagingTotalGas": 57897506,
+          "stagingChunks": 11,
+          "totalGasUsed": 68067656,
+          "gasPerOpTotal": 531778.6,
+          "gasPerOpFinalOnly": 79454.3,
+          "proof": {
+            "logInvRate": 4,
+            "signingSeconds": 2.871,
+            "provingSeconds": 3.155,
+            "augmentingSeconds": 1.322,
+            "nativeProofBytes": 158140,
+            "augmentedProofBytes": 265684
+          }
+        },
+        "twoPhaseChunked_Layer4": {
+          "proof": {
+            "logInvRate": 4,
+            "signingSeconds": 2.824,
+            "provingSeconds": 3.225,
+            "augmentingSeconds": 1.316,
+            "nativeProofBytes": 157724,
+            "augmentedProofBytes": 265556
+          },
+          "stagingTotalGas": 57872012,
+          "stagingChunks": 11,
+          "stagingGasPerByte": 217.93,
+          "phase1VerifyGas": 6780624,
+          "phase1CalldataBytes": 8708,
+          "phase2ChunkCount": 2,
+          "phase2TxsGas": [
+            1848980,
+            1849052
+          ],
+          "phase2TxsCalldataBytes": [
+            12356,
+            12356
+          ],
+          "verifyPlusExecGas": 10478656,
+          "verifyPlusExecPerOp": 81864.5,
+          "totalGasUsed": 68350668,
+          "gasPerOpTotal": 533989.6,
+          "breakevenProofDeliveryBudget": 22313626
+        }
+      },
+      "256": {
+        "N": 256,
+        "directBaselineGas": 65584563,
+        "directGasPerOp": 256189.7,
+        "singleTxCompact_Layers123": {
+          "succeeded": true,
+          "finalGasUsed": 15298065,
+          "finalCalldataBytes": 48548,
+          "stagingTotalGas": 59093440,
+          "stagingChunks": 12,
+          "totalGasUsed": 74391505,
+          "gasPerOpTotal": 290591.8,
+          "gasPerOpFinalOnly": 59758.1,
+          "proof": {
+            "logInvRate": 4,
+            "signingSeconds": 5.568,
+            "provingSeconds": 5.486,
+            "augmentingSeconds": 1.343,
+            "nativeProofBytes": 163348,
+            "augmentedProofBytes": 270956
+          }
+        },
+        "twoPhaseChunked_Layer4": {
+          "proof": {
+            "logInvRate": 4,
+            "signingSeconds": 5.578,
+            "provingSeconds": 5.481,
+            "augmentingSeconds": 1.328,
+            "nativeProofBytes": 163828,
+            "augmentedProofBytes": 270284
+          },
+          "stagingTotalGas": 58895337,
+          "stagingChunks": 11,
+          "stagingGasPerByte": 217.9,
+          "phase1VerifyGas": 8421056,
+          "phase1CalldataBytes": 16900,
+          "phase2ChunkCount": 4,
+          "phase2TxsGas": [
+            1848980,
+            1849052,
+            1849016,
+            1848992
+          ],
+          "phase2TxsCalldataBytes": [
+            12356,
+            12356,
+            12356,
+            12356
+          ],
+          "verifyPlusExecGas": 15817096,
+          "verifyPlusExecPerOp": 61785.5,
+          "totalGasUsed": 74712433,
+          "gasPerOpTotal": 291845.4,
+          "breakevenProofDeliveryBudget": 49767467
+        }
+      }
+    },
+    "stagingMicrobench": {
+      "chunkBytes": 24575,
+      "lvc1CreateGas": 5360332,
+      "lvc1GasPerByte": 218.12,
+      "ringBufferPreallocGas": 17746927,
+      "ringBufferWarmWriteGas": 4528371,
+      "ringBufferGasPerByte": 184.27,
+      "projectedFor271852B_lvc1": 59296358,
+      "projectedFor271852B_ringBuffer": 50093457,
+      "savingsPercent": 15.5
+    }
+  }
+}
