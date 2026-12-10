@@ -45,11 +45,15 @@ contract KernelNonceLaneValidator {
         bool hasSigner1;
         uint40 hashEpoch;
         uint40 keyLen;
-        // Slot +1 (160 bits): optional second independent rotating Bunker ECDSA signer (cleared on migration/uninstall)
+        // Slot +1 (160 + 32 = 192 bits):
+        // - In `AuthMode.Bunker`: `signer1` is the optional second rotating Bunker ECDSA signer (`keyTail == 0`).
+        // - In `AuthMode.ERC7913`: `signer1 == address(0)` and `keyTail` stores bytes 32..35 for 33..36-byte inline
+        //   keys (e.g. 36-byte Ethereum leanSPHINCS `P(18) || root(18)`), staying in ERC-7562 associated Slot +0..+2.
         address signer1;
-        // Slot +2 (inline key <= 32B, e.g. 32B leanSPHINCS public key; ERC-7562 associated offset +2)
+        bytes4 keyTail;
+        // Slot +2 (inline key bytes 0..31 when `1 <= keyLen <= 36`; ERC-7562 associated offset +2)
         bytes32 keyInline;
-        // Slot +3 (overflow key > 32B)
+        // Slot +3 (overflow key when `keyLen > 36`)
         bytes keyLong;
     }
 
@@ -143,6 +147,7 @@ contract KernelNonceLaneValidator {
             $.hasSigner1 = false;
             $.keyLen = 0;
             if ($.signer1 != address(0)) $.signer1 = address(0);
+            if ($.keyTail != bytes4(0)) $.keyTail = bytes4(0);
             emit BunkerInstalled(msg.sender, initialSigner);
         } else {
             _setERC7913Credential($, data);
@@ -163,6 +168,7 @@ contract KernelNonceLaneValidator {
         }
         $.keyLen = 0;
         if ($.signer1 != address(0)) $.signer1 = address(0);
+        if ($.keyTail != bytes4(0)) $.keyTail = bytes4(0);
         if ($.keyInline != bytes32(0)) $.keyInline = bytes32(0);
         if ($.keyLong.length != 0) delete $.keyLong;
         emit Uninstalled(msg.sender);
@@ -259,18 +265,23 @@ contract KernelNonceLaneValidator {
                 assembly ("memory-safe") {
                     sstore($.slot, newState0)
                 }
-                if (hasSigner1) {
-                    assembly ("memory-safe") {
-                        sstore(add($.slot, 1), 0)
+                if (keyLen <= ERC7913Lib.MAX_INLINE_KEY_BYTES) {
+                    (bytes32 inlineKey, bytes4 keyTail) = ERC7913Lib.loadInlineKeyCalldata(nextAuth, keyLen);
+                    if (hasSigner1 || keyTail != bytes4(0)) {
+                        assembly ("memory-safe") {
+                            sstore(add($.slot, 1), shr(64, keyTail))
+                        }
                     }
-                }
-                if (keyLen <= 32) {
-                    bytes32 inlineKey = ERC7913Lib.loadInlineKeyCalldata(nextAuth, keyLen);
                     assembly ("memory-safe") {
                         sstore(add($.slot, 2), inlineKey)
                     }
                     if ($.keyLong.length != 0) delete $.keyLong;
                 } else {
+                    if (hasSigner1) {
+                        assembly ("memory-safe") {
+                            sstore(add($.slot, 1), 0)
+                        }
+                    }
                     if ($.keyInline != bytes32(0)) $.keyInline = bytes32(0);
                     $.keyLong = nextAuth[20:];
                 }
@@ -282,12 +293,13 @@ contract KernelNonceLaneValidator {
         if (mode == uint256(AuthMode.ERC7913)) {
             uint256 keyLen = state0 >> 216;
             bool valid;
-            if (keyLen <= 32) {
+            if (keyLen <= ERC7913Lib.MAX_INLINE_KEY_BYTES) {
                 bytes32 inlineKey;
                 assembly ("memory-safe") {
                     inlineKey := sload(add($.slot, 2))
                 }
-                valid = ERC7913Lib.verifyInline(activeAddr, keyLen, inlineKey, userOpHash, userOp.signature);
+                bytes4 keyTail = keyLen > 32 ? $.keyTail : bytes4(0);
+                valid = ERC7913Lib.verifyInline(activeAddr, keyLen, inlineKey, keyTail, userOpHash, userOp.signature);
             } else {
                 valid = ERC7913Lib.verifyLong(activeAddr, keyLen, $.keyLong, userOpHash, userOp.signature);
             }
@@ -326,8 +338,10 @@ contract KernelNonceLaneValidator {
             // forge-lint: disable-next-line(unsafe-typecast)
             address verifier = address(uint160(state0));
             uint256 keyLen = state0 >> 216;
-            bool valid = keyLen <= 32
-                ? ERC7913Lib.verifyInline(verifier, keyLen, $.keyInline, hash, signature)
+            bool valid = keyLen <= ERC7913Lib.MAX_INLINE_KEY_BYTES
+                ? ERC7913Lib.verifyInline(
+                    verifier, keyLen, $.keyInline, keyLen > 32 ? $.keyTail : bytes4(0), hash, signature
+                )
                 : ERC7913Lib.verifyLong(verifier, keyLen, $.keyLong, hash, signature);
             if (valid) return ERC1271_MAGIC_VALUE;
         }
@@ -422,7 +436,7 @@ contract KernelNonceLaneValidator {
     function erc7913Credential(address account) external view returns (bytes memory) {
         AccountState storage $ = _accounts[account];
         if ($.mode != AuthMode.ERC7913) return "";
-        return ERC7913Lib.encodeParts($.activeAddr, $.keyLen, $.keyInline, $.keyLong);
+        return ERC7913Lib.encodeParts($.activeAddr, $.keyLen, $.keyInline, $.keyTail, $.keyLong);
     }
 
     function signedHashValidUntil(address account, bytes32 hash) external view returns (uint48) {
@@ -452,10 +466,13 @@ contract KernelNonceLaneValidator {
         // forge-lint: disable-next-line(unsafe-typecast)
         $.keyLen = uint40(keyLen);
         if ($.signer1 != address(0)) $.signer1 = address(0);
-        if (keyLen <= 32) {
-            $.keyInline = ERC7913Lib.loadInlineKeyCalldata(credential, keyLen);
+        if (keyLen <= ERC7913Lib.MAX_INLINE_KEY_BYTES) {
+            (bytes32 inlineKey, bytes4 keyTail) = ERC7913Lib.loadInlineKeyCalldata(credential, keyLen);
+            $.keyTail = keyTail;
+            $.keyInline = inlineKey;
             if ($.keyLong.length != 0) delete $.keyLong;
         } else {
+            if ($.keyTail != bytes4(0)) $.keyTail = bytes4(0);
             if ($.keyInline != bytes32(0)) $.keyInline = bytes32(0);
             $.keyLong = credential[20:];
         }

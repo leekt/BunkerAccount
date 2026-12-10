@@ -2,47 +2,78 @@
 pragma solidity ^0.8.24;
 
 import {AccountBase} from "./AccountBase.sol";
-import {LEAN_SPHINCS_ACCOUNT_STORAGE_SLOT} from "./Constants.sol";
-import {ILeanSphincsVerifier} from "kernel-7579-plugins/interfaces/ILeanSphincsVerifier.sol";
+import {
+    LEAN_SPHINCS_ACCOUNT_STORAGE_SLOT,
+    LEAN_SPHINCS_PUBLIC_KEY_BYTES,
+    LEAN_SPHINCS_SIGNATURE_BYTES
+} from "./Constants.sol";
+import {ILeanSphincs} from "kernel-7579-plugins/interfaces/ILeanSphincs.sol";
 
-/// @notice Standalone ERC-4337 v0.9 + ERC-7821 + ERC-1271 leanSPHINCS smart account built on `AccountBase`.
-/// @dev In `AuthMode.Primary`, signs canonical EntryPoint `userOpHash` and ERC-1271 message hashes directly with
-/// stateless 7,740-byte leanSPHINCS signatures verified by an `ILeanSphincsVerifier` (e.g. `LeanSphincsVerifierUnrolled`).
+/// @notice Standalone ERC-4337 v0.9 + ERC-7821 + ERC-1271 leanSPHINCS smart account built on `AccountBase`
+/// matching Ethereum's finalized leanSPHINCS specification (`ethereum/lean-sphincs` commit `164608f`:
+/// `leanSPHINCS:n18:h5.5.18:k16a10w16v36T340`).
+/// @dev In `AuthMode.Primary`, signs canonical EntryPoint `userOpHash` and ERC-1271 message hashes (zero-padded to
+/// 36 bytes: `m0 = hash`, `m1 = bytes32(0)`) with stateless 5,646-byte leanSPHINCS signatures verified directly by
+/// `ILeanSphincs` (`LeanSphincs.sol`, zero wrapper hop).
+/// The 36-byte public key (`P(18) || root(18)`) and 20-byte verifier address pack cleanly into 2 ERC-7201 storage slots.
 /// Can also transition to `AuthMode.ERC7913` via `migrateToERC7913` without upgrading the implementation.
 contract LeanSphincsAccount is AccountBase {
     /// @custom:storage-location erc7201:bunker.storage.LeanSphincsAccount
     struct LeanSphincsStorage {
-        /// @dev 32-byte leanSPHINCS public key (`PK.seed || PK.root`), cleared on migration to `AuthMode.ERC7913`
-        bytes32 publicKey;
-        /// @dev leanSPHINCS verifier contract (e.g. `LeanSphincsVerifierUnrolled`), cleared on migration
-        ILeanSphincsVerifier verifier;
+        /// @dev Slot +0: bytes 0..31 of the 36-byte public key (`P[0..17] || root[0..13]`)
+        bytes32 pkWord0;
+        /// @dev Slot +1 (packed: 160 + 32 = 192 bits): verifier address + trailing 4 bytes of public key (`root[14..17]`)
+        ILeanSphincs verifier;
+        bytes4 pkTail;
     }
 
     error InvalidPublicKey();
     error InvalidVerifier();
 
-    event PublicKeyUpdated(bytes32 indexed publicKey);
+    event PublicKeyUpdated(bytes publicKey);
     event VerifierUpdated(address indexed verifier);
 
-    function initialize(bytes32 _publicKey, address _verifier) external initializer {
+    function initialize(bytes calldata _publicKey, address _verifier) external initializer {
         _checkInitializer();
-        require(_publicKey != bytes32(0), InvalidPublicKey());
+        _validatePublicKey(_publicKey);
         require(_verifier != address(0) && _verifier.code.length > 0, InvalidVerifier());
         _setPublicKey(_publicKey);
         _setVerifier(_verifier);
     }
 
-    function publicKey() public view returns (bytes32) {
-        return _leanSphincsStorage().publicKey;
+    /// @notice Returns the 36-byte leanSPHINCS public key (`P(18) || root(18)`), or empty bytes after ERC-7913 migration.
+    function publicKey() public view returns (bytes memory out) {
+        LeanSphincsStorage storage $ = _leanSphincsStorage();
+        if (address($.verifier) == address(0) && $.pkWord0 == bytes32(0) && $.pkTail == bytes4(0)) return "";
+        bytes32 w0 = $.pkWord0;
+        bytes4 tail = $.pkTail;
+        out = new bytes(LEAN_SPHINCS_PUBLIC_KEY_BYTES);
+        assembly ("memory-safe") {
+            mstore(add(out, 32), w0)
+            mstore(add(out, 64), tail)
+        }
+    }
+
+    /// @notice Returns the two 18-byte left-aligned `bytes32` words `(P, root)` passed to `ILeanSphincs.verify`.
+    function publicKeyParts() public view returns (bytes32 pWord, bytes32 rootWord) {
+        LeanSphincsStorage storage $ = _leanSphincsStorage();
+        bytes32 w0 = $.pkWord0;
+        bytes4 tail = $.pkTail;
+        assembly ("memory-safe") {
+            let mask18 := 0xffffffffffffffffffffffffffffffffffff0000000000000000000000000000
+            pWord := and(w0, mask18)
+            // root[0..13] = low 14 bytes of w0 shifted left by 18 bytes (144 bits); root[14..17] = tail shifted right by 14 bytes (112 bits)
+            rootWord := or(shl(144, w0), shr(112, tail))
+        }
     }
 
     function verifier() public view returns (address) {
         return address(_leanSphincsStorage().verifier);
     }
 
-    function updatePublicKey(bytes32 newPublicKey) external onlySelf {
+    function updatePublicKey(bytes calldata newPublicKey) external onlySelf {
         require(!_isERC7913Mode(), AlreadyMigrated());
-        require(newPublicKey != bytes32(0), InvalidPublicKey());
+        _validatePublicKey(newPublicKey);
         _setPublicKey(newPublicKey);
     }
 
@@ -53,12 +84,16 @@ contract LeanSphincsAccount is AccountBase {
     }
 
     /// @dev Terminal transition from direct leanSPHINCS (`AuthMode.Primary`) to `AuthMode.ERC7913`.
-    /// Clears `publicKey` and `verifier` so subsequent ops authenticate exclusively via `postBunkerSigner`.
+    /// Clears `pkWord0`, `pkTail`, and `verifier` so subsequent ops authenticate exclusively via `postBunkerSigner`.
     function migrateToERC7913(bytes calldata newPostBunkerSigner) external onlySelf {
         require(!_isERC7913Mode(), AlreadyMigrated());
         _activateERC7913(newPostBunkerSigner);
-        _setPublicKey(bytes32(0));
-        _setVerifier(address(0));
+        LeanSphincsStorage storage $ = _leanSphincsStorage();
+        $.pkWord0 = bytes32(0);
+        $.pkTail = bytes4(0);
+        $.verifier = ILeanSphincs(address(0));
+        emit PublicKeyUpdated("");
+        emit VerifierUpdated(address(0));
     }
 
     function _leanSphincsStorage() internal pure returns (LeanSphincsStorage storage strg) {
@@ -73,42 +108,83 @@ contract LeanSphincsAccount is AccountBase {
         override
         returns (bool valid)
     {
-        bytes32 pk;
-        address v;
-        assembly ("memory-safe") {
-            pk := sload(LEAN_SPHINCS_ACCOUNT_STORAGE_SLOT)
-            v := and(sload(add(LEAN_SPHINCS_ACCOUNT_STORAGE_SLOT, 1)), 0xffffffffffffffffffffffffffffffffffffffff)
-        }
-        if (v == address(0) || pk == bytes32(0)) return false;
+        if (signature.length != LEAN_SPHINCS_SIGNATURE_BYTES) return false;
 
-        bytes4 selector = ILeanSphincsVerifier.verify.selector;
+        bytes32 w0;
+        uint256 slot1;
         assembly ("memory-safe") {
-            let sigLen := signature.length
-            let paddedSigLen := and(add(sigLen, 31), not(31))
+            w0 := sload(LEAN_SPHINCS_ACCOUNT_STORAGE_SLOT)
+            slot1 := sload(add(LEAN_SPHINCS_ACCOUNT_STORAGE_SLOT, 1))
+        }
+        // casting to 'uint160' is safe because low 160 bits hold `ILeanSphincs verifier`
+        // forge-lint: disable-next-line(unsafe-typecast)
+        address v = address(uint160(slot1));
+        if (v == address(0)) return false;
+
+        bytes32 pWord;
+        bytes32 rootWord;
+        assembly ("memory-safe") {
+            let mask18 := 0xffffffffffffffffffffffffffffffffffff0000000000000000000000000000
+            pWord := and(w0, mask18)
+            // `pkTail` (bytes4) sits at bits 160..191 of slot1; `shr(48, ...)` aligns it to bits 112..143 (`root[14..17]`).
+            let tailShifted := and(shr(48, slot1), 0x0000000000000000000000000000ffffffff0000000000000000000000000000)
+            rootWord := or(shl(144, w0), tailShifted)
+        }
+        if (pWord == bytes32(0) && rootWord == bytes32(0)) return false;
+
+        // Direct single-copy `staticcall` to `ILeanSphincs.verify(pWord, rootWord, hash, bytes32(0), signature)`.
+        bytes4 selector = ILeanSphincs.verify.selector;
+        assembly ("memory-safe") {
             let ptr := mload(0x40)
             mstore(ptr, selector)
-            mstore(add(ptr, 0x04), pk)
-            mstore(add(ptr, 0x24), hash)
-            mstore(add(ptr, 0x44), 0x60)
-            mstore(add(ptr, 0x64), sigLen)
-            let sigDst := add(ptr, 0x84)
-            let sigRem := and(sigLen, 31)
-            if sigRem { mstore(add(sigDst, sub(sigLen, sigRem)), 0) }
-            calldatacopy(sigDst, signature.offset, sigLen)
+            mstore(add(ptr, 0x04), pWord)
+            mstore(add(ptr, 0x24), rootWord)
+            mstore(add(ptr, 0x44), hash)
+            mstore(add(ptr, 0x64), 0)
+            mstore(add(ptr, 0x84), 0xa0)
+            mstore(add(ptr, 0xa4), 5646)
+            // Zero-pad the trailing 18 bytes of the last 32-byte word (`0xc4 + 5632 = 0x16c4`; padded = 5664).
+            mstore(add(ptr, 0x16c4), 0)
+            calldatacopy(add(ptr, 0xc4), signature.offset, 5646)
 
             mstore(0x00, 0)
-            let ok := staticcall(gas(), v, ptr, add(0x84, paddedSigLen), 0x00, 0x20)
+            let ok := staticcall(gas(), v, ptr, 0x16e4, 0x00, 0x20)
             valid := and(and(ok, iszero(lt(returndatasize(), 0x20))), eq(mload(0x00), 1))
         }
     }
 
-    function _setPublicKey(bytes32 newPublicKey) internal {
-        _leanSphincsStorage().publicKey = newPublicKey;
+    function _validatePublicKey(bytes calldata pk) internal pure {
+        if (pk.length != LEAN_SPHINCS_PUBLIC_KEY_BYTES) revert InvalidPublicKey();
+        bytes32 w0;
+        bytes4 tail;
+        assembly ("memory-safe") {
+            w0 := calldataload(pk.offset)
+            tail := and(
+                calldataload(add(pk.offset, 32)),
+                0xffffffff00000000000000000000000000000000000000000000000000000000
+            )
+        }
+        if (w0 == bytes32(0) && tail == bytes4(0)) revert InvalidPublicKey();
+    }
+
+    function _setPublicKey(bytes calldata newPublicKey) internal {
+        bytes32 w0;
+        bytes4 tail;
+        assembly ("memory-safe") {
+            w0 := calldataload(newPublicKey.offset)
+            tail := and(
+                calldataload(add(newPublicKey.offset, 32)),
+                0xffffffff00000000000000000000000000000000000000000000000000000000
+            )
+        }
+        LeanSphincsStorage storage $ = _leanSphincsStorage();
+        $.pkWord0 = w0;
+        $.pkTail = tail;
         emit PublicKeyUpdated(newPublicKey);
     }
 
     function _setVerifier(address newVerifier) internal {
-        _leanSphincsStorage().verifier = ILeanSphincsVerifier(newVerifier);
+        _leanSphincsStorage().verifier = ILeanSphincs(newVerifier);
         emit VerifierUpdated(newVerifier);
     }
 }

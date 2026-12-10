@@ -31,7 +31,9 @@ import {
 
 import {MigrationValidator} from "../src/modules/MigrationValidator.sol";
 import {KernelV4MigrationAdapter} from "../src/adapters/KernelV4MigrationAdapter.sol";
-import {LeanSphincsVerifierUnrolled} from "kernel-7579-plugins/utils/LeanSphincsVerifierUnrolled.sol";
+import {LEAN_SPHINCS_SIGNATURE_BYTES} from "../src/Constants.sol";
+import {ILeanSphincs} from "kernel-7579-plugins/interfaces/ILeanSphincs.sol";
+import {LeanSphincs} from "kernel-7579-plugins/utils/LeanSphincs.sol";
 import {ERC7913LeanSphincsVerifier} from "kernel-7579-plugins/utils/ERC7913LeanSphincsVerifier.sol";
 import {
     LegacyECDSAValidator,
@@ -45,22 +47,22 @@ import {
 
 /// @notice Real EntryPoint v0.9 acceptance tests and benchmarks for same-address migration on unchanged Kernel v4
 /// (`KernelUUPS` and `KernelImmutableECDSA`) using the shared ERC-7579 Type 1 `MigrationValidator` and real
-/// 7,740-byte leanSPHINCS signatures through `ERC7913LeanSphincsVerifier(LeanSphincsVerifierUnrolled)`.
+/// 5,646-byte Ethereum leanSPHINCS signatures through `ERC7913LeanSphincs(LeanSphincs)`.
 contract KernelV4MigrationTest is Test {
     string private constant OPS_FIXTURE = "test/fixtures/lean_sphincs_7579_ops.bin";
-    uint256 private constant SIG_SIZE = 7740;
+    uint256 private constant SIG_SIZE = LEAN_SPHINCS_SIGNATURE_BYTES;
     bytes32 private constant BATCH_MODE = 0x0100000000000000000000000000000000000000000000000000000000000000;
     bytes32 private constant BATCH_OPDATA_MODE = 0x0100000000007821000200000000000000000000000000000000000000000000;
 
-    // Deterministic leanSPHINCS public keys matching test/fixtures/lean_sphincs_7579_ops.bin
-    bytes32 private constant PK1 = 0x22222222222222222222222222222222fe60d63c6af3cf61d216257da54c0aa4;
-    bytes32 private constant PK2 = 0x444444444444444444444444444444441f8a58f684f0842ad0dc821cbfa60acc;
+    // 36-byte Ethereum leanSPHINCS public keys (`P(18) || root(18)`) matching test/fixtures/lean_sphincs_7579_ops.bin
+    bytes private constant PK1 = hex"afab9b56e6b60e0bd022251a539abb0431a1934cca1352a970f81f21710b59e0f69046a7";
+    bytes private constant PK2 = hex"028fd1ad4e6b45db9c362a1c9289949ac06dab771c8775d1b7e3f9b069be4d334c9a5842";
 
     bytes4 private constant PERM_ID = bytes4(0x11223344);
 
     EntryPoint entryPoint;
     MigrationValidator migrationValidator;
-    LeanSphincsVerifierUnrolled sphincsVerifier;
+    LeanSphincs sphincsVerifier;
     ERC7913LeanSphincsVerifier erc7913Sphincs;
 
     LegacyECDSAValidator legacyRootVal;
@@ -98,8 +100,8 @@ contract KernelV4MigrationTest is Test {
         entryPoint = EntryPoint(payable(address(ERC4337Utils.ENTRYPOINT_V09)));
 
         migrationValidator = new MigrationValidator();
-        sphincsVerifier = new LeanSphincsVerifierUnrolled();
-        erc7913Sphincs = new ERC7913LeanSphincsVerifier(sphincsVerifier);
+        sphincsVerifier = new LeanSphincs();
+        erc7913Sphincs = new ERC7913LeanSphincsVerifier(ILeanSphincs(address(sphincsVerifier)));
 
         legacyRootVal = new LegacyECDSAValidator();
         legacyExtraVal = new LegacyECDSAValidator();
@@ -284,8 +286,8 @@ contract KernelV4MigrationTest is Test {
         entryPoint.handleOps(ops, beneficiary);
     }
 
-    function _pqCred(bytes32 pk) internal view returns (bytes memory) {
-        return abi.encodePacked(address(sphincsVerifier), pk);
+    function _pqCred(bytes memory pk) internal view returns (bytes memory) {
+        return abi.encodePacked(address(erc7913Sphincs), pk);
     }
 
     /// @dev Deterministic PQ ops on nonceKey 1 whose hashes are pre-signed in `test/fixtures/lean_sphincs_7579_ops.bin`.

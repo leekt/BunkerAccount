@@ -5,8 +5,9 @@ import {Test, console2} from "forge-std/Test.sol";
 import {AccountBase} from "../src/AccountBase.sol";
 import {BunkerAccount} from "../src/BunkerAccount.sol";
 import {LeanSphincsAccount} from "../src/LeanSphincsAccount.sol";
-import {LeanSphincsVerifierEVM} from "kernel-7579-plugins/utils/LeanSphincsVerifierEVM.sol";
-import {LeanSphincsVerifierUnrolled} from "kernel-7579-plugins/utils/LeanSphincsVerifierUnrolled.sol";
+import {LEAN_SPHINCS_SIGNATURE_BYTES} from "../src/Constants.sol";
+import {ILeanSphincs} from "kernel-7579-plugins/interfaces/ILeanSphincs.sol";
+import {LeanSphincs} from "kernel-7579-plugins/utils/LeanSphincs.sol";
 import {ERC7913LeanSphincsVerifier} from "kernel-7579-plugins/utils/ERC7913LeanSphincsVerifier.sol";
 import {EntryPoint} from "account-abstraction-0.9.0/contracts/core/EntryPoint.sol";
 import {IEntryPoint} from "account-abstraction-0.9.0/contracts/interfaces/IEntryPoint.sol";
@@ -17,28 +18,27 @@ import {ERC7821} from "@openzeppelin/contracts/account/extensions/draft-ERC7821.
 import {IERC1271} from "@openzeppelin/contracts/interfaces/IERC1271.sol";
 import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 
-/// @dev Real EntryPoint v0.9 integration tests with real 7,740-byte leanSPHINCS signatures:
+/// @dev Real EntryPoint v0.9 integration tests with real 5,646-byte Ethereum leanSPHINCS signatures:
 /// 1. Standalone `LeanSphincsAccount` (handleOps transfer, key rotation, ERC-1271, AA24 on tampering)
-/// 2. `BunkerAccount` migrating to `ERC7913LeanSphincsVerifier(LeanSphincsVerifierUnrolled)` and executing via leanSPHINCS
+/// 2. `BunkerAccount` migrating to `ERC7913LeanSphincs(LeanSphincs)` and executing via leanSPHINCS
 /// 3. Head-to-head EntryPoint v0.9 gas benchmark: Bunker ECDSA vs plain `LeanSphincsAccount` vs migrated `BunkerAccount`
 contract LeanSphincsEntryPointTest is Test {
     string private constant OPS_FIXTURE = "test/fixtures/lean_sphincs_entrypoint_ops.bin";
-    uint256 private constant SIG_SIZE = 7740;
+    uint256 private constant SIG_SIZE = LEAN_SPHINCS_SIGNATURE_BYTES;
 
     bytes32 private constant BATCH_MODE = 0x0100000000000000000000000000000000000000000000000000000000000000;
 
-    // Public keys from deterministic test seeds in test/fixtures/lean_sphincs_entrypoint_ops.bin:
-    // pk1 = seed(0x11..11, 0x22..22), pk2 = seed(0x33..33, 0x44..44)
-    bytes32 private constant PK1 = 0x22222222222222222222222222222222fe60d63c6af3cf61d216257da54c0aa4;
-    bytes32 private constant PK2 = 0x444444444444444444444444444444441f8a58f684f0842ad0dc821cbfa60acc;
+    // 36-byte Ethereum leanSPHINCS public keys (`P(18) || root(18)`) from deterministic seeds:
+    // PK1 = seed(0x11 * 32), PK2 = seed(0x22 * 32)
+    bytes private constant PK1 = hex"afab9b56e6b60e0bd022251a539abb0431a1934cca1352a970f81f21710b59e0f69046a7";
+    bytes private constant PK2 = hex"028fd1ad4e6b45db9c362a1c9289949ac06dab771c8775d1b7e3f9b069be4d334c9a5842";
 
     EntryPoint entryPoint;
-    LeanSphincsVerifierUnrolled unrolled;
-    LeanSphincsVerifierEVM evmVerifier;
+    LeanSphincs sphincsVerifier;
     ERC7913LeanSphincsVerifier erc7913Verifier;
 
-    LeanSphincsAccount sphincsUnrolledAcc;
-    LeanSphincsAccount sphincsEvmAcc;
+    LeanSphincsAccount sphincsAcc;
+    LeanSphincsAccount sphincsErc1271Acc;
     BunkerAccount bunkerAcc;
 
     address payable beneficiary = payable(makeAddr("beneficiary"));
@@ -56,19 +56,18 @@ contract LeanSphincsEntryPointTest is Test {
         );
         entryPoint = EntryPoint(payable(address(ERC4337Utils.ENTRYPOINT_V09)));
 
-        unrolled = new LeanSphincsVerifierUnrolled();
-        evmVerifier = new LeanSphincsVerifierEVM();
-        erc7913Verifier = new ERC7913LeanSphincsVerifier(unrolled);
+        sphincsVerifier = new LeanSphincs();
+        erc7913Verifier = new ERC7913LeanSphincsVerifier(ILeanSphincs(address(sphincsVerifier)));
 
         LeanSphincsAccount sphincsImpl = new LeanSphincsAccount();
-        sphincsUnrolledAcc = LeanSphincsAccount(
+        sphincsAcc = LeanSphincsAccount(
             payable(new ERC1967Proxy(
-                    address(sphincsImpl), abi.encodeCall(LeanSphincsAccount.initialize, (PK1, address(unrolled)))
+                    address(sphincsImpl), abi.encodeCall(LeanSphincsAccount.initialize, (PK1, address(sphincsVerifier)))
                 ))
         );
-        sphincsEvmAcc = LeanSphincsAccount(
+        sphincsErc1271Acc = LeanSphincsAccount(
             payable(new ERC1967Proxy(
-                    address(sphincsImpl), abi.encodeCall(LeanSphincsAccount.initialize, (PK1, address(evmVerifier)))
+                    address(sphincsImpl), abi.encodeCall(LeanSphincsAccount.initialize, (PK1, address(sphincsVerifier)))
                 ))
         );
 
@@ -79,13 +78,13 @@ contract LeanSphincsEntryPointTest is Test {
                 ))
         );
 
-        vm.deal(address(sphincsUnrolledAcc), 5 ether);
-        vm.deal(address(sphincsEvmAcc), 5 ether);
+        vm.deal(address(sphincsAcc), 5 ether);
+        vm.deal(address(sphincsErc1271Acc), 5 ether);
         vm.deal(address(bunkerAcc), 5 ether);
         vm.deal(recipient, 1 wei);
 
-        entryPoint.depositTo{value: 1 ether}(address(sphincsUnrolledAcc));
-        entryPoint.depositTo{value: 1 ether}(address(sphincsEvmAcc));
+        entryPoint.depositTo{value: 1 ether}(address(sphincsAcc));
+        entryPoint.depositTo{value: 1 ether}(address(sphincsErc1271Acc));
         entryPoint.depositTo{value: 1 ether}(address(bunkerAcc));
     }
 
@@ -149,15 +148,13 @@ contract LeanSphincsEntryPointTest is Test {
     }
 
     // Deterministic ops whose userOpHashes are signed in test/fixtures/lean_sphincs_entrypoint_ops.bin:
-    //   0: sphincsUnrolledAcc nonce 0 -> transfer 1 wei (pk1)
-    //   1: sphincsUnrolledAcc nonce 1 -> transfer 1 wei (pk1)  [steady-state benchmark]
-    //   2: sphincsUnrolledAcc nonce 2 -> updatePublicKey(PK2) (pk1)
-    //   3: sphincsUnrolledAcc nonce 3 -> transfer 1 wei (pk2)
-    //   4: sphincsEvmAcc      nonce 0 -> transfer 1 wei (pk1)
-    //   5: sphincsEvmAcc      nonce 1 -> transfer 1 wei (pk1)  [steady-state benchmark]
-    //   6: bunkerAcc (post-migration) nonce 0 -> transfer 1 wei (pk1)
-    //   7: bunkerAcc (post-migration) nonce 1 -> transfer 1 wei (pk1) [steady-state benchmark]
-    //   8: ERC-1271 message digest keccak256("leanSPHINCS-1271") (pk1)
+    //   0: sphincsAcc nonce 0 -> transfer 1 wei (PK1)
+    //   1: sphincsAcc nonce 1 -> transfer 1 wei (PK1)  [steady-state benchmark]
+    //   2: sphincsAcc nonce 2 -> updatePublicKey(PK2) (PK1)
+    //   3: sphincsAcc nonce 3 -> transfer 1 wei (PK2)
+    //   4: bunkerAcc (post-migration) nonce 0 -> transfer 1 wei (PK1)
+    //   5: bunkerAcc (post-migration) nonce 1 -> transfer 1 wei (PK1) [steady-state benchmark]
+    //   6: ERC-1271 message digest keccak256("leanSPHINCS-1271") (PK1)
     function _allOps()
         internal
         view
@@ -167,34 +164,30 @@ contract LeanSphincsEntryPointTest is Test {
             EPUserOp memory op2,
             EPUserOp memory op3,
             EPUserOp memory op4,
-            EPUserOp memory op5,
-            EPUserOp memory op6,
-            EPUserOp memory op7
+            EPUserOp memory op5
         )
     {
         bytes memory xfer1Wei = _batchCallData(_singleCall(recipient, 1 wei, ""));
-        op0 = _buildOp(address(sphincsUnrolledAcc), 0, xfer1Wei);
-        op1 = _buildOp(address(sphincsUnrolledAcc), 1, xfer1Wei);
+        op0 = _buildOp(address(sphincsAcc), 0, xfer1Wei);
+        op1 = _buildOp(address(sphincsAcc), 1, xfer1Wei);
         op2 = _buildOp(
-            address(sphincsUnrolledAcc),
+            address(sphincsAcc),
             2,
             _batchCallData(
-                _singleCall(address(sphincsUnrolledAcc), 0, abi.encodeCall(LeanSphincsAccount.updatePublicKey, (PK2)))
+                _singleCall(address(sphincsAcc), 0, abi.encodeCall(LeanSphincsAccount.updatePublicKey, (PK2)))
             )
         );
-        op3 = _buildOp(address(sphincsUnrolledAcc), 3, xfer1Wei);
-        op4 = _buildOp(address(sphincsEvmAcc), 0, xfer1Wei);
-        op5 = _buildOp(address(sphincsEvmAcc), 1, xfer1Wei);
-        op6 = _buildOp(address(bunkerAcc), 0, xfer1Wei);
-        op7 = _buildOp(address(bunkerAcc), 1, xfer1Wei);
+        op3 = _buildOp(address(sphincsAcc), 3, xfer1Wei);
+        op4 = _buildOp(address(bunkerAcc), 0, xfer1Wei);
+        op5 = _buildOp(address(bunkerAcc), 1, xfer1Wei);
     }
 
     function test_leanSphincsAccount_handleOpsAndKeyRotation() public {
-        (EPUserOp memory op0, EPUserOp memory op1, EPUserOp memory op2, EPUserOp memory op3,,,,) = _allOps();
+        (EPUserOp memory op0, EPUserOp memory op1, EPUserOp memory op2, EPUserOp memory op3,,) = _allOps();
 
         // Non-ERC7821 callData rejected during validation with InvalidCallData
         EPUserOp memory directOp =
-            _buildOp(address(sphincsUnrolledAcc), 0, abi.encodeCall(LeanSphincsAccount.updatePublicKey, (PK2)));
+            _buildOp(address(sphincsAcc), 0, abi.encodeCall(LeanSphincsAccount.updatePublicKey, (PK2)));
         directOp.signature = _sig(0);
         vm.expectRevert(
             abi.encodeWithSelector(
@@ -213,8 +206,9 @@ contract LeanSphincsEntryPointTest is Test {
         vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA24 signature error"));
         _handleSingle(op0);
 
-        // Valid real 7,740-byte leanSPHINCS signatures execute transfers
+        // Valid real 5,646-byte Ethereum leanSPHINCS signatures execute transfers
         op0.signature = _sig(0);
+        assertLe(abi.encode(op0).length, 8192, "packed UserOp fits inside canonical ERC-7562 LIM-010 (8,192B)");
         _handleSingle(op0);
         assertEq(recipient.balance, 2 wei);
 
@@ -225,7 +219,7 @@ contract LeanSphincsEntryPointTest is Test {
         // Rotate publicKey PK1 -> PK2 via real EntryPoint handleOps
         op2.signature = _sig(2);
         _handleSingle(op2);
-        assertEq(sphincsUnrolledAcc.publicKey(), PK2);
+        assertEq(sphincsAcc.publicKey(), PK2);
 
         // Signature from old key PK1 fails; signature from new key PK2 succeeds
         op3.signature = _sig(0);
@@ -236,17 +230,17 @@ contract LeanSphincsEntryPointTest is Test {
         _handleSingle(op3);
         assertEq(recipient.balance, 4 wei);
 
-        // ERC-1271 check on PK1 account (sphincsEvmAcc still holds PK1)
+        // ERC-1271 check on PK1 account
         bytes32 msgHash = keccak256("leanSPHINCS-1271");
-        assertEq(sphincsEvmAcc.isValidSignature(msgHash, _sig(8)), IERC1271.isValidSignature.selector);
-        assertEq(sphincsEvmAcc.isValidSignature(~msgHash, _sig(8)), bytes4(0xffffffff));
+        assertEq(sphincsErc1271Acc.isValidSignature(msgHash, _sig(6)), IERC1271.isValidSignature.selector);
+        assertEq(sphincsErc1271Acc.isValidSignature(~msgHash, _sig(6)), bytes4(0xffffffff));
     }
 
     function test_bunkerAccount_migrateToRealLeanSphincsAndExecute() public {
-        (,,,,,, EPUserOp memory op6, EPUserOp memory op7) = _allOps();
+        (,,,, EPUserOp memory op4, EPUserOp memory op5) = _allOps();
 
-        // Migrate BunkerAccount from ECDSA key0 -> native ERC-7913 LeanSphincsVerifierUnrolled || PK1
-        bytes memory cred = abi.encodePacked(address(unrolled), PK1);
+        // Migrate BunkerAccount from ECDSA key0 -> ERC7913LeanSphincs(LeanSphincs) || PK1 (36B inline key)
+        bytes memory cred = abi.encodePacked(address(erc7913Verifier), PK1);
         EPUserOp memory migOp =
             _buildOp(address(bunkerAcc), bunkerAcc.encodeSignerNonce(vm.addr(ecdsaKey0)), _migrationCallData(cred));
         migOp.signature = _signRaw(ecdsaKey0, entryPoint.getUserOpHash(migOp));
@@ -273,30 +267,24 @@ contract LeanSphincsEntryPointTest is Test {
         vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA24 signature error"));
         _handleSingle(oldEcdsaFreshNonce);
 
-        // Real 7,740-byte leanSPHINCS UserOps execute through ERC7913LeanSphincsVerifier
-        op6.signature = _sig(6);
-        _handleSingle(op6);
+        // Real 5,646-byte Ethereum leanSPHINCS UserOps execute through ERC7913LeanSphincs
+        op4.signature = _sig(4);
+        assertLe(abi.encode(op4).length, 8192, "packed UserOp fits inside canonical ERC-7562 LIM-010 (8,192B)");
+        _handleSingle(op4);
         assertEq(recipient.balance, 2 wei);
 
-        op7.signature = _sig(7);
-        _handleSingle(op7);
+        op5.signature = _sig(5);
+        _handleSingle(op5);
         assertEq(recipient.balance, 3 wei);
 
-        // Post-Bunker ERC-1271 verifies real 7,740-byte leanSPHINCS signature
+        // Post-Bunker ERC-1271 verifies real 5,646-byte leanSPHINCS signature
         bytes32 msgHash = keccak256("leanSPHINCS-1271");
-        assertEq(bunkerAcc.isValidSignature(msgHash, _sig(8)), IERC1271.isValidSignature.selector);
-        assertEq(bunkerAcc.isValidSignature(~msgHash, _sig(8)), bytes4(0xffffffff));
+        assertEq(bunkerAcc.isValidSignature(msgHash, _sig(6)), IERC1271.isValidSignature.selector);
+        assertEq(bunkerAcc.isValidSignature(~msgHash, _sig(6)), bytes4(0xffffffff));
     }
 
     function test_gasBenchmark_bunkerVsPlainLeanSphincsVsMigratedBunker() public {
-        (
-            EPUserOp memory op0,
-            EPUserOp memory op1,,,
-            EPUserOp memory op4,
-            EPUserOp memory op5,
-            EPUserOp memory op6,
-            EPUserOp memory op7
-        ) = _allOps();
+        (EPUserOp memory op0, EPUserOp memory op1,,, EPUserOp memory op4, EPUserOp memory op5) = _allOps();
 
         // 1. BunkerAccount ECDSA rotation (warm-up #1, measure #2)
         {
@@ -321,32 +309,27 @@ contract LeanSphincsEntryPointTest is Test {
             console2.log("handleOps gas - BunkerAccount ECDSA rotation:             ", bunkerEcdsaGas);
         }
 
-        // 2. Plain LeanSphincsAccount (unrolled verifier: warm-up #0, measure #1)
+        // 2. Plain LeanSphincsAccount (direct LeanSphincs: warm-up #0, measure #1)
         op0.signature = _sig(0);
         _handleSingle(op0);
         op1.signature = _sig(1);
-        uint256 plainUnrolledGas = _handleSingle(op1);
-        console2.log("handleOps gas - LeanSphincsAccount (unrolled verifier):   ", plainUnrolledGas);
+        uint256 plainGas = _handleSingle(op1);
+        console2.log("handleOps gas - LeanSphincsAccount (direct LeanSphincs):  ", plainGas);
+        console2.log("packed UserOp bytes - LeanSphincsAccount:                 ", abi.encode(op1).length);
 
-        // 3. Plain LeanSphincsAccount (EVM loop verifier: warm-up #4, measure #5)
-        op4.signature = _sig(4);
-        _handleSingle(op4);
-        op5.signature = _sig(5);
-        uint256 plainEvmGas = _handleSingle(op5);
-        console2.log("handleOps gas - LeanSphincsAccount (EVM loop verifier):   ", plainEvmGas);
-
-        // 4. BunkerAccount migrated to native ERC-7913 LeanSphincsVerifierUnrolled: migrate, warm-up #6, measure #7
+        // 3. BunkerAccount migrated to ERC7913LeanSphincs(LeanSphincs): migrate, warm-up #4, measure #5
         {
-            bytes memory cred = abi.encodePacked(address(unrolled), PK1);
+            bytes memory cred = abi.encodePacked(address(erc7913Verifier), PK1);
             EPUserOp memory migOp =
                 _buildOp(address(bunkerAcc), bunkerAcc.encodeSignerNonce(vm.addr(ecdsaKey2)), _migrationCallData(cred));
             migOp.signature = _signRaw(ecdsaKey2, entryPoint.getUserOpHash(migOp));
             _handleSingle(migOp);
         }
-        op6.signature = _sig(6);
-        _handleSingle(op6);
-        op7.signature = _sig(7);
-        uint256 migratedBunkerGas = _handleSingle(op7);
-        console2.log("handleOps gas - BunkerAccount migrated (ERC7913 unrolled):", migratedBunkerGas);
+        op4.signature = _sig(4);
+        _handleSingle(op4);
+        op5.signature = _sig(5);
+        uint256 migratedBunkerGas = _handleSingle(op5);
+        console2.log("handleOps gas - BunkerAccount migrated (ERC7913):         ", migratedBunkerGas);
+        console2.log("packed UserOp bytes - BunkerAccount migrated (ERC7913):   ", abi.encode(op5).length);
     }
 }

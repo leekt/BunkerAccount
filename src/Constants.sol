@@ -47,6 +47,10 @@ bytes4 constant ERC1271_MAGIC_VALUE = 0x1626ba7e;
 /// @dev Canonical invalid ERC-1271 return value.
 bytes4 constant ERC1271_INVALID = 0xffffffff;
 
+/// @dev Ethereum finalized leanSPHINCS (`ethereum/lean-sphincs@164608f`, `n=18`, `h=18+5+5`, `FORS 16x10`, `WOTS+C v=36,w=16,T=340`).
+uint256 constant LEAN_SPHINCS_PUBLIC_KEY_BYTES = 36;
+uint256 constant LEAN_SPHINCS_SIGNATURE_BYTES = 5646;
+
 // =========================================================================
 // EIP-712 Domain Constants (Kernel v4 Migration Helper)
 // =========================================================================

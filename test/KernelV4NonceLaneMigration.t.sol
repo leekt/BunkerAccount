@@ -36,7 +36,9 @@ import {IKernelValidationContext} from "../src/interfaces/IKernelValidationConte
 import {MigrationValidator} from "../src/modules/MigrationValidator.sol";
 import {KernelNonceLaneValidator} from "../src/modules/KernelNonceLaneValidator.sol";
 import {KernelV4MigrationAdapter, IKernelSetRoot} from "../src/adapters/KernelV4MigrationAdapter.sol";
-import {LeanSphincsVerifierUnrolled} from "kernel-7579-plugins/utils/LeanSphincsVerifierUnrolled.sol";
+import {LEAN_SPHINCS_SIGNATURE_BYTES} from "../src/Constants.sol";
+import {ILeanSphincs} from "kernel-7579-plugins/interfaces/ILeanSphincs.sol";
+import {LeanSphincs} from "kernel-7579-plugins/utils/LeanSphincs.sol";
 import {ERC7913LeanSphincsVerifier} from "kernel-7579-plugins/utils/ERC7913LeanSphincsVerifier.sol";
 import {
     LegacyECDSAValidator,
@@ -87,15 +89,15 @@ contract NestedContextProbeValidator {
 /// + `KernelNonceLaneValidator` vs. the portable `MigrationValidator` baseline.
 contract KernelV4NonceLaneMigrationTest is Test {
     string private constant OPS_FIXTURE = "test/fixtures/lean_sphincs_kernel_noncelane_ops.bin";
-    uint256 private constant SIG_SIZE = 7740;
+    uint256 private constant SIG_SIZE = LEAN_SPHINCS_SIGNATURE_BYTES;
     bytes32 private constant BATCH_MODE = 0x0100000000000000000000000000000000000000000000000000000000000000;
-    bytes32 private constant PK1 = 0x22222222222222222222222222222222fe60d63c6af3cf61d216257da54c0aa4;
+    bytes private constant PK1 = hex"afab9b56e6b60e0bd022251a539abb0431a1934cca1352a970f81f21710b59e0f69046a7";
     bytes4 private constant PERM_ID = bytes4(0x11223344);
 
     EntryPoint entryPoint;
     MigrationValidator portableValidator;
     KernelNonceLaneValidator nonceLaneValidator;
-    LeanSphincsVerifierUnrolled sphincsVerifier;
+    LeanSphincs sphincsVerifier;
     ERC7913LeanSphincsVerifier erc7913Sphincs;
 
     LegacyECDSAValidator legacyRootVal;
@@ -135,8 +137,8 @@ contract KernelV4NonceLaneMigrationTest is Test {
 
         portableValidator = new MigrationValidator();
         nonceLaneValidator = new KernelNonceLaneValidator(address(portableValidator));
-        sphincsVerifier = new LeanSphincsVerifierUnrolled();
-        erc7913Sphincs = new ERC7913LeanSphincsVerifier(sphincsVerifier);
+        sphincsVerifier = new LeanSphincs();
+        erc7913Sphincs = new ERC7913LeanSphincsVerifier(ILeanSphincs(address(sphincsVerifier)));
 
         legacyRootVal = new LegacyECDSAValidator();
         legacyExtraVal = new LegacyECDSAValidator();
@@ -316,8 +318,8 @@ contract KernelV4NonceLaneMigrationTest is Test {
         entryPoint.handleOps(ops, beneficiary);
     }
 
-    function _pqCred(bytes32 pk) internal view returns (bytes memory) {
-        return abi.encodePacked(address(sphincsVerifier), pk);
+    function _pqCred(bytes memory pk) internal view returns (bytes memory) {
+        return abi.encodePacked(address(erc7913Sphincs), pk);
     }
 
     function _pqOpTransfer(address acc, uint64 seq) internal view returns (EPUserOp memory) {
