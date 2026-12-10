@@ -1,0 +1,452 @@
+{
+  "osaka": {
+    "deployGas": {
+      "LeanVmKeccakFHandrolled": 817447,
+      "LeanVmLvrWhirFacet": 5215308,
+      "LeanVmLvrBusFacet": 4432392,
+      "LeanVmLvrKeccakFacet": 3897923,
+      "LeanVmWhirFullHR": 4894096,
+      "LeanVmWhirStepHR": 4111983,
+      "LeanVmBusTableStepHR": 4860479,
+      "LeanVmBusTableFullHR": 2711374,
+      "LeanVmKeccakGkrFullHR": 4582928,
+      "LeanVmKeccakGkrStepHR": 4352287,
+      "LeanVmAggregateVerifierHandrolled": 3013369,
+      "LeanVmWhirFullSol": 4822819,
+      "LeanVmWhirStepSol": 4026649,
+      "LeanVmBusTableStepSol": 4781787,
+      "LeanVmBusTableFullSol": 3561348,
+      "LeanVmKeccakGkrFullSol": 3619599,
+      "LeanVmKeccakGkrStepSol": 3394232,
+      "LeanVmAggregateVerifierSolidity": 3013381,
+      "totalHandrolledSuiteDeployGas": 42889586,
+      "totalSoliditySuiteDeployGas": 40765438
+    },
+    "handrolled_N8": {
+      "profile": "hr",
+      "proofBytes": 230008,
+      "claimsBytes": 544,
+      "txCount": 195,
+      "totalGas": 308062706,
+      "maxTxGas": 13077301,
+      "maxTxLabel": "code_whir_L0_merkle",
+      "totalCalldataBytes": 270028,
+      "totalL1Gas": 0,
+      "totalL1FeeWei": 0,
+      "totalL1FeeInL2Gas": 0,
+      "verifiedOnChain": true,
+      "sampleTxs": [
+        {
+          "label": "initSession",
+          "txHash": "0xa5395b6ffe22dafdba9f80a2223cd85da9c70422761d50101b242c32eed592ce",
+          "gasUsed": 1625653,
+          "inputBytes": 1572
+        },
+        {
+          "label": "exec_whir_term_glued2_0",
+          "txHash": "0xd8adff3d3a4643c2b5fc186092367505e795215f63f8ba77e61cd9542f8a712c",
+          "gasUsed": 1580231,
+          "inputBytes": 196
+        }
+      ]
+    },
+    "handrolled_N256": {
+      "profile": "hr",
+      "proofBytes": 264608,
+      "claimsBytes": 17408,
+      "txCount": 205,
+      "totalGas": 343940593,
+      "maxTxGas": 14328355,
+      "maxTxLabel": "initSession",
+      "totalCalldataBytes": 323476,
+      "totalL1Gas": 0,
+      "totalL1FeeWei": 0,
+      "totalL1FeeInL2Gas": 0,
+      "verifiedOnChain": true,
+      "sampleTxs": [
+        {
+          "label": "initSession",
+          "txHash": "0x051ac4d8d69f011416186ad33190a25a0e1523546799de8302f87a9dd2199d69",
+          "gasUsed": 14328355,
+          "inputBytes": 18436
+        },
+        {
+          "label": "exec_whir_term_glued3_0",
+          "txHash": "0x04095518efaef276d01f286c77e12740a27a7fab65c91d04d3c3c0100379f897",
+          "gasUsed": 1379114,
+          "inputBytes": 196
+        }
+      ]
+    },
+    "solidity_N8": {
+      "profile": "sol",
+      "proofBytes": 230008,
+      "claimsBytes": 544,
+      "txCount": 376,
+      "totalGas": 1771888898,
+      "maxTxGas": 9386965,
+      "maxTxLabel": "ring_compute_target",
+      "totalCalldataBytes": 386272,
+      "totalL1Gas": 0,
+      "totalL1FeeWei": 0,
+      "totalL1FeeInL2Gas": 0,
+      "verifiedOnChain": true,
+      "sampleTxs": [
+        {
+          "label": "initSession",
+          "txHash": "0xcb5783eaa6a167ab5710d7bd2ce4e373b8f68e28beebc936aa0d5c77e2d589ba",
+          "gasUsed": 2379696,
+          "inputBytes": 1572
+        },
+        {
+          "label": "exec_whir_term_glued2_18",
+          "txHash": "0x89491235b94d15e23bfda732a0ec2e7db22dce6642163ab15a6ff8f9297db66c",
+          "gasUsed": 1900131,
+          "inputBytes": 196
+        }
+      ]
+    }
+  },
+  "amsterdam": {
+    "deployGas": {
+      "LeanVmKeccakFHandrolled": 5740775,
+      "LeanVmLvrWhirFacet": 37133460,
+      "LeanVmLvrBusFacet": 31535266,
+      "LeanVmLvrKeccakFacet": 27712569,
+      "LeanVmWhirFullHR": 34839576,
+      "LeanVmWhirStepHR": 29238195,
+      "LeanVmBusTableStepHR": 34599785,
+      "LeanVmBusTableFullHR": 19220634,
+      "LeanVmKeccakGkrFullHR": 32614268,
+      "LeanVmKeccakGkrStepHR": 30962989,
+      "LeanVmAggregateVerifierHandrolled": 21186047,
+      "LeanVmWhirFullSol": 34339979,
+      "LeanVmWhirStepSol": 28639409,
+      "LeanVmBusTableStepSol": 34042221,
+      "LeanVmBusTableFullSol": 25314206,
+      "LeanVmKeccakGkrFullSol": 25730275,
+      "LeanVmKeccakGkrStepSol": 24121516,
+      "LeanVmAggregateVerifierSolidity": 21186059,
+      "totalHandrolledSuiteDeployGas": 304783564,
+      "totalSoliditySuiteDeployGas": 289754960
+    },
+    "handrolled_N8": {
+      "profile": "hr",
+      "proofBytes": 230008,
+      "claimsBytes": 544,
+      "txCount": 195,
+      "totalGas": 531154019,
+      "maxTxGas": 28770845,
+      "maxTxLabel": "table_check",
+      "totalCalldataBytes": 270028,
+      "totalL1Gas": 0,
+      "totalL1FeeWei": 0,
+      "totalL1FeeInL2Gas": 0,
+      "verifiedOnChain": true,
+      "sampleTxs": [
+        {
+          "label": "initSession",
+          "txHash": "0x0fe3d0a6c4c07be9f41c0db772d6fd949fcbdd4389713f46910fd89d3f0c6a90",
+          "gasUsed": 4870693,
+          "inputBytes": 1572
+        },
+        {
+          "label": "exec_whir_term_glued2_0",
+          "txHash": "0x431967e8aa12605edff7a37266f376fcf39f5aa44ad6f3ba0ecf96f7f49e0a6e",
+          "gasUsed": 1677451,
+          "inputBytes": 196
+        }
+      ]
+    },
+    "handrolled_N256": {
+      "profile": "hr",
+      "proofBytes": 264608,
+      "claimsBytes": 17408,
+      "txCount": 205,
+      "totalGas": 584978524,
+      "maxTxGas": 28580798,
+      "maxTxLabel": "table_check",
+      "totalCalldataBytes": 323476,
+      "totalL1Gas": 0,
+      "totalL1FeeWei": 0,
+      "totalL1FeeInL2Gas": 0,
+      "verifiedOnChain": true,
+      "sampleTxs": [
+        {
+          "label": "initSession",
+          "txHash": "0xd27221074128560c07b495e6d014b4fbb01d56a2c0b486b581baa6e8b473eb05",
+          "gasUsed": 17573395,
+          "inputBytes": 18436
+        },
+        {
+          "label": "exec_whir_term_glued3_0",
+          "txHash": "0x6338b0e5d8c48d6c03e8a43b5c4193ca37f21fe804371c6403a99387596b3376",
+          "gasUsed": 1476334,
+          "inputBytes": 196
+        }
+      ]
+    },
+    "solidity_N8": {
+      "profile": "sol",
+      "proofBytes": 230008,
+      "claimsBytes": 544,
+      "txCount": 376,
+      "totalGas": 2006991946,
+      "maxTxGas": 25091156,
+      "maxTxLabel": "table_check_s3",
+      "totalCalldataBytes": 386272,
+      "totalL1Gas": 0,
+      "totalL1FeeWei": 0,
+      "totalL1FeeInL2Gas": 0,
+      "verifiedOnChain": true,
+      "sampleTxs": [
+        {
+          "label": "initSession",
+          "txHash": "0x402775eee8f2534589593a9f49746b7d9153f7674fd783c33181cdfe19890be1",
+          "gasUsed": 5624336,
+          "inputBytes": 1572
+        },
+        {
+          "label": "exec_whir_term_glued2_18",
+          "txHash": "0xd4b1ac71740f28669fb6fb88fed1aa08ed55984e3e6e23df895746390c4e97c5",
+          "gasUsed": 1997351,
+          "inputBytes": 196
+        }
+      ]
+    }
+  },
+  "opstack": {
+    "deployGas": {
+      "LeanVmKeccakFHandrolled": 817447,
+      "LeanVmLvrWhirFacet": 5215308,
+      "LeanVmLvrBusFacet": 4432392,
+      "LeanVmLvrKeccakFacet": 3897923,
+      "LeanVmWhirFullHR": 4894096,
+      "LeanVmWhirStepHR": 4111983,
+      "LeanVmBusTableStepHR": 4860479,
+      "LeanVmBusTableFullHR": 2711374,
+      "LeanVmKeccakGkrFullHR": 4582928,
+      "LeanVmKeccakGkrStepHR": 4352287,
+      "LeanVmAggregateVerifierHandrolled": 3013369,
+      "LeanVmWhirFullSol": 4822819,
+      "LeanVmWhirStepSol": 4026649,
+      "LeanVmBusTableStepSol": 4781787,
+      "LeanVmBusTableFullSol": 3561348,
+      "LeanVmKeccakGkrFullSol": 3619599,
+      "LeanVmKeccakGkrStepSol": 3394232,
+      "LeanVmAggregateVerifierSolidity": 3013381,
+      "totalHandrolledSuiteDeployGas": 42889586,
+      "totalSoliditySuiteDeployGas": 40765438
+    },
+    "handrolled_N8": {
+      "profile": "hr",
+      "proofBytes": 230008,
+      "claimsBytes": 544,
+      "txCount": 195,
+      "totalGas": 308062706,
+      "maxTxGas": 13077301,
+      "maxTxLabel": "code_whir_L0_merkle",
+      "totalCalldataBytes": 270028,
+      "totalL1Gas": 3429680,
+      "totalL1FeeWei": 220748995295000,
+      "totalL1FeeInL2Gas": 44149709,
+      "verifiedOnChain": true,
+      "sampleTxs": [
+        {
+          "label": "initSession",
+          "txHash": "0xa5e1727217f7442810c57a3629823b60b58b9fafe41602ea8a7c24f82c998048",
+          "gasUsed": 1625653,
+          "inputBytes": 1572,
+          "l1Gas": 12368,
+          "l1FeeWei": 796057817000,
+          "l1FeeInL2Gas": 159211
+        },
+        {
+          "label": "exec_whir_term_glued2_0",
+          "txHash": "0x2e565631d4377213fca4d614fee57b44f1e145ce12af418790bd5098cdfb575e",
+          "gasUsed": 1580231,
+          "inputBytes": 196,
+          "l1Gas": 1744,
+          "l1FeeWei": 112251361000,
+          "l1FeeInL2Gas": 22450
+        }
+      ]
+    },
+    "handrolled_N256": {
+      "profile": "hr",
+      "proofBytes": 264608,
+      "claimsBytes": 17408,
+      "txCount": 205,
+      "totalGas": 343940593,
+      "maxTxGas": 14328355,
+      "maxTxLabel": "initSession",
+      "totalCalldataBytes": 323476,
+      "totalL1Gas": 4073456,
+      "totalL1FeeWei": 262185194939000,
+      "totalL1FeeInL2Gas": 52436958,
+      "verifiedOnChain": true,
+      "sampleTxs": [
+        {
+          "label": "initSession",
+          "txHash": "0xf6f39c9f1d575b6f67e6b276984cd7b5ef194d71a5061423579be025a344d2dc",
+          "gasUsed": 14328355,
+          "inputBytes": 18436,
+          "l1Gas": 158672,
+          "l1FeeWei": 10212814193000,
+          "l1FeeInL2Gas": 2042562
+        },
+        {
+          "label": "exec_whir_term_glued3_0",
+          "txHash": "0x2576dde82882f43be76bff9dcc96e4984bdf6f17c352ea08e5373419407c9516",
+          "gasUsed": 1379114,
+          "inputBytes": 196,
+          "l1Gas": 1760,
+          "l1FeeWei": 113281190000,
+          "l1FeeInL2Gas": 22656
+        }
+      ]
+    },
+    "solidity_N8": {
+      "profile": "sol",
+      "proofBytes": 230008,
+      "claimsBytes": 544,
+      "txCount": 376,
+      "totalGas": 1771888898,
+      "maxTxGas": 9386965,
+      "maxTxLabel": "ring_compute_target",
+      "totalCalldataBytes": 386272,
+      "totalL1Gas": 4792288,
+      "totalL1FeeWei": 308452322422000,
+      "totalL1FeeInL2Gas": 61690322,
+      "verifiedOnChain": true,
+      "sampleTxs": [
+        {
+          "label": "initSession",
+          "txHash": "0xf36f5f61855ff26520dfe735202361da5a3e9c47b4a44dfedc59c130050b6e97",
+          "gasUsed": 2379696,
+          "inputBytes": 1572,
+          "l1Gas": 12416,
+          "l1FeeWei": 799147304000,
+          "l1FeeInL2Gas": 159829
+        },
+        {
+          "label": "exec_whir_term_glued2_18",
+          "txHash": "0xda173cd6f41ef7c91db1b1991b4d4bb43f41cce616a2207ef1626991f3fc1804",
+          "gasUsed": 1900131,
+          "inputBytes": 196,
+          "l1Gas": 1760,
+          "l1FeeWei": 113281190000,
+          "l1FeeInL2Gas": 22656
+        }
+      ]
+    }
+  },
+  "nitro": {
+    "deployGas": {
+      "LeanVmKeccakFHandrolled": 817447,
+      "LeanVmLvrWhirFacet": 5215308,
+      "LeanVmLvrBusFacet": 4432392,
+      "LeanVmLvrKeccakFacet": 3897923,
+      "LeanVmWhirFullHR": 4894096,
+      "LeanVmWhirStepHR": 4111983,
+      "LeanVmBusTableStepHR": 4860479,
+      "LeanVmBusTableFullHR": 2711374,
+      "LeanVmKeccakGkrFullHR": 4582928,
+      "LeanVmKeccakGkrStepHR": 4352287,
+      "LeanVmAggregateVerifierHandrolled": 3013369,
+      "LeanVmWhirFullSol": 4822819,
+      "LeanVmWhirStepSol": 4026649,
+      "LeanVmBusTableStepSol": 4781787,
+      "LeanVmBusTableFullSol": 3561348,
+      "LeanVmKeccakGkrFullSol": 3619599,
+      "LeanVmKeccakGkrStepSol": 3394232,
+      "LeanVmAggregateVerifierSolidity": 3013381,
+      "totalHandrolledSuiteDeployGas": 42889586,
+      "totalSoliditySuiteDeployGas": 40765438
+    },
+    "handrolled_N8": {
+      "profile": "hr",
+      "proofBytes": 230008,
+      "claimsBytes": 544,
+      "txCount": 195,
+      "totalGas": 308060419,
+      "maxTxGas": 13077289,
+      "maxTxLabel": "code_whir_L0_merkle",
+      "totalCalldataBytes": 270028,
+      "totalL1Gas": 4986241,
+      "totalL1FeeWei": 0,
+      "totalL1FeeInL2Gas": 0,
+      "verifiedOnChain": true,
+      "sampleTxs": [
+        {
+          "label": "initSession",
+          "txHash": "0xf2f06ae6a60a5589fdc582b4659e6ae66938c3c3bf87b38d1155ef7c63406016",
+          "gasUsed": 1625653,
+          "inputBytes": 1572
+        },
+        {
+          "label": "exec_whir_term_glued2_0",
+          "txHash": "0x4d583790fe0ad65a1fe5da33bb1e5829bab492ccd737cbebc51eef4c918fd724",
+          "gasUsed": 1580219,
+          "inputBytes": 196
+        }
+      ]
+    },
+    "handrolled_N256": {
+      "profile": "hr",
+      "proofBytes": 264608,
+      "claimsBytes": 17408,
+      "txCount": 205,
+      "totalGas": 343940593,
+      "maxTxGas": 14328355,
+      "maxTxLabel": "initSession",
+      "totalCalldataBytes": 323476,
+      "totalL1Gas": 5820778,
+      "totalL1FeeWei": 0,
+      "totalL1FeeInL2Gas": 0,
+      "verifiedOnChain": true,
+      "sampleTxs": [
+        {
+          "label": "initSession",
+          "txHash": "0x602ac505983b51535970b1118bec5f1c62902c3a69c7affb2345d7393d1b15bd",
+          "gasUsed": 14328355,
+          "inputBytes": 18436
+        },
+        {
+          "label": "exec_whir_term_glued3_0",
+          "txHash": "0x984b3aa4f76b4e82bb742be5cc9d292a92744e5330670293bff6bc89efb86f7e",
+          "gasUsed": 1379114,
+          "inputBytes": 196
+        }
+      ]
+    },
+    "solidity_N8": {
+      "profile": "sol",
+      "proofBytes": 230008,
+      "claimsBytes": 544,
+      "txCount": 376,
+      "totalGas": 1771888898,
+      "maxTxGas": 9386965,
+      "maxTxLabel": "ring_compute_target",
+      "totalCalldataBytes": 386272,
+      "totalL1Gas": 7262487,
+      "totalL1FeeWei": 0,
+      "totalL1FeeInL2Gas": 0,
+      "verifiedOnChain": true,
+      "sampleTxs": [
+        {
+          "label": "initSession",
+          "txHash": "0x029a29e0b4c4afc69ceb14e53b337d9a65c9c943842bd0614a85b85c79689702",
+          "gasUsed": 2379696,
+          "inputBytes": 1572
+        },
+        {
+          "label": "exec_whir_term_glued2_18",
+          "txHash": "0x20e22733565775eb11802c15cf270f496304adb35b6801b2796c09595c7df5e3",
+          "gasUsed": 1900131,
+          "inputBytes": 196
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,5945 @@
+{
+  "pathA_stylus": {
+    "49": {
+      "n": 49,
+      "txCount": 4,
+      "totalL2Gas": 9068222,
+      "l2GasPerOp": 185065.8,
+      "totalL1Gas": 4996866,
+      "l1GasPerOp": 101976.9,
+      "total1x": 14065088,
+      "total20x": 109005542,
+      "txs": [
+        {
+          "ops": 13,
+          "txHash": "0x925e03595f61c2e40baed47ed526655354bee08ae57a9ff48a7c40b20ebcc2e9",
+          "l2Gas": 2402677,
+          "l1GasEst": 1325271,
+          "gasUsed": 2402677,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x0ad154355becae8065f3e8eb018ba5fb51151d53d41341d488b9c225307781d7",
+          "l2Gas": 2402628,
+          "l1GasEst": 1325573,
+          "gasUsed": 2402628,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x830d442ad5874bd9e0771c32052bacc8c650ee18ae10dc524e637a6051ff4bc9",
+          "l2Gas": 2402514,
+          "l1GasEst": 1325325,
+          "gasUsed": 2402514,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 10,
+          "txHash": "0x4409494050f61c2ecd7f871cdbb627d508ac15950d61aded7b29d634573a29e4",
+          "l2Gas": 1860403,
+          "l1GasEst": 1020697,
+          "gasUsed": 1860403,
+          "inputBytes": 63460
+        }
+      ]
+    },
+    "50": {
+      "n": 50,
+      "txCount": 4,
+      "totalL2Gas": 9247495,
+      "l2GasPerOp": 184949.9,
+      "totalL1Gas": 5098580,
+      "l1GasPerOp": 101971.6,
+      "total1x": 14346075,
+      "total20x": 111219095,
+      "txs": [
+        {
+          "ops": 13,
+          "txHash": "0x122ad842d6c33cef7be07e361738cf3eb9554b2718538de91af9ab57f34cdec7",
+          "l2Gas": 2402105,
+          "l1GasEst": 1325271,
+          "gasUsed": 2402105,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x9ac6fbeeae117286bff16e3eb73e75369a3685d918b82bf0992fd10e523b4c54",
+          "l2Gas": 2402278,
+          "l1GasEst": 1325573,
+          "gasUsed": 2402278,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x731cf39dc0107c3a09ca1352924495bb8936d2c8dcbf88f3644966768a187f2c",
+          "l2Gas": 2402222,
+          "l1GasEst": 1325325,
+          "gasUsed": 2402222,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 11,
+          "txHash": "0x809cfd1b470b340e9be96a26fdf8bb5d2e3768078a2786eded633e1efc624b8d",
+          "l2Gas": 2040890,
+          "l1GasEst": 1122411,
+          "gasUsed": 2040890,
+          "inputBytes": 69796
+        }
+      ]
+    },
+    "51": {
+      "n": 51,
+      "txCount": 4,
+      "totalL2Gas": 9429295,
+      "l2GasPerOp": 184888.1,
+      "totalL1Gas": 5200454,
+      "l1GasPerOp": 101969.7,
+      "total1x": 14629749,
+      "total20x": 113438375,
+      "txs": [
+        {
+          "ops": 13,
+          "txHash": "0x51e10b167363fdfa948d756508cbb42f59b1c9c7efa0711172d7165e3a18e022",
+          "l2Gas": 2402550,
+          "l1GasEst": 1325306,
+          "gasUsed": 2402550,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0xc99580707dd8d00c26ab18a51e1491a2639bf791712c839769479fdfe79b5020",
+          "l2Gas": 2402759,
+          "l1GasEst": 1325556,
+          "gasUsed": 2402759,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0xe7bbeb25f624bb9421afd1480a26d5d9e31671098228825de0f0cf8ccc0ccb58",
+          "l2Gas": 2402400,
+          "l1GasEst": 1325360,
+          "gasUsed": 2402400,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 12,
+          "txHash": "0x46ab5773496a8c0570f405451660e3ba24523d4d2d1db36a99118a5f5082fa4a",
+          "l2Gas": 2221586,
+          "l1GasEst": 1224232,
+          "gasUsed": 2221586,
+          "inputBytes": 76132
+        }
+      ]
+    },
+    "88": {
+      "n": 88,
+      "txCount": 7,
+      "totalL2Gas": 16275536,
+      "l2GasPerOp": 184949.3,
+      "totalL1Gas": 8973089,
+      "l1GasPerOp": 101966.9,
+      "total1x": 25248625,
+      "total20x": 195737316,
+      "txs": [
+        {
+          "ops": 13,
+          "txHash": "0xdf621b00b1746b4afc61bf1ab5fe21a0947defe473237460f6f5f18f19d06ac4",
+          "l2Gas": 2402438,
+          "l1GasEst": 1325306,
+          "gasUsed": 2402438,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x48311f7810730415e78055e0c301f622874be23b89383b743a8a8b0f987be4bb",
+          "l2Gas": 2402283,
+          "l1GasEst": 1325556,
+          "gasUsed": 2402283,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x4ea2ca73d2267db3b62be87f525506f3b891057d7a11c377b0a6bd90864bac2c",
+          "l2Gas": 2402700,
+          "l1GasEst": 1325360,
+          "gasUsed": 2402700,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x4a51a7c22451eb4bcd6c2ce3111e63c803b9c16029ec6c53b737f35423d09381",
+          "l2Gas": 2402945,
+          "l1GasEst": 1325467,
+          "gasUsed": 2402945,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0xa1083f62aa92b7fa4395f78283794a1d2056a45d946e4f93c748328384a77851",
+          "l2Gas": 2402065,
+          "l1GasEst": 1325325,
+          "gasUsed": 2402065,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x28f40d6244bc3ce259ca8f677a1dae1b36c64d07a434ca92b5eb2669159de553",
+          "l2Gas": 2402700,
+          "l1GasEst": 1325325,
+          "gasUsed": 2402700,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 10,
+          "txHash": "0x9854cd44bcc53b65024979fba7d2fd9440a7e196e1db575423fe2ab60d37192b",
+          "l2Gas": 1860405,
+          "l1GasEst": 1020750,
+          "gasUsed": 1860405,
+          "inputBytes": 63460
+        }
+      ]
+    },
+    "90": {
+      "n": 90,
+      "txCount": 7,
+      "totalL2Gas": 16637168,
+      "l2GasPerOp": 184857.4,
+      "totalL1Gas": 9176287,
+      "l1GasPerOp": 101958.7,
+      "total1x": 25813455,
+      "total20x": 200162908,
+      "txs": [
+        {
+          "ops": 13,
+          "txHash": "0x70c325d6869c53dbf8046f1e00475740ed15ea54117e5677e9cde4fe5cb5f8a9",
+          "l2Gas": 2402489,
+          "l1GasEst": 1325111,
+          "gasUsed": 2402489,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0xf8be21f91168e5b8328232fca48290650402c73deb41e92b713496546ad5a28f",
+          "l2Gas": 2402562,
+          "l1GasEst": 1325556,
+          "gasUsed": 2402562,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0xbafc35b96d286a7492999dc81f5b5b4c264c4674b3bd6ac9259f18fbf62cb789",
+          "l2Gas": 2402484,
+          "l1GasEst": 1325449,
+          "gasUsed": 2402484,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0xb06ff33c2085ff54f1444775a97e63779088ec5058208d63505d83276149dc47",
+          "l2Gas": 2402740,
+          "l1GasEst": 1325271,
+          "gasUsed": 2402740,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x38c1c578bbb42fe78b57872529c6097620bf1e1f625f933e9a5c7aecc52d9ca4",
+          "l2Gas": 2402358,
+          "l1GasEst": 1325325,
+          "gasUsed": 2402358,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x584ee4711b02a55fdfd4f05f0a1cd560500aa745531a5b9af3a8937957db0f85",
+          "l2Gas": 2402733,
+          "l1GasEst": 1325325,
+          "gasUsed": 2402733,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 12,
+          "txHash": "0xf40c98182ae20a08d194440a485b48c526ae09043b96479c0439fbda5e79f6a4",
+          "l2Gas": 2221802,
+          "l1GasEst": 1224250,
+          "gasUsed": 2221802,
+          "inputBytes": 76132
+        }
+      ]
+    },
+    "91": {
+      "n": 91,
+      "txCount": 7,
+      "totalL2Gas": 16816518,
+      "l2GasPerOp": 184796.9,
+      "totalL1Gas": 9277360,
+      "l1GasPerOp": 101949.0,
+      "total1x": 26093878,
+      "total20x": 202363718,
+      "txs": [
+        {
+          "ops": 13,
+          "txHash": "0x68fef0d13f3dc559baea94c596a17c80b37622130341db64ba5dc40a73857b10",
+          "l2Gas": 2402004,
+          "l1GasEst": 1325111,
+          "gasUsed": 2402004,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x1df2abbe1afdf79b696fc7806519437f013d37919a2c51ec97c2e755aae98b8c",
+          "l2Gas": 2402106,
+          "l1GasEst": 1325556,
+          "gasUsed": 2402106,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0xe754aff55d8894add2304c3e5bef6b8277793223feb735ccfd6c66b636a8b4a6",
+          "l2Gas": 2402930,
+          "l1GasEst": 1325146,
+          "gasUsed": 2402930,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0xbae173b7a88225f2e57719230345152d4b6f7f65a827aaecd0d12313f36a0996",
+          "l2Gas": 2402342,
+          "l1GasEst": 1325271,
+          "gasUsed": 2402342,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x1791d755fb7b16ffaefa94e12ecf564d76b4e0830007b86fac819e99459f39c5",
+          "l2Gas": 2402228,
+          "l1GasEst": 1325360,
+          "gasUsed": 2402228,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0xbdd754be679747f72d4cd9f2e10845b0a9bd3ad0c0ccb6753a2da5bc0dc94e18",
+          "l2Gas": 2402315,
+          "l1GasEst": 1325360,
+          "gasUsed": 2402315,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x50ab3a877bfcc8789d7423be83572683ebd82f81c045ffe353769f868b4d63dd",
+          "l2Gas": 2402593,
+          "l1GasEst": 1325556,
+          "gasUsed": 2402593,
+          "inputBytes": 82468
+        }
+      ]
+    },
+    "92": {
+      "n": 92,
+      "txCount": 8,
+      "totalL2Gas": 17051960,
+      "l2GasPerOp": 185347.4,
+      "totalL1Gas": 9384798,
+      "l1GasPerOp": 102008.7,
+      "total1x": 26436758,
+      "total20x": 204747920,
+      "txs": [
+        {
+          "ops": 13,
+          "txHash": "0x50121d1953f85b02e75245fa4ce122c85a60762b817fe0b4474a4c7e4de4a20c",
+          "l2Gas": 2402323,
+          "l1GasEst": 1325218,
+          "gasUsed": 2402323,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x5f14c91a69b71bba188f3160ccb19d7765a5711f71e8274a7c38b26715f174fe",
+          "l2Gas": 2402569,
+          "l1GasEst": 1325325,
+          "gasUsed": 2402569,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x2941115c427f301a551236a79b388d74e1a6d48e4adf2d684b692962b9d1fd5f",
+          "l2Gas": 2402799,
+          "l1GasEst": 1325253,
+          "gasUsed": 2402799,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x0b4bc13c6feb85dacc2cc97f5e88c850f17c8e0e281dbf535de0cf2765a3f239",
+          "l2Gas": 2402407,
+          "l1GasEst": 1325377,
+          "gasUsed": 2402407,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x7c0de94d16006ac4f0d06868dd9bbedb750b3ec59f2086f55ab7f7b9733e5303",
+          "l2Gas": 2402394,
+          "l1GasEst": 1325360,
+          "gasUsed": 2402394,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x8de0bf07f9571e72d555274f1a9d03b441ed1be77854f0d9b7eb579840a6797c",
+          "l2Gas": 2402744,
+          "l1GasEst": 1325360,
+          "gasUsed": 2402744,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x346ac745e3cc3f622e87d456ccbe1be4738c7acbdc244d207400246781865e83",
+          "l2Gas": 2402371,
+          "l1GasEst": 1325556,
+          "gasUsed": 2402371,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 1,
+          "txHash": "0x2aea701ea190ae7c6af99a1d6e2a735fe6aca0c10474cc186a04c432af26f383",
+          "l2Gas": 234353,
+          "l1GasEst": 107349,
+          "gasUsed": 234353,
+          "inputBytes": 6436
+        }
+      ]
+    },
+    "93": {
+      "n": 93,
+      "txCount": 8,
+      "totalL2Gas": 17232980,
+      "l2GasPerOp": 185300.9,
+      "totalL1Gas": 9484980,
+      "l1GasPerOp": 101989.0,
+      "total1x": 26717960,
+      "total20x": 206932580,
+      "txs": [
+        {
+          "ops": 13,
+          "txHash": "0x2c77614c4c26600a57df3edbeaaf812cf139f3383e71bef0070858f82b9badf8",
+          "l2Gas": 2402374,
+          "l1GasEst": 1325111,
+          "gasUsed": 2402374,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x846e8474b846c3d9e52bdd08dbb8e7e3dc6afdb1468cc3b05fe48cc4df43e13b",
+          "l2Gas": 2402643,
+          "l1GasEst": 1325200,
+          "gasUsed": 2402643,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x06dbef5b73426f7721b1dbde58507b1048d20a1eb39abeef3ca0ec06851d66f8",
+          "l2Gas": 2402528,
+          "l1GasEst": 1325146,
+          "gasUsed": 2402528,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x97f21294db208dac96782d4a8b27ea26cf6300555ad293c0e48dac82596ff950",
+          "l2Gas": 2402731,
+          "l1GasEst": 1325271,
+          "gasUsed": 2402731,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x951d8d8c3242e0769efae7285ab9285ac5617de9c0e4ecab18a67a9c683363af",
+          "l2Gas": 2402469,
+          "l1GasEst": 1325146,
+          "gasUsed": 2402469,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0xe31425930201b87d5aff2bf74c7156d7680054f312140cb5bbcf9abeff612a00",
+          "l2Gas": 2402881,
+          "l1GasEst": 1325146,
+          "gasUsed": 2402881,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0xd483a57d51b4bd1b87bc45fec27167a59f44e865252c1c5b1802c4dce3e3e00f",
+          "l2Gas": 2402448,
+          "l1GasEst": 1325306,
+          "gasUsed": 2402448,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 2,
+          "txHash": "0x58e61bab138682e9402094acace63d1f7eff92ba0c95b6636da7e5b7ebfa55ac",
+          "l2Gas": 414906,
+          "l1GasEst": 208654,
+          "gasUsed": 414906,
+          "inputBytes": 12772
+        }
+      ]
+    },
+    "97": {
+      "n": 97,
+      "txCount": 8,
+      "totalL2Gas": 17954676,
+      "l2GasPerOp": 185099.8,
+      "totalL1Gas": 9891552,
+      "l1GasPerOp": 101974.8,
+      "total1x": 27846228,
+      "total20x": 215785716,
+      "txs": [
+        {
+          "ops": 13,
+          "txHash": "0xcbd00b86451fe95cc80423057c7570f66a49c99cb0097a592f008c5236bb04c6",
+          "l2Gas": 2402248,
+          "l1GasEst": 1325111,
+          "gasUsed": 2402248,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x9ca599888d9ab59d01823aaec0f151faebbb7c98ca8ebf84e11a3d9b950d76be",
+          "l2Gas": 2402479,
+          "l1GasEst": 1325342,
+          "gasUsed": 2402479,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0xad910645b4166caa17ed2b95837d85e807787f1dc6997578e06c037f1ef3b840",
+          "l2Gas": 2402338,
+          "l1GasEst": 1325146,
+          "gasUsed": 2402338,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x766296fb5fbcac0c5a3556ee45ab611b3ab14d6940ed8922f3ccd0c647d08755",
+          "l2Gas": 2402354,
+          "l1GasEst": 1325271,
+          "gasUsed": 2402354,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x763f3af199d4e76294146f148dc230388752768324b7bd270d8c05e54e66e83f",
+          "l2Gas": 2402534,
+          "l1GasEst": 1325146,
+          "gasUsed": 2402534,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0xe884a420f28932671fe346a8e1d6f162e35f55a1cea6eeea33549fce547c2da6",
+          "l2Gas": 2402446,
+          "l1GasEst": 1325146,
+          "gasUsed": 2402446,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0xe843afea4851e144c42eca40edd926f0a8af5de3dc984cc7bb876cb32c7f2965",
+          "l2Gas": 2402644,
+          "l1GasEst": 1325306,
+          "gasUsed": 2402644,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 6,
+          "txHash": "0x8be78c6d57fe7bc2c8ebbc5d8c39789d00239aac4255e86656372506b1ea2982",
+          "l2Gas": 1137633,
+          "l1GasEst": 615084,
+          "gasUsed": 1137633,
+          "inputBytes": 38116
+        }
+      ]
+    },
+    "98": {
+      "n": 98,
+      "txCount": 8,
+      "totalL2Gas": 18135607,
+      "l2GasPerOp": 185057.2,
+      "totalL1Gas": 9993481,
+      "l1GasPerOp": 101974.3,
+      "total1x": 28129088,
+      "total20x": 218005227,
+      "txs": [
+        {
+          "ops": 13,
+          "txHash": "0xc0f44281fa0bb8b3776be2534578e006f5e58066155a23cc7e6a860c4c7081fc",
+          "l2Gas": 2402349,
+          "l1GasEst": 1325111,
+          "gasUsed": 2402349,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x0a56546e39484d0d63cf701e78e9bf15ba44a67ecfeeedd94b40bad547753218",
+          "l2Gas": 2402730,
+          "l1GasEst": 1325342,
+          "gasUsed": 2402730,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x8c079f0e15cb31c3c5054254e57fa7fb3c81e0ca64f938b5633c9397837c2964",
+          "l2Gas": 2402430,
+          "l1GasEst": 1325146,
+          "gasUsed": 2402430,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0xb37483fa243924d480b61eb151ef5c79bff89094bcbeb3dcb0c7d5967b73438e",
+          "l2Gas": 2402649,
+          "l1GasEst": 1325271,
+          "gasUsed": 2402649,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0xef6c72f60f1280d89381a93bbc980c41e6a6687736bc44b96eed7aa511043df7",
+          "l2Gas": 2402189,
+          "l1GasEst": 1325253,
+          "gasUsed": 2402189,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0xaec778dfac595dddf29cabd3045798e406eaee33103cf648906c8dfaef2c1b16",
+          "l2Gas": 2402514,
+          "l1GasEst": 1325253,
+          "gasUsed": 2402514,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0xab7ca7f9117d3e2b1c619d2de4b148914598da37b522e0650b34a169e2ca4209",
+          "l2Gas": 2402343,
+          "l1GasEst": 1325449,
+          "gasUsed": 2402343,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 7,
+          "txHash": "0x42cb58590f859e35a34c414784a8ebf0285a312f020c0d69913087ea18c08fa6",
+          "l2Gas": 1318403,
+          "l1GasEst": 716656,
+          "gasUsed": 1318403,
+          "inputBytes": 44452
+        }
+      ]
+    },
+    "99": {
+      "n": 99,
+      "txCount": 8,
+      "totalL2Gas": 18316439,
+      "l2GasPerOp": 185014.5,
+      "totalL1Gas": 10094430,
+      "l1GasPerOp": 101963.9,
+      "total1x": 28410869,
+      "total20x": 220205039,
+      "txs": [
+        {
+          "ops": 13,
+          "txHash": "0xa0459963f0bf31e74c569d05fb72a2efde6f31a13699000575a413dd6433c078",
+          "l2Gas": 2402207,
+          "l1GasEst": 1325111,
+          "gasUsed": 2402207,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x127a2d7ac50900d4d921f10318021092bfb0a43c02714dc780b0c25d4aefe058",
+          "l2Gas": 2402272,
+          "l1GasEst": 1325342,
+          "gasUsed": 2402272,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x75cf0cfae3626da86ddb3587f406cc036c34c705b318815c82bb63b46a9e06e2",
+          "l2Gas": 2402467,
+          "l1GasEst": 1325146,
+          "gasUsed": 2402467,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x46e09a21dba004451b6c557526f000f9a4938e8f687f725b4c475b365466aa5f",
+          "l2Gas": 2402595,
+          "l1GasEst": 1325271,
+          "gasUsed": 2402595,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0xc94e084e99496da4480dd93d775011627f9d879fc26529e9aea701e70c1d76a3",
+          "l2Gas": 2402862,
+          "l1GasEst": 1325146,
+          "gasUsed": 2402862,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x7a31552898479f2ff3c029348ec12474ce14e6d123210bf91d528790d3484bf9",
+          "l2Gas": 2402576,
+          "l1GasEst": 1325146,
+          "gasUsed": 2402576,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x75971e72011f283fa09248c49eb0af2d58264ddc79ee5cd571fb780405ab173f",
+          "l2Gas": 2402277,
+          "l1GasEst": 1325306,
+          "gasUsed": 2402277,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 8,
+          "txHash": "0xe91f62a7930df0d5fb55c5240fb34b2deda8fae708c19f665272bf9176354e32",
+          "l2Gas": 1499183,
+          "l1GasEst": 817962,
+          "gasUsed": 1499183,
+          "inputBytes": 50788
+        }
+      ]
+    },
+    "100": {
+      "n": 100,
+      "txCount": 8,
+      "totalL2Gas": 18496750,
+      "l2GasPerOp": 184967.5,
+      "totalL1Gas": 10196305,
+      "l1GasPerOp": 101963.1,
+      "total1x": 28693055,
+      "total20x": 222422850,
+      "txs": [
+        {
+          "ops": 13,
+          "txHash": "0x8bc53074d348498892d36b13c16ef9f5e0d2681c006682634ca906cbb0366408",
+          "l2Gas": 2402437,
+          "l1GasEst": 1325111,
+          "gasUsed": 2402437,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x2e94d6170d7a570ea4c895e3ab749388fff009dad7e3b6b330e203ffdc231e07",
+          "l2Gas": 2402080,
+          "l1GasEst": 1325342,
+          "gasUsed": 2402080,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0xd2ece17fb114ce23be32247c7071dc93444a70a87e958cd13bf119b2d13fe630",
+          "l2Gas": 2402581,
+          "l1GasEst": 1325218,
+          "gasUsed": 2402581,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x3a7750f930bcdc7748ffbc18fccd04d1e10f4033fdaf70c84df355d8b7dc4276",
+          "l2Gas": 2402068,
+          "l1GasEst": 1325271,
+          "gasUsed": 2402068,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0xb2db13196d611c15363ecfb06a3e941bcebea44a10b748a685d7564ea7f6c86b",
+          "l2Gas": 2402597,
+          "l1GasEst": 1325146,
+          "gasUsed": 2402597,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x64357c2211bea26f7218c3238388d786946b138519431bde550113ed6609d908",
+          "l2Gas": 2402646,
+          "l1GasEst": 1325146,
+          "gasUsed": 2402646,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x08090255f7f59ad9c973cf0bdea17bc3fe8cc33229e2238ed3794bdc50df2da5",
+          "l2Gas": 2402355,
+          "l1GasEst": 1325306,
+          "gasUsed": 2402355,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 9,
+          "txHash": "0xb7bb8fb6fcc2681c65643f08a2e236505793092a8cd84d3bd9a7942e05caf5d5",
+          "l2Gas": 1679986,
+          "l1GasEst": 919765,
+          "gasUsed": 1679986,
+          "inputBytes": 57124
+        }
+      ]
+    },
+    "149": {
+      "n": 149,
+      "txCount": 12,
+      "totalL2Gas": 27564092,
+      "l2GasPerOp": 184993.9,
+      "totalL1Gas": 15193703,
+      "l1GasPerOp": 101971.2,
+      "total1x": 42757795,
+      "total20x": 331438152,
+      "txs": [
+        {
+          "ops": 13,
+          "txHash": "0x99c1e124a5b9a0b5b19979df7cbb1837a8ca528ca48a5c0067cadf5a7be31f32",
+          "l2Gas": 2402277,
+          "l1GasEst": 1325111,
+          "gasUsed": 2402277,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x896ae0f2b1c2b5419440a66095900fb9315082e638ee6fd03b84a675bf96a143",
+          "l2Gas": 2402291,
+          "l1GasEst": 1325200,
+          "gasUsed": 2402291,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0xf0689a55909d2a57b1b44408e364e71f7361380893ad019d4e8f5f1d736e04c6",
+          "l2Gas": 2402338,
+          "l1GasEst": 1325146,
+          "gasUsed": 2402338,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x1d90d4ac5eba26eed4fde6c22fa14934dc763be1f807fd56f3602157abf14d81",
+          "l2Gas": 2402324,
+          "l1GasEst": 1325271,
+          "gasUsed": 2402324,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0xd7510238d8fd4bad6fd4c428a29d33396ccbc97e3b8a66d32b149539b54a1012",
+          "l2Gas": 2402666,
+          "l1GasEst": 1325146,
+          "gasUsed": 2402666,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x3bb7c18e3e3f051ea42160d44f4ffd8e10988a56c0edc44b6e92d331b8090e9e",
+          "l2Gas": 2402837,
+          "l1GasEst": 1325146,
+          "gasUsed": 2402837,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x4214463babaf8408a8e03508f5b731467f04e32d6d6877e7d594986c9aa5c373",
+          "l2Gas": 2402156,
+          "l1GasEst": 1325306,
+          "gasUsed": 2402156,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x1b36042d2f9917cf2b8305cd6071b593ef1d00cca3c5262a69ec2edb441a195f",
+          "l2Gas": 2402585,
+          "l1GasEst": 1326035,
+          "gasUsed": 2402585,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0xee7c1db54529c7a80d12895fbe1eb250ed2bae2cdc93820ff2342a5141569c05",
+          "l2Gas": 2401976,
+          "l1GasEst": 1325662,
+          "gasUsed": 2401976,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0xb9f4323a66e33c501e52ccd17de1e035ea03ee37bcb5d138556ce68d1c814286",
+          "l2Gas": 2402420,
+          "l1GasEst": 1325449,
+          "gasUsed": 2402420,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0xb500bcb82f80870011ea165f26a2e5dc1298fd030b0cfb910e66adfa8001902b",
+          "l2Gas": 2402515,
+          "l1GasEst": 1325360,
+          "gasUsed": 2402515,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 6,
+          "txHash": "0xd0716910e62dc200b575e6fd4f208bb75523afbe0b1035fb383e587881bd9080",
+          "l2Gas": 1137707,
+          "l1GasEst": 614871,
+          "gasUsed": 1137707,
+          "inputBytes": 38116
+        }
+      ]
+    },
+    "150": {
+      "n": 150,
+      "txCount": 12,
+      "totalL2Gas": 27745974,
+      "l2GasPerOp": 184973.2,
+      "totalL1Gas": 15295542,
+      "l1GasPerOp": 101970.3,
+      "total1x": 43041516,
+      "total20x": 333656814,
+      "txs": [
+        {
+          "ops": 13,
+          "txHash": "0xe8ce3702ddb6ef6b6b89a68033c25d518d7ab803b74e36ab8bbba61479155e96",
+          "l2Gas": 2402635,
+          "l1GasEst": 1325111,
+          "gasUsed": 2402635,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0xd0c7415578b3288bcafbfb986c4a9467996691b917d1509ca9465e860d374e52",
+          "l2Gas": 2402608,
+          "l1GasEst": 1325342,
+          "gasUsed": 2402608,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x2749cb7406330dd236f7fa1e4cd7744be46b79a92755de374a2b911558528f3a",
+          "l2Gas": 2402610,
+          "l1GasEst": 1325146,
+          "gasUsed": 2402610,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0xdff779e2aac5fa0c130010c49a8ed3fdae5a2e1414446e24c57b099f51cbcbee",
+          "l2Gas": 2402353,
+          "l1GasEst": 1325271,
+          "gasUsed": 2402353,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0xd5b709810ed1a36f74ddefd2096a696bf68f97b9280853a3df614257c8bb98c5",
+          "l2Gas": 2402339,
+          "l1GasEst": 1325146,
+          "gasUsed": 2402339,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x83665c5a95a34265ad9613d864d299a198823eb3a90a4ad385e3579c6ec8e0fb",
+          "l2Gas": 2402355,
+          "l1GasEst": 1325146,
+          "gasUsed": 2402355,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0xf4687036f687154e8965ac71da983ed02164c4c27faec9ee6a04a44d6cd5e582",
+          "l2Gas": 2402724,
+          "l1GasEst": 1325306,
+          "gasUsed": 2402724,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x8c1eac0a869918b1e1bb0f0d5fefe0d8b94504c6f79a29ce2b90d81d6275a287",
+          "l2Gas": 2402469,
+          "l1GasEst": 1326053,
+          "gasUsed": 2402469,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x5d80344c3bbda7acd9558def74ed88ee103ae7393969af83b8e95fdf2102f834",
+          "l2Gas": 2402283,
+          "l1GasEst": 1325662,
+          "gasUsed": 2402283,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x667d46b946e0d7725e3b70c38035a648cbc67147f8e47fbaf138c593c5856dd5",
+          "l2Gas": 2402536,
+          "l1GasEst": 1325467,
+          "gasUsed": 2402536,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0xf6ecac0875f2f060da992e4e83ab1382add32ea06d329f1ea2c180c246ef5841",
+          "l2Gas": 2402520,
+          "l1GasEst": 1325360,
+          "gasUsed": 2402520,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 7,
+          "txHash": "0x8fa1320a63ba5aabbc242e5f9ad9dbbd135e29b8f43ab1a2447a463be3a366a4",
+          "l2Gas": 1318542,
+          "l1GasEst": 716532,
+          "gasUsed": 1318542,
+          "inputBytes": 44452
+        }
+      ]
+    },
+    "151": {
+      "n": 151,
+      "txCount": 12,
+      "totalL2Gas": 27926338,
+      "l2GasPerOp": 184942.6,
+      "totalL1Gas": 15396758,
+      "l1GasPerOp": 101965.3,
+      "total1x": 43323096,
+      "total20x": 335861498,
+      "txs": [
+        {
+          "ops": 13,
+          "txHash": "0x6c714aec7b05ab7bcaf996f8e145447f372cec1dae9cee091c8ae59b9d530589",
+          "l2Gas": 2402019,
+          "l1GasEst": 1325111,
+          "gasUsed": 2402019,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0xd6dea609af56efcdef0ca263c4d5d6fccab34ae542f043206e51710abff86c5c",
+          "l2Gas": 2402437,
+          "l1GasEst": 1325342,
+          "gasUsed": 2402437,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0xe23aeaa10b3b870b32f1cb8091091e5b7476a227e6a751e0c39cc0bbd6ec410f",
+          "l2Gas": 2402433,
+          "l1GasEst": 1325146,
+          "gasUsed": 2402433,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0xe4dcadc5b08b14b163878c355b79c0fd58a90acd691ed2675d480a0f41801e31",
+          "l2Gas": 2402573,
+          "l1GasEst": 1325271,
+          "gasUsed": 2402573,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0xdf08b2404912ce204be33cee4051dad7afa64c7c5a18c788e7c925d206b7e03a",
+          "l2Gas": 2402437,
+          "l1GasEst": 1325146,
+          "gasUsed": 2402437,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0xf688b17e55ab4a549d88022864fc44d61dd9998f8517d3fd1f1b6112b1b0d894",
+          "l2Gas": 2402489,
+          "l1GasEst": 1325146,
+          "gasUsed": 2402489,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x7858f26bf90c61d707dd8f9be8ba55e08ae9d489aadcd17718074ea0b82e38b0",
+          "l2Gas": 2402709,
+          "l1GasEst": 1325306,
+          "gasUsed": 2402709,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x4d6442f1e146516b99b7b69fafd66b9443bb7ae54c0d6c4dff17036f19ba12d3",
+          "l2Gas": 2402595,
+          "l1GasEst": 1325946,
+          "gasUsed": 2402595,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x5fefe15a0ff22d99f3721d74e3c7ca9565c1a840025d23220c929d97ceb057e2",
+          "l2Gas": 2402476,
+          "l1GasEst": 1325573,
+          "gasUsed": 2402476,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x449010cd865d58c28b6ae30ef0ba119747bb4ac8fa3008c684e429b5ccded901",
+          "l2Gas": 2402598,
+          "l1GasEst": 1325484,
+          "gasUsed": 2402598,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 13,
+          "txHash": "0x0928ddc7a3a299c8ca8bd685e34cfbd3068ee7fe8de7202bd34853844345e9f1",
+          "l2Gas": 2402725,
+          "l1GasEst": 1325360,
+          "gasUsed": 2402725,
+          "inputBytes": 82468
+        },
+        {
+          "ops": 8,
+          "txHash": "0x7c63696b00a7d27ec4f44fcea4f6d8c5ae5651d508af3180354ab0576333ff1d",
+          "l2Gas": 1498847,
+          "l1GasEst": 817927,
+          "gasUsed": 1498847,
+          "inputBytes": 50788
+        }
+      ]
+    }
+  },
+  "pathC_stylus": {
+    "49": {
+      "n": 49,
+      "txCount": 4,
+      "totalL2Gas": 7529413,
+      "l2GasPerOp": 153661.5,
+      "totalL1Gas": 4961082,
+      "l1GasPerOp": 101246.6,
+      "total1x": 12490495,
+      "total20x": 106751053,
+      "txs": [
+        {
+          "ops": 14,
+          "txHash": "0x5496287fd3c103969faae93d58cab0f4f183b164ca3886f44a3ef217950222de",
+          "l2Gas": 2143290,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143290,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x16f83f83f21ee3e15434ebb08af6c8b9f36cbc892ba467b9ee84c65d5be650ee",
+          "l2Gas": 2143048,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143048,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x6d5e04e08cf93d0ec5dd6b05e635bd543648ecaebdef1c150abc3284b55cb6aa",
+          "l2Gas": 2143129,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143129,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 7,
+          "txHash": "0xce06d4cf258f6a6164f407f6fa88ce797613f4045db9406fa1b9b8ccdaf7633b",
+          "l2Gas": 1099946,
+          "l1GasEst": 711341,
+          "gasUsed": 1099946,
+          "inputBytes": 41252
+        }
+      ]
+    },
+    "50": {
+      "n": 50,
+      "txCount": 4,
+      "totalL2Gas": 7678557,
+      "l2GasPerOp": 153571.1,
+      "totalL1Gas": 5061427,
+      "l1GasPerOp": 101228.5,
+      "total1x": 12739984,
+      "total20x": 108907097,
+      "txs": [
+        {
+          "ops": 14,
+          "txHash": "0x7bb9770434dffecb00ea598ba7271a7e98cfdd16933d40f8c86a1600b9358cb8",
+          "l2Gas": 2143323,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143323,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x2231bbf2780b4c77cdc75c4da2796a68a65f1989231f51c115bbbe67508271a4",
+          "l2Gas": 2143126,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143126,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0xe5025ba3bd8eb14fcf7768e350b80a6d4e149b0d0036bd453f8d133e4a0b5062",
+          "l2Gas": 2143209,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143209,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 8,
+          "txHash": "0x853ed6d651889a7dacc4cbf013bfaef08bcb725d1a30fc9b2c7a0beb83077c91",
+          "l2Gas": 1248899,
+          "l1GasEst": 811686,
+          "gasUsed": 1248899,
+          "inputBytes": 47076
+        }
+      ]
+    },
+    "51": {
+      "n": 51,
+      "txCount": 4,
+      "totalL2Gas": 7827959,
+      "l2GasPerOp": 153489.4,
+      "totalL1Gas": 5161968,
+      "l1GasPerOp": 101215.1,
+      "total1x": 12989927,
+      "total20x": 111067319,
+      "txs": [
+        {
+          "ops": 14,
+          "txHash": "0xd1d419c8b65ec1c638064e692cff1ec94456adc1e6c0ac09f69cf2d97609a385",
+          "l2Gas": 2143335,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143335,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x1137fe6c3f3653e78b176d250cda8fa88374f776425f03cb474f2f76ce4b1024",
+          "l2Gas": 2143489,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143489,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0xd2ed304610df8a4d9b8184195a344e3c388a6673e07254fc85f0b89087da9693",
+          "l2Gas": 2143246,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143246,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 9,
+          "txHash": "0x0ec72d193456660822eaa77d9e7f9ee291468393d3b1a0ada7ed332909ab5022",
+          "l2Gas": 1397889,
+          "l1GasEst": 912227,
+          "gasUsed": 1397889,
+          "inputBytes": 52900
+        }
+      ]
+    },
+    "88": {
+      "n": 88,
+      "txCount": 7,
+      "totalL2Gas": 13512061,
+      "l2GasPerOp": 153546.1,
+      "totalL1Gas": 8907868,
+      "l1GasPerOp": 101225.8,
+      "total1x": 22419929,
+      "total20x": 191669421,
+      "txs": [
+        {
+          "ops": 14,
+          "txHash": "0x0eaa0e3f83564bfc2f5fddece6b5ca588385d048deb13e04079110f94d5025dc",
+          "l2Gas": 2143076,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143076,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x5365905c89366090d62db86f33c3b50b7ec30ac528e1630ceb57eee025c39807",
+          "l2Gas": 2143190,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143190,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x19e62d3fc65e1f76c579f2431e4b2a2df56e6d4a365aba608bbcb3476d7c7326",
+          "l2Gas": 2143525,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143525,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0xce25f1939f64436c591a170d4a43055e7e107754a5dda350caa44c56e7a7f2c0",
+          "l2Gas": 2142912,
+          "l1GasEst": 1416569,
+          "gasUsed": 2142912,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x314336bc631a6244f7d6dcb6a8ada53fbbb2eabc461bedb37b4614964fc50655",
+          "l2Gas": 2143276,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143276,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x65b77b8384a06442f0629b5db6450e2bd8b6a13ca305f2fafe559bc598eb529f",
+          "l2Gas": 2143072,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143072,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 4,
+          "txHash": "0xfa8f4f447c4b7f9ee0fbe0131ce7b4323db096b265dffc691239587c95b99739",
+          "l2Gas": 653010,
+          "l1GasEst": 408403,
+          "gasUsed": 653010,
+          "inputBytes": 23748
+        }
+      ]
+    },
+    "90": {
+      "n": 90,
+      "txCount": 7,
+      "totalL2Gas": 13810316,
+      "l2GasPerOp": 153448.0,
+      "totalL1Gas": 9109768,
+      "l1GasPerOp": 101219.6,
+      "total1x": 22920084,
+      "total20x": 196005676,
+      "txs": [
+        {
+          "ops": 14,
+          "txHash": "0x49dbeeb099221876501e64931279a9f205a2767a6c9b70e7ac670dbc1525011f",
+          "l2Gas": 2143116,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143116,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x3a134ff94a68aaef78c0cbe2ef9921d72a957f2368852497b29b063723672e71",
+          "l2Gas": 2143400,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143400,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x5eb3aa40822adec116f9b575ea782f4df00bb0b63dbf343ba8d9e3f591a0a442",
+          "l2Gas": 2143331,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143331,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x2dc67b74564de8a2674cdbf691534450b699b4f23accd689d9554e4547c677cd",
+          "l2Gas": 2143085,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143085,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x7d97b10291708272b49ac6b28f8b653baf32727f10b69aeac35e447471a6e906",
+          "l2Gas": 2143255,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143255,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0xb1ab46300c97edc3e481ce7640b1e265c7a06ab262b6865c022f401bf72c87e5",
+          "l2Gas": 2143242,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143242,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 6,
+          "txHash": "0x12b5ca3a598c7b8859bee97107ea783b73fd4b1cc75c45ce3b2d15ea85262d62",
+          "l2Gas": 950887,
+          "l1GasEst": 610303,
+          "gasUsed": 950887,
+          "inputBytes": 35428
+        }
+      ]
+    },
+    "91": {
+      "n": 91,
+      "txCount": 7,
+      "totalL2Gas": 13959902,
+      "l2GasPerOp": 153405.5,
+      "totalL1Gas": 9210806,
+      "l1GasPerOp": 101217.6,
+      "total1x": 23170708,
+      "total20x": 198176022,
+      "txs": [
+        {
+          "ops": 14,
+          "txHash": "0x9aaecf1be272540c88c325cc2195196b1f761511587b8b9914141f2bcfba9237",
+          "l2Gas": 2143007,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143007,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0xc8f4f62b4e5370418f53a677cd45f2745d7c5d49be9c701eb5a6fcbe3c7e852e",
+          "l2Gas": 2143260,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143260,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0xf7dae333aef4fc238d8c3914ac52ae77cda9d554e3a1c51634c3de9409511bec",
+          "l2Gas": 2143125,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143125,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x632d7967d825b110ae1eb6838ecc2e5cd00680f6ac0864407e63a2f7b1ac8ebc",
+          "l2Gas": 2143396,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143396,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0xf675ef50118262bb412ebf65de839b19fec7b190c25ef880932861fdcba08841",
+          "l2Gas": 2143704,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143704,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x513768b7d834fe1541646f73f84b9f6ec3d477277b226d2ef01c7bfb69c6fb3d",
+          "l2Gas": 2143552,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143552,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 7,
+          "txHash": "0xa94f0cdc0a8e6d735534e64bb8a4177dbd5a4d68ea3cf8e1de67bc01e5c8016e",
+          "l2Gas": 1099858,
+          "l1GasEst": 711341,
+          "gasUsed": 1099858,
+          "inputBytes": 41252
+        }
+      ]
+    },
+    "92": {
+      "n": 92,
+      "txCount": 7,
+      "totalL2Gas": 14108306,
+      "l2GasPerOp": 153351.2,
+      "totalL1Gas": 9311151,
+      "l1GasPerOp": 101208.2,
+      "total1x": 23419457,
+      "total20x": 200331326,
+      "txs": [
+        {
+          "ops": 14,
+          "txHash": "0x5e0e49d8dbc06ed2829a1fdfaf34f6e96629180f39e37d373723687125c02156",
+          "l2Gas": 2142863,
+          "l1GasEst": 1416586,
+          "gasUsed": 2142863,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x4bb8c40d24e7f0fa3d871fba100304fd6a220ba7a8773a60d4cf91bf068dc938",
+          "l2Gas": 2143154,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143154,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x66252afbbfc4a25fedc5dfaec11da8e142acb2ee8803779e934a8d709ed672a4",
+          "l2Gas": 2143397,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143397,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x178d037dc536ce7eee8d6cb327b4545d284c0a19f614367438d952d695a30502",
+          "l2Gas": 2143026,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143026,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0xc582a9cfde759010d939b469ad840ded449b767f38d1634f9c85b1063b6625ed",
+          "l2Gas": 2143697,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143697,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x5df8128045598f85ca42f003fa77a78b762813aaac53f59be8784332b9c781ea",
+          "l2Gas": 2143395,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143395,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 8,
+          "txHash": "0x7012009a5b7f93b6f0a68ba1df6e1280a50cc88659758ecbdfd28b3ef73d2466",
+          "l2Gas": 1248774,
+          "l1GasEst": 811686,
+          "gasUsed": 1248774,
+          "inputBytes": 47076
+        }
+      ]
+    },
+    "93": {
+      "n": 93,
+      "txCount": 7,
+      "totalL2Gas": 14257259,
+      "l2GasPerOp": 153303.9,
+      "totalL1Gas": 9411692,
+      "l1GasPerOp": 101201.0,
+      "total1x": 23668951,
+      "total20x": 202491099,
+      "txs": [
+        {
+          "ops": 14,
+          "txHash": "0x19d5c92b5560053b857126be1fe6dcee67c4ac92bdd6039867b9b88320738398",
+          "l2Gas": 2143076,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143076,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x40200dee6f78dc590c8aa3cd60bd0f926dae2dac4ddc203760b32dcb6f83a30a",
+          "l2Gas": 2143027,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143027,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x4033d3ff70947acdc14c8d3f46fc552551ed7d292236f24d89997191e0c32785",
+          "l2Gas": 2143218,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143218,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0xea90023c590be386e94b596cbeed8c3ce439c5325bdd4b12c34b8121059a9346",
+          "l2Gas": 2143236,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143236,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x3ce4f260b220300a3a81093a85c2d9a66ea2e55f675eab24d81a5011a5c69975",
+          "l2Gas": 2143419,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143419,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0xf9ef460598795623c235c1cab8ab872024b96367e23d8812906e491152d3b10b",
+          "l2Gas": 2143236,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143236,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 9,
+          "txHash": "0xbf1b07e93a2a24e11c613f65dad50b100a91adedd76f8977ec95afaf100b727c",
+          "l2Gas": 1398047,
+          "l1GasEst": 912227,
+          "gasUsed": 1398047,
+          "inputBytes": 52900
+        }
+      ]
+    },
+    "97": {
+      "n": 97,
+      "txCount": 7,
+      "totalL2Gas": 14852798,
+      "l2GasPerOp": 153121.6,
+      "totalL1Gas": 9814977,
+      "l1GasPerOp": 101185.3,
+      "total1x": 24667775,
+      "total20x": 211152338,
+      "txs": [
+        {
+          "ops": 14,
+          "txHash": "0x0e3e978f5fda8094e018627a61584927c9ccb5f9a1eefcfb2acb35e709be0d1d",
+          "l2Gas": 2142831,
+          "l1GasEst": 1416586,
+          "gasUsed": 2142831,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x44b20861b6429da8f2f66867e17d856277b2fca7857a5d307bcd64c426afb0e9",
+          "l2Gas": 2143492,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143492,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x969ce327be60f41faf0a085ce948b7afe4e6b0760ef23a7291ee69dab365692b",
+          "l2Gas": 2143258,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143258,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0xfb022a37af75d5d502ad33c8931c8cf62e472065760e81ae568a65bc6520ffe8",
+          "l2Gas": 2142886,
+          "l1GasEst": 1416569,
+          "gasUsed": 2142886,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0xb09b0a5404ef494349543914de79453b7528f30eb7310b2ae68f1d079d49c94c",
+          "l2Gas": 2143336,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143336,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x2e1922f6f1c4f6c006ce4c4fa6a9f4165038a81b8cddddc18f32014d1795497f",
+          "l2Gas": 2143051,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143051,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 13,
+          "txHash": "0xbd91de445ce71ec8c39bdd9a8f70cc3a92c53daf0df700469b5dd96069ee6479",
+          "l2Gas": 1993944,
+          "l1GasEst": 1315512,
+          "gasUsed": 1993944,
+          "inputBytes": 76260
+        }
+      ]
+    },
+    "98": {
+      "n": 98,
+      "txCount": 7,
+      "totalL2Gas": 15002749,
+      "l2GasPerOp": 153089.3,
+      "totalL1Gas": 9916034,
+      "l1GasPerOp": 101184.0,
+      "total1x": 24918783,
+      "total20x": 213323429,
+      "txs": [
+        {
+          "ops": 14,
+          "txHash": "0xe5f162b0e800271781a88564dd8c4a05817c458d7b8cea5fbbed78c126cf9bde",
+          "l2Gas": 2143345,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143345,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x8503718a35f758e4ef67c8d1cdea1ecbcf6d7335c2881fef560b295d1bfc2c10",
+          "l2Gas": 2143133,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143133,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0xd76d8c6cc50113bd56f2f9daaf0044582810d1861aff3fcaec2f068f693152e8",
+          "l2Gas": 2143236,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143236,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0xd1af31af3ab34cc980ab1c0672a4010f2c6957d0a3cafa1107df69cdc624b852",
+          "l2Gas": 2143389,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143389,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x6822f68c112296c5697c2ed73ca2ae15fd0161d779cc5324bfa50ad1e5d5b011",
+          "l2Gas": 2143166,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143166,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0xe3a04f4deb2350e5e0e6e5c3dc46d0efbd21890b4d43ac5d0caf74f4be23e7f2",
+          "l2Gas": 2142999,
+          "l1GasEst": 1416569,
+          "gasUsed": 2142999,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x1bf633889014554ca0f468aa36f8b26c0f774c3d6eddb7c9fa3a684095ba6a55",
+          "l2Gas": 2143481,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143481,
+          "inputBytes": 82084
+        }
+      ]
+    },
+    "99": {
+      "n": 99,
+      "txCount": 8,
+      "totalL2Gas": 15207614,
+      "l2GasPerOp": 153612.3,
+      "totalL1Gas": 10022511,
+      "l1GasPerOp": 101237.5,
+      "total1x": 25230125,
+      "total20x": 215657834,
+      "txs": [
+        {
+          "ops": 14,
+          "txHash": "0xd905f9210f00d37e9c206e3bcdad053622b7261c74df399841f9bc216b67bed3",
+          "l2Gas": 2143048,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143048,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x271b4e013cf4a3471ee0591cbc0164f2164b63969103bfc4b06e62f628acc483",
+          "l2Gas": 2143111,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143111,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x085e2104aaa2041f98ad111e61a74545bbd94998465c9408a19bb49dd4a162ed",
+          "l2Gas": 2142828,
+          "l1GasEst": 1416569,
+          "gasUsed": 2142828,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x41d55e83828a9b5637d618bf3e5bd1a9db4bd12a7104162b49416a875663b692",
+          "l2Gas": 2143195,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143195,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x7b0cdc866043f7ce7889fe19059b4e96148b81711bc59c2b3d794f8d25137906",
+          "l2Gas": 2143272,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143272,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0xe62a68d18ae2c6ed202593d9eb8cceb48bb61dbca16c05e58d2d9557e16d2a90",
+          "l2Gas": 2143096,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143096,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x1cb79fed3bc9530409694729db346ca16338c040f68d83d1e03fcb61021fc787",
+          "l2Gas": 2143122,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143122,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 1,
+          "txHash": "0x87a50f19f3df5180a97359b4c34a9cb5acd7853a702f660cc12c036989be0b88",
+          "l2Gas": 205942,
+          "l1GasEst": 106477,
+          "gasUsed": 205942,
+          "inputBytes": 6244
+        }
+      ]
+    },
+    "100": {
+      "n": 100,
+      "txCount": 8,
+      "totalL2Gas": 15356713,
+      "l2GasPerOp": 153567.1,
+      "totalL1Gas": 10122946,
+      "l1GasPerOp": 101229.5,
+      "total1x": 25479659,
+      "total20x": 217815633,
+      "txs": [
+        {
+          "ops": 14,
+          "txHash": "0x235c1018a5007130059fcc2a0432a290942c9eaeb222457fc4014ec3cb4d8d92",
+          "l2Gas": 2143237,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143237,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x9ec8a3c7945c7c0db60ed4aec9e519c41a5ae91e7949b3afd0c507fbe6157ff1",
+          "l2Gas": 2143119,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143119,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x7ca90ec974e48cc6079ce0adadcc5ec978857be41bc459ad1016aee1650dd494",
+          "l2Gas": 2143341,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143341,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x6ef588a54e6dfb7d2b95360175d4aba162ce170106bc1a3d1452dc348a5e221a",
+          "l2Gas": 2143209,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143209,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0xc004bf93b0ee7d105a63d2591fcfdd63d2b4ef1ee02a38f944e45317b524c12e",
+          "l2Gas": 2142887,
+          "l1GasEst": 1416586,
+          "gasUsed": 2142887,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0xd4440a33b696d72aa4a64aaf15705551d91155fac8044f498315f999712a7c3c",
+          "l2Gas": 2143072,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143072,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0xe62876ab1414f3d92a2498c92c1dfda519c0f20e433a386e8194bfa4f6efb741",
+          "l2Gas": 2143188,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143188,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 2,
+          "txHash": "0x298980c1f85acd7b5bdb105c050b49f86b7014f4d664ce40a6d4687c0da4b486",
+          "l2Gas": 354660,
+          "l1GasEst": 206912,
+          "gasUsed": 354660,
+          "inputBytes": 12068
+        }
+      ]
+    },
+    "149": {
+      "n": 149,
+      "txCount": 11,
+      "totalL2Gas": 22830195,
+      "l2GasPerOp": 153222.8,
+      "totalL1Gas": 15077985,
+      "l1GasPerOp": 101194.5,
+      "total1x": 37908180,
+      "total20x": 324389895,
+      "txs": [
+        {
+          "ops": 14,
+          "txHash": "0xe3611a696231a1e12e0fe9b577b4d49ea6e9b4418fa99efeb32e4444418cba42",
+          "l2Gas": 2143203,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143203,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x2f87df3255b05be62e76d71d798c677f3d41e5b34f60e63cca6caed9d127acb1",
+          "l2Gas": 2143002,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143002,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x6ca1d05ab26a391f1f0efceeda480b09dd9fe8a84a5b453d22e09a3656af302d",
+          "l2Gas": 2143041,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143041,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x98d91403d30371c72f4d6185e6d6c85c8f550cc2946bd6ace20441d9fd6baf18",
+          "l2Gas": 2142978,
+          "l1GasEst": 1416569,
+          "gasUsed": 2142978,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0xdb35b935b9698f4e131d6f6b882f217a576a7c31ea714663b0875a864d555fc1",
+          "l2Gas": 2143254,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143254,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x414a16de8ad275fa3510bada502f8521600433d9ed6a0cf29f9ee87faf1c9510",
+          "l2Gas": 2143220,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143220,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x270e05862a9b00d478e7d0ad61c0fac02ea7dff44a4cbe800aeb7eddbc168faa",
+          "l2Gas": 2142977,
+          "l1GasEst": 1416569,
+          "gasUsed": 2142977,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x02c71bd6c85de8cc059cbad4475e2804c0c72c9161f142cfe31021b055a97350",
+          "l2Gas": 2143380,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143380,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0xfe341a6e153ebfbd3eaacf6d8ad28f0d5479ba38d07f66ad7fcf45ebb6095016",
+          "l2Gas": 2143257,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143257,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x3d81c60b743b5f7f43d21c8cace3e7cb1b0f5b256005bf7da1e3eb8f3ad80f21",
+          "l2Gas": 2143655,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143655,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 9,
+          "txHash": "0xf8d7cdec55392923a1b44805aeb268f1007143df363d99b7ebf1a5f12f4e3648",
+          "l2Gas": 1398228,
+          "l1GasEst": 912227,
+          "gasUsed": 1398228,
+          "inputBytes": 52900
+        }
+      ]
+    },
+    "150": {
+      "n": 150,
+      "txCount": 11,
+      "totalL2Gas": 22978381,
+      "l2GasPerOp": 153189.2,
+      "totalL1Gas": 15178776,
+      "l1GasPerOp": 101191.8,
+      "total1x": 38157157,
+      "total20x": 326553901,
+      "txs": [
+        {
+          "ops": 14,
+          "txHash": "0xd5288a3557ee9dde6737be28dcdaf7b45be919052504c492d81ff0949c1ed031",
+          "l2Gas": 2142924,
+          "l1GasEst": 1416586,
+          "gasUsed": 2142924,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0xf8e1d4ecba0d28f1f6e3b7a5009842c5c6be061a0bc7d6a182df1942c0e7d80c",
+          "l2Gas": 2142980,
+          "l1GasEst": 1416586,
+          "gasUsed": 2142980,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0xf00ac9412eb78811468a00406f7c8a579c0e9b5cb02f62b335bb68ff9221c42b",
+          "l2Gas": 2143200,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143200,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x7107a782b91451dc2a6711d218beffe021caf4e0c05291d84170d2909dbc3426",
+          "l2Gas": 2143235,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143235,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0xe64323ff50f752330af0301c51c5eeab4340819149e30e0f31592a4e0b3c803b",
+          "l2Gas": 2143478,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143478,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x76086fcf1d21057bf669eeac80782cb0497a9be7a658ccb35ec7e2b5f19f01be",
+          "l2Gas": 2143286,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143286,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x81a17f3a00438e7dc5866f03b3e8e6cc0abcab69f57a21bf1fd419af046a803b",
+          "l2Gas": 2143273,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143273,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x797d202f4ef3b0e698192cd7b246c53390a253069f62b1e2f1a2a13c9776d3ce",
+          "l2Gas": 2142826,
+          "l1GasEst": 1416586,
+          "gasUsed": 2142826,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x328e204a53989bf6553f6d7ff650a923f8887d0d9bcb7ff91b7402458ec99849",
+          "l2Gas": 2143136,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143136,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x978235b5dd7c4cb58271f630f5734002754be4e2c3a8fc926e64bd8093920746",
+          "l2Gas": 2143108,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143108,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 10,
+          "txHash": "0x1521f8e50043148d8fe3b0dac02c0c7607ea6eb9c38d6e1adbe948973e836652",
+          "l2Gas": 1546935,
+          "l1GasEst": 1013018,
+          "gasUsed": 1546935,
+          "inputBytes": 58756
+        }
+      ]
+    },
+    "151": {
+      "n": 151,
+      "txCount": 11,
+      "totalL2Gas": 23127860,
+      "l2GasPerOp": 153164.6,
+      "totalL1Gas": 15279636,
+      "l1GasPerOp": 101189.6,
+      "total1x": 38407496,
+      "total20x": 328720580,
+      "txs": [
+        {
+          "ops": 14,
+          "txHash": "0x729542a32a736ecf54e8445189bc203a30b8768d13832a5ee3359d10e166cc3f",
+          "l2Gas": 2143069,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143069,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x1c4cf7c9c275d46ff623a5d203d80d742015801ff46ba382bc8fd9f26d024332",
+          "l2Gas": 2143531,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143531,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x897ee972f5e5f930c85c3dc85e15320b57bf3714df51bceb1b4b7acd0aeb6589",
+          "l2Gas": 2143354,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143354,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x9d7f5f9bff73215f2e328638a33461f58785488b91ecaa88f9b16bba9319e1d0",
+          "l2Gas": 2143304,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143304,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0xad0ecf3c8752a38bb93e9777a1e447e21e923099b070943594df6bf37383850d",
+          "l2Gas": 2143112,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143112,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0xa11d4d5401b9569a26b5a6369538fb557b2bfb978d64e866da1b9ae04d2bc1ed",
+          "l2Gas": 2143474,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143474,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0xd0f99439d40554a140dd3df4d3a1e01ae7d1eac56438febfa3b495a6448de793",
+          "l2Gas": 2143017,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143017,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x276f7948fd11078b1b201477d54ccb01451339c39af6639d189d98abcc035f2a",
+          "l2Gas": 2143231,
+          "l1GasEst": 1416586,
+          "gasUsed": 2143231,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x12df1d9fecd6c225222780a7c3a615cc8526b3b705480a7712580c3422ac25f7",
+          "l2Gas": 2142796,
+          "l1GasEst": 1416569,
+          "gasUsed": 2142796,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 14,
+          "txHash": "0x91024a0db933f5f6045f017aa2cc26e157d0b9ff7958cc3fbd2cb92685459f50",
+          "l2Gas": 2143155,
+          "l1GasEst": 1416569,
+          "gasUsed": 2143155,
+          "inputBytes": 82084
+        },
+        {
+          "ops": 11,
+          "txHash": "0x3b1e69cc26225e973442ba86b96b826e7a729db9c4bfd9f904827c0f2c97fcc5",
+          "l2Gas": 1695817,
+          "l1GasEst": 1113878,
+          "gasUsed": 1695817,
+          "inputBytes": 64580
+        }
+      ]
+    }
+  },
+  "pathB_stylus_lvr1": {
+    "49": {
+      "n": 49,
+      "deliveryMode": "lvr1",
+      "proofCount": 1,
+      "proofBytes": 254224,
+      "proveAndAugMs": 1363,
+      "peakRssMiB": 2913.9,
+      "txCount": 6,
+      "stageL2Gas": 14654092,
+      "stageL1Gas": 4504435,
+      "execL2Gas": 3407044,
+      "execL1Gas": 64686,
+      "totalL2Gas": 18061136,
+      "l2GasPerOp": 368594.6,
+      "totalL1Gas": 4569121,
+      "l1GasPerOp": 93247.4,
+      "total1x": 22630257,
+      "total20x": 109443556,
+      "txs": [
+        {
+          "kind": "lvr1_init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "txHash": "0xc289c33b80b125424194651f91e0ece3494a132e0b1f1fbd105b63e92685cc9e",
+          "l2Gas": 2978820,
+          "l1GasEst": 884106,
+          "gasUsed": 2978820,
+          "inputBytes": 55236
+        },
+        {
+          "kind": "lvr1_step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "txHash": "0x46f0bdd7cc6d20bac5fe91054aa17903c0899bce6a2d2b995149da55b3820402",
+          "l2Gas": 1449804,
+          "l1GasEst": 942927,
+          "gasUsed": 1449804,
+          "inputBytes": 52900
+        },
+        {
+          "kind": "lvr1_exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "txHash": "0x60b340184cc7c3991eb8dab8db71d0a80ead7136e4739d81d76a5681c78f069a",
+          "l2Gas": 5885513,
+          "l1GasEst": 704178,
+          "gasUsed": 5885513,
+          "inputBytes": 39844
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 3,
+          "nLevels": 1,
+          "txHash": "0xcd4021449cb3402ba9c93e2057ef444fb00802cb70c0fd96ede617190b1f047b",
+          "l2Gas": 2222165,
+          "l1GasEst": 798160,
+          "gasUsed": 2222165,
+          "inputBytes": 44996
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 4,
+          "nLevels": 4,
+          "txHash": "0x3d8777a4af02dd5328367fde8aeb245378741518f44d46879fb8add2101ffea5",
+          "l2Gas": 2117790,
+          "l1GasEst": 1175064,
+          "gasUsed": 2117790,
+          "inputBytes": 65956
+        },
+        {
+          "kind": "handleAggregatedOps",
+          "ops": 49,
+          "txHash": "0x71a90c7b23abe35f7cb4711f12f08dd3e8f1251f2d426dcac0dc09556f5edcaf",
+          "l2Gas": 3407044,
+          "l1GasEst": 64686,
+          "gasUsed": 3407044,
+          "inputBytes": 34884
+        }
+      ]
+    },
+    "50": {
+      "n": 50,
+      "deliveryMode": "lvr1",
+      "proofCount": 1,
+      "proofBytes": 254736,
+      "proveAndAugMs": 1360,
+      "peakRssMiB": 2895.8,
+      "txCount": 6,
+      "stageL2Gas": 14662399,
+      "stageL1Gas": 4510584,
+      "execL2Gas": 3472489,
+      "execL1Gas": 66090,
+      "totalL2Gas": 18134888,
+      "l2GasPerOp": 362697.8,
+      "totalL1Gas": 4576674,
+      "l1GasPerOp": 91533.5,
+      "total1x": 22711562,
+      "total20x": 109668368,
+      "txs": [
+        {
+          "kind": "lvr1_init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "txHash": "0x08f3c0132690a84e702e55623a0352d53cb44c046b0da8286df28a587ab79942",
+          "l2Gas": 2986396,
+          "l1GasEst": 890808,
+          "gasUsed": 2986396,
+          "inputBytes": 55748
+        },
+        {
+          "kind": "lvr1_step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "txHash": "0x5116287c45216c9c146c228506f1d70aee26f01c1b8ced0255c7c0f62d477616",
+          "l2Gas": 1446303,
+          "l1GasEst": 933896,
+          "gasUsed": 1446303,
+          "inputBytes": 52708
+        },
+        {
+          "kind": "lvr1_exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "txHash": "0xf90041b1944e057dc7b5037bea6152b7449517e36498c58304ae1f9800808b0d",
+          "l2Gas": 5886625,
+          "l1GasEst": 704977,
+          "gasUsed": 5886625,
+          "inputBytes": 39908
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 3,
+          "nLevels": 1,
+          "txHash": "0x441c6ef3197b4cc4358393db23f731c6ffdb9f18088fdd52a2c0312880637e9e",
+          "l2Gas": 2225533,
+          "l1GasEst": 805839,
+          "gasUsed": 2225533,
+          "inputBytes": 45188
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 4,
+          "nLevels": 4,
+          "txHash": "0x9221c6db5e2c62d8797b4ed58147d0567d259f9736945ea64c13cc99feb8e4a3",
+          "l2Gas": 2117542,
+          "l1GasEst": 1175064,
+          "gasUsed": 2117542,
+          "inputBytes": 65956
+        },
+        {
+          "kind": "handleAggregatedOps",
+          "ops": 50,
+          "txHash": "0xb2391a3e58011f1411b36bbf7d846b7a521390232337c24d969a467922394ebf",
+          "l2Gas": 3472489,
+          "l1GasEst": 66090,
+          "gasUsed": 3472489,
+          "inputBytes": 35588
+        }
+      ]
+    },
+    "51": {
+      "n": 51,
+      "deliveryMode": "lvr1",
+      "proofCount": 1,
+      "proofBytes": 254864,
+      "proveAndAugMs": 1389,
+      "peakRssMiB": 2896.5,
+      "txCount": 6,
+      "stageL2Gas": 14663857,
+      "stageL1Gas": 4510673,
+      "execL2Gas": 3541656,
+      "execL1Gas": 67085,
+      "totalL2Gas": 18205513,
+      "l2GasPerOp": 356970.8,
+      "totalL1Gas": 4577758,
+      "l1GasPerOp": 89760.0,
+      "total1x": 22783271,
+      "total20x": 109760673,
+      "txs": [
+        {
+          "kind": "lvr1_init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "txHash": "0x0eeacb736e2e3d9e8c76e0cc090642cc8307addd3634508d4294fd9fa7111d4a",
+          "l2Gas": 2975134,
+          "l1GasEst": 879378,
+          "gasUsed": 2975134,
+          "inputBytes": 55076
+        },
+        {
+          "kind": "lvr1_step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "txHash": "0x9e4a9c8f5474061f6b8456e3e1322195aab1d3a98d369b0b578ebc04800661fe",
+          "l2Gas": 1445193,
+          "l1GasEst": 933044,
+          "gasUsed": 1445193,
+          "inputBytes": 52644
+        },
+        {
+          "kind": "lvr1_exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "txHash": "0xf8d2bc0286fa745cda76e4e8a087de8e203b28232f14b9ceb333232bdffbd6eb",
+          "l2Gas": 5887774,
+          "l1GasEst": 706382,
+          "gasUsed": 5887774,
+          "inputBytes": 39972
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 3,
+          "nLevels": 1,
+          "txHash": "0x1924d43009d53b42c851c8920a8ced72329595e971a9cbe6ad15c7307aa80e70",
+          "l2Gas": 2230124,
+          "l1GasEst": 806567,
+          "gasUsed": 2230124,
+          "inputBytes": 45476
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 4,
+          "nLevels": 4,
+          "txHash": "0x951b1f90753b52d656e44c48471e985b8206af6c1b5717e9e0b1ffc9feae9522",
+          "l2Gas": 2125632,
+          "l1GasEst": 1185302,
+          "gasUsed": 2125632,
+          "inputBytes": 66532
+        },
+        {
+          "kind": "handleAggregatedOps",
+          "ops": 51,
+          "txHash": "0xf9767ba2c908abaf1c291b7c9c7e8b6b0c37c4d357744bf952fd281853bfcdff",
+          "l2Gas": 3541656,
+          "l1GasEst": 67085,
+          "gasUsed": 3541656,
+          "inputBytes": 36292
+        }
+      ]
+    },
+    "88": {
+      "n": 88,
+      "deliveryMode": "lvr1",
+      "proofCount": 1,
+      "proofBytes": 257096,
+      "proveAndAugMs": 2150,
+      "peakRssMiB": 5104.9,
+      "txCount": 6,
+      "stageL2Gas": 14914015,
+      "stageL1Gas": 4603127,
+      "execL2Gas": 6053732,
+      "execL1Gas": 109144,
+      "totalL2Gas": 20967747,
+      "l2GasPerOp": 238269.9,
+      "totalL1Gas": 4712271,
+      "l1GasPerOp": 53548.5,
+      "total1x": 25680018,
+      "total20x": 115213167,
+      "txs": [
+        {
+          "kind": "lvr1_init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "txHash": "0x75c93b0a79d4edbb3858817f1a4d59e9b9e2b5545ef914dff96b6106dd4e80a8",
+          "l2Gas": 2985931,
+          "l1GasEst": 890044,
+          "gasUsed": 2985931,
+          "inputBytes": 55652
+        },
+        {
+          "kind": "lvr1_step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "txHash": "0xb51b96a1e8640bf1659e4915756719b80b665d4ac59e82b9f00b64b1a6385409",
+          "l2Gas": 1442721,
+          "l1GasEst": 936101,
+          "gasUsed": 1442721,
+          "inputBytes": 52516
+        },
+        {
+          "kind": "lvr1_exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "txHash": "0xb9468ef5ab622774823acbe6c2db6b0e6eb4258cbbe3d627cf7389142b3c696d",
+          "l2Gas": 6051172,
+          "l1GasEst": 775940,
+          "gasUsed": 6051172,
+          "inputBytes": 43748
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 3,
+          "nLevels": 1,
+          "txHash": "0xaba07b3ac16510e4e5a69d7c31dbeab83873013d656862c47bd003aa3cff3097",
+          "l2Gas": 2262137,
+          "l1GasEst": 799243,
+          "gasUsed": 2262137,
+          "inputBytes": 45060
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 4,
+          "nLevels": 4,
+          "txHash": "0x49143515bc47270a0753340704f547732fa881642eb898d1b3556171c9715045",
+          "l2Gas": 2172054,
+          "l1GasEst": 1201799,
+          "gasUsed": 2172054,
+          "inputBytes": 67460
+        },
+        {
+          "kind": "handleAggregatedOps",
+          "ops": 88,
+          "txHash": "0x41a9298c6a0caa8be5401987b46115cd2edd31393b71ff1b876cd7771c4654db",
+          "l2Gas": 6053732,
+          "l1GasEst": 109144,
+          "gasUsed": 6053732,
+          "inputBytes": 62340
+        }
+      ]
+    },
+    "90": {
+      "n": 90,
+      "deliveryMode": "lvr1",
+      "proofCount": 1,
+      "proofBytes": 258992,
+      "proveAndAugMs": 2175,
+      "peakRssMiB": 5324.8,
+      "txCount": 7,
+      "stageL2Gas": 17179164,
+      "stageL1Gas": 4638499,
+      "execL2Gas": 6189842,
+      "execL1Gas": 111455,
+      "totalL2Gas": 23369006,
+      "l2GasPerOp": 259655.6,
+      "totalL1Gas": 4749954,
+      "l1GasPerOp": 52777.3,
+      "total1x": 28118960,
+      "total20x": 118368086,
+      "txs": [
+        {
+          "kind": "lvr1_init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "txHash": "0x48b8851849de818331c5d298b1bdb2a0faa8854a1a4707f8d81f00474fc678d0",
+          "l2Gas": 2971089,
+          "l1GasEst": 873778,
+          "gasUsed": 2971089,
+          "inputBytes": 54916
+        },
+        {
+          "kind": "lvr1_step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "txHash": "0x2770aaf3f2469298a67fe1c3a359244eda41a3a3b8d9111ac466db7186a87b2f",
+          "l2Gas": 1455794,
+          "l1GasEst": 949184,
+          "gasUsed": 1455794,
+          "inputBytes": 53252
+        },
+        {
+          "kind": "lvr1_exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "txHash": "0x3f25aed833bca247148bd18b8624b183e91794c38e8aedbde5ebe7bbb7d6360f",
+          "l2Gas": 6053325,
+          "l1GasEst": 777788,
+          "gasUsed": 6053325,
+          "inputBytes": 43908
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 3,
+          "nLevels": 1,
+          "txHash": "0xc3c766b49f543cd7d60b3caa54c360f9df4522085e9f669ccfedf5c53c8f8fed",
+          "l2Gas": 2277160,
+          "l1GasEst": 815918,
+          "gasUsed": 2277160,
+          "inputBytes": 46052
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 4,
+          "nLevels": 3,
+          "txHash": "0xce72213b1f1879a8631a3039f54634fcb43b8e79fac0e5225ea52643eec8944d",
+          "l2Gas": 3008516,
+          "l1GasEst": 1016306,
+          "gasUsed": 3008516,
+          "inputBytes": 57028
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 5,
+          "nLevels": 1,
+          "txHash": "0x896b9bbb65216c5bb691bca2a7a90618047f8f7638a36a6ac557215a765a6e93",
+          "l2Gas": 1413280,
+          "l1GasEst": 205525,
+          "gasUsed": 1413280,
+          "inputBytes": 11588
+        },
+        {
+          "kind": "handleAggregatedOps",
+          "ops": 90,
+          "txHash": "0x0fac9c4f0f4310eea7938f18e2998d2281d8ec25f6c9e2362912e6eaaa15fc1e",
+          "l2Gas": 6189842,
+          "l1GasEst": 111455,
+          "gasUsed": 6189842,
+          "inputBytes": 63748
+        }
+      ]
+    },
+    "91": {
+      "n": 91,
+      "deliveryMode": "lvr1",
+      "proofCount": 1,
+      "proofBytes": 258928,
+      "proveAndAugMs": 2209,
+      "peakRssMiB": 5327.0,
+      "txCount": 6,
+      "stageL2Gas": 14943778,
+      "stageL1Gas": 4631763,
+      "execL2Gas": 6258269,
+      "execL1Gas": 112450,
+      "totalL2Gas": 21202047,
+      "l2GasPerOp": 232989.5,
+      "totalL1Gas": 4744213,
+      "l1GasPerOp": 52134.2,
+      "total1x": 25946260,
+      "total20x": 116086307,
+      "txs": [
+        {
+          "kind": "lvr1_init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "txHash": "0xc2afbaac049ac4a85e7274cf5e0a79c72f704a6d8f5b2bee2579fffedbabee46",
+          "l2Gas": 2980886,
+          "l1GasEst": 885297,
+          "gasUsed": 2980886,
+          "inputBytes": 55364
+        },
+        {
+          "kind": "lvr1_step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "txHash": "0xf38246f9abed4c31813d09fbc03421bc34eb82ba79c001e48f4223c3cfb6cb4a",
+          "l2Gas": 1447046,
+          "l1GasEst": 934501,
+          "gasUsed": 1447046,
+          "inputBytes": 52740
+        },
+        {
+          "kind": "lvr1_exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "txHash": "0xcf146a353cc18a892b409e063f1a95476626e28d78435e05f7df6e44d77ed879",
+          "l2Gas": 6054317,
+          "l1GasEst": 778641,
+          "gasUsed": 6054317,
+          "inputBytes": 43972
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 3,
+          "nLevels": 1,
+          "txHash": "0xcd61d6edaf6780e476d18c951ce10dde82d9b5559a5b04eeb303954a04c82126",
+          "l2Gas": 2278959,
+          "l1GasEst": 817873,
+          "gasUsed": 2278959,
+          "inputBytes": 46180
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 4,
+          "nLevels": 4,
+          "txHash": "0x5728694990a4f97ac2a2811ee9504e7c53c7b1fb1abcb6bb446844004720ab0e",
+          "l2Gas": 2182570,
+          "l1GasEst": 1215451,
+          "gasUsed": 2182570,
+          "inputBytes": 68228
+        },
+        {
+          "kind": "handleAggregatedOps",
+          "ops": 91,
+          "txHash": "0x1542a2cf24b58f9904b10a761b745f7c4a3b00f748dcb5bf5015245035b8d57e",
+          "l2Gas": 6258269,
+          "l1GasEst": 112450,
+          "gasUsed": 6258269,
+          "inputBytes": 64452
+        }
+      ]
+    },
+    "92": {
+      "n": 92,
+      "deliveryMode": "lvr1",
+      "proofCount": 1,
+      "proofBytes": 258992,
+      "proveAndAugMs": 2195,
+      "peakRssMiB": 5329.2,
+      "txCount": 6,
+      "stageL2Gas": 14947730,
+      "stageL1Gas": 4638714,
+      "execL2Gas": 6326786,
+      "execL1Gas": 114085,
+      "totalL2Gas": 21274516,
+      "l2GasPerOp": 231244.7,
+      "totalL1Gas": 4752799,
+      "l1GasPerOp": 51660.9,
+      "total1x": 26027315,
+      "total20x": 116330496,
+      "txs": [
+        {
+          "kind": "lvr1_init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "txHash": "0x198b95bea0ad88ee263924e4fd2e9c29358e0000599c37a19101e9d3cdb804cb",
+          "l2Gas": 2977473,
+          "l1GasEst": 881600,
+          "gasUsed": 2977473,
+          "inputBytes": 55172
+        },
+        {
+          "kind": "lvr1_step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "txHash": "0x08d19ce3df9448a9c50c55950071b6ef4c070f3c814a938bd3cb37361558a0ae",
+          "l2Gas": 1463188,
+          "l1GasEst": 956579,
+          "gasUsed": 1463188,
+          "inputBytes": 53668
+        },
+        {
+          "kind": "lvr1_exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "txHash": "0xb9a21a5a8ad57b27f06d647447f02db3bfd0a90007f49afce6d3a52ec520f65f",
+          "l2Gas": 6055635,
+          "l1GasEst": 779708,
+          "gasUsed": 6055635,
+          "inputBytes": 44036
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 3,
+          "nLevels": 1,
+          "txHash": "0x05ff20733801cf5275b15b12ac0643a0856b4487f6098d7bb47be25db9261fc3",
+          "l2Gas": 2274994,
+          "l1GasEst": 813340,
+          "gasUsed": 2274994,
+          "inputBytes": 45956
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 4,
+          "nLevels": 4,
+          "txHash": "0xe21aeb0ffe023605e86c5261e80dd4889b665f17f74b1066ecf998331b097d55",
+          "l2Gas": 2176440,
+          "l1GasEst": 1207487,
+          "gasUsed": 2176440,
+          "inputBytes": 67780
+        },
+        {
+          "kind": "handleAggregatedOps",
+          "ops": 92,
+          "txHash": "0x4f96c9cb45eec8937aad67dd3415af498b7aaf664caef9567e3de72096182358",
+          "l2Gas": 6326786,
+          "l1GasEst": 114085,
+          "gasUsed": 6326786,
+          "inputBytes": 65156
+        }
+      ]
+    },
+    "93": {
+      "n": 93,
+      "deliveryMode": "lvr1",
+      "proofCount": 1,
+      "proofBytes": 258320,
+      "proveAndAugMs": 2202,
+      "peakRssMiB": 5327.8,
+      "txCount": 6,
+      "stageL2Gas": 14937006,
+      "stageL1Gas": 4622129,
+      "execL2Gas": 6394438,
+      "execL1Gas": 115205,
+      "totalL2Gas": 21331444,
+      "l2GasPerOp": 229370.4,
+      "totalL1Gas": 4737334,
+      "l1GasPerOp": 50939.1,
+      "total1x": 26068778,
+      "total20x": 116078124,
+      "txs": [
+        {
+          "kind": "lvr1_init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "txHash": "0x9d27954f7129fba72dca75879e59c0b33e563dde4bc4ee0ad0f11ed46e073e35",
+          "l2Gas": 2978911,
+          "l1GasEst": 881920,
+          "gasUsed": 2978911,
+          "inputBytes": 55300
+        },
+        {
+          "kind": "lvr1_step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "txHash": "0xf0ccf8bb77ccef32a0c640957943d74a7a28de4e763e7db2eee4f2965d0b3ed7",
+          "l2Gas": 1446998,
+          "l1GasEst": 934554,
+          "gasUsed": 1446998,
+          "inputBytes": 52740
+        },
+        {
+          "kind": "lvr1_exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "txHash": "0x48f6a2826a403cda3e5d706bf7b66d2c74c83ea0ec09d2938a60510423e9e6f2",
+          "l2Gas": 6056735,
+          "l1GasEst": 781379,
+          "gasUsed": 6056735,
+          "inputBytes": 44100
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 3,
+          "nLevels": 1,
+          "txHash": "0x2563d86fafa857d08da8e4e5fffb05606cf0cae4d3a021f304010e0b84036095",
+          "l2Gas": 2276738,
+          "l1GasEst": 815651,
+          "gasUsed": 2276738,
+          "inputBytes": 46020
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 4,
+          "nLevels": 4,
+          "txHash": "0x45b9c729416e9f7dff5556f3476b890afd7e0a82ad223a2b3978f813df3b713b",
+          "l2Gas": 2177624,
+          "l1GasEst": 1208625,
+          "gasUsed": 2177624,
+          "inputBytes": 67844
+        },
+        {
+          "kind": "handleAggregatedOps",
+          "ops": 93,
+          "txHash": "0x08b0482f855514015a14cf84e4d371b7fad035749156e9386695a4b38993a755",
+          "l2Gas": 6394438,
+          "l1GasEst": 115205,
+          "gasUsed": 6394438,
+          "inputBytes": 65860
+        }
+      ]
+    },
+    "97": {
+      "n": 97,
+      "deliveryMode": "lvr1",
+      "proofCount": 2,
+      "proofBytes": 493664,
+      "proveAndAugMs": 2765,
+      "peakRssMiB": 5335.7,
+      "txCount": 13,
+      "stageL2Gas": 30915543,
+      "stageL1Gas": 8605883,
+      "execL2Gas": 6795415,
+      "execL1Gas": 128963,
+      "totalL2Gas": 37710958,
+      "l2GasPerOp": 388772.8,
+      "totalL1Gas": 8734846,
+      "l1GasPerOp": 90050.0,
+      "total1x": 46445804,
+      "total20x": 212407878,
+      "txs": [
+        {
+          "kind": "lvr1_init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "txHash": "0x0894722a63c90b327f5ee74da653c32371d8da3069934872cc8fe03153e4dd00",
+          "l2Gas": 2977963,
+          "l1GasEst": 883164,
+          "gasUsed": 2977963,
+          "inputBytes": 55204
+        },
+        {
+          "kind": "lvr1_step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "txHash": "0x87f6fe0b69e783aea2f096c97b4d2bfe94bc47edbe6b31c84c4f7489f612d00f",
+          "l2Gas": 1451480,
+          "l1GasEst": 945202,
+          "gasUsed": 1451480,
+          "inputBytes": 53028
+        },
+        {
+          "kind": "lvr1_exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "txHash": "0xcc9f78bcee3634011fd4f2bf2aaba716ca9aafe7db4c58f5c744b473e043d0fa",
+          "l2Gas": 6060144,
+          "l1GasEst": 784756,
+          "gasUsed": 6060144,
+          "inputBytes": 44292
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 3,
+          "nLevels": 1,
+          "txHash": "0xb6da3fd19bad904cd0470867aee6f933fe374e28460b6f01dd44b23cf5b0cf92",
+          "l2Gas": 2273076,
+          "l1GasEst": 811775,
+          "gasUsed": 2273076,
+          "inputBytes": 45764
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 4,
+          "nLevels": 3,
+          "txHash": "0xe30c863a2f9776d8fb22493f061631b202f0ebc3519556cda8f1495adf3ee340",
+          "l2Gas": 3013744,
+          "l1GasEst": 1021425,
+          "gasUsed": 3013744,
+          "inputBytes": 57316
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 5,
+          "nLevels": 1,
+          "txHash": "0xc9fdba796a6696a5448fe0871aab785e3aa2250fc09f028e5416b05deb929a25",
+          "l2Gas": 1414103,
+          "l1GasEst": 206681,
+          "gasUsed": 1414103,
+          "inputBytes": 11652
+        },
+        {
+          "kind": "handleAggregatedOps",
+          "ops": 96,
+          "txHash": "0xfccaa1d3d3e54c649d6642cf193f02fd6010d4a321495f5caf15d60803dc7b6b",
+          "l2Gas": 6596517,
+          "l1GasEst": 119400,
+          "gasUsed": 6596517,
+          "inputBytes": 67972
+        },
+        {
+          "kind": "lvr1_init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "txHash": "0x67b9c0ca58a548ab9387406a1c588392a27cb9daeb44282419d1696ad1c6f900",
+          "l2Gas": 2979743,
+          "l1GasEst": 883289,
+          "gasUsed": 2979743,
+          "inputBytes": 55300
+        },
+        {
+          "kind": "lvr1_step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "txHash": "0xb524f7dd54324a8c3f8b5cc4faac7caf77cf7d80d85095c21d61c8c6f2eb6c99",
+          "l2Gas": 1451870,
+          "l1GasEst": 939780,
+          "gasUsed": 1451870,
+          "inputBytes": 53028
+        },
+        {
+          "kind": "lvr1_exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "txHash": "0x333948482d29fb380c33f4dcfd16571194ec61cf0f276d98e66f9df15f84cfc4",
+          "l2Gas": 5401840,
+          "l1GasEst": 574235,
+          "gasUsed": 5401840,
+          "inputBytes": 32580
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 3,
+          "nLevels": 1,
+          "txHash": "0x2e5f7ec16caad18410ffdc6b3253701be84afed9c86be9361fdeec211adc96e9",
+          "l2Gas": 2178549,
+          "l1GasEst": 730380,
+          "gasUsed": 2178549,
+          "inputBytes": 48516
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 4,
+          "nLevels": 3,
+          "txHash": "0xcfd515724938a81b1be57ead9140a1ca28eb0d32fa8096600afd9f618a5f9fd4",
+          "l2Gas": 1713031,
+          "l1GasEst": 825196,
+          "gasUsed": 1713031,
+          "inputBytes": 46596
+        },
+        {
+          "kind": "handleAggregatedOps",
+          "ops": 1,
+          "txHash": "0xdab65fb2d6e61072319f57375554504bca3ad95772723d246be2023fa7df53d8",
+          "l2Gas": 198898,
+          "l1GasEst": 9563,
+          "gasUsed": 198898,
+          "inputBytes": 1092
+        }
+      ]
+    },
+    "98": {
+      "n": 98,
+      "deliveryMode": "lvr1",
+      "proofCount": 2,
+      "proofBytes": 486520,
+      "proveAndAugMs": 2819,
+      "peakRssMiB": 5327.6,
+      "txCount": 12,
+      "stageL2Gas": 29194462,
+      "stageL1Gas": 8571310,
+      "execL2Gas": 6861093,
+      "execL1Gas": 130100,
+      "totalL2Gas": 36055555,
+      "l2GasPerOp": 367913.8,
+      "totalL1Gas": 8701410,
+      "l1GasPerOp": 88789.9,
+      "total1x": 44756965,
+      "total20x": 210083755,
+      "txs": [
+        {
+          "kind": "lvr1_init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "txHash": "0x45fc6f8b77e1b7b019f57a49449b7c3bcca1e11662cbcae03c870984337fc46c",
+          "l2Gas": 2974204,
+          "l1GasEst": 878187,
+          "gasUsed": 2974204,
+          "inputBytes": 54980
+        },
+        {
+          "kind": "lvr1_step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "txHash": "0x89cf749af5b31a9671e0edb83312f72ebcd5408bd439d9803fc05b8b6bfc7f05",
+          "l2Gas": 1447452,
+          "l1GasEst": 935212,
+          "gasUsed": 1447452,
+          "inputBytes": 52772
+        },
+        {
+          "kind": "lvr1_exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "txHash": "0x8a28652006a550b0b12e79f40d5b2391058e542efc7be06922ccffbb9ce28457",
+          "l2Gas": 6059988,
+          "l1GasEst": 784880,
+          "gasUsed": 6059988,
+          "inputBytes": 44292
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 3,
+          "nLevels": 1,
+          "txHash": "0xe3d6ddc1df53e0d4d9d09db2c4dd52a3b6c2ee1eff5bb47e5b865e756443f022",
+          "l2Gas": 2273015,
+          "l1GasEst": 811882,
+          "gasUsed": 2273015,
+          "inputBytes": 45828
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 4,
+          "nLevels": 4,
+          "txHash": "0x09183695533708742a4d908cc4334e0d8f3f724688d97a145de1cca16ba53e97",
+          "l2Gas": 2174110,
+          "l1GasEst": 1204074,
+          "gasUsed": 2174110,
+          "inputBytes": 67588
+        },
+        {
+          "kind": "handleAggregatedOps",
+          "ops": 96,
+          "txHash": "0x164f1a952aeee1da142244f879424ecd0773ae9f5d32c878522f9f2c5b898477",
+          "l2Gas": 6596517,
+          "l1GasEst": 119204,
+          "gasUsed": 6596517,
+          "inputBytes": 67972
+        },
+        {
+          "kind": "lvr1_init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "txHash": "0x52a72fe657c1d5be435c6be0619465cebc59ddd3332fb648bdad2dc13e225625",
+          "l2Gas": 2986144,
+          "l1GasEst": 890737,
+          "gasUsed": 2986144,
+          "inputBytes": 55684
+        },
+        {
+          "kind": "lvr1_step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "txHash": "0x5fb2781c001c9a6a595f0db779ab981e13329f99422fb33577a71c5019c05ae2",
+          "l2Gas": 1454143,
+          "l1GasEst": 941949,
+          "gasUsed": 1454143,
+          "inputBytes": 53156
+        },
+        {
+          "kind": "lvr1_exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "txHash": "0xb95591b20626fa4f72c65d962151c515bd6bfe99ced7d067905b054e4fc4ae54",
+          "l2Gas": 5458585,
+          "l1GasEst": 583265,
+          "gasUsed": 5458585,
+          "inputBytes": 33060
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 3,
+          "nLevels": 2,
+          "txHash": "0x786fdb1a615a993426f9288b139c999b54bf225b0d8a68901cf2fd08be129e0a",
+          "l2Gas": 2891080,
+          "l1GasEst": 1056178,
+          "gasUsed": 2891080,
+          "inputBytes": 61156
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 4,
+          "nLevels": 2,
+          "txHash": "0xc1ded0e4af8638a471534bdd4ecf7d7bb0b2e9b31d6996d65956d68ff04ab0de",
+          "l2Gas": 1475741,
+          "l1GasEst": 484946,
+          "gasUsed": 1475741,
+          "inputBytes": 27364
+        },
+        {
+          "kind": "handleAggregatedOps",
+          "ops": 2,
+          "txHash": "0x53c77fa5459e93ac2336cd0a3cac5e32304f3246164ebc88146a1d3c2840cf52",
+          "l2Gas": 264576,
+          "l1GasEst": 10896,
+          "gasUsed": 264576,
+          "inputBytes": 1796
+        }
+      ]
+    },
+    "99": {
+      "n": 99,
+      "deliveryMode": "lvr1",
+      "proofCount": 2,
+      "proofBytes": 489024,
+      "proveAndAugMs": 2847,
+      "peakRssMiB": 5332.5,
+      "txCount": 12,
+      "stageL2Gas": 29295537,
+      "stageL1Gas": 8654431,
+      "execL2Gas": 6927236,
+      "execL1Gas": 131594,
+      "totalL2Gas": 36222773,
+      "l2GasPerOp": 365886.6,
+      "totalL1Gas": 8786025,
+      "l1GasPerOp": 88747.7,
+      "total1x": 45008798,
+      "total20x": 211943273,
+      "txs": [
+        {
+          "kind": "lvr1_init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "txHash": "0x3ff1a5cc64f6afe408e60ca5aa1d97698e7adf0cc1d60abc36d6a0ce170e910d",
+          "l2Gas": 2981430,
+          "l1GasEst": 884230,
+          "gasUsed": 2981430,
+          "inputBytes": 55396
+        },
+        {
+          "kind": "lvr1_step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "txHash": "0x9d9711c2ab45a3e3fd2d229740b2ccde3762ec3f0be7a722cac6c40ebd34d77b",
+          "l2Gas": 1446851,
+          "l1GasEst": 940083,
+          "gasUsed": 1446851,
+          "inputBytes": 52740
+        },
+        {
+          "kind": "lvr1_exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "txHash": "0xd6d6bd6be67730d1d7fcb9740cd172dee4a4a4a583e25736414d299fc31b8eaf",
+          "l2Gas": 6060264,
+          "l1GasEst": 784880,
+          "gasUsed": 6060264,
+          "inputBytes": 44292
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 3,
+          "nLevels": 1,
+          "txHash": "0x659dfce3c107c733a0cfb47fcb3688fd3bf776eeee84160a0ff018d2144f62cd",
+          "l2Gas": 2278627,
+          "l1GasEst": 817766,
+          "gasUsed": 2278627,
+          "inputBytes": 46148
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 4,
+          "nLevels": 4,
+          "txHash": "0xf6d87e9b13284dd40faf5e7e25a8a20b03403c3608daa9a7d456f972406577bb",
+          "l2Gas": 2178484,
+          "l1GasEst": 1209762,
+          "gasUsed": 2178484,
+          "inputBytes": 67908
+        },
+        {
+          "kind": "handleAggregatedOps",
+          "ops": 96,
+          "txHash": "0x726bafa4d155bfc5db92faf5d9094e80f4c1773ac3bb73aef9c0726c7d1e1645",
+          "l2Gas": 6597562,
+          "l1GasEst": 119436,
+          "gasUsed": 6597562,
+          "inputBytes": 67972
+        },
+        {
+          "kind": "lvr1_init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "txHash": "0xef3e7386bc5c7dfa7310dfb45aa6ad044cfbcf6c9b94f4511c7728ef4a63997b",
+          "l2Gas": 2975240,
+          "l1GasEst": 879467,
+          "gasUsed": 2975240,
+          "inputBytes": 55108
+        },
+        {
+          "kind": "lvr1_step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "txHash": "0x10bea87fb1a88d0c3568433abbbd04baae07918c6392b6662a711259b3df6d73",
+          "l2Gas": 1447569,
+          "l1GasEst": 935248,
+          "gasUsed": 1447569,
+          "inputBytes": 52772
+        },
+        {
+          "kind": "lvr1_exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "txHash": "0x781c83dd461e574d2c7a154917a1a17130c8c5eff2e54643d51ec1664cb7b259",
+          "l2Gas": 5514079,
+          "l1GasEst": 591922,
+          "gasUsed": 5514079,
+          "inputBytes": 33540
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 3,
+          "nLevels": 2,
+          "txHash": "0x75f362357236fcc93afbdadfaaf6a8b779840ea45fd389479f80b91d466804b2",
+          "l2Gas": 2939373,
+          "l1GasEst": 1135761,
+          "gasUsed": 2939373,
+          "inputBytes": 63748
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 4,
+          "nLevels": 2,
+          "txHash": "0xf36dc751237d684c476d33655236c00c6539971c921d2a7749e055e17fea8da1",
+          "l2Gas": 1473620,
+          "l1GasEst": 475312,
+          "gasUsed": 1473620,
+          "inputBytes": 26820
+        },
+        {
+          "kind": "handleAggregatedOps",
+          "ops": 3,
+          "txHash": "0x90e66cbeea9a542d4f80463d2753b26a4ce28961396ebc18015384581b2d35b5",
+          "l2Gas": 329674,
+          "l1GasEst": 12158,
+          "gasUsed": 329674,
+          "inputBytes": 2500
+        }
+      ]
+    },
+    "100": {
+      "n": 100,
+      "deliveryMode": "lvr1",
+      "proofCount": 2,
+      "proofBytes": 490912,
+      "proveAndAugMs": 2806,
+      "peakRssMiB": 5338.0,
+      "txCount": 12,
+      "stageL2Gas": 29327564,
+      "stageL1Gas": 8697626,
+      "execL2Gas": 6991549,
+      "execL1Gas": 132767,
+      "totalL2Gas": 36319113,
+      "l2GasPerOp": 363191.1,
+      "totalL1Gas": 8830393,
+      "l1GasPerOp": 88303.9,
+      "total1x": 45149506,
+      "total20x": 212926973,
+      "txs": [
+        {
+          "kind": "lvr1_init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "txHash": "0xa7cbacc3002c9ee45f43765c097279c211186d96eb3b879cb4e36c59884ad402",
+          "l2Gas": 2983538,
+          "l1GasEst": 888195,
+          "gasUsed": 2983538,
+          "inputBytes": 55524
+        },
+        {
+          "kind": "lvr1_step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "txHash": "0xc402ba31bec877f7814c95335826f6e8ace12ec26c5b3205d467c0d5efb6a9f1",
+          "l2Gas": 1446441,
+          "l1GasEst": 939514,
+          "gasUsed": 1446441,
+          "inputBytes": 52708
+        },
+        {
+          "kind": "lvr1_exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "txHash": "0xf2a93543acdfa1260a554ffa6b252d1a6237cd3728d258bd972390da817f82c4",
+          "l2Gas": 6060372,
+          "l1GasEst": 784934,
+          "gasUsed": 6060372,
+          "inputBytes": 44292
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 3,
+          "nLevels": 1,
+          "txHash": "0xa932f77e8eebc058fcd7f8ee9617fc7c5227da46a455253307813d6c3216afb4",
+          "l2Gas": 2280837,
+          "l1GasEst": 820308,
+          "gasUsed": 2280837,
+          "inputBytes": 46244
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 4,
+          "nLevels": 4,
+          "txHash": "0xcb52ae72c08c1c1f725653b95706cf2d726a40ee3465536d93d420400230200e",
+          "l2Gas": 2181044,
+          "l1GasEst": 1213175,
+          "gasUsed": 2181044,
+          "inputBytes": 68100
+        },
+        {
+          "kind": "handleAggregatedOps",
+          "ops": 96,
+          "txHash": "0xeac29f0a81d8795ebb2da17dd4855c654f4f19e302974930f13914e9524d71ab",
+          "l2Gas": 6596422,
+          "l1GasEst": 119204,
+          "gasUsed": 6596422,
+          "inputBytes": 67972
+        },
+        {
+          "kind": "lvr1_init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "txHash": "0x0ea66a3d363e11373a9f236496b8f61cba859310fcf28027c55ff5da050b3166",
+          "l2Gas": 2983650,
+          "l1GasEst": 887643,
+          "gasUsed": 2983650,
+          "inputBytes": 55524
+        },
+        {
+          "kind": "lvr1_step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "txHash": "0x0c186e44a292803abb52507f66770a942a62d109e4e8b6a2b82cf9557f41199b",
+          "l2Gas": 1448631,
+          "l1GasEst": 941789,
+          "gasUsed": 1448631,
+          "inputBytes": 52836
+        },
+        {
+          "kind": "lvr1_exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "txHash": "0xbd64e0859de0713416adec5d5e3571709453d62891e93a05b96d061a1c73a4d3",
+          "l2Gas": 5515346,
+          "l1GasEst": 593041,
+          "gasUsed": 5515346,
+          "inputBytes": 33604
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 3,
+          "nLevels": 2,
+          "txHash": "0x38165036cabb760e6aaa0dde0d1bac3f28d816cd85af7f940d453aa53ef0f34a",
+          "l2Gas": 2953148,
+          "l1GasEst": 1152826,
+          "gasUsed": 2953148,
+          "inputBytes": 64708
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 4,
+          "nLevels": 2,
+          "txHash": "0xc2078b580fcf04c1ac825641b9375eb2bd7aee099553760abd23a9a93e826b52",
+          "l2Gas": 1474557,
+          "l1GasEst": 476201,
+          "gasUsed": 1474557,
+          "inputBytes": 26884
+        },
+        {
+          "kind": "handleAggregatedOps",
+          "ops": 4,
+          "txHash": "0x98a46360c95385f73a71b9706beeb34a6fc6ea1431c231f3a0091c0fdfce7c35",
+          "l2Gas": 395127,
+          "l1GasEst": 13563,
+          "gasUsed": 395127,
+          "inputBytes": 3204
+        }
+      ]
+    },
+    "149": {
+      "n": 149,
+      "deliveryMode": "lvr1",
+      "proofCount": 2,
+      "proofBytes": 512928,
+      "proveAndAugMs": 3631,
+      "peakRssMiB": 5327.8,
+      "txCount": 13,
+      "stageL2Gas": 31839167,
+      "stageL1Gas": 9144089,
+      "execL2Gas": 10272141,
+      "execL1Gas": 189437,
+      "totalL2Gas": 42111308,
+      "l2GasPerOp": 282626.2,
+      "totalL1Gas": 9333526,
+      "l1GasPerOp": 62641.1,
+      "total1x": 51444834,
+      "total20x": 228781828,
+      "txs": [
+        {
+          "kind": "lvr1_init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "txHash": "0xba8fbc3bded2b5eb0cc1ca8eda0935924012d3cf5b8dd76a54caa55eeb2895e8",
+          "l2Gas": 2979400,
+          "l1GasEst": 882080,
+          "gasUsed": 2979400,
+          "inputBytes": 55396
+        },
+        {
+          "kind": "lvr1_step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "txHash": "0x9a51b1138bcb3b3360befc22fb796cbf5ab1c4597d27e481aa3fc901f13801c5",
+          "l2Gas": 1446243,
+          "l1GasEst": 939514,
+          "gasUsed": 1446243,
+          "inputBytes": 52708
+        },
+        {
+          "kind": "lvr1_exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "txHash": "0x4cfba78ded357154cf063e6cb20002e2da9b65411b3e5d8ef4ffe1a457d49303",
+          "l2Gas": 6060108,
+          "l1GasEst": 784880,
+          "gasUsed": 6060108,
+          "inputBytes": 44292
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 3,
+          "nLevels": 1,
+          "txHash": "0x729f645cb95e39337123ee7b688f7bb29c88b66747168af6e92eb20ba41598d5",
+          "l2Gas": 2275106,
+          "l1GasEst": 814442,
+          "gasUsed": 2275106,
+          "inputBytes": 45924
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 4,
+          "nLevels": 3,
+          "txHash": "0x13298a60850a441811b8a5e8173ff3f8c149b7e39289cbc28cea7f2c7c6f3339",
+          "l2Gas": 3005972,
+          "l1GasEst": 1013463,
+          "gasUsed": 3005972,
+          "inputBytes": 56868
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 5,
+          "nLevels": 1,
+          "txHash": "0x9c630d6d81f2143cf00ac23c3e8f79cb53fa3580b7b2982b1a2188b680210ba2",
+          "l2Gas": 1414592,
+          "l1GasEst": 207036,
+          "gasUsed": 1414592,
+          "inputBytes": 11684
+        },
+        {
+          "kind": "handleAggregatedOps",
+          "ops": 96,
+          "txHash": "0x2c4a201a6a1c9cddfd2ec818a5780151eddd8905312104f7aa53e6283ebe769d",
+          "l2Gas": 6596612,
+          "l1GasEst": 119365,
+          "gasUsed": 6596612,
+          "inputBytes": 67972
+        },
+        {
+          "kind": "lvr1_init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "txHash": "0xbc00625783eb11f4632895c055b6dc33a4091ba3466968e0fc5a34b36f1aa151",
+          "l2Gas": 2978710,
+          "l1GasEst": 883110,
+          "gasUsed": 2978710,
+          "inputBytes": 55236
+        },
+        {
+          "kind": "lvr1_step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "txHash": "0x84f7e8625dcb18574afd8e9d13e8a7e66450701cc9355be5fb4f6c8b87edd750",
+          "l2Gas": 1455234,
+          "l1GasEst": 943372,
+          "gasUsed": 1455234,
+          "inputBytes": 53220
+        },
+        {
+          "kind": "lvr1_exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "txHash": "0x77efaebd8885533294f1ba2c5c5d3708b3cf5020157c494592266d22d16f270f",
+          "l2Gas": 5890177,
+          "l1GasEst": 709315,
+          "gasUsed": 5890177,
+          "inputBytes": 40100
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 3,
+          "nLevels": 1,
+          "txHash": "0x179d1bf04fd4100467189201f3682417006df7115a147dc0cc631a190d621894",
+          "l2Gas": 2217570,
+          "l1GasEst": 793520,
+          "gasUsed": 2217570,
+          "inputBytes": 44740
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 4,
+          "nLevels": 4,
+          "txHash": "0x8b56a6d96eff2c98131ec1e58f0d0fc03581a09935e4ff5baa997a044212f98d",
+          "l2Gas": 2116055,
+          "l1GasEst": 1173357,
+          "gasUsed": 2116055,
+          "inputBytes": 65860
+        },
+        {
+          "kind": "handleAggregatedOps",
+          "ops": 53,
+          "txHash": "0x25f51ed72bc1716c1afd5845deb80afcc660dc68301edbb4e34abfc06600d527",
+          "l2Gas": 3675529,
+          "l1GasEst": 70072,
+          "gasUsed": 3675529,
+          "inputBytes": 37700
+        }
+      ]
+    },
+    "150": {
+      "n": 150,
+      "deliveryMode": "lvr1",
+      "proofCount": 2,
+      "proofBytes": 514592,
+      "proveAndAugMs": 3598,
+      "peakRssMiB": 5328.5,
+      "txCount": 13,
+      "stageL2Gas": 31871241,
+      "stageL1Gas": 9175587,
+      "execL2Gas": 10339272,
+      "execL1Gas": 190841,
+      "totalL2Gas": 42210513,
+      "l2GasPerOp": 281403.4,
+      "totalL1Gas": 9366428,
+      "l1GasPerOp": 62442.9,
+      "total1x": 51576941,
+      "total20x": 229539073,
+      "txs": [
+        {
+          "kind": "lvr1_init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "txHash": "0xaf43495c652d07e4077ce935cd7bbd5f7ad0abbfd2a0e7a302027f30d5349e6f",
+          "l2Gas": 2986605,
+          "l1GasEst": 890541,
+          "gasUsed": 2986605,
+          "inputBytes": 55684
+        },
+        {
+          "kind": "lvr1_step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "txHash": "0xcc1b7947c26def76cf83147e332a73d80666b55995259d1b1cc105415b72b411",
+          "l2Gas": 1448725,
+          "l1GasEst": 941789,
+          "gasUsed": 1448725,
+          "inputBytes": 52836
+        },
+        {
+          "kind": "lvr1_exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "txHash": "0xc2243909701386d2935a8d8dc57d8775db891ca3c4cfa0a68b6fe91304bd33e2",
+          "l2Gas": 6059952,
+          "l1GasEst": 784828,
+          "gasUsed": 6059952,
+          "inputBytes": 44292
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 3,
+          "nLevels": 1,
+          "txHash": "0x3979a76467dd60394d695d14f2bb4c12d21ff6008ec0d212051a012518177820",
+          "l2Gas": 2282175,
+          "l1GasEst": 820717,
+          "gasUsed": 2282175,
+          "inputBytes": 46340
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 4,
+          "nLevels": 3,
+          "txHash": "0xb4a7264293b74e0bd7406cfa86a9bc30273f636a1385ebf5e8a8607ec927c22b",
+          "l2Gas": 3014038,
+          "l1GasEst": 1021425,
+          "gasUsed": 3014038,
+          "inputBytes": 57316
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 5,
+          "nLevels": 1,
+          "txHash": "0xa711bea8aa6117dae1cabf07f299ed8de86c504a76bb41da24494de7b4826b19",
+          "l2Gas": 1411468,
+          "l1GasEst": 203126,
+          "gasUsed": 1411468,
+          "inputBytes": 11460
+        },
+        {
+          "kind": "handleAggregatedOps",
+          "ops": 96,
+          "txHash": "0x57930285b1a8497444a7569a112e62a7a61e5f583d052cc5bcc4d88dcb31442d",
+          "l2Gas": 6596612,
+          "l1GasEst": 119418,
+          "gasUsed": 6596612,
+          "inputBytes": 67972
+        },
+        {
+          "kind": "lvr1_init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "txHash": "0x9ef5820aa6ff83616a1b3c8a29ee950faab71dd81f7451e97829fe5e60424685",
+          "l2Gas": 2983016,
+          "l1GasEst": 887092,
+          "gasUsed": 2983016,
+          "inputBytes": 55492
+        },
+        {
+          "kind": "lvr1_step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "txHash": "0x0f6a60b4932f6c274d49176c1eef7dcea48a3939e8b774255ed54e96db193641",
+          "l2Gas": 1451595,
+          "l1GasEst": 939141,
+          "gasUsed": 1451595,
+          "inputBytes": 52996
+        },
+        {
+          "kind": "lvr1_exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "txHash": "0xb3e5c905715405e085b4cee4eda1bbe14657af41eabb3833a9b49061322c1a33",
+          "l2Gas": 5891157,
+          "l1GasEst": 709883,
+          "gasUsed": 5891157,
+          "inputBytes": 40164
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 3,
+          "nLevels": 1,
+          "txHash": "0x34cacd94d1e69414dd3a7653d1a3228d374acce5a7c287ade759d0ea284273ae",
+          "l2Gas": 2222948,
+          "l1GasEst": 799706,
+          "gasUsed": 2222948,
+          "inputBytes": 45092
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 4,
+          "nLevels": 4,
+          "txHash": "0x068dd23a3109c4a45509d1750179f9c4ff81c624ca4b8dcaebcf28744b4636a2",
+          "l2Gas": 2119562,
+          "l1GasEst": 1177339,
+          "gasUsed": 2119562,
+          "inputBytes": 66084
+        },
+        {
+          "kind": "handleAggregatedOps",
+          "ops": 54,
+          "txHash": "0x3687701acb76ab0911a71c9a887bbd3adb69a2328508d80fb2bd5c63c2dee4b8",
+          "l2Gas": 3742660,
+          "l1GasEst": 71423,
+          "gasUsed": 3742660,
+          "inputBytes": 38404
+        }
+      ]
+    },
+    "151": {
+      "n": 151,
+      "deliveryMode": "lvr1",
+      "proofCount": 2,
+      "proofBytes": 512800,
+      "proveAndAugMs": 3621,
+      "peakRssMiB": 5335.7,
+      "txCount": 12,
+      "stageL2Gas": 29606712,
+      "stageL1Gas": 9139166,
+      "execL2Gas": 10408385,
+      "execL1Gas": 192050,
+      "totalL2Gas": 40015097,
+      "l2GasPerOp": 265000.6,
+      "totalL1Gas": 9331216,
+      "l1GasPerOp": 61796.1,
+      "total1x": 49346313,
+      "total20x": 226639417,
+      "txs": [
+        {
+          "kind": "lvr1_init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "txHash": "0xd16f887a86b61b824810d6cc82efd9d6543a3e2868576c7fc1448a0bc5af77b0",
+          "l2Gas": 2984532,
+          "l1GasEst": 887040,
+          "gasUsed": 2984532,
+          "inputBytes": 55620
+        },
+        {
+          "kind": "lvr1_step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "txHash": "0x2a2f622239c12133157b6dde5a5c387cf3e301bf05b1b180ef7581995706f2a9",
+          "l2Gas": 1449045,
+          "l1GasEst": 942359,
+          "gasUsed": 1449045,
+          "inputBytes": 52868
+        },
+        {
+          "kind": "lvr1_exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "txHash": "0x6bfab1af9e07b12e763bf7d301e96674097cccb6b1326e13a0a60de006e01262",
+          "l2Gas": 6060156,
+          "l1GasEst": 784863,
+          "gasUsed": 6060156,
+          "inputBytes": 44292
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 3,
+          "nLevels": 1,
+          "txHash": "0x10b4f9539932dab61d3c620c984a0f0590a4b77139f70522448fb5e06749f55a",
+          "l2Gas": 2281222,
+          "l1GasEst": 820201,
+          "gasUsed": 2281222,
+          "inputBytes": 46244
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 4,
+          "nLevels": 4,
+          "txHash": "0xd750b1ab7d0d1eed8f22488ec22d4e83ac83d4c6a76940506ad32fe332347e09",
+          "l2Gas": 2178001,
+          "l1GasEst": 1209193,
+          "gasUsed": 2178001,
+          "inputBytes": 67876
+        },
+        {
+          "kind": "handleAggregatedOps",
+          "ops": 96,
+          "txHash": "0x1de57052a6ae247b73f90a034bbe48bc7446ad14a3c19c048f3bf7577c8a737b",
+          "l2Gas": 6596897,
+          "l1GasEst": 119454,
+          "gasUsed": 6596897,
+          "inputBytes": 67972
+        },
+        {
+          "kind": "lvr1_init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "txHash": "0xb6cd811d0ca3fd05542833c94ac511c2f1a951a2f1452381fc2a89546225b190",
+          "l2Gas": 2984768,
+          "l1GasEst": 889421,
+          "gasUsed": 2984768,
+          "inputBytes": 55588
+        },
+        {
+          "kind": "lvr1_step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "txHash": "0xdd0bcff51dc2b62eadf166a0450527568386522045199f54c6d7e6cfde56f664",
+          "l2Gas": 1451072,
+          "l1GasEst": 939034,
+          "gasUsed": 1451072,
+          "inputBytes": 52996
+        },
+        {
+          "kind": "lvr1_exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "txHash": "0x308bb51ce149ca82165fc96cbc4372056fd41b675b63dfebee31c28fe96e2f67",
+          "l2Gas": 5892198,
+          "l1GasEst": 711164,
+          "gasUsed": 5892198,
+          "inputBytes": 40228
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 3,
+          "nLevels": 1,
+          "txHash": "0x429fda8d865a9db984397e2ed55fa24df4d59d88f9a329fac1060ccbaf2cb916",
+          "l2Gas": 2217005,
+          "l1GasEst": 792258,
+          "gasUsed": 2217005,
+          "inputBytes": 44740
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 4,
+          "nLevels": 4,
+          "txHash": "0xba12d08fce70a9b5907ba08f1c2738a450c9927672af3f154c9771117d634ced",
+          "l2Gas": 2108713,
+          "l1GasEst": 1163633,
+          "gasUsed": 2108713,
+          "inputBytes": 65316
+        },
+        {
+          "kind": "handleAggregatedOps",
+          "ops": 55,
+          "txHash": "0x4abdb3bc137df3948e3a892875c65a291d902f02609e75b43d348987ca1cea7b",
+          "l2Gas": 3811488,
+          "l1GasEst": 72596,
+          "gasUsed": 3811488,
+          "inputBytes": 39108
+        }
+      ]
+    }
+  },
+  "pathD_stylus_lvr1": {
+    "49": {
+      "n": 49,
+      "deliveryMode": "lvr1",
+      "usesLayer4TwoPhase": false,
+      "proofCount": 1,
+      "proofBytes": 254160,
+      "proveAndAugMs": 1376,
+      "peakRssMiB": 2896.1,
+      "txCount": 6,
+      "stageL2Gas": 14653397,
+      "stageL1Gas": 4502018,
+      "execL2Gas": 1803511,
+      "execL1Gas": 27232,
+      "totalL2Gas": 16456908,
+      "l2GasPerOp": 335855.3,
+      "totalL1Gas": 4529250,
+      "l1GasPerOp": 92433.7,
+      "total1x": 20986158,
+      "total20x": 107041908,
+      "txs": [
+        {
+          "kind": "lvr1_init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "txHash": "0x8a88fa7ea7ea3ebae6b27be49e2b3b0bf0ad39a8b1c81ea5735c9932c4cd5a31",
+          "l2Gas": 2977780,
+          "l1GasEst": 881511,
+          "gasUsed": 2977780,
+          "inputBytes": 55172
+        },
+        {
+          "kind": "lvr1_step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "txHash": "0x775a1c9e48979b25614eb2ceee1736f844b4f88d9e6de6000e5b78ec1996e094",
+          "l2Gas": 1452497,
+          "l1GasEst": 940137,
+          "gasUsed": 1452497,
+          "inputBytes": 53060
+        },
+        {
+          "kind": "lvr1_exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "txHash": "0x6475d637d2e07e9ec471ca32b3597f2feaf167350f22848da33a85a10c729762",
+          "l2Gas": 5885705,
+          "l1GasEst": 710844,
+          "gasUsed": 5885705,
+          "inputBytes": 39844
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 3,
+          "nLevels": 1,
+          "txHash": "0x5afe8bf6be941e57a09dfeb6be7621e96c7e03d82f507a1c2efb81d2e24f8cfb",
+          "l2Gas": 2221816,
+          "l1GasEst": 796737,
+          "gasUsed": 2221816,
+          "inputBytes": 44964
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 4,
+          "nLevels": 4,
+          "txHash": "0x85024d24ff3bf8f5a5e344a8185b4b2879b2f3bd0c0b3b3b1b00f9cad01b91cc",
+          "l2Gas": 2115599,
+          "l1GasEst": 1172789,
+          "gasUsed": 2115599,
+          "inputBytes": 65828
+        },
+        {
+          "kind": "handleCompactBatch_agg",
+          "ops": 49,
+          "txHash": "0x4bd4834c41a94e104147a3561cd55dfbf0da181debdc25f69bd753b9a7bec05e",
+          "l2Gas": 1803511,
+          "l1GasEst": 27232,
+          "gasUsed": 1803511,
+          "inputBytes": 9668
+        }
+      ]
+    },
+    "50": {
+      "n": 50,
+      "deliveryMode": "lvr1",
+      "usesLayer4TwoPhase": false,
+      "proofCount": 1,
+      "proofBytes": 254224,
+      "proveAndAugMs": 1351,
+      "peakRssMiB": 2914.2,
+      "txCount": 6,
+      "stageL2Gas": 14655140,
+      "stageL1Gas": 4498747,
+      "execL2Gas": 1836740,
+      "execL1Gas": 27694,
+      "totalL2Gas": 16491880,
+      "l2GasPerOp": 329837.6,
+      "totalL1Gas": 4526441,
+      "l1GasPerOp": 90528.8,
+      "total1x": 21018321,
+      "total20x": 107020700,
+      "txs": [
+        {
+          "kind": "lvr1_init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "txHash": "0x4ebecce29255a5a5aaf8725a31981e6ddc42ad7ecdbea88ed60fbe6a43a9d2f2",
+          "l2Gas": 2978164,
+          "l1GasEst": 882596,
+          "gasUsed": 2978164,
+          "inputBytes": 55204
+        },
+        {
+          "kind": "lvr1_step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "txHash": "0x71e5b17e7595f86c8e4bd486b1cbbdf4e7233b8566d84f2fe14499dd7c3df8f1",
+          "l2Gas": 1447419,
+          "l1GasEst": 935159,
+          "gasUsed": 1447419,
+          "inputBytes": 52772
+        },
+        {
+          "kind": "lvr1_exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "txHash": "0xa5c6a294ff29694758fd440b9c48f06438ea88770376e71c0ceed891da339e80",
+          "l2Gas": 5886769,
+          "l1GasEst": 704960,
+          "gasUsed": 5886769,
+          "inputBytes": 39908
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 3,
+          "nLevels": 1,
+          "txHash": "0x7cb95595b651e469e518f16e2972579a6dea196d79e2b0a62b6994eef5085887",
+          "l2Gas": 2227486,
+          "l1GasEst": 803812,
+          "gasUsed": 2227486,
+          "inputBytes": 45316
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 4,
+          "nLevels": 4,
+          "txHash": "0x41616b27e2dd1c6d43d1782fbed61a6f407bce51584784b2d54e9c7214cc83ea",
+          "l2Gas": 2115302,
+          "l1GasEst": 1172220,
+          "gasUsed": 2115302,
+          "inputBytes": 65796
+        },
+        {
+          "kind": "handleCompactBatch_agg",
+          "ops": 50,
+          "txHash": "0x2b45fc00c7d5fb28cbf3669a6e47cc29a1f6940122fc7dc8766707644cb2daf4",
+          "l2Gas": 1836740,
+          "l1GasEst": 27694,
+          "gasUsed": 1836740,
+          "inputBytes": 9860
+        }
+      ]
+    },
+    "51": {
+      "n": 51,
+      "deliveryMode": "lvr1",
+      "usesLayer4TwoPhase": false,
+      "proofCount": 1,
+      "proofBytes": 253488,
+      "proveAndAugMs": 1377,
+      "peakRssMiB": 2915.4,
+      "txCount": 6,
+      "stageL2Gas": 14644214,
+      "stageL1Gas": 4490745,
+      "execL2Gas": 1873623,
+      "execL1Gas": 27978,
+      "totalL2Gas": 16517837,
+      "l2GasPerOp": 323879.2,
+      "totalL1Gas": 4518723,
+      "l1GasPerOp": 88602.4,
+      "total1x": 21036560,
+      "total20x": 106892297,
+      "txs": [
+        {
+          "kind": "lvr1_init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "txHash": "0xf7fbe7f62dc302e66cef49db0c78c8ced66deec14c4af291584345d2637e0ed7",
+          "l2Gas": 2976521,
+          "l1GasEst": 880231,
+          "gasUsed": 2976521,
+          "inputBytes": 55172
+        },
+        {
+          "kind": "lvr1_step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "txHash": "0x63f9e552f8c6ada61f4d834002cfffc73190000ccb11b10e4a549ff740ac4345",
+          "l2Gas": 1451364,
+          "l1GasEst": 944633,
+          "gasUsed": 1451364,
+          "inputBytes": 52996
+        },
+        {
+          "kind": "lvr1_exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "txHash": "0x28ddb217cf20ad0a60cf4ec657525014d32743e99d09755951ddc31c68736b71",
+          "l2Gas": 5887870,
+          "l1GasEst": 706382,
+          "gasUsed": 5887870,
+          "inputBytes": 39972
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 3,
+          "nLevels": 1,
+          "txHash": "0x989918d0ee3925e1a9bb936f06bbc201598b1124c08390cb3d82fe8102c4d1f1",
+          "l2Gas": 2220607,
+          "l1GasEst": 797003,
+          "gasUsed": 2220607,
+          "inputBytes": 44932
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 4,
+          "nLevels": 4,
+          "txHash": "0xdfff1d5bb1bfd0de10545cb8c0c38489ac42cc17ea02adc4812d7d1fe91c7118",
+          "l2Gas": 2107852,
+          "l1GasEst": 1162496,
+          "gasUsed": 2107852,
+          "inputBytes": 65252
+        },
+        {
+          "kind": "handleCompactBatch_agg",
+          "ops": 51,
+          "txHash": "0xafeb0c5d00a4de0cdf0b1c621111155c66dfc84f80e4c22d64e4779189a1a05b",
+          "l2Gas": 1873623,
+          "l1GasEst": 27978,
+          "gasUsed": 1873623,
+          "inputBytes": 10052
+        }
+      ]
+    },
+    "88": {
+      "n": 88,
+      "deliveryMode": "lvr1",
+      "usesLayer4TwoPhase": false,
+      "proofCount": 1,
+      "proofBytes": 257544,
+      "proveAndAugMs": 2167,
+      "peakRssMiB": 5122.1,
+      "txCount": 7,
+      "stageL2Gas": 17156276,
+      "stageL1Gas": 4608191,
+      "execL2Gas": 3181588,
+      "execL1Gas": 42181,
+      "totalL2Gas": 20337864,
+      "l2GasPerOp": 231112.1,
+      "totalL1Gas": 4650372,
+      "l1GasPerOp": 52845.1,
+      "total1x": 24988236,
+      "total20x": 113345304,
+      "txs": [
+        {
+          "kind": "lvr1_init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "txHash": "0x8c86bc5fedd135b4abe28bfb769124e3669ea614cc18ca1867adc045f084e05c",
+          "l2Gas": 2982906,
+          "l1GasEst": 887057,
+          "gasUsed": 2982906,
+          "inputBytes": 55492
+        },
+        {
+          "kind": "lvr1_step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "txHash": "0xbed4b85274be43d4c4e35fb36e7646f16a79271a54c0ba9cd819852a3db2646d",
+          "l2Gas": 1445392,
+          "l1GasEst": 932652,
+          "gasUsed": 1445392,
+          "inputBytes": 52644
+        },
+        {
+          "kind": "lvr1_exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "txHash": "0x8a2c1de7ce464acebc8640a231bcd48bf12507f41a1d0bf73064c85a3e4ae71c",
+          "l2Gas": 6050860,
+          "l1GasEst": 775886,
+          "gasUsed": 6050860,
+          "inputBytes": 43748
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 3,
+          "nLevels": 1,
+          "txHash": "0xfdaa4c4b79a1bd0d49d72ceb94061ebe72c21b3ad01cd3cb0055bead10018b04",
+          "l2Gas": 2243631,
+          "l1GasEst": 779477,
+          "gasUsed": 2243631,
+          "inputBytes": 44004
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 4,
+          "nLevels": 3,
+          "txHash": "0x5bd1f65c1ae640a5582f0dc44294cdb77443ea24df09aee4c92a3cdd59b41cb2",
+          "l2Gas": 3022059,
+          "l1GasEst": 1029958,
+          "gasUsed": 3022059,
+          "inputBytes": 57796
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 5,
+          "nLevels": 1,
+          "txHash": "0x99b88d6769744364294ed0baae5c9416de9a49dda63648924cce360b9d09b6be",
+          "l2Gas": 1411428,
+          "l1GasEst": 203161,
+          "gasUsed": 1411428,
+          "inputBytes": 11460
+        },
+        {
+          "kind": "handleCompactBatch_agg",
+          "ops": 88,
+          "txHash": "0xecbf497d66f5589ccbb0f806a8b0c3d6ef04016a4303f19629d54ee891097c31",
+          "l2Gas": 3181588,
+          "l1GasEst": 42181,
+          "gasUsed": 3181588,
+          "inputBytes": 16964
+        }
+      ]
+    },
+    "90": {
+      "n": 90,
+      "deliveryMode": "lvr1",
+      "usesLayer4TwoPhase": false,
+      "proofCount": 1,
+      "proofBytes": 260080,
+      "proveAndAugMs": 2188,
+      "peakRssMiB": 5325.2,
+      "txCount": 7,
+      "stageL2Gas": 17200714,
+      "stageL1Gas": 4662068,
+      "execL2Gas": 3252912,
+      "execL1Gas": 43070,
+      "totalL2Gas": 20453626,
+      "l2GasPerOp": 227262.5,
+      "totalL1Gas": 4705138,
+      "l1GasPerOp": 52279.3,
+      "total1x": 25158764,
+      "total20x": 114556386,
+      "txs": [
+        {
+          "kind": "lvr1_init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "txHash": "0x04be45d1af0a39a0e7f548a882b92e2e5ea573a84aa7bc27372443abd30704ed",
+          "l2Gas": 2990619,
+          "l1GasEst": 895163,
+          "gasUsed": 2990619,
+          "inputBytes": 55908
+        },
+        {
+          "kind": "lvr1_step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "txHash": "0xa6b99bab2200dbd686f33d9b867e5345f74d4353df2e292f5d4e5f93d06969fb",
+          "l2Gas": 1453206,
+          "l1GasEst": 946339,
+          "gasUsed": 1453206,
+          "inputBytes": 53092
+        },
+        {
+          "kind": "lvr1_exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "txHash": "0xc980353c37cf403fd2fba238cdd6a081776ef526ccc911a5959a097efaa3d340",
+          "l2Gas": 6053469,
+          "l1GasEst": 777574,
+          "gasUsed": 6053469,
+          "inputBytes": 43908
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 3,
+          "nLevels": 1,
+          "txHash": "0x3fc52bcd9e59e698f961a72dac1cd530405aef99e47e2de30272f1a59366aad5",
+          "l2Gas": 2277443,
+          "l1GasEst": 816807,
+          "gasUsed": 2277443,
+          "inputBytes": 46052
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 4,
+          "nLevels": 3,
+          "txHash": "0x614d6d2724acb848825bed3a45bc85bbcbc7bb0fcdf263451232e69cf4b57f42",
+          "l2Gas": 3010027,
+          "l1GasEst": 1017443,
+          "gasUsed": 3010027,
+          "inputBytes": 57092
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 5,
+          "nLevels": 1,
+          "txHash": "0x2b40e32da792dd4a86db44b2d56af0d7f2c92922422dbba932a089f8ef364dfc",
+          "l2Gas": 1415950,
+          "l1GasEst": 208742,
+          "gasUsed": 1415950,
+          "inputBytes": 11780
+        },
+        {
+          "kind": "handleCompactBatch_agg",
+          "ops": 90,
+          "txHash": "0x01e34d77274fea87f560ddd053903a30ae28134a3d88174b6827221b42a2b45b",
+          "l2Gas": 3252912,
+          "l1GasEst": 43070,
+          "gasUsed": 3252912,
+          "inputBytes": 17316
+        }
+      ]
+    },
+    "91": {
+      "n": 91,
+      "deliveryMode": "lvr1",
+      "usesLayer4TwoPhase": false,
+      "proofCount": 1,
+      "proofBytes": 257552,
+      "proveAndAugMs": 2196,
+      "peakRssMiB": 5327.2,
+      "txCount": 6,
+      "stageL2Gas": 14923006,
+      "stageL1Gas": 4607035,
+      "execL2Gas": 3289311,
+      "execL1Gas": 43425,
+      "totalL2Gas": 18212317,
+      "l2GasPerOp": 200135.4,
+      "totalL1Gas": 4650460,
+      "l1GasPerOp": 51104.0,
+      "total1x": 22862777,
+      "total20x": 111221517,
+      "txs": [
+        {
+          "kind": "lvr1_init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "txHash": "0x38c9d4d2822e9bbbb4dd19d9a8b823201b9043403165a2e53b9d691effb546d9",
+          "l2Gas": 2982205,
+          "l1GasEst": 885759,
+          "gasUsed": 2982205,
+          "inputBytes": 55428
+        },
+        {
+          "kind": "lvr1_step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "txHash": "0x249ffc84793793f2d0db540afcda18eb75a45adad79d1f6d6300240da6d87ce9",
+          "l2Gas": 1443437,
+          "l1GasEst": 930981,
+          "gasUsed": 1443437,
+          "inputBytes": 52548
+        },
+        {
+          "kind": "lvr1_exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "txHash": "0x6b358f2f4174b99e51dbdc930b2d1565eaf8c281f5ce10bec02ca9f11778ae94",
+          "l2Gas": 6054353,
+          "l1GasEst": 778783,
+          "gasUsed": 6054353,
+          "inputBytes": 43972
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 3,
+          "nLevels": 1,
+          "txHash": "0x2c8cb6f2c8577091aa9718a37cff0a352fca7b0ec1ec7183b07a11204400f23d",
+          "l2Gas": 2272771,
+          "l1GasEst": 811989,
+          "gasUsed": 2272771,
+          "inputBytes": 45828
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 4,
+          "nLevels": 4,
+          "txHash": "0x3fe87db0f25102843be38ec0e316530899b6cb197c5bef5ca3cbb6ea817c246f",
+          "l2Gas": 2170240,
+          "l1GasEst": 1199523,
+          "gasUsed": 2170240,
+          "inputBytes": 67332
+        },
+        {
+          "kind": "handleCompactBatch_agg",
+          "ops": 91,
+          "txHash": "0xf2cb466286135b9af8b8efc4bb3204e016620cdec85a6bf7815d0065c625353a",
+          "l2Gas": 3289311,
+          "l1GasEst": 43425,
+          "gasUsed": 3289311,
+          "inputBytes": 17508
+        }
+      ]
+    },
+    "92": {
+      "n": 92,
+      "deliveryMode": "lvr1",
+      "usesLayer4TwoPhase": false,
+      "proofCount": 1,
+      "proofBytes": 257872,
+      "proveAndAugMs": 2226,
+      "peakRssMiB": 5327.5,
+      "txCount": 6,
+      "stageL2Gas": 14929432,
+      "stageL1Gas": 4614557,
+      "execL2Gas": 3322123,
+      "execL1Gas": 43763,
+      "totalL2Gas": 18251555,
+      "l2GasPerOp": 198386.5,
+      "totalL1Gas": 4658320,
+      "l1GasPerOp": 50633.9,
+      "total1x": 22909875,
+      "total20x": 111417955,
+      "txs": [
+        {
+          "kind": "lvr1_init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "txHash": "0xa614d8738cb35e2db7e30c035466b51e9d19ed4dafa2d522a512afc8f43850f2",
+          "l2Gas": 2974543,
+          "l1GasEst": 877760,
+          "gasUsed": 2974543,
+          "inputBytes": 54980
+        },
+        {
+          "kind": "lvr1_step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "txHash": "0x14450e25f354423afe2c4198ff848f010fcd752e0e65bbb6063a2cf4826eba2a",
+          "l2Gas": 1447992,
+          "l1GasEst": 935462,
+          "gasUsed": 1447992,
+          "inputBytes": 52804
+        },
+        {
+          "kind": "lvr1_exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "txHash": "0x16e6770a08029c70469853169fbb7988e1372a3670afd3d9a027e50cb0356802",
+          "l2Gas": 6055407,
+          "l1GasEst": 779868,
+          "gasUsed": 6055407,
+          "inputBytes": 44036
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 3,
+          "nLevels": 1,
+          "txHash": "0xdbbf5ddd3fa3304cbedfb0d5b2326176809e4efba368bfadb46217fbef0e6bae",
+          "l2Gas": 2274734,
+          "l1GasEst": 813411,
+          "gasUsed": 2274734,
+          "inputBytes": 45860
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 4,
+          "nLevels": 4,
+          "txHash": "0xb50ada98ececf80043f5265fc5703f5ee987c400c58e0703fa2d8d4a7d1cae2e",
+          "l2Gas": 2176756,
+          "l1GasEst": 1208056,
+          "gasUsed": 2176756,
+          "inputBytes": 67812
+        },
+        {
+          "kind": "handleCompactBatch_agg",
+          "ops": 92,
+          "txHash": "0x2f084f5e3c426cb342138215eb96701a58d5deb641bd3cc155a0e62afbc1fc9a",
+          "l2Gas": 3322123,
+          "l1GasEst": 43763,
+          "gasUsed": 3322123,
+          "inputBytes": 17700
+        }
+      ]
+    },
+    "93": {
+      "n": 93,
+      "deliveryMode": "lvr1",
+      "usesLayer4TwoPhase": false,
+      "proofCount": 1,
+      "proofBytes": 258864,
+      "proveAndAugMs": 2210,
+      "peakRssMiB": 5327.7,
+      "txCount": 6,
+      "stageL2Gas": 14947098,
+      "stageL1Gas": 4633487,
+      "execL2Gas": 3360724,
+      "execL1Gas": 44083,
+      "totalL2Gas": 18307822,
+      "l2GasPerOp": 196858.3,
+      "totalL1Gas": 4677570,
+      "l1GasPerOp": 50296.5,
+      "total1x": 22985392,
+      "total20x": 111859222,
+      "txs": [
+        {
+          "kind": "lvr1_init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "txHash": "0xcffe19463c8f757bd8d0bc48ba43348f10086594ccf5c0a13cf3750e8ed435da",
+          "l2Gas": 2976483,
+          "l1GasEst": 880160,
+          "gasUsed": 2976483,
+          "inputBytes": 55108
+        },
+        {
+          "kind": "lvr1_step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "txHash": "0x17b6cfb714516b811d07a0c040544c2125b6ee436f4b444eb4b0b21709057e9c",
+          "l2Gas": 1456792,
+          "l1GasEst": 944812,
+          "gasUsed": 1456792,
+          "inputBytes": 53316
+        },
+        {
+          "kind": "lvr1_exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "txHash": "0xd37efce8f884cc2958b45467291f2b1da77cd83efdba1c20626bb43b51de4ab1",
+          "l2Gas": 6056747,
+          "l1GasEst": 781343,
+          "gasUsed": 6056747,
+          "inputBytes": 44100
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 3,
+          "nLevels": 1,
+          "txHash": "0xebb991692f21d7c42d320769ab11936750f87b771889d10315788a923dc22541",
+          "l2Gas": 2279335,
+          "l1GasEst": 817979,
+          "gasUsed": 2279335,
+          "inputBytes": 46148
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 4,
+          "nLevels": 4,
+          "txHash": "0x527af6cc2bf6704b94da3d9117ab857f0f861b9641c6a82008a241a470ea9e7c",
+          "l2Gas": 2177741,
+          "l1GasEst": 1209193,
+          "gasUsed": 2177741,
+          "inputBytes": 67876
+        },
+        {
+          "kind": "handleCompactBatch_agg",
+          "ops": 93,
+          "txHash": "0x1b3bf909fc101afe1f17a739dddc134256fbfa76a947a674a2293bab3e959f63",
+          "l2Gas": 3360724,
+          "l1GasEst": 44083,
+          "gasUsed": 3360724,
+          "inputBytes": 17892
+        }
+      ]
+    },
+    "97": {
+      "n": 97,
+      "deliveryMode": "lvr1",
+      "usesLayer4TwoPhase": false,
+      "proofCount": 1,
+      "proofBytes": 259464,
+      "proveAndAugMs": 2235,
+      "peakRssMiB": 5397.9,
+      "txCount": 6,
+      "stageL2Gas": 14960897,
+      "stageL1Gas": 4655156,
+      "execL2Gas": 3501840,
+      "execL1Gas": 45612,
+      "totalL2Gas": 18462737,
+      "l2GasPerOp": 190337.5,
+      "totalL1Gas": 4700768,
+      "l1GasPerOp": 48461.5,
+      "total1x": 23163505,
+      "total20x": 112478097,
+      "txs": [
+        {
+          "kind": "lvr1_init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "txHash": "0x4747bea54684aab927e3cf4aedc29666e6f28d4b2b814489f58f0154f32b50a7",
+          "l2Gas": 2986091,
+          "l1GasEst": 889901,
+          "gasUsed": 2986091,
+          "inputBytes": 55652
+        },
+        {
+          "kind": "lvr1_step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "txHash": "0x4db839645c218e405f6cf2f47dc8282162c7b58d126210f461ab2cc9a2ff48a2",
+          "l2Gas": 1449386,
+          "l1GasEst": 942927,
+          "gasUsed": 1449386,
+          "inputBytes": 52900
+        },
+        {
+          "kind": "lvr1_exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "txHash": "0xb6101ed55f74462d3fd8bd0bcb925156612ac9d02f4ff19b4094026a164728b0",
+          "l2Gas": 6061570,
+          "l1GasEst": 785983,
+          "gasUsed": 6061570,
+          "inputBytes": 44388
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 3,
+          "nLevels": 1,
+          "txHash": "0x868bd395e05dbbc48187b0965025672d04e1068a931519d5031c5d35eaa7d639",
+          "l2Gas": 2282858,
+          "l1GasEst": 823170,
+          "gasUsed": 2282858,
+          "inputBytes": 46404
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 4,
+          "nLevels": 4,
+          "txHash": "0x6079efbd1ea3c0a7b0f4c3cfa7694fa7880d70fc86043985888d762de6c16200",
+          "l2Gas": 2180992,
+          "l1GasEst": 1213175,
+          "gasUsed": 2180992,
+          "inputBytes": 68100
+        },
+        {
+          "kind": "handleCompactBatch_agg",
+          "ops": 97,
+          "txHash": "0x5d6191a2b2897f6dc1f7440c97f34a21f19d805d02b002ccd186006b563ef56d",
+          "l2Gas": 3501840,
+          "l1GasEst": 45612,
+          "gasUsed": 3501840,
+          "inputBytes": 18628
+        }
+      ]
+    },
+    "98": {
+      "n": 98,
+      "deliveryMode": "lvr1",
+      "usesLayer4TwoPhase": false,
+      "proofCount": 1,
+      "proofBytes": 258632,
+      "proveAndAugMs": 2247,
+      "peakRssMiB": 5402.2,
+      "txCount": 6,
+      "stageL2Gas": 14949067,
+      "stageL1Gas": 4640581,
+      "execL2Gas": 3535625,
+      "execL1Gas": 46252,
+      "totalL2Gas": 18484692,
+      "l2GasPerOp": 188619.3,
+      "totalL1Gas": 4686833,
+      "l1GasPerOp": 47824.8,
+      "total1x": 23171525,
+      "total20x": 112221352,
+      "txs": [
+        {
+          "kind": "lvr1_init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "txHash": "0xffdf4b68daae5ea08df71b4bc791d585083f5b6d938894573e4f041a38cb8972",
+          "l2Gas": 2981006,
+          "l1GasEst": 885280,
+          "gasUsed": 2981006,
+          "inputBytes": 55364
+        },
+        {
+          "kind": "lvr1_step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "txHash": "0xfd334c2e8b3c1056069dab592027ee3ec7d3d22c1aca243f8dbce91de276e605",
+          "l2Gas": 1448427,
+          "l1GasEst": 941789,
+          "gasUsed": 1448427,
+          "inputBytes": 52836
+        },
+        {
+          "kind": "lvr1_exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "txHash": "0x206ee440234c4714deed0111edb1bb8b832a4fe325a080b9e3acbc6a21c56a76",
+          "l2Gas": 6063067,
+          "l1GasEst": 787316,
+          "gasUsed": 6063067,
+          "inputBytes": 44452
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 3,
+          "nLevels": 1,
+          "txHash": "0x76003bd091b62ded84caa2ad842fc2a4326df0de5452c23736e54628d069872f",
+          "l2Gas": 2280634,
+          "l1GasEst": 819846,
+          "gasUsed": 2280634,
+          "inputBytes": 46308
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 4,
+          "nLevels": 4,
+          "txHash": "0x8100162a8aff4496bd120cccc3cb6131a47e1b2a8a0a5e1e0b8fb843c5cd0ab7",
+          "l2Gas": 2175933,
+          "l1GasEst": 1206350,
+          "gasUsed": 2175933,
+          "inputBytes": 67716
+        },
+        {
+          "kind": "handleCompactBatch_agg",
+          "ops": 98,
+          "txHash": "0x5027c0189701c5516dd0f5b39315148cbee3107de42faa5c103bd88df12b4085",
+          "l2Gas": 3535625,
+          "l1GasEst": 46252,
+          "gasUsed": 3535625,
+          "inputBytes": 18820
+        }
+      ]
+    },
+    "99": {
+      "n": 99,
+      "deliveryMode": "lvr1",
+      "usesLayer4TwoPhase": false,
+      "proofCount": 1,
+      "proofBytes": 259688,
+      "proveAndAugMs": 2245,
+      "peakRssMiB": 5399.6,
+      "txCount": 6,
+      "stageL2Gas": 14967559,
+      "stageL1Gas": 4661520,
+      "execL2Gas": 3571514,
+      "execL1Gas": 46572,
+      "totalL2Gas": 18539073,
+      "l2GasPerOp": 187263.4,
+      "totalL1Gas": 4708092,
+      "l1GasPerOp": 47556.5,
+      "total1x": 23247165,
+      "total20x": 112700913,
+      "txs": [
+        {
+          "kind": "lvr1_init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "txHash": "0x142ae544da76a70966e9ffe780cae9db3a92cfec5a7a4c150a999474345a02b7",
+          "l2Gas": 2985817,
+          "l1GasEst": 891484,
+          "gasUsed": 2985817,
+          "inputBytes": 55716
+        },
+        {
+          "kind": "lvr1_step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "txHash": "0x5a1ed846e58acf164e998ec202ceddd16f83d79884cd8947a737bb51558a7e5e",
+          "l2Gas": 1453553,
+          "l1GasEst": 946909,
+          "gasUsed": 1453553,
+          "inputBytes": 53124
+        },
+        {
+          "kind": "lvr1_exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "txHash": "0x4f1dd11e827797df5a6390cf342900ca4dd7baa5dc5be2e4b192e1b2a2567680",
+          "l2Gas": 6063711,
+          "l1GasEst": 788400,
+          "gasUsed": 6063711,
+          "inputBytes": 44516
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 3,
+          "nLevels": 1,
+          "txHash": "0xfd78b84231eb19ab52718de54d03d4519bcdd929b240484dbf03b803e9c74f39",
+          "l2Gas": 2291636,
+          "l1GasEst": 831791,
+          "gasUsed": 2291636,
+          "inputBytes": 46916
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 4,
+          "nLevels": 4,
+          "txHash": "0x388954f564073f1eb08c590f0976d0007c78f4f54e580fb47ad73f5c35c969dc",
+          "l2Gas": 2172842,
+          "l1GasEst": 1202936,
+          "gasUsed": 2172842,
+          "inputBytes": 67524
+        },
+        {
+          "kind": "handleCompactBatch_agg",
+          "ops": 99,
+          "txHash": "0xeb0b262ee7de0d675cb7c7c5a49830b89f1e9438337fa511e12f4886c7ce106b",
+          "l2Gas": 3571514,
+          "l1GasEst": 46572,
+          "gasUsed": 3571514,
+          "inputBytes": 19012
+        }
+      ]
+    },
+    "100": {
+      "n": 100,
+      "deliveryMode": "lvr1",
+      "usesLayer4TwoPhase": false,
+      "proofCount": 1,
+      "proofBytes": 259016,
+      "proveAndAugMs": 2267,
+      "peakRssMiB": 5403.7,
+      "txCount": 7,
+      "stageL2Gas": 17193407,
+      "stageL1Gas": 4657644,
+      "execL2Gas": 3609092,
+      "execL1Gas": 47017,
+      "totalL2Gas": 20802499,
+      "l2GasPerOp": 208025.0,
+      "totalL1Gas": 4704661,
+      "l1GasPerOp": 47046.6,
+      "total1x": 25507160,
+      "total20x": 114895719,
+      "txs": [
+        {
+          "kind": "lvr1_init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "txHash": "0x3a1838dc536924b2267905b3059bf7891ee67c275c29f288da6852c09ef710ab",
+          "l2Gas": 2984479,
+          "l1GasEst": 887928,
+          "gasUsed": 2984479,
+          "inputBytes": 55620
+        },
+        {
+          "kind": "lvr1_step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "txHash": "0xc7883528f0aa3f4ea2dd31075091010420172a6299a37614fb3e0ea30205b3a1",
+          "l2Gas": 1445376,
+          "l1GasEst": 938377,
+          "gasUsed": 1445376,
+          "inputBytes": 52644
+        },
+        {
+          "kind": "lvr1_exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "txHash": "0x89cfe632241f7f77312e22b8459c944ef63ca3b607edfd7a54e413e90389de5b",
+          "l2Gas": 6064765,
+          "l1GasEst": 789555,
+          "gasUsed": 6064765,
+          "inputBytes": 44580
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 3,
+          "nLevels": 1,
+          "txHash": "0x314ff4ae2bfc6b8fa02d9095b1733614910ea878c66e17abd267c640ff49b655",
+          "l2Gas": 2276253,
+          "l1GasEst": 820628,
+          "gasUsed": 2276253,
+          "inputBytes": 46020
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 4,
+          "nLevels": 3,
+          "txHash": "0xfe213b9ad97c3d35d6a9117ce0526d3176faf95e3fae819f225ea6982834615c",
+          "l2Gas": 3013265,
+          "l1GasEst": 1020857,
+          "gasUsed": 3013265,
+          "inputBytes": 57284
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 5,
+          "nLevels": 1,
+          "txHash": "0x452d16438ea249ab9d6d35cc5db2ca878a654e740dd03fbc2bcfc7e48019196f",
+          "l2Gas": 1409269,
+          "l1GasEst": 200299,
+          "gasUsed": 1409269,
+          "inputBytes": 11300
+        },
+        {
+          "kind": "handleCompactBatch_agg",
+          "ops": 100,
+          "txHash": "0x4d3702b1aef79be96a27a564fa1714116123c8beae8b225274b7085c61286a50",
+          "l2Gas": 3609092,
+          "l1GasEst": 47017,
+          "gasUsed": 3609092,
+          "inputBytes": 19204
+        }
+      ]
+    },
+    "149": {
+      "n": 149,
+      "deliveryMode": "lvr1",
+      "usesLayer4TwoPhase": true,
+      "proofCount": 1,
+      "proofBytes": 259720,
+      "proveAndAugMs": 2458,
+      "peakRssMiB": 5432.5,
+      "txCount": 10,
+      "stageL2Gas": 17261330,
+      "stageL1Gas": 4720321,
+      "execL2Gas": 5777121,
+      "execL1Gas": 270619,
+      "totalL2Gas": 23038451,
+      "l2GasPerOp": 154620.5,
+      "totalL1Gas": 4990940,
+      "l1GasPerOp": 33496.2,
+      "total1x": 28029391,
+      "total20x": 122857251,
+      "txs": [
+        {
+          "kind": "lvr1_init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "txHash": "0x95b52351d1bff7737a9c7e2422321e6477a93e99cde7aa4399e132e0c37658bb",
+          "l2Gas": 2982143,
+          "l1GasEst": 886879,
+          "gasUsed": 2982143,
+          "inputBytes": 55428
+        },
+        {
+          "kind": "lvr1_step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "txHash": "0xa0d0e14825bb805e96ee14f7ed78c16b2557c8ee37711341fcfee84bd78ad50b",
+          "l2Gas": 1444820,
+          "l1GasEst": 932563,
+          "gasUsed": 1444820,
+          "inputBytes": 52612
+        },
+        {
+          "kind": "lvr1_exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "txHash": "0x250907e295b2d4c55dc8810fdebc38a53936b279b68e6e5e877611835b5bc078",
+          "l2Gas": 6121719,
+          "l1GasEst": 848998,
+          "gasUsed": 6121719,
+          "inputBytes": 47908
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 3,
+          "nLevels": 1,
+          "txHash": "0xd6be68f2a9311e1efd149569cd10b1ca342c6d7315957c79c0df3c54b683566b",
+          "l2Gas": 2287915,
+          "l1GasEst": 827187,
+          "gasUsed": 2287915,
+          "inputBytes": 46756
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 4,
+          "nLevels": 3,
+          "txHash": "0xfb3ec5d26b4ec9c464a03ceb67c3db5ad1b3d92e986736bc147b813d67cd9bef",
+          "l2Gas": 3011078,
+          "l1GasEst": 1018582,
+          "gasUsed": 3011078,
+          "inputBytes": 57156
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 5,
+          "nLevels": 1,
+          "txHash": "0x954b7293dd9b6bb1d6a5cfca20fc962f5444f1adb10afd2a405ee21f4e342f28",
+          "l2Gas": 1413655,
+          "l1GasEst": 206112,
+          "gasUsed": 1413655,
+          "inputBytes": 11620
+        },
+        {
+          "kind": "verifyAndCommitClaimChunks",
+          "ops": 149,
+          "txHash": "0xc547190094bc963abd6c1101733fbe53a1255948e11a562b437918d00c25f7e2",
+          "l2Gas": 1067740,
+          "l1GasEst": 192425,
+          "gasUsed": 1067740,
+          "inputBytes": 14628
+        },
+        {
+          "kind": "handleCompactBatch_chunkExec",
+          "ops": 64,
+          "txHash": "0x8762bde639087d8df50898cec6b55d78021972b5689a3d6880097e9b36797386",
+          "l2Gas": 2010923,
+          "l1GasEst": 31658,
+          "gasUsed": 2010923,
+          "inputBytes": 12388
+        },
+        {
+          "kind": "handleCompactBatch_chunkExec",
+          "ops": 64,
+          "txHash": "0x008dc36b664fabc6ab0f100ebb335b70b41db11381de8e6531c73943421aaeb9",
+          "l2Gas": 2010947,
+          "l1GasEst": 31570,
+          "gasUsed": 2010947,
+          "inputBytes": 12388
+        },
+        {
+          "kind": "handleCompactBatch_chunkExec",
+          "ops": 21,
+          "txHash": "0x08b677bcef1b968f2b6ca9af54caec4eb180fa3aa2d41055ec261b673563349d",
+          "l2Gas": 687511,
+          "l1GasEst": 14966,
+          "gasUsed": 687511,
+          "inputBytes": 4324
+        }
+      ]
+    },
+    "150": {
+      "n": 150,
+      "deliveryMode": "lvr1",
+      "usesLayer4TwoPhase": true,
+      "proofCount": 1,
+      "proofBytes": 259816,
+      "proveAndAugMs": 2460,
+      "peakRssMiB": 5433.8,
+      "txCount": 10,
+      "stageL2Gas": 17265729,
+      "stageL1Gas": 4724144,
+      "execL2Gas": 5807227,
+      "execL1Gas": 272289,
+      "totalL2Gas": 23072956,
+      "l2GasPerOp": 153819.7,
+      "totalL1Gas": 4996433,
+      "l1GasPerOp": 33309.6,
+      "total1x": 28069389,
+      "total20x": 123001616,
+      "txs": [
+        {
+          "kind": "lvr1_init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "txHash": "0x42c254c39c99ce9212c7e4ecae69511bb397537a5b356b9a48a04975e23205e3",
+          "l2Gas": 2983494,
+          "l1GasEst": 887857,
+          "gasUsed": 2983494,
+          "inputBytes": 55524
+        },
+        {
+          "kind": "lvr1_step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "txHash": "0xde6f9689d14c28bb3e5dbdd93dc2b1835b73b1fa54e3eb7645eeb0e84b8c267c",
+          "l2Gas": 1440273,
+          "l1GasEst": 933257,
+          "gasUsed": 1440273,
+          "inputBytes": 52356
+        },
+        {
+          "kind": "lvr1_exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "txHash": "0x221ede4bb936a232125a87dc0ff98966c60705de84bb0d2e8d850434676fbc27",
+          "l2Gas": 6122903,
+          "l1GasEst": 850581,
+          "gasUsed": 6122903,
+          "inputBytes": 47972
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 3,
+          "nLevels": 1,
+          "txHash": "0xbafcd73a557858c0bcf4d2fdb43bdc0852ffd08c82260b9ea6a763349f3d2d60",
+          "l2Gas": 2293282,
+          "l1GasEst": 833302,
+          "gasUsed": 2293282,
+          "inputBytes": 46980
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 4,
+          "nLevels": 3,
+          "txHash": "0xfb427b3ec96094d890f98da90f8afc180d654791844c5eb28009fa23aff45297",
+          "l2Gas": 3012429,
+          "l1GasEst": 1013622,
+          "gasUsed": 3012429,
+          "inputBytes": 57220
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 5,
+          "nLevels": 1,
+          "txHash": "0x5c7cd169ca19d07373d162d9c6e7000fcbb0dce567288c83e016407fc356820f",
+          "l2Gas": 1413348,
+          "l1GasEst": 205525,
+          "gasUsed": 1413348,
+          "inputBytes": 11588
+        },
+        {
+          "kind": "verifyAndCommitClaimChunks",
+          "ops": 150,
+          "txHash": "0x7ebe98ebd4d2c0f30ae821df2eefb5e14eb98800366753c47d4ca1c401481fe7",
+          "l2Gas": 1067147,
+          "l1GasEst": 193597,
+          "gasUsed": 1067147,
+          "inputBytes": 14724
+        },
+        {
+          "kind": "handleCompactBatch_chunkExec",
+          "ops": 64,
+          "txHash": "0xa75fa1164b579e98662547b338c634bb4477659743ad615d30edafe569ada786",
+          "l2Gas": 2010923,
+          "l1GasEst": 31658,
+          "gasUsed": 2010923,
+          "inputBytes": 12388
+        },
+        {
+          "kind": "handleCompactBatch_chunkExec",
+          "ops": 64,
+          "txHash": "0xc9a5337556c96407662e7502cb501e07d2b90b5a69b43a2756601c101461c4a6",
+          "l2Gas": 2010947,
+          "l1GasEst": 31570,
+          "gasUsed": 2010947,
+          "inputBytes": 12388
+        },
+        {
+          "kind": "handleCompactBatch_chunkExec",
+          "ops": 22,
+          "txHash": "0x9266de25e4fa3db483943c9c8a2df186c41059dd0ea60f1d67f5702f8d827b11",
+          "l2Gas": 718210,
+          "l1GasEst": 15464,
+          "gasUsed": 718210,
+          "inputBytes": 4516
+        }
+      ]
+    },
+    "151": {
+      "n": 151,
+      "deliveryMode": "lvr1",
+      "usesLayer4TwoPhase": true,
+      "proofCount": 1,
+      "proofBytes": 259368,
+      "proveAndAugMs": 2457,
+      "peakRssMiB": 5433.1,
+      "txCount": 9,
+      "stageL2Gas": 15020972,
+      "stageL1Gas": 4709923,
+      "execL2Gas": 5843668,
+      "execL1Gas": 274156,
+      "totalL2Gas": 20864640,
+      "l2GasPerOp": 138176.4,
+      "totalL1Gas": 4984079,
+      "l1GasPerOp": 33007.1,
+      "total1x": 25848719,
+      "total20x": 120546220,
+      "txs": [
+        {
+          "kind": "lvr1_init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "txHash": "0x5d9386952e496d9b8659ddb520d84d44f9fd5178b59b633003e6a26d5571dd31",
+          "l2Gas": 2979664,
+          "l1GasEst": 881670,
+          "gasUsed": 2979664,
+          "inputBytes": 55364
+        },
+        {
+          "kind": "lvr1_step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "txHash": "0x5ee649510090809a5e1b08305151c28464fb50c6333886f5e0f8acaf2379b0ba",
+          "l2Gas": 1446586,
+          "l1GasEst": 934128,
+          "gasUsed": 1446586,
+          "inputBytes": 52708
+        },
+        {
+          "kind": "lvr1_exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "txHash": "0x2eb672fbfd346c59f85f4c2e6162b502bcc2d7f021ac8e6f35074384061d7480",
+          "l2Gas": 6123920,
+          "l1GasEst": 851505,
+          "gasUsed": 6123920,
+          "inputBytes": 48036
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 3,
+          "nLevels": 1,
+          "txHash": "0x93cc4095fddaf65bdb69192d6374154dbac244e1f637e372a8602902ceca64b2",
+          "l2Gas": 2290368,
+          "l1GasEst": 830013,
+          "gasUsed": 2290368,
+          "inputBytes": 46820
+        },
+        {
+          "kind": "lvr1_step_exec",
+          "stepIdx": 4,
+          "nLevels": 4,
+          "txHash": "0xce9d796e73c70e494e8a5107ea9501cfa3f5f63898a295b2c5ebb107cc358901",
+          "l2Gas": 2180434,
+          "l1GasEst": 1212607,
+          "gasUsed": 2180434,
+          "inputBytes": 68068
+        },
+        {
+          "kind": "verifyAndCommitClaimChunks",
+          "ops": 151,
+          "txHash": "0xb9adb6119c37bf5dde5d6789f306b46293cf399424e4df5932a6fe67c9e8948f",
+          "l2Gas": 1072884,
+          "l1GasEst": 195197,
+          "gasUsed": 1072884,
+          "inputBytes": 14820
+        },
+        {
+          "kind": "handleCompactBatch_chunkExec",
+          "ops": 64,
+          "txHash": "0xa49115c367282200388a79d628344b8d6935c88289c3fef4a4e6b1cc522d82ff",
+          "l2Gas": 2010923,
+          "l1GasEst": 31658,
+          "gasUsed": 2010923,
+          "inputBytes": 12388
+        },
+        {
+          "kind": "handleCompactBatch_chunkExec",
+          "ops": 64,
+          "txHash": "0x2fbd896b6518f41f93f060e5190ce6e5d88484b6487503031a6a5cf7c737cdc2",
+          "l2Gas": 2010947,
+          "l1GasEst": 31570,
+          "gasUsed": 2010947,
+          "inputBytes": 12388
+        },
+        {
+          "kind": "handleCompactBatch_chunkExec",
+          "ops": 23,
+          "txHash": "0xd7d317976bac8c32d679f44e55a1967867e2c965a61e7238a815e7658bb55439",
+          "l2Gas": 748914,
+          "l1GasEst": 15731,
+          "gasUsed": 748914,
+          "inputBytes": 4708
+        }
+      ]
+    }
+  },
+  "boundaryReplication_seed2": {
+    "49": {
+      "pathA_stylus": {
+        "n": 49,
+        "txCount": 4,
+        "totalL2Gas": 9068189,
+        "l2GasPerOp": 185065.1,
+        "totalL1Gas": 4997025,
+        "l1GasPerOp": 101980.1,
+        "total1x": 14065214,
+        "total20x": 109008689,
+        "txs": [
+          {
+            "ops": 13,
+            "txHash": "0x2a39c69e58114083af65425e3f734df53aa082f992bc15d397309a5d8890873b",
+            "l2Gas": 2402525,
+            "l1GasEst": 1325325,
+            "gasUsed": 2402525,
+            "inputBytes": 82468
+          },
+          {
+            "ops": 13,
+            "txHash": "0xe6b2dfaddb6efa6098fe82409c5a420651fbfb27376c80734ddbe3daa70e7f2c",
+            "l2Gas": 2402624,
+            "l1GasEst": 1325306,
+            "gasUsed": 2402624,
+            "inputBytes": 82468
+          },
+          {
+            "ops": 13,
+            "txHash": "0xf1d9d494646d111623209ee20c0b43077da1deca183cd17f11f99791400391c1",
+            "l2Gas": 2402438,
+            "l1GasEst": 1325502,
+            "gasUsed": 2402438,
+            "inputBytes": 82468
+          },
+          {
+            "ops": 10,
+            "txHash": "0xb7753285bed093ec12dbd1e9156fc73bdb1d8c61a5fc4428d486746f6b6ec26a",
+            "l2Gas": 1860602,
+            "l1GasEst": 1020892,
+            "gasUsed": 1860602,
+            "inputBytes": 63460
+          }
+        ]
+      },
+      "pathC_stylus": {
+        "n": 49,
+        "txCount": 4,
+        "totalL2Gas": 7529400,
+        "l2GasPerOp": 153661.2,
+        "totalL1Gas": 4961082,
+        "l1GasPerOp": 101246.6,
+        "total1x": 12490482,
+        "total20x": 106751040,
+        "txs": [
+          {
+            "ops": 14,
+            "txHash": "0xfbe46d82fefe7e507a681b9972c052a822d3c85a650ca649ee5161b6a7112b63",
+            "l2Gas": 2143263,
+            "l1GasEst": 1416569,
+            "gasUsed": 2143263,
+            "inputBytes": 82084
+          },
+          {
+            "ops": 14,
+            "txHash": "0x77e9e8a7530ede27a20d473ab6d295b9e2d617ba682f691f7490b63f7635555d",
+            "l2Gas": 2143256,
+            "l1GasEst": 1416586,
+            "gasUsed": 2143256,
+            "inputBytes": 82084
+          },
+          {
+            "ops": 14,
+            "txHash": "0x8b1c25913900762af43a8b1b7a6bba9a260b8329bd4f594ca833ae8476ed051d",
+            "l2Gas": 2143000,
+            "l1GasEst": 1416586,
+            "gasUsed": 2143000,
+            "inputBytes": 82084
+          },
+          {
+            "ops": 7,
+            "txHash": "0x430f68cb006e2f30de4798366196b2335cb6f83d4e930a8ea8f601249389563e",
+            "l2Gas": 1099881,
+            "l1GasEst": 711341,
+            "gasUsed": 1099881,
+            "inputBytes": 41252
+          }
+        ]
+      },
+      "pathB_stylus_lvr1": {
+        "n": 49,
+        "deliveryMode": "lvr1",
+        "proofCount": 1,
+        "proofBytes": 253648,
+        "proveAndAugMs": 1373,
+        "peakRssMiB": 2914.2,
+        "txCount": 6,
+        "stageL2Gas": 14644524,
+        "stageL1Gas": 4492524,
+        "execL2Gas": 3408395,
+        "execL1Gas": 64188,
+        "totalL2Gas": 18052919,
+        "l2GasPerOp": 368426.9,
+        "totalL1Gas": 4556712,
+        "l1GasPerOp": 92994.1,
+        "total1x": 22609631,
+        "total20x": 109187159,
+        "txs": [
+          {
+            "kind": "lvr1_init_open",
+            "stepIdx": 0,
+            "nLevels": 1,
+            "txHash": "0x9f99ff9100bf5943559fc3dc4a7dea53949322b1e7b0c46e0cdb8666f0b86ce7",
+            "l2Gas": 2980047,
+            "l1GasEst": 883892,
+            "gasUsed": 2980047,
+            "inputBytes": 55300
+          },
+          {
+            "kind": "lvr1_step_open",
+            "stepIdx": 1,
+            "nLevels": 3,
+            "txHash": "0xfc56eefe4be51d81260ceb6d0a0ddc82467fcfa48a3918772dcea4706a1cf816",
+            "l2Gas": 1447278,
+            "l1GasEst": 940083,
+            "gasUsed": 1447278,
+            "inputBytes": 52740
+          },
+          {
+            "kind": "lvr1_exec_front",
+            "stepIdx": 2,
+            "nLevels": 0,
+            "txHash": "0x1de68e7bc3296eef3028e38c4d466d2de3d16e63577fe33da8bc67ce4baf9971",
+            "l2Gas": 5885286,
+            "l1GasEst": 704160,
+            "gasUsed": 5885286,
+            "inputBytes": 39844
+          },
+          {
+            "kind": "lvr1_step_exec",
+            "stepIdx": 3,
+            "nLevels": 1,
+            "txHash": "0x37218bf9d8d11230c10f845edb3c41f5f84280cc7b1233fadd92aff5d864e29f",
+            "l2Gas": 2216208,
+            "l1GasEst": 791600,
+            "gasUsed": 2216208,
+            "inputBytes": 44644
+          },
+          {
+            "kind": "lvr1_step_exec",
+            "stepIdx": 4,
+            "nLevels": 4,
+            "txHash": "0x308b4f22e2ea8996c0195ea29088568e09508e855dadef7c5e3ea78929d3631f",
+            "l2Gas": 2115705,
+            "l1GasEst": 1172789,
+            "gasUsed": 2115705,
+            "inputBytes": 65828
+          },
+          {
+            "kind": "handleAggregatedOps",
+            "ops": 49,
+            "txHash": "0x2a6d2a0bf136bf369090b16bfd5686d1c2d3f2bc0ebd5959a576565299c5b900",
+            "l2Gas": 3408395,
+            "l1GasEst": 64188,
+            "gasUsed": 3408395,
+            "inputBytes": 34884
+          }
+        ]
+      },
+      "pathD_stylus_lvr1": {
+        "n": 49,
+        "deliveryMode": "lvr1",
+        "usesLayer4TwoPhase": false,
+        "proofCount": 1,
+        "proofBytes": 254384,
+        "proveAndAugMs": 1358,
+        "peakRssMiB": 2896.0,
+        "txCount": 6,
+        "stageL2Gas": 14655386,
+        "stageL1Gas": 4506211,
+        "execL2Gas": 1806798,
+        "execL1Gas": 27178,
+        "totalL2Gas": 16462184,
+        "l2GasPerOp": 335962.9,
+        "totalL1Gas": 4533389,
+        "l1GasPerOp": 92518.1,
+        "total1x": 20995573,
+        "total20x": 107129964,
+        "txs": [
+          {
+            "kind": "lvr1_init_open",
+            "stepIdx": 0,
+            "nLevels": 1,
+            "txHash": "0x0f16ab392f6e9e507117695e8327523d28aa9d4e8caecf28b461a3a571ee5b80",
+            "l2Gas": 2978364,
+            "l1GasEst": 882346,
+            "gasUsed": 2978364,
+            "inputBytes": 55204
+          },
+          {
+            "kind": "lvr1_step_open",
+            "stepIdx": 1,
+            "nLevels": 3,
+            "txHash": "0x052eb06e68ad63eeb12ba6b8bc3041eb7250b882e046fc6aaa699a05bed0b6da",
+            "l2Gas": 1447882,
+            "l1GasEst": 941220,
+            "gasUsed": 1447882,
+            "inputBytes": 52804
+          },
+          {
+            "kind": "lvr1_exec_front",
+            "stepIdx": 2,
+            "nLevels": 0,
+            "txHash": "0x0812e08bac93a32cfc331a5d315fd2820467d57a414044197e1689507e72ae77",
+            "l2Gas": 5885586,
+            "l1GasEst": 704248,
+            "gasUsed": 5885586,
+            "inputBytes": 39844
+          },
+          {
+            "kind": "lvr1_step_exec",
+            "stepIdx": 3,
+            "nLevels": 1,
+            "txHash": "0x0ed987ebc9e60729be411fd1032933d04ae90d66eba9110aca5be180322ff255",
+            "l2Gas": 2223257,
+            "l1GasEst": 799920,
+            "gasUsed": 2223257,
+            "inputBytes": 45092
+          },
+          {
+            "kind": "lvr1_step_exec",
+            "stepIdx": 4,
+            "nLevels": 4,
+            "txHash": "0x4543b4e46cc74d921bf4b3625163b879917a639bc3f50c1ebad7ded4eef12d32",
+            "l2Gas": 2120297,
+            "l1GasEst": 1178477,
+            "gasUsed": 2120297,
+            "inputBytes": 66148
+          },
+          {
+            "kind": "handleCompactBatch_agg",
+            "ops": 49,
+            "txHash": "0x9b0c7a9b390073cb1866b7df22cc037cca4f11aa593da308b264edb895ebdfe7",
+            "l2Gas": 1806798,
+            "l1GasEst": 27178,
+            "gasUsed": 1806798,
+            "inputBytes": 9668
+          }
+        ]
+      }
+    },
+    "50": {
+      "pathA_stylus": {
+        "n": 50,
+        "txCount": 4,
+        "totalL2Gas": 9248961,
+        "l2GasPerOp": 184979.2,
+        "totalL1Gas": 5098562,
+        "l1GasPerOp": 101971.2,
+        "total1x": 14347523,
+        "total20x": 111220201,
+        "txs": [
+          {
+            "ops": 13,
+            "txHash": "0x5bdc683bf8995c3bb8ed5abefbddb6cd4036964059464b04b6c659f267370fe6",
+            "l2Gas": 2402885,
+            "l1GasEst": 1325325,
+            "gasUsed": 2402885,
+            "inputBytes": 82468
+          },
+          {
+            "ops": 13,
+            "txHash": "0x211b15650609f6396a623f8631f87be289d0ec591cf7c504a142bc1d55e645fa",
+            "l2Gas": 2402498,
+            "l1GasEst": 1325306,
+            "gasUsed": 2402498,
+            "inputBytes": 82468
+          },
+          {
+            "ops": 13,
+            "txHash": "0xbc40c447117fe6d02238af115f80960ea95cb6abb1d291a2c3e10831c325a990",
+            "l2Gas": 2402562,
+            "l1GasEst": 1325502,
+            "gasUsed": 2402562,
+            "inputBytes": 82468
+          },
+          {
+            "ops": 11,
+            "txHash": "0x86f9bf261b979843c360c7febfd26f0f30237b1d7916f8cd1acd925fa20cf344",
+            "l2Gas": 2041016,
+            "l1GasEst": 1122429,
+            "gasUsed": 2041016,
+            "inputBytes": 69796
+          }
+        ]
+      },
+      "pathC_stylus": {
+        "n": 50,
+        "txCount": 4,
+        "totalL2Gas": 7678375,
+        "l2GasPerOp": 153567.5,
+        "totalL1Gas": 5061534,
+        "l1GasPerOp": 101230.7,
+        "total1x": 12739909,
+        "total20x": 108909055,
+        "txs": [
+          {
+            "ops": 14,
+            "txHash": "0x223a062b271dea91b6c31ea085b8986e2bb418b08ec704bea9b426b89eb8e4ac",
+            "l2Gas": 2143271,
+            "l1GasEst": 1416569,
+            "gasUsed": 2143271,
+            "inputBytes": 82084
+          },
+          {
+            "ops": 14,
+            "txHash": "0x7c9bf84c7dac9f57a80a74195bd3e042dac6fba538263527cf5f146eab9138c7",
+            "l2Gas": 2143119,
+            "l1GasEst": 1416586,
+            "gasUsed": 2143119,
+            "inputBytes": 82084
+          },
+          {
+            "ops": 14,
+            "txHash": "0x4c36cea9f2500fe2f46c5a79c466c7962c487c0e2b7679b629150498e12a93c0",
+            "l2Gas": 2143313,
+            "l1GasEst": 1416586,
+            "gasUsed": 2143313,
+            "inputBytes": 82084
+          },
+          {
+            "ops": 8,
+            "txHash": "0xfc61bfed19f65172c7d9802d1b52352ce9b19734e84975c94d11678711210acf",
+            "l2Gas": 1248672,
+            "l1GasEst": 811793,
+            "gasUsed": 1248672,
+            "inputBytes": 47076
+          }
+        ]
+      },
+      "pathB_stylus_lvr1": {
+        "n": 50,
+        "deliveryMode": "lvr1",
+        "proofCount": 1,
+        "proofBytes": 254512,
+        "proveAndAugMs": 1358,
+        "peakRssMiB": 2916.5,
+        "txCount": 6,
+        "stageL2Gas": 14659390,
+        "stageL1Gas": 4509179,
+        "execL2Gas": 3476388,
+        "execL1Gas": 65308,
+        "totalL2Gas": 18135778,
+        "l2GasPerOp": 362715.6,
+        "totalL1Gas": 4574487,
+        "l1GasPerOp": 91489.7,
+        "total1x": 22710265,
+        "total20x": 109625518,
+        "txs": [
+          {
+            "kind": "lvr1_init_open",
+            "stepIdx": 0,
+            "nLevels": 1,
+            "txHash": "0x06876f7620fd55b4e3862dd0227a0b980f140432b1b1db801444fa9bd81b64e3",
+            "l2Gas": 2976657,
+            "l1GasEst": 880622,
+            "gasUsed": 2976657,
+            "inputBytes": 55108
+          },
+          {
+            "kind": "lvr1_step_open",
+            "stepIdx": 1,
+            "nLevels": 3,
+            "txHash": "0xc405ef992c8ad83495c8bdea7868aefef6ba5c54da4f1aac71ba356dc7837507",
+            "l2Gas": 1453328,
+            "l1GasEst": 946339,
+            "gasUsed": 1453328,
+            "inputBytes": 53092
+          },
+          {
+            "kind": "lvr1_exec_front",
+            "stepIdx": 2,
+            "nLevels": 0,
+            "txHash": "0x274781e7dbfcf2b9b09f33ff55dba7fa12e11e013832ee6cc12af3c40825b8f8",
+            "l2Gas": 5886638,
+            "l1GasEst": 705084,
+            "gasUsed": 5886638,
+            "inputBytes": 39908
+          },
+          {
+            "kind": "lvr1_step_exec",
+            "stepIdx": 3,
+            "nLevels": 1,
+            "txHash": "0x8eb53f6526018220873576639adb8459f1e4c6ff7b0b6964e937debedaf0152b",
+            "l2Gas": 2224316,
+            "l1GasEst": 800933,
+            "gasUsed": 2224316,
+            "inputBytes": 45156
+          },
+          {
+            "kind": "lvr1_step_exec",
+            "stepIdx": 4,
+            "nLevels": 4,
+            "txHash": "0xa25e4687480e9d4ae4549820c5b39ea4da0c8af72e9d357da636e2038951a207",
+            "l2Gas": 2118451,
+            "l1GasEst": 1176201,
+            "gasUsed": 2118451,
+            "inputBytes": 66020
+          },
+          {
+            "kind": "handleAggregatedOps",
+            "ops": 50,
+            "txHash": "0xa70ead05da83a36b880d9f2664aae50e7e26800108571896ae24caffb48e2caf",
+            "l2Gas": 3476388,
+            "l1GasEst": 65308,
+            "gasUsed": 3476388,
+            "inputBytes": 35588
+          }
+        ]
+      },
+      "pathD_stylus_lvr1": {
+        "n": 50,
+        "deliveryMode": "lvr1",
+        "usesLayer4TwoPhase": false,
+        "proofCount": 1,
+        "proofBytes": 254672,
+        "proveAndAugMs": 1364,
+        "peakRssMiB": 2896.7,
+        "txCount": 6,
+        "stageL2Gas": 14661050,
+        "stageL1Gas": 4512042,
+        "execL2Gas": 1841922,
+        "execL1Gas": 27677,
+        "totalL2Gas": 16502972,
+        "l2GasPerOp": 330059.4,
+        "totalL1Gas": 4539719,
+        "l1GasPerOp": 90794.4,
+        "total1x": 21042691,
+        "total20x": 107297352,
+        "txs": [
+          {
+            "kind": "lvr1_init_open",
+            "stepIdx": 0,
+            "nLevels": 1,
+            "txHash": "0x5cae669d7c4af952d151f11bdd66ba5a1559ba3966bc7f71e97ce0999ac84f78",
+            "l2Gas": 2983815,
+            "l1GasEst": 888195,
+            "gasUsed": 2983815,
+            "inputBytes": 55524
+          },
+          {
+            "kind": "lvr1_step_open",
+            "stepIdx": 1,
+            "nLevels": 3,
+            "txHash": "0xdfd482df04a46f7f9767d0817f8e08ec8cddaaaa6f771cb2a0532663ca2cba9e",
+            "l2Gas": 1451209,
+            "l1GasEst": 944633,
+            "gasUsed": 1451209,
+            "inputBytes": 52996
+          },
+          {
+            "kind": "lvr1_exec_front",
+            "stepIdx": 2,
+            "nLevels": 0,
+            "txHash": "0xfb40f2df617ab3f989c5af2b37ec102f0615094a3a8f15e113021f55b5946c04",
+            "l2Gas": 5886602,
+            "l1GasEst": 704995,
+            "gasUsed": 5886602,
+            "inputBytes": 39908
+          },
+          {
+            "kind": "lvr1_step_exec",
+            "stepIdx": 3,
+            "nLevels": 1,
+            "txHash": "0xf1a0846dc09e2bb416fab9bbea64cf6575eecc062aaee0936eb8a2141123a509",
+            "l2Gas": 2218007,
+            "l1GasEst": 794036,
+            "gasUsed": 2218007,
+            "inputBytes": 44772
+          },
+          {
+            "kind": "lvr1_step_exec",
+            "stepIdx": 4,
+            "nLevels": 4,
+            "txHash": "0x8129e57cdcb33b81193afe62345d11578e39957b4812fd84bc1b13bed26d919e",
+            "l2Gas": 2121417,
+            "l1GasEst": 1180183,
+            "gasUsed": 2121417,
+            "inputBytes": 66244
+          },
+          {
+            "kind": "handleCompactBatch_agg",
+            "ops": 50,
+            "txHash": "0x34d7b9fd07cc2bb9e86c284cb5c42979d0b5dbfcf06ff58500b9029a02d5a0f8",
+            "l2Gas": 1841922,
+            "l1GasEst": 27677,
+            "gasUsed": 1841922,
+            "inputBytes": 9860
+          }
+        ]
+      }
+    },
+    "51": {
+      "pathA_stylus": {
+        "n": 51,
+        "txCount": 4,
+        "totalL2Gas": 9429594,
+        "l2GasPerOp": 184894.0,
+        "totalL1Gas": 5200312,
+        "l1GasPerOp": 101966.9,
+        "total1x": 14629906,
+        "total20x": 113435834,
+        "txs": [
+          {
+            "ops": 13,
+            "txHash": "0x2b5a8346ad2b337309b51b9ddd12ede4a8b08975ac3c576b01bf229a935c8985",
+            "l2Gas": 2402471,
+            "l1GasEst": 1325360,
+            "gasUsed": 2402471,
+            "inputBytes": 82468
+          },
+          {
+            "ops": 13,
+            "txHash": "0x4090483ac655629b4266306ed6e7e34886cbcf7747dc936b802e239105d6170b",
+            "l2Gas": 2402321,
+            "l1GasEst": 1325342,
+            "gasUsed": 2402321,
+            "inputBytes": 82468
+          },
+          {
+            "ops": 13,
+            "txHash": "0x06e0c55e9409a0f40d88e70cdd70ce9812f4f5e5841388e4ecae04da8437cf97",
+            "l2Gas": 2402821,
+            "l1GasEst": 1325360,
+            "gasUsed": 2402821,
+            "inputBytes": 82468
+          },
+          {
+            "ops": 12,
+            "txHash": "0x43eae0d625792138dbe30c018455f68d91459a0463dc7552bf743c3589dabc5b",
+            "l2Gas": 2221981,
+            "l1GasEst": 1224250,
+            "gasUsed": 2221981,
+            "inputBytes": 76132
+          }
+        ]
+      },
+      "pathC_stylus": {
+        "n": 51,
+        "txCount": 4,
+        "totalL2Gas": 7827312,
+        "l2GasPerOp": 153476.7,
+        "totalL1Gas": 5161968,
+        "l1GasPerOp": 101215.1,
+        "total1x": 12989280,
+        "total20x": 111066672,
+        "txs": [
+          {
+            "ops": 14,
+            "txHash": "0xe29106da23c2b098947445444028c130f1c3091f6d84a1219ac45da6d3441292",
+            "l2Gas": 2143025,
+            "l1GasEst": 1416569,
+            "gasUsed": 2143025,
+            "inputBytes": 82084
+          },
+          {
+            "ops": 14,
+            "txHash": "0x0d5c2c774f0766c559e1cbbeb14eb3582b9a60e6fe9cc88a29e72e1e57e3721b",
+            "l2Gas": 2143193,
+            "l1GasEst": 1416586,
+            "gasUsed": 2143193,
+            "inputBytes": 82084
+          },
+          {
+            "ops": 14,
+            "txHash": "0xbf3169721700cbd7d7c841c32331b08c7467dcb4c6eb7e68d5d5d7eff7e321e6",
+            "l2Gas": 2143265,
+            "l1GasEst": 1416586,
+            "gasUsed": 2143265,
+            "inputBytes": 82084
+          },
+          {
+            "ops": 9,
+            "txHash": "0x761137f7effdadf2a2426c132325cabd922dea2967e3ec10b18b9d22705b2b6e",
+            "l2Gas": 1397829,
+            "l1GasEst": 912227,
+            "gasUsed": 1397829,
+            "inputBytes": 52900
+          }
+        ]
+      },
+      "pathB_stylus_lvr1": {
+        "n": 51,
+        "deliveryMode": "lvr1",
+        "proofCount": 1,
+        "proofBytes": 254000,
+        "proveAndAugMs": 1350,
+        "peakRssMiB": 2895.6,
+        "txCount": 6,
+        "stageL2Gas": 14651590,
+        "stageL1Gas": 4501446,
+        "execL2Gas": 3544624,
+        "execL1Gas": 66979,
+        "totalL2Gas": 18196214,
+        "l2GasPerOp": 356788.5,
+        "totalL1Gas": 4568425,
+        "l1GasPerOp": 89577.0,
+        "total1x": 22764639,
+        "total20x": 109564714,
+        "txs": [
+          {
+            "kind": "lvr1_init_open",
+            "stepIdx": 0,
+            "nLevels": 1,
+            "txHash": "0x10481c926e0571008efeb8ab4672129c75fcd6a65ead01687bf0ec9c67f053ce",
+            "l2Gas": 2974134,
+            "l1GasEst": 877884,
+            "gasUsed": 2974134,
+            "inputBytes": 54948
+          },
+          {
+            "kind": "lvr1_step_open",
+            "stepIdx": 1,
+            "nLevels": 3,
+            "txHash": "0x35dd55152dcd46a4f2a89278e91d37cef7844555131d36c6f683ebf50923cba8",
+            "l2Gas": 1445939,
+            "l1GasEst": 938945,
+            "gasUsed": 1445939,
+            "inputBytes": 52676
+          },
+          {
+            "kind": "lvr1_exec_front",
+            "stepIdx": 2,
+            "nLevels": 0,
+            "txHash": "0x205e8b5cf53e20811f02e389901042afa472b568dcbb1c1c6a93be1b0531f5a0",
+            "l2Gas": 5887823,
+            "l1GasEst": 706417,
+            "gasUsed": 5887823,
+            "inputBytes": 39972
+          },
+          {
+            "kind": "lvr1_step_exec",
+            "stepIdx": 3,
+            "nLevels": 1,
+            "txHash": "0xb7a987f9e7856e79216f51e2b3043ba7c0ec6f29e4feb3ce8f57f0c47681bf37",
+            "l2Gas": 2222694,
+            "l1GasEst": 798586,
+            "gasUsed": 2222694,
+            "inputBytes": 45028
+          },
+          {
+            "kind": "lvr1_step_exec",
+            "stepIdx": 4,
+            "nLevels": 4,
+            "txHash": "0x385ab558d64b616958a850156f7d5cabe9ca443124512b2f5c45ff7fa98824c5",
+            "l2Gas": 2121000,
+            "l1GasEst": 1179614,
+            "gasUsed": 2121000,
+            "inputBytes": 66212
+          },
+          {
+            "kind": "handleAggregatedOps",
+            "ops": 51,
+            "txHash": "0x4e30cf67e8f6df9c7e4fbe3ef8b936d11c73dd7abf0f2ffb33480aafec8b3a71",
+            "l2Gas": 3544624,
+            "l1GasEst": 66979,
+            "gasUsed": 3544624,
+            "inputBytes": 36292
+          }
+        ]
+      },
+      "pathD_stylus_lvr1": {
+        "n": 51,
+        "deliveryMode": "lvr1",
+        "usesLayer4TwoPhase": false,
+        "proofCount": 1,
+        "proofBytes": 253776,
+        "proveAndAugMs": 1361,
+        "peakRssMiB": 2894.9,
+        "txCount": 6,
+        "stageL2Gas": 14649617,
+        "stageL1Gas": 4496844,
+        "execL2Gas": 1874632,
+        "execL1Gas": 28014,
+        "totalL2Gas": 16524249,
+        "l2GasPerOp": 324004.9,
+        "totalL1Gas": 4524858,
+        "l1GasPerOp": 88722.7,
+        "total1x": 21049107,
+        "total20x": 107021409,
+        "txs": [
+          {
+            "kind": "lvr1_init_open",
+            "stepIdx": 0,
+            "nLevels": 1,
+            "txHash": "0x95405ce538adb77278e5b54e7dffa24c5cae36a8f2916af0f59be0e3463e3205",
+            "l2Gas": 2976624,
+            "l1GasEst": 880960,
+            "gasUsed": 2976624,
+            "inputBytes": 55108
+          },
+          {
+            "kind": "lvr1_step_open",
+            "stepIdx": 1,
+            "nLevels": 3,
+            "txHash": "0x634246e612ff9086e23c6bf1d595ca002d7ae68e50de54bace2de55f692d168c",
+            "l2Gas": 1448144,
+            "l1GasEst": 941220,
+            "gasUsed": 1448144,
+            "inputBytes": 52804
+          },
+          {
+            "kind": "lvr1_exec_front",
+            "stepIdx": 2,
+            "nLevels": 0,
+            "txHash": "0xe0b1e7a77ac4c259a27201e8e5dc868eb9e95443c2b9313b8033ffa6a2176fe4",
+            "l2Gas": 5887535,
+            "l1GasEst": 706489,
+            "gasUsed": 5887535,
+            "inputBytes": 39972
+          },
+          {
+            "kind": "lvr1_step_exec",
+            "stepIdx": 3,
+            "nLevels": 1,
+            "txHash": "0xa6287fa29d843495bd401b528a7e1925d44d990205026d600e57482e9914e123",
+            "l2Gas": 2226954,
+            "l1GasEst": 802230,
+            "gasUsed": 2226954,
+            "inputBytes": 45284
+          },
+          {
+            "kind": "lvr1_step_exec",
+            "stepIdx": 4,
+            "nLevels": 4,
+            "txHash": "0xdce6fdde72ce9a2a43e739a0200e962c718c6ff163396154bdd23c85cd7067d1",
+            "l2Gas": 2110360,
+            "l1GasEst": 1165945,
+            "gasUsed": 2110360,
+            "inputBytes": 65444
+          },
+          {
+            "kind": "handleCompactBatch_agg",
+            "ops": 51,
+            "txHash": "0xd9d9368549f2e70ee9b59a1f46b80649d2ddfae1dba2a0c252bed41839d6144a",
+            "l2Gas": 1874632,
+            "l1GasEst": 28014,
+            "gasUsed": 1874632,
+            "inputBytes": 10052
+          }
+        ]
+      }
+    }
+  },
+  "l1PricingReference": {
+    "l2BaseFeeWei": 100000000,
+    "l1PricePerUnitSetWei": 100000000,
+    "note": "Exact Nitro NodeInterface.gasEstimateL1Component at 1:1 L1/L2 ratio (Go Brotli-0 L1 calldata gas units). total20x models mainnet ~20x L1/L2 gas price ratio."
+  }
+}

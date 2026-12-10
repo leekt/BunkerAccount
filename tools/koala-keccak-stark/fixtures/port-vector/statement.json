@@ -1,0 +1,217 @@
+{
+  "accumulator_roots": [
+    [
+      391412863,
+      745074704,
+      1889963826,
+      80024952,
+      1268778466,
+      391741718,
+      607400926,
+      1236487093
+    ]
+  ],
+  "alpha": [
+    1047256514,
+    1131567476,
+    570481465,
+    1352405903,
+    1229423025
+  ],
+  "beta": [
+    1368162562,
+    1419044399,
+    2096465031,
+    80988874,
+    1834702688
+  ],
+  "metrics": {
+    "accumulator_whir_n_vars": 12,
+    "degree": 4,
+    "fixed_columns": 149,
+    "messages": null,
+    "permutations": 16,
+    "postcard_proof_bytes": 355374,
+    "proof_field_elements": 76529,
+    "prove_ns": 148465792,
+    "rows_per_permutation": 32,
+    "shard_sizes": [
+      16
+    ],
+    "trace_log_n_rows": [
+      9
+    ],
+    "trace_whir_n_vars": [
+      21
+    ],
+    "verify_ns": 39964375,
+    "witness_columns": 3840
+  },
+  "public": {
+    "claimed_h": [
+      1203399996,
+      10010359,
+      366269271,
+      2068378081,
+      778858791
+    ],
+    "io_commitment": [
+      160971286,
+      1946962055,
+      877647956,
+      95412728,
+      532217701,
+      493572117,
+      735842433,
+      1124767029
+    ],
+    "lengths": [
+      136,
+      136,
+      136,
+      136,
+      136,
+      136,
+      136,
+      136,
+      136,
+      136,
+      136,
+      136,
+      136,
+      136,
+      136,
+      136
+    ],
+    "messages": false
+  },
+  "trace_roots": [
+    [
+      194083625,
+      1632181063,
+      429910272,
+      1777797668,
+      895733821,
+      1975875666,
+      1194850035,
+      1558796466
+    ]
+  ],
+  "whir": [
+    {
+      "commitment_ood_samples": 1,
+      "final_log_inv_rate": 3,
+      "final_sumcheck_rounds": 3,
+      "folds": [
+        6,
+        3
+      ],
+      "max_num_variables_to_send_coeffs": 3,
+      "n_vars": 12,
+      "pow_bits": 8,
+      "rounds_including_final": [
+        {
+          "domain_size": 8192,
+          "folded_domain_gen": 699882112,
+          "folding_factor": 6,
+          "folding_pow_bits": 0,
+          "log_inv_rate": 1,
+          "num_queries": 187,
+          "num_variables": 6,
+          "ood_samples": 1,
+          "query_pow_bits": 8
+        },
+        {
+          "domain_size": 512,
+          "folded_domain_gen": 1548376985,
+          "folding_factor": 3,
+          "folding_pow_bits": 0,
+          "log_inv_rate": 1,
+          "num_queries": 62,
+          "num_variables": 3,
+          "ood_samples": 1,
+          "query_pow_bits": 8
+        }
+      ],
+      "rs_domain_initial_reduction_factor": 4,
+      "security_level": 100,
+      "soundness_type": "JohnsonBound",
+      "starting_folding_pow_bits": 0,
+      "starting_log_inv_rate": 1
+    },
+    {
+      "commitment_ood_samples": 1,
+      "final_log_inv_rate": 9,
+      "final_sumcheck_rounds": 3,
+      "folds": [
+        6,
+        3
+      ],
+      "max_num_variables_to_send_coeffs": 3,
+      "n_vars": 21,
+      "pow_bits": 8,
+      "rounds_including_final": [
+        {
+          "domain_size": 4194304,
+          "folded_domain_gen": 1848593786,
+          "folding_factor": 6,
+          "folding_pow_bits": 0,
+          "log_inv_rate": 1,
+          "num_queries": 187,
+          "num_variables": 15,
+          "ood_samples": 1,
+          "query_pow_bits": 8
+        },
+        {
+          "domain_size": 262144,
+          "folded_domain_gen": 1168510561,
+          "folding_factor": 3,
+          "folding_pow_bits": 0,
+          "log_inv_rate": 3,
+          "num_queries": 62,
+          "num_variables": 12,
+          "ood_samples": 1,
+          "query_pow_bits": 8
+        },
+        {
+          "domain_size": 131072,
+          "folded_domain_gen": 1047035213,
+          "folding_factor": 3,
+          "folding_pow_bits": 0,
+          "log_inv_rate": 5,
+          "num_queries": 37,
+          "num_variables": 9,
+          "ood_samples": 1,
+          "query_pow_bits": 8
+        },
+        {
+          "domain_size": 65536,
+          "folded_domain_gen": 809067698,
+          "folding_factor": 3,
+          "folding_pow_bits": 0,
+          "log_inv_rate": 7,
+          "num_queries": 27,
+          "num_variables": 6,
+          "ood_samples": 1,
+          "query_pow_bits": 8
+        },
+        {
+          "domain_size": 32768,
+          "folded_domain_gen": 1989134074,
+          "folding_factor": 3,
+          "folding_pow_bits": 0,
+          "log_inv_rate": 7,
+          "num_queries": 21,
+          "num_variables": 3,
+          "ood_samples": 1,
+          "query_pow_bits": 8
+        }
+      ],
+      "rs_domain_initial_reduction_factor": 4,
+      "security_level": 100,
+      "soundness_type": "JohnsonBound",
+      "starting_folding_pow_bits": 1,
+      "starting_log_inv_rate": 1
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+{
+  "bare_solidity_164608f": {
+    "receiptGas": 250450,
+    "trace": {
+      "totalExecGas": 81813,
+      "totalSteps": 15135,
+      "byCategory": {
+        "keccak": 35664,
+        "stack": 25627,
+        "control": 6900,
+        "arith_other": 6404,
+        "memory": 5668,
+        "calldata": 1550
+      },
+      "countsByCategory": {
+        "stack": 8822,
+        "memory": 1864,
+        "calldata": 327,
+        "arith_other": 2134,
+        "control": 1176,
+        "keccak": 812
+      },
+      "byDepth": {
+        "1": 81813
+      },
+      "topOpcodes": {
+        "KECCAK256": 35664,
+        "PUSH1": 9975,
+        "MSTORE": 5668,
+        "JUMPI": 4330,
+        "PUSH32": 3945,
+        "PUSH2": 2760,
+        "DUP2": 2652,
+        "JUMP": 2088,
+        "PUSH0": 1638,
+        "OR": 1278,
+        "CALLDATACOPY": 1146,
+        "SWAP1": 1035,
+        "LT": 1002,
+        "ADD": 981,
+        "AND": 687
+      }
+    }
+  },
+  "bare_handrolled_v4": {
+    "receiptGas": 250450,
+    "trace": {
+      "totalExecGas": 70695,
+      "totalSteps": 12689,
+      "byCategory": {
+        "keccak": 35664,
+        "stack": 20026,
+        "memory": 6259,
+        "arith_other": 3957,
+        "control": 3814,
+        "calldata": 975
+      },
+      "countsByCategory": {
+        "stack": 6956,
+        "calldata": 326,
+        "arith_other": 1318,
+        "control": 1218,
+        "memory": 2059,
+        "keccak": 812
+      },
+      "byDepth": {
+        "1": 70695
+      },
+      "topOpcodes": {
+        "KECCAK256": 35664,
+        "PUSH2": 7581,
+        "PUSH1": 7044,
+        "MSTORE": 4138,
+        "MSTORE8": 2115,
+        "JUMPI": 1990,
+        "PUSH0": 1632,
+        "ADD": 1296,
+        "DUP2": 1176,
+        "AND": 984,
+        "CALLDATALOAD": 969,
+        "JUMP": 920,
+        "JUMPDEST": 904,
+        "DUP3": 738,
+        "OR": 615
+      }
+    }
+  },
+  "handleOps_solidity": {
+    "calldataBytes": 6436,
+    "zeros": 722,
+    "nonzeros": 5714,
+    "osakaFloor": 256780,
+    "amsterdamFloor": 374670,
+    "receiptGas": 281557,
+    "trace": {
+      "totalExecGas": 166245,
+      "totalSteps": 21558,
+      "byCategory": {
+        "keccak": 36258,
+        "stack": 35878,
+        "extcall": 29400,
+        "storage": 21100,
+        "arith_other": 14313,
+        "control": 12445,
+        "memory": 9247,
+        "calldata": 7604
+      },
+      "countsByCategory": {
+        "stack": 12304,
+        "memory": 2221,
+        "calldata": 506,
+        "arith_other": 3570,
+        "control": 2107,
+        "extcall": 10,
+        "keccak": 825,
+        "storage": 15
+      },
+      "byDepth": {
+        "1": 33883,
+        "2": 12061,
+        "3": 17180,
+        "4": 21309,
+        "5": 81812
+      },
+      "topOpcodes": {
+        "KECCAK256": 36258,
+        "CALL": 24000,
+        "SLOAD": 15000,
+        "PUSH1": 12528,
+        "MSTORE": 7384,
+        "JUMPI": 7240,
+        "CALLDATACOPY": 6776,
+        "SSTORE": 5900,
+        "PUSH2": 4719,
+        "JUMP": 4368,
+        "PUSH32": 3978,
+        "DUP2": 3438,
+        "LOG4": 2899,
+        "DELEGATECALL": 2700,
+        "STATICCALL": 2600
+      }
+    }
+  },
+  "handleOps_handrolled_v4": {
+    "calldataBytes": 6436,
+    "zeros": 712,
+    "nonzeros": 5724,
+    "osakaFloor": 257080,
+    "amsterdamFloor": 375120,
+    "receiptGas": 270531,
+    "trace": {
+      "totalExecGas": 155099,
+      "totalSteps": 19098,
+      "byCategory": {
+        "keccak": 36258,
+        "stack": 30255,
+        "extcall": 29400,
+        "storage": 21100,
+        "arith_other": 11866,
+        "memory": 9838,
+        "control": 9353,
+        "calldata": 7029
+      },
+      "countsByCategory": {
+        "stack": 10430,
+        "memory": 2416,
+        "calldata": 505,
+        "arith_other": 2754,
+        "control": 2143,
+        "extcall": 10,
+        "keccak": 825,
+        "storage": 15
+      },
+      "byDepth": {
+        "1": 33883,
+        "2": 12061,
+        "3": 17180,
+        "4": 21309,
+        "5": 70666
+      },
+      "topOpcodes": {
+        "KECCAK256": 36258,
+        "CALL": 24000,
+        "SLOAD": 15000,
+        "PUSH1": 9600,
+        "PUSH2": 9543,
+        "SSTORE": 5900,
+        "MSTORE": 5854,
+        "CALLDATACOPY": 5630,
+        "JUMPI": 4900,
+        "JUMP": 3200,
+        "LOG4": 2899,
+        "ADD": 2742,
+        "DELEGATECALL": 2700,
+        "STATICCALL": 2600,
+        "MSTORE8": 2115
+      }
+    }
+  }
+}

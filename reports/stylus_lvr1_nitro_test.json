@@ -1,0 +1,265 @@
+{
+  "verifier": "0x001C4A561eC1B4a108F467bFDE754df03e3B2be3",
+  "negativeTests": {
+    "prematureExecution": "PASS (rejected: false before & mid-session)",
+    "missingChunk": "PASS (reverted: RPC eth_call error: {'code': 3, 'message': 'execution reverted', 'data': '0x4c56)",
+    "reorderedChunk": "PASS (reverted: RPC eth_call error: {'code': 3, 'message': 'execution reverted', 'data': '0x4c56)",
+    "replacedModifiedChunk": "PASS (reverted: RPC eth_call error: {'code': 3, 'message': 'execution reverted', 'data': '0x4c56)",
+    "crossBatchAndClaimsMixing": "PASS (rejected: false on wrong batchId & mutated claims)"
+  },
+  "benchmarks": {
+    "8": {
+      "proofBytes": 230584,
+      "numSteps": 5,
+      "totalL2Gas": 14493074,
+      "totalL1GasEst": 0,
+      "steps": [
+        {
+          "kind": "init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "calldataBytes": 55620,
+          "l2Gas": 2984364,
+          "l1GasEst": 0,
+          "gasUsed": 2984364,
+          "txHash": "0xfab3960f5f9e24806dcc672b38dd5f0cbb996fc83a1a86f413f309f2894f71c6"
+        },
+        {
+          "kind": "step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "calldataBytes": 52388,
+          "l2Gas": 1441177,
+          "l1GasEst": 0,
+          "gasUsed": 1441177,
+          "txHash": "0x68737b7fc436edcf44cb0671d723085cee0529eb586714f883fa6e0f11d6a5e9"
+        },
+        {
+          "kind": "exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "calldataBytes": 35012,
+          "l2Gas": 5609880,
+          "l1GasEst": 0,
+          "gasUsed": 5609880,
+          "txHash": "0x890e283b0ea8c9eeb5ffaa9d2ae2a44758cb50c941faefeda74a0617749d0b8e"
+        },
+        {
+          "kind": "step_exec",
+          "stepIdx": 3,
+          "nLevels": 2,
+          "calldataBytes": 61060,
+          "l2Gas": 2934585,
+          "l1GasEst": 0,
+          "gasUsed": 2934585,
+          "txHash": "0x8bc6b62f16a64ef7676b1eff2bf6ac1b795f15004f38a93fb195e106c60e8754"
+        },
+        {
+          "kind": "step_exec",
+          "stepIdx": 4,
+          "nLevels": 2,
+          "calldataBytes": 28388,
+          "l2Gas": 1523068,
+          "l1GasEst": 0,
+          "gasUsed": 1523068,
+          "txHash": "0x89fae7d2e2c9967fe636df5efd547bf8525c748408bc0d1ec244766bb0ad277d"
+        }
+      ]
+    },
+    "64": {
+      "proofBytes": 255304,
+      "numSteps": 5,
+      "totalL2Gas": 14664551,
+      "totalL1GasEst": 0,
+      "steps": [
+        {
+          "kind": "init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "calldataBytes": 55492,
+          "l2Gas": 2983072,
+          "l1GasEst": 0,
+          "gasUsed": 2983072,
+          "txHash": "0xa81ad60325058afc7890bf6006b3c4b2974056ccb5ee24220a6a373a5348cca3"
+        },
+        {
+          "kind": "step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "calldataBytes": 53060,
+          "l2Gas": 1452278,
+          "l1GasEst": 0,
+          "gasUsed": 1452278,
+          "txHash": "0xf4cabc7742c95d88bab0f9d31ff2cb65a7367209816e544cbff223fd5cfaa8f0"
+        },
+        {
+          "kind": "exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "calldataBytes": 40836,
+          "l2Gas": 5879168,
+          "l1GasEst": 0,
+          "gasUsed": 5879168,
+          "txHash": "0x4c316888256c104c7eb1403c4e5187d31e9345d5b4de60589ec4cd54d01b5a73"
+        },
+        {
+          "kind": "step_exec",
+          "stepIdx": 3,
+          "nLevels": 1,
+          "calldataBytes": 45572,
+          "l2Gas": 2231657,
+          "l1GasEst": 0,
+          "gasUsed": 2231657,
+          "txHash": "0xebac16e1777006b9309ee67d7adef555c7608e8f0efe529b3b40c266841ce34e"
+        },
+        {
+          "kind": "step_exec",
+          "stepIdx": 4,
+          "nLevels": 4,
+          "calldataBytes": 66020,
+          "l2Gas": 2118376,
+          "l1GasEst": 0,
+          "gasUsed": 2118376,
+          "txHash": "0xc2a1a78d046f2f4b437025b6912477dd0acbe0b51b79d36d9da8c66ac80b315d"
+        }
+      ]
+    },
+    "256": {
+      "proofBytes": 265728,
+      "numSteps": 6,
+      "totalL2Gas": 17598451,
+      "totalL1GasEst": 0,
+      "steps": [
+        {
+          "kind": "init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "calldataBytes": 55524,
+          "l2Gas": 2981511,
+          "l1GasEst": 0,
+          "gasUsed": 2981511,
+          "txHash": "0xf2577139695cefee5f49e6b48f4279c5963c76962c16de481ad40547e67ced9e"
+        },
+        {
+          "kind": "step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "calldataBytes": 52644,
+          "l2Gas": 1445235,
+          "l1GasEst": 0,
+          "gasUsed": 1445235,
+          "txHash": "0x09bf35974b57b1387818a10608a30c9490ecb78215eed2779017013219f12699"
+        },
+        {
+          "kind": "exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "calldataBytes": 56420,
+          "l2Gas": 6268545,
+          "l1GasEst": 0,
+          "gasUsed": 6268545,
+          "txHash": "0x0520ee03923926cbb6577c11d1c29122aaf5f6516758625cf170c92fa60443a8"
+        },
+        {
+          "kind": "step_exec",
+          "stepIdx": 3,
+          "nLevels": 1,
+          "calldataBytes": 48100,
+          "l2Gas": 2326816,
+          "l1GasEst": 0,
+          "gasUsed": 2326816,
+          "txHash": "0x714fd5b2f70aeee60c6bac14b2d4421f1422a4429029a806927d39133d4936a1"
+        },
+        {
+          "kind": "step_exec",
+          "stepIdx": 4,
+          "nLevels": 3,
+          "calldataBytes": 59588,
+          "l2Gas": 3116812,
+          "l1GasEst": 0,
+          "gasUsed": 3116812,
+          "txHash": "0x709730b9d196fc9f762e7c1668357866fc61e51c8af3250f22148c77a1960fc9"
+        },
+        {
+          "kind": "step_exec",
+          "stepIdx": 5,
+          "nLevels": 1,
+          "calldataBytes": 12452,
+          "l2Gas": 1459532,
+          "l1GasEst": 0,
+          "gasUsed": 1459532,
+          "txHash": "0x475f1d668eaae9030f6734fc06a81209ec165bfdd29b272081327ea33a6aafb6"
+        }
+      ]
+    },
+    "512": {
+      "proofBytes": 270800,
+      "numSteps": 6,
+      "totalL2Gas": 18113566,
+      "totalL1GasEst": 0,
+      "steps": [
+        {
+          "kind": "init_open",
+          "stepIdx": 0,
+          "nLevels": 1,
+          "calldataBytes": 55204,
+          "l2Gas": 2978203,
+          "l1GasEst": 0,
+          "gasUsed": 2978203,
+          "txHash": "0x19197ab28170ed8d934c6e92c57c607a27d3808b77ebedc4ead50d4db8a045b1"
+        },
+        {
+          "kind": "step_open",
+          "stepIdx": 1,
+          "nLevels": 3,
+          "calldataBytes": 53252,
+          "l2Gas": 1455837,
+          "l1GasEst": 0,
+          "gasUsed": 1455837,
+          "txHash": "0x36def6782a9afe7657ab80acfe409502cdc0f02b1333bdba267be5b5c7e84599"
+        },
+        {
+          "kind": "exec_front",
+          "stepIdx": 2,
+          "nLevels": 0,
+          "calldataBytes": 75172,
+          "l2Gas": 6596101,
+          "l1GasEst": 0,
+          "gasUsed": 6596101,
+          "txHash": "0x120cfeb702670d6339515861200b54f4c94373474bfcd10539fbdf0e4a7af8b5"
+        },
+        {
+          "kind": "step_exec",
+          "stepIdx": 3,
+          "nLevels": 1,
+          "calldataBytes": 49572,
+          "l2Gas": 2388384,
+          "l1GasEst": 0,
+          "gasUsed": 2388384,
+          "txHash": "0xc4c9a90b0055a095dff1aed83c9f523e284836111cf5fb8dfbb703c9447f7744"
+        },
+        {
+          "kind": "step_exec",
+          "stepIdx": 4,
+          "nLevels": 3,
+          "calldataBytes": 60932,
+          "l2Gas": 3186589,
+          "l1GasEst": 0,
+          "gasUsed": 3186589,
+          "txHash": "0x756154e213a54ddebd07f53d34cad6636e6bfddabdf2f4f53f4e98bc42dc76b6"
+        },
+        {
+          "kind": "step_exec",
+          "stepIdx": 5,
+          "nLevels": 1,
+          "calldataBytes": 13092,
+          "l2Gas": 1508452,
+          "l1GasEst": 0,
+          "gasUsed": 1508452,
+          "txHash": "0x6e074e7b80d0c75e7098600d79649db1e7b390ead6445666972bddcbda72ebbc"
+        }
+      ]
+    }
+  },
+  "inlineNitroStatus": "REJECTED: RPC eth_sendRawTransaction error: {'code': -32000, 'message': 'oversized data'}"
+}

@@ -1,0 +1,9 @@
+[package]
+name = "stylus-leanvm-verifier"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+alloy-primitives = { version = "1.0", default-features = false, features = ["native-keccak"] }
+keccak256 = { package = "stylus-keccak256", path = "../keccak256" }

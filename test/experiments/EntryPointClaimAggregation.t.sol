@@ -93,8 +93,8 @@ contract DoubleRegisteringValidator {
     function onUninstall(bytes calldata) external {}
 
     function validateUserOp(EPUserOp calldata, bytes32) external returns (uint256) {
-        EP.registerAggregationClaim(msg.sender, bytes32(uint256(1)));
-        EP.registerAggregationClaim(msg.sender, bytes32(uint256(2)));
+        EP.registerAggregationClaim(msg.sender, bytes32(uint256(1)), bytes4(0));
+        EP.registerAggregationClaim(msg.sender, bytes32(uint256(2)), bytes4(0));
         return uint256(uint160(AGG));
     }
 }
@@ -109,6 +109,7 @@ contract EntryPointClaimAggregationTest is Test {
     bytes32 private constant PK2 = 0x444444444444444444444444444444441f8a58f684f0842ad0dc821cbfa60acc;
     bytes4 private constant PK2_TAIL = 0x22222222;
     bytes32 private constant PK3 = 0x6666666666666666666666666666666600000000000000000000000000000003;
+    bytes4 private constant PK3_TAIL = 0x33333333;
 
     EntryPoint stockEp;
     EntryPointClaimAgg patchedEp;
@@ -157,8 +158,10 @@ contract EntryPointClaimAggregationTest is Test {
         claimValidator =
             new LeanSphincsClaimValidator(patchedEp, ILeanSphincs(address(directVerifier)), address(claimAggregator));
         patchedKernelImpl = new KernelUUPS(patchedEp);
-        patchedAccA = _deployKernel(patchedEp, patchedKernelImpl, address(claimValidator), PK1);
-        patchedAccB = _deployKernel(patchedEp, patchedKernelImpl, address(claimValidator), PK2);
+        patchedAccA =
+            _deployKernelBytes(patchedEp, patchedKernelImpl, address(claimValidator), abi.encodePacked(PK1, PK1_TAIL));
+        patchedAccB =
+            _deployKernelBytes(patchedEp, patchedKernelImpl, address(claimValidator), abi.encodePacked(PK2, PK2_TAIL));
 
         vm.deal(recipient, 1 wei);
     }
@@ -212,14 +215,15 @@ contract EntryPointClaimAggregationTest is Test {
         op.signature = sig;
     }
 
-    function _expectedStatement(EntryPoint ep, EPUserOp[] memory ops, bytes32[] memory pks)
+    function _expectedStatement(EntryPoint ep, EPUserOp[] memory ops, bytes32[] memory pks, bytes4[] memory tails)
         internal
         view
         returns (bytes memory)
     {
         AuthenticatedClaim[] memory claims = new AuthenticatedClaim[](ops.length);
         for (uint256 i; i < ops.length; ++i) {
-            claims[i] = AuthenticatedClaim({credential: pks[i], userOpHash: ep.getUserOpHash(ops[i])});
+            claims[i] =
+                AuthenticatedClaim({pkWord0: pks[i], pkTail: tails[i], userOpHash: ep.getUserOpHash(ops[i])});
         }
         return claimAggregator.statementFor(claims);
     }
@@ -234,9 +238,12 @@ contract EntryPointClaimAggregationTest is Test {
 
         // Deliberately submit ops in reverse PK order (PK2 first, PK1 second); statementFor sorts canonically!
         bytes32[] memory pksRev = new bytes32[](2);
+        bytes4[] memory tailsRev = new bytes4[](2);
         pksRev[0] = PK2;
         pksRev[1] = PK1;
-        bytes memory stmt = _expectedStatement(patchedEp, opsC, pksRev);
+        tailsRev[0] = PK2_TAIL;
+        tailsRev[1] = PK1_TAIL;
+        bytes memory stmt = _expectedStatement(patchedEp, opsC, pksRev, tailsRev);
         bytes memory proof = hex"deadbeef01";
         mockAggVerifier.setExpected(stmt, proof);
 
@@ -276,8 +283,8 @@ contract EntryPointClaimAggregationTest is Test {
             _buildOp(address(patchedAccA), patchedEp.getNonce(address(patchedAccA), 0), _singleTransferCd(1 wei), "");
         AuthenticatedClaim[] memory dupClaims = new AuthenticatedClaim[](2);
         bytes32 h = patchedEp.getUserOpHash(op0);
-        dupClaims[0] = AuthenticatedClaim({credential: PK1, userOpHash: h});
-        dupClaims[1] = AuthenticatedClaim({credential: PK1, userOpHash: h});
+        dupClaims[0] = AuthenticatedClaim({pkWord0: PK1, pkTail: PK1_TAIL, userOpHash: h});
+        dupClaims[1] = AuthenticatedClaim({pkWord0: PK1, pkTail: PK1_TAIL, userOpHash: h});
 
         vm.expectRevert(LeanSphincsClaimAggregator.DuplicateOperation.selector);
         claimAggregator.statementFor(dupClaims);
@@ -306,9 +313,12 @@ contract EntryPointClaimAggregationTest is Test {
             _buildOp(address(patchedAccB), patchedEp.getNonce(address(patchedAccB), 0), _singleTransferCd(7 wei), "");
 
         bytes32[] memory pks = new bytes32[](2);
+        bytes4[] memory tails = new bytes4[](2);
         pks[0] = PK1;
         pks[1] = PK2;
-        mockAggVerifier.setExpected(_expectedStatement(patchedEp, ops, pks), hex"aabbcc");
+        tails[0] = PK1_TAIL;
+        tails[1] = PK2_TAIL;
+        mockAggVerifier.setExpected(_expectedStatement(patchedEp, ops, pks, tails), hex"aabbcc");
 
         uint256 depA = patchedEp.balanceOf(address(patchedAccA));
         uint256 depB = patchedEp.balanceOf(address(patchedAccB));
@@ -341,17 +351,25 @@ contract EntryPointClaimAggregationTest is Test {
         ops[0] = _buildOp(
             address(patchedAccA),
             0,
-            _singleCallCd(address(claimValidator), abi.encodeCall(LeanSphincsClaimValidator.replaceKey, (PK1, PK3))),
+            _singleCallCd(
+                address(claimValidator),
+                abi.encodeCall(
+                    LeanSphincsClaimValidator.replaceKey, (abi.encodePacked(PK1, PK1_TAIL), abi.encodePacked(PK3, PK3_TAIL))
+                )
+            ),
             ""
         );
         ops[1] = _buildOp(address(patchedAccA), 1, _singleTransferCd(3 wei), "");
 
         // Proof claiming op 1 under new key PK3 MUST FAIL because validation sees PK1 for both ops!
         bytes32[] memory wrongPks = new bytes32[](2);
+        bytes4[] memory wrongTails = new bytes4[](2);
         wrongPks[0] = PK1;
         wrongPks[1] = PK3;
+        wrongTails[0] = PK1_TAIL;
+        wrongTails[1] = PK3_TAIL;
         bytes memory proof = hex"ccdd";
-        mockAggVerifier.setExpected(_expectedStatement(patchedEp, ops, wrongPks), proof);
+        mockAggVerifier.setExpected(_expectedStatement(patchedEp, ops, wrongPks, wrongTails), proof);
 
         IEntryPointClaimAggregation.ClaimAggregatedOps[] memory groups =
             new IEntryPointClaimAggregation.ClaimAggregatedOps[](1);
@@ -363,27 +381,32 @@ contract EntryPointClaimAggregationTest is Test {
             abi.encodeWithSelector(IEntryPoint.SignatureValidationFailed.selector, address(claimAggregator))
         );
         patchedEp.handleClaimAggregatedOps(groups, beneficiary);
-        (bytes32 keyAfterFail,) = claimValidator.keyOf(address(patchedAccA));
-        assertEq(keyAfterFail, PK1);
+        (bytes memory keyAfterFail,) = claimValidator.keyOf(address(patchedAccA));
+        assertEq(keyAfterFail, abi.encodePacked(PK1, PK1_TAIL));
 
         // Proof binding BOTH op 0 and op 1 to active validation-time key PK1 SUCCEEDS and installs PK3!
         bytes32[] memory validPks = new bytes32[](2);
+        bytes4[] memory validTails = new bytes4[](2);
         validPks[0] = PK1;
         validPks[1] = PK1;
-        mockAggVerifier.setExpected(_expectedStatement(patchedEp, ops, validPks), proof);
+        validTails[0] = PK1_TAIL;
+        validTails[1] = PK1_TAIL;
+        mockAggVerifier.setExpected(_expectedStatement(patchedEp, ops, validPks, validTails), proof);
 
         vm.prank(bundler, bundler);
         patchedEp.handleClaimAggregatedOps(groups, beneficiary);
-        (bytes32 keyAfter,) = claimValidator.keyOf(address(patchedAccA));
-        assertEq(keyAfter, PK3);
+        (bytes memory keyAfter,) = claimValidator.keyOf(address(patchedAccA));
+        assertEq(keyAfter, abi.encodePacked(PK3, PK3_TAIL));
         assertEq(recipient.balance, 4 wei);
 
         // Next bundle: account now registers PK3; a proof over PK1 fails, a proof over PK3 succeeds!
         EPUserOp[] memory nextOps = new EPUserOp[](1);
         nextOps[0] = _buildOp(address(patchedAccA), 2, _singleTransferCd(1 wei), "");
         bytes32[] memory oldPkArr = new bytes32[](1);
+        bytes4[] memory oldTailArr = new bytes4[](1);
         oldPkArr[0] = PK1;
-        mockAggVerifier.setExpected(_expectedStatement(patchedEp, nextOps, oldPkArr), proof);
+        oldTailArr[0] = PK1_TAIL;
+        mockAggVerifier.setExpected(_expectedStatement(patchedEp, nextOps, oldPkArr, oldTailArr), proof);
         groups[0].userOps = nextOps;
 
         vm.prank(bundler, bundler);
@@ -393,8 +416,10 @@ contract EntryPointClaimAggregationTest is Test {
         patchedEp.handleClaimAggregatedOps(groups, beneficiary);
 
         bytes32[] memory newPkArr = new bytes32[](1);
+        bytes4[] memory newTailArr = new bytes4[](1);
         newPkArr[0] = PK3;
-        mockAggVerifier.setExpected(_expectedStatement(patchedEp, nextOps, newPkArr), proof);
+        newTailArr[0] = PK3_TAIL;
+        mockAggVerifier.setExpected(_expectedStatement(patchedEp, nextOps, newPkArr, newTailArr), proof);
         vm.prank(bundler, bundler);
         patchedEp.handleClaimAggregatedOps(groups, beneficiary);
         assertEq(recipient.balance, 5 wei);
@@ -404,7 +429,7 @@ contract EntryPointClaimAggregationTest is Test {
     function test_claimRegistrationScopingGuards() public {
         // Calling registerAggregationClaim outside handleClaimAggregatedOps reverts ClaimRegistrationInactive
         vm.expectRevert(IEntryPointClaimAggregation.ClaimRegistrationInactive.selector);
-        patchedEp.registerAggregationClaim(address(patchedAccA), PK1);
+        patchedEp.registerAggregationClaim(address(patchedAccA), PK1, PK1_TAIL);
 
         // Account returning aggregator without registering a claim reverts ClaimNotRegistered(0)
         NonRegisteringValidator noRegVal = new NonRegisteringValidator(address(claimAggregator));

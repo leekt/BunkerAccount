@@ -145,7 +145,7 @@ contract Groth16ClaimAggregator is IClaimAggregator {
         if (!ok || paired != 1) revert InvalidProof();
     }
 
-    /// @notice Exact same canonical 64-byte-per-claim sorted statement as `LeanSphincsClaimAggregator`.
+    /// @notice Exact same canonical 68-byte-per-claim sorted statement as `LeanSphincsClaimAggregator`.
     function statementFor(AuthenticatedClaim[] calldata claims) public pure returns (bytes memory statement) {
         uint256 count = claims.length;
         if (count == 0 || count > MAX_BATCH) revert InvalidBatch();
@@ -155,7 +155,8 @@ contract Groth16ClaimAggregator is IClaimAggregator {
         for (uint256 i; i < count; ++i) {
             bytes32 digest = Encoding.userOpDigest(claims[i].userOpHash);
             digests[i] = digest;
-            sorted[i] = AuthenticatedClaim({credential: claims[i].credential, userOpHash: digest});
+            sorted[i] =
+                AuthenticatedClaim({pkWord0: claims[i].pkWord0, pkTail: claims[i].pkTail, userOpHash: digest});
         }
 
         LibSort.insertionSort(digests);
@@ -173,19 +174,23 @@ contract Groth16ClaimAggregator is IClaimAggregator {
             sorted[j] = current;
         }
 
-        statement = new bytes(count * 64);
+        statement = new bytes(count * 68);
         for (uint256 i; i < count; ++i) {
-            bytes32 pk = sorted[i].credential;
+            bytes32 w0 = sorted[i].pkWord0;
+            bytes4 tail = sorted[i].pkTail;
             bytes32 digest = sorted[i].userOpHash;
             assembly ("memory-safe") {
-                let dst := add(add(statement, 32), mul(i, 64))
-                mstore(dst, pk)
-                mstore(add(dst, 32), digest)
+                let dst := add(add(statement, 32), mul(i, 68))
+                mstore(dst, w0)
+                mstore(add(dst, 32), tail)
+                mstore(add(dst, 36), digest)
             }
         }
     }
 
     function _less(AuthenticatedClaim memory a, AuthenticatedClaim memory b) private pure returns (bool) {
-        return a.credential < b.credential || (a.credential == b.credential && a.userOpHash < b.userOpHash);
+        if (a.pkWord0 != b.pkWord0) return a.pkWord0 < b.pkWord0;
+        if (a.pkTail != b.pkTail) return a.pkTail < b.pkTail;
+        return a.userOpHash < b.userOpHash;
     }
 }

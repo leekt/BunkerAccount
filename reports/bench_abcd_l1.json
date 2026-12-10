@@ -1,0 +1,3760 @@
+{
+  "osaka": {
+    "hardfork": "osaka",
+    "eip7825TxGasCap": 16777216,
+    "maxOpsPerTx": {
+      "pathA": 68,
+      "pathC": 72
+    },
+    "setupCosts": {
+      "deploy_LeanSphincs_sol": 2478508,
+      "deploy_LeanSphincsVerifierHandrolled_v4": 5046049,
+      "deploy_LeanSphincsValidator_stock": 627250,
+      "deploy_LeanSphincsValidatorFast": 460762,
+      "deploy_LeanSphincsValidatorHandrolled_v5_inlined": 5179543,
+      "deploy_EntryPoint_v09": 3666745,
+      "deploy_EntryPointClaimAgg": 3416307,
+      "deploy_EntryPointCompactChunkAgg": 5400295,
+      "account_depositFast_cold": 46186,
+      "account_setFastCredential_36B_cold": 70085
+    },
+    "pathA_solidity_before": {
+      "1": {
+        "n": 1,
+        "txCount": 1,
+        "totalGas": 281684,
+        "gasPerOp": 281684.0,
+        "totalFloorGas": 257140,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 6436,
+        "txs": [
+          {
+            "ops": 1,
+            "txHash": "0x6b913dec0e57e6e51ad048a2bc045a50793930aab22c8eefd87dc5aaba092bc1",
+            "gasUsed": 281684,
+            "floorGas": 257140,
+            "floorBound": false,
+            "calldataBytes": 6436
+          }
+        ]
+      },
+      "2": {
+        "n": 2,
+        "txCount": 1,
+        "totalGas": 519460,
+        "gasPerOp": 259730.0,
+        "totalFloorGas": 492160,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 12772,
+        "txs": [
+          {
+            "ops": 2,
+            "txHash": "0x949b2b0d9f8b31318d8ece6d391603245ffb918dffbf4881404d19f200e1c577",
+            "gasUsed": 519460,
+            "floorGas": 492160,
+            "floorBound": false,
+            "calldataBytes": 12772
+          }
+        ]
+      },
+      "3": {
+        "n": 3,
+        "txCount": 1,
+        "totalGas": 757333,
+        "gasPerOp": 252444.3,
+        "totalFloorGas": 726940,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 19108,
+        "txs": [
+          {
+            "ops": 3,
+            "txHash": "0xaae838248923271ffe26b8557d30e1230342ca24efe5ce90a128a75d7f46dd87",
+            "gasUsed": 757333,
+            "floorGas": 726940,
+            "floorBound": false,
+            "calldataBytes": 19108
+          }
+        ]
+      },
+      "4": {
+        "n": 4,
+        "txCount": 1,
+        "totalGas": 994794,
+        "gasPerOp": 248698.5,
+        "totalFloorGas": 960850,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 25444,
+        "txs": [
+          {
+            "ops": 4,
+            "txHash": "0xed56b86eae041c7ba277caa601efa9079bafbe6933aadb1f5890b04201042180",
+            "gasUsed": 994794,
+            "floorGas": 960850,
+            "floorBound": false,
+            "calldataBytes": 25444
+          }
+        ]
+      },
+      "5": {
+        "n": 5,
+        "txCount": 1,
+        "totalGas": 1232624,
+        "gasPerOp": 246524.8,
+        "totalFloorGas": 1196260,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 31780,
+        "txs": [
+          {
+            "ops": 5,
+            "txHash": "0xc54e1a9682d286302c9a6e9e864e4f2d2e5be728749be0e9f4d15fd923a2179b",
+            "gasUsed": 1232624,
+            "floorGas": 1196260,
+            "floorBound": false,
+            "calldataBytes": 31780
+          }
+        ]
+      },
+      "6": {
+        "n": 6,
+        "txCount": 1,
+        "totalGas": 1470517,
+        "gasPerOp": 245086.2,
+        "totalFloorGas": 1430920,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 38116,
+        "txs": [
+          {
+            "ops": 6,
+            "txHash": "0x8d9250b4cee18f9f7c852f6ac8132d649a1857780090d1de64d78dd50570ae29",
+            "gasUsed": 1470517,
+            "floorGas": 1430920,
+            "floorBound": false,
+            "calldataBytes": 38116
+          }
+        ]
+      },
+      "7": {
+        "n": 7,
+        "txCount": 1,
+        "totalGas": 1708285,
+        "gasPerOp": 244040.7,
+        "totalFloorGas": 1665550,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 44452,
+        "txs": [
+          {
+            "ops": 7,
+            "txHash": "0xbd21fa22d0454cc26b4d841613f535229569e30388ea59c07a6e6d455be42056",
+            "gasUsed": 1708285,
+            "floorGas": 1665550,
+            "floorBound": false,
+            "calldataBytes": 44452
+          }
+        ]
+      },
+      "8": {
+        "n": 8,
+        "txCount": 1,
+        "totalGas": 1945847,
+        "gasPerOp": 243230.9,
+        "totalFloorGas": 1900600,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 50788,
+        "txs": [
+          {
+            "ops": 8,
+            "txHash": "0xe072d8ed3164e3b34b5e26d4dc8cb8336c06a91cc0d338ac493486455408c8c0",
+            "gasUsed": 1945847,
+            "floorGas": 1900600,
+            "floorBound": false,
+            "calldataBytes": 50788
+          }
+        ]
+      }
+    },
+    "pathA_solidity_after": {
+      "1": {
+        "n": 1,
+        "txCount": 1,
+        "totalGas": 278867,
+        "gasPerOp": 278867.0,
+        "totalFloorGas": 256930,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 6436,
+        "txs": [
+          {
+            "ops": 1,
+            "txHash": "0x7d67145d95c3d5859b3a62e6d52c1f9a561f2390e06ce3cf3a170014b4de1afc",
+            "gasUsed": 278867,
+            "floorGas": 256930,
+            "floorBound": false,
+            "calldataBytes": 6436
+          }
+        ]
+      },
+      "2": {
+        "n": 2,
+        "txCount": 1,
+        "totalGas": 513795,
+        "gasPerOp": 256897.5,
+        "totalFloorGas": 491950,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 12772,
+        "txs": [
+          {
+            "ops": 2,
+            "txHash": "0xe0f81b02df1fa373327171d5363eac64b19fdd4dec61fedde4715bb8f59407cb",
+            "gasUsed": 513795,
+            "floorGas": 491950,
+            "floorBound": false,
+            "calldataBytes": 12772
+          }
+        ]
+      },
+      "3": {
+        "n": 3,
+        "txCount": 1,
+        "totalGas": 748959,
+        "gasPerOp": 249653.0,
+        "totalFloorGas": 726820,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 19108,
+        "txs": [
+          {
+            "ops": 3,
+            "txHash": "0x15200428c3eb32505bc4c24e156c0be570aba1d4bad31fd582a7a3f8fb14e587",
+            "gasUsed": 748959,
+            "floorGas": 726820,
+            "floorBound": false,
+            "calldataBytes": 19108
+          }
+        ]
+      },
+      "4": {
+        "n": 4,
+        "txCount": 1,
+        "totalGas": 984049,
+        "gasPerOp": 246012.2,
+        "totalFloorGas": 961540,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 25444,
+        "txs": [
+          {
+            "ops": 4,
+            "txHash": "0xa150942003669d4c5cffaf2b9615817494440441a10fbac02aace2d992d441e8",
+            "gasUsed": 984049,
+            "floorGas": 961540,
+            "floorBound": false,
+            "calldataBytes": 25444
+          }
+        ]
+      },
+      "5": {
+        "n": 5,
+        "txCount": 1,
+        "totalGas": 1219039,
+        "gasPerOp": 243807.8,
+        "totalFloorGas": 1196170,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 31780,
+        "txs": [
+          {
+            "ops": 5,
+            "txHash": "0xb6dfa008f7214630c88d6c03ca93239efdd8bfeac2abde1bbab7233e393aa121",
+            "gasUsed": 1219039,
+            "floorGas": 1196170,
+            "floorBound": false,
+            "calldataBytes": 31780
+          }
+        ]
+      },
+      "6": {
+        "n": 6,
+        "txCount": 1,
+        "totalGas": 1453961,
+        "gasPerOp": 242326.8,
+        "totalFloorGas": 1430890,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 38116,
+        "txs": [
+          {
+            "ops": 6,
+            "txHash": "0xa1b88e9db47f0c50adb8343f9c5a62667cbba1075d41b17ce107e3605701d8fe",
+            "gasUsed": 1453961,
+            "floorGas": 1430890,
+            "floorBound": false,
+            "calldataBytes": 38116
+          }
+        ]
+      },
+      "7": {
+        "n": 7,
+        "txCount": 1,
+        "totalGas": 1689106,
+        "gasPerOp": 241300.9,
+        "totalFloorGas": 1665520,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 44452,
+        "txs": [
+          {
+            "ops": 7,
+            "txHash": "0xc35c379f0c58c3432dfbcc168716f3c2e80f49596e0c3511ee21a5d3e6359884",
+            "gasUsed": 1689106,
+            "floorGas": 1665520,
+            "floorBound": false,
+            "calldataBytes": 44452
+          }
+        ]
+      },
+      "8": {
+        "n": 8,
+        "txCount": 1,
+        "totalGas": 1923798,
+        "gasPerOp": 240474.8,
+        "totalFloorGas": 1900420,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 50788,
+        "txs": [
+          {
+            "ops": 8,
+            "txHash": "0x4709df52b421c08271bb01a3aa8248302ba87f3cbf63a075ce84b94b5e219370",
+            "gasUsed": 1923798,
+            "floorGas": 1900420,
+            "floorBound": false,
+            "calldataBytes": 50788
+          }
+        ]
+      },
+      "16": {
+        "n": 16,
+        "txCount": 1,
+        "totalGas": 3804040,
+        "gasPerOp": 237752.5,
+        "totalFloorGas": 3779290,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 101476,
+        "txs": [
+          {
+            "ops": 16,
+            "txHash": "0xf5c7612b8582de04d5c9b4d887c968fc9ebd08821d778e12c696a944fcb2f91f",
+            "gasUsed": 3804040,
+            "floorGas": 3779290,
+            "floorBound": false,
+            "calldataBytes": 101476
+          }
+        ]
+      },
+      "32": {
+        "n": 32,
+        "txCount": 1,
+        "totalGas": 7564741,
+        "gasPerOp": 236398.2,
+        "totalFloorGas": 7536280,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 202852,
+        "txs": [
+          {
+            "ops": 32,
+            "txHash": "0x3c52edf7db20c39a6c24f5cfe00046910b716eaaafa69fc71eee2d0283887fef",
+            "gasUsed": 7564741,
+            "floorGas": 7536280,
+            "floorBound": false,
+            "calldataBytes": 202852
+          }
+        ]
+      },
+      "64": {
+        "n": 64,
+        "txCount": 1,
+        "totalGas": 15086602,
+        "gasPerOp": 235728.2,
+        "totalFloorGas": 15050200,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 405604,
+        "txs": [
+          {
+            "ops": 64,
+            "txHash": "0x9d579f696172e349bcd6c38d60993aa2f24a661e1ebbde2319d9d4326b5809b9",
+            "gasUsed": 15086602,
+            "floorGas": 15050200,
+            "floorBound": false,
+            "calldataBytes": 405604
+          }
+        ]
+      },
+      "128": {
+        "n": 128,
+        "txCount": 2,
+        "totalGas": 30173249,
+        "gasPerOp": 235728.5,
+        "totalFloorGas": 30098960,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 811208,
+        "txs": [
+          {
+            "ops": 68,
+            "txHash": "0x501bb870a7362e4e8d02a3e7ffc6f313b8beda18b8e3385929560f3a1993e9f8",
+            "gasUsed": 16027420,
+            "floorGas": 15990490,
+            "floorBound": false,
+            "calldataBytes": 430948
+          },
+          {
+            "ops": 60,
+            "txHash": "0x56953d58ea88188c7e15aa716ee0c01449fa9406087b1c51ecd14aca53a0456c",
+            "gasUsed": 14145829,
+            "floorGas": 14108470,
+            "floorBound": false,
+            "calldataBytes": 380260
+          }
+        ]
+      },
+      "256": {
+        "n": 256,
+        "txCount": 4,
+        "totalGas": 60347746,
+        "gasPerOp": 235733.4,
+        "totalFloorGas": 60200950,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 1622416,
+        "txs": [
+          {
+            "ops": 68,
+            "txHash": "0x8b7c003cc0c111c00718a67bb079f97985221d6ddf65ae78c81c891a154f6e36",
+            "gasUsed": 16026802,
+            "floorGas": 15989290,
+            "floorBound": false,
+            "calldataBytes": 430948
+          },
+          {
+            "ops": 68,
+            "txHash": "0x361b0a568f67a005781a62844ce6cf8e11dfdce788dbc0a983aadbb8e86c6a92",
+            "gasUsed": 16026647,
+            "floorGas": 15988690,
+            "floorBound": false,
+            "calldataBytes": 430948
+          },
+          {
+            "ops": 68,
+            "txHash": "0x8cd6d5bdf2f0d7d7673e2c0355dff3eaffb9d6d0d79c638b084f943e80404cad",
+            "gasUsed": 16028423,
+            "floorGas": 15990760,
+            "floorBound": false,
+            "calldataBytes": 430948
+          },
+          {
+            "ops": 52,
+            "txHash": "0x52108881f7b151b57178e843b9c556939360dcbb353795db38e54e397ea11e4e",
+            "gasUsed": 12265874,
+            "floorGas": 12232210,
+            "floorBound": false,
+            "calldataBytes": 329572
+          }
+        ]
+      }
+    },
+    "pathA_handrolled_v4_before": {
+      "1": {
+        "n": 1,
+        "txCount": 1,
+        "totalGas": 270643,
+        "gasPerOp": 270643.0,
+        "totalFloorGas": 257290,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 6436,
+        "txs": [
+          {
+            "ops": 1,
+            "txHash": "0x2e4e71281b4e7fc4070053197f7ea8ef193a050cbbae98b984f88d5d256f2382",
+            "gasUsed": 270643,
+            "floorGas": 257290,
+            "floorBound": false,
+            "calldataBytes": 6436
+          }
+        ]
+      },
+      "2": {
+        "n": 2,
+        "txCount": 1,
+        "totalGas": 497293,
+        "gasPerOp": 248646.5,
+        "totalFloorGas": 492010,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 12772,
+        "txs": [
+          {
+            "ops": 2,
+            "txHash": "0x2d70f58abb5fcd58f4f1236d037d50d8b76af3c7e66cf0e7134728fe6d6b6cf7",
+            "gasUsed": 497293,
+            "floorGas": 492010,
+            "floorBound": false,
+            "calldataBytes": 12772
+          }
+        ]
+      },
+      "3": {
+        "n": 3,
+        "txCount": 1,
+        "totalGas": 726520,
+        "gasPerOp": 242173.3,
+        "totalFloorGas": 726520,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 19108,
+        "txs": [
+          {
+            "ops": 3,
+            "txHash": "0xd4f76d03dd856f6478a280835522c6af736b9e4b0a89e94dca19304e2b1b1b17",
+            "gasUsed": 726520,
+            "floorGas": 726520,
+            "floorBound": true,
+            "calldataBytes": 19108
+          }
+        ]
+      },
+      "4": {
+        "n": 4,
+        "txCount": 1,
+        "totalGas": 961540,
+        "gasPerOp": 240385.0,
+        "totalFloorGas": 961540,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 25444,
+        "txs": [
+          {
+            "ops": 4,
+            "txHash": "0xa68889b16013ae5c1131ba39459c9611bfcccd26696ea9709bebb4b3ab955057",
+            "gasUsed": 961540,
+            "floorGas": 961540,
+            "floorBound": true,
+            "calldataBytes": 25444
+          }
+        ]
+      },
+      "5": {
+        "n": 5,
+        "txCount": 1,
+        "totalGas": 1196770,
+        "gasPerOp": 239354.0,
+        "totalFloorGas": 1196770,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 31780,
+        "txs": [
+          {
+            "ops": 5,
+            "txHash": "0x5539f33c15a5cc03bbe851483de6a6ac2091411bb86de6733828139c3a5a375c",
+            "gasUsed": 1196770,
+            "floorGas": 1196770,
+            "floorBound": true,
+            "calldataBytes": 31780
+          }
+        ]
+      },
+      "6": {
+        "n": 6,
+        "txCount": 1,
+        "totalGas": 1430380,
+        "gasPerOp": 238396.7,
+        "totalFloorGas": 1430380,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 38116,
+        "txs": [
+          {
+            "ops": 6,
+            "txHash": "0xb61f7f170f6c95f79195205d7d6d68d89b45a2cb1408025f8c564ba6bc89a9d1",
+            "gasUsed": 1430380,
+            "floorGas": 1430380,
+            "floorBound": true,
+            "calldataBytes": 38116
+          }
+        ]
+      },
+      "7": {
+        "n": 7,
+        "txCount": 1,
+        "totalGas": 1665490,
+        "gasPerOp": 237927.1,
+        "totalFloorGas": 1665490,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 44452,
+        "txs": [
+          {
+            "ops": 7,
+            "txHash": "0x426749f126b586fd5ebfb8015b3696de62f4d178b5ba7e3b67ce7d9f28162dcf",
+            "gasUsed": 1665490,
+            "floorGas": 1665490,
+            "floorBound": true,
+            "calldataBytes": 44452
+          }
+        ]
+      },
+      "8": {
+        "n": 8,
+        "txCount": 1,
+        "totalGas": 1901140,
+        "gasPerOp": 237642.5,
+        "totalFloorGas": 1901140,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 50788,
+        "txs": [
+          {
+            "ops": 8,
+            "txHash": "0x158353eaac461b49f16d56826d907dcd6978c7bf9c990955fa31855f3fd97983",
+            "gasUsed": 1901140,
+            "floorGas": 1901140,
+            "floorBound": true,
+            "calldataBytes": 50788
+          }
+        ]
+      }
+    },
+    "pathA_handrolled_v5_after": {
+      "1": {
+        "n": 1,
+        "txCount": 1,
+        "totalGas": 263149,
+        "gasPerOp": 263149.0,
+        "totalFloorGas": 256810,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 6436,
+        "txs": [
+          {
+            "ops": 1,
+            "txHash": "0xcfd158901242a8290a5820c000becb093532d067584b4cc2181bbc992fe33ac2",
+            "gasUsed": 263149,
+            "floorGas": 256810,
+            "floorBound": false,
+            "calldataBytes": 6436
+          }
+        ]
+      },
+      "2": {
+        "n": 2,
+        "txCount": 1,
+        "totalGas": 492220,
+        "gasPerOp": 246110.0,
+        "totalFloorGas": 492220,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 12772,
+        "txs": [
+          {
+            "ops": 2,
+            "txHash": "0x4703b1b62fab2e835824b2cab323679648a4c9aaa0684840d7983af590ba7603",
+            "gasUsed": 492220,
+            "floorGas": 492220,
+            "floorBound": true,
+            "calldataBytes": 12772
+          }
+        ]
+      },
+      "3": {
+        "n": 3,
+        "txCount": 1,
+        "totalGas": 726460,
+        "gasPerOp": 242153.3,
+        "totalFloorGas": 726460,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 19108,
+        "txs": [
+          {
+            "ops": 3,
+            "txHash": "0xadb6209a413660a9d6eb3982b4ec48922b98c8ddc167e6b89981fd12dcaa2a9b",
+            "gasUsed": 726460,
+            "floorGas": 726460,
+            "floorBound": true,
+            "calldataBytes": 19108
+          }
+        ]
+      },
+      "4": {
+        "n": 4,
+        "txCount": 1,
+        "totalGas": 961450,
+        "gasPerOp": 240362.5,
+        "totalFloorGas": 961450,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 25444,
+        "txs": [
+          {
+            "ops": 4,
+            "txHash": "0x3ec1f634ef445b3df081df62fdd3280cd8b4985c3b82694a1678e9af7ce387a1",
+            "gasUsed": 961450,
+            "floorGas": 961450,
+            "floorBound": true,
+            "calldataBytes": 25444
+          }
+        ]
+      },
+      "5": {
+        "n": 5,
+        "txCount": 1,
+        "totalGas": 1195960,
+        "gasPerOp": 239192.0,
+        "totalFloorGas": 1195960,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 31780,
+        "txs": [
+          {
+            "ops": 5,
+            "txHash": "0xe936f3ca9506195d7945e2881cd7e9795a45978bd6a1b3391578ac80894ed74e",
+            "gasUsed": 1195960,
+            "floorGas": 1195960,
+            "floorBound": true,
+            "calldataBytes": 31780
+          }
+        ]
+      },
+      "6": {
+        "n": 6,
+        "txCount": 1,
+        "totalGas": 1430440,
+        "gasPerOp": 238406.7,
+        "totalFloorGas": 1430440,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 38116,
+        "txs": [
+          {
+            "ops": 6,
+            "txHash": "0x1918406516707c41cd424e6673a92fbbe936b33d02344e560a330a7a13aa1962",
+            "gasUsed": 1430440,
+            "floorGas": 1430440,
+            "floorBound": true,
+            "calldataBytes": 38116
+          }
+        ]
+      },
+      "7": {
+        "n": 7,
+        "txCount": 1,
+        "totalGas": 1665610,
+        "gasPerOp": 237944.3,
+        "totalFloorGas": 1665610,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 44452,
+        "txs": [
+          {
+            "ops": 7,
+            "txHash": "0xc442c96d645ae9d2a6bf460c29920b7ed1f8942c063f216ee436c2eb557972de",
+            "gasUsed": 1665610,
+            "floorGas": 1665610,
+            "floorBound": true,
+            "calldataBytes": 44452
+          }
+        ]
+      },
+      "8": {
+        "n": 8,
+        "txCount": 1,
+        "totalGas": 1900450,
+        "gasPerOp": 237556.2,
+        "totalFloorGas": 1900450,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 50788,
+        "txs": [
+          {
+            "ops": 8,
+            "txHash": "0xc1d1070bf453a3010e51e3d57bff9c550e988bd8b8541498d7a4671057cab9e7",
+            "gasUsed": 1900450,
+            "floorGas": 1900450,
+            "floorBound": true,
+            "calldataBytes": 50788
+          }
+        ]
+      },
+      "16": {
+        "n": 16,
+        "txCount": 1,
+        "totalGas": 3779680,
+        "gasPerOp": 236230.0,
+        "totalFloorGas": 3779680,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 101476,
+        "txs": [
+          {
+            "ops": 16,
+            "txHash": "0x3fd5d850dd856b8dd375a3c97c390c2d9f652dacf251cb078004b4055fa51fec",
+            "gasUsed": 3779680,
+            "floorGas": 3779680,
+            "floorBound": true,
+            "calldataBytes": 101476
+          }
+        ]
+      },
+      "32": {
+        "n": 32,
+        "txCount": 1,
+        "totalGas": 7536190,
+        "gasPerOp": 235505.9,
+        "totalFloorGas": 7536190,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 202852,
+        "txs": [
+          {
+            "ops": 32,
+            "txHash": "0xe80c0cb0be4b6cb40dc886d32092bfec5b17261b7396d93ca6980711432dd22f",
+            "gasUsed": 7536190,
+            "floorGas": 7536190,
+            "floorBound": true,
+            "calldataBytes": 202852
+          }
+        ]
+      },
+      "64": {
+        "n": 64,
+        "txCount": 1,
+        "totalGas": 15050830,
+        "gasPerOp": 235169.2,
+        "totalFloorGas": 15050830,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 405604,
+        "txs": [
+          {
+            "ops": 64,
+            "txHash": "0x9058686bcf31a68cb333ddbed5b537d39e47579097553568a623a6211c90a3a0",
+            "gasUsed": 15050830,
+            "floorGas": 15050830,
+            "floorBound": true,
+            "calldataBytes": 405604
+          }
+        ]
+      },
+      "128": {
+        "n": 128,
+        "txCount": 2,
+        "totalGas": 30099230,
+        "gasPerOp": 235150.2,
+        "totalFloorGas": 30099230,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 811208,
+        "txs": [
+          {
+            "ops": 68,
+            "txHash": "0x5869517cbd209a9fa4f9ec37d6ac9029c74316b56143f5e84970f1571acac203",
+            "gasUsed": 15988360,
+            "floorGas": 15988360,
+            "floorBound": true,
+            "calldataBytes": 430948
+          },
+          {
+            "ops": 60,
+            "txHash": "0xe41fa4f31269eab360c20e8cd7e8415c33e9a6d19c597153481721f36377c848",
+            "gasUsed": 14110870,
+            "floorGas": 14110870,
+            "floorBound": true,
+            "calldataBytes": 380260
+          }
+        ]
+      },
+      "256": {
+        "n": 256,
+        "txCount": 4,
+        "totalGas": 60198220,
+        "gasPerOp": 235149.3,
+        "totalFloorGas": 60198220,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 1622416,
+        "txs": [
+          {
+            "ops": 68,
+            "txHash": "0x963a867f0612cf3a32668a587eec85112642497935a78fd55b2e744e40af6f7a",
+            "gasUsed": 15991150,
+            "floorGas": 15991150,
+            "floorBound": true,
+            "calldataBytes": 430948
+          },
+          {
+            "ops": 68,
+            "txHash": "0x914d514fb99a11588c87423eba89a81c75d17def668c741e5c4bf91acbd65b47",
+            "gasUsed": 15986530,
+            "floorGas": 15986530,
+            "floorBound": true,
+            "calldataBytes": 430948
+          },
+          {
+            "ops": 68,
+            "txHash": "0x2c8f2f47bbc93658eb3d62c6f16c4397512d05349d051699ac151e41a0c1084a",
+            "gasUsed": 15988750,
+            "floorGas": 15988750,
+            "floorBound": true,
+            "calldataBytes": 430948
+          },
+          {
+            "ops": 52,
+            "txHash": "0x0084c48921cf8c9b365c72b1e286a8e92f07ced90607720a3fb603d2e5439c2d",
+            "gasUsed": 12231790,
+            "floorGas": 12231790,
+            "floorBound": true,
+            "calldataBytes": 329572
+          }
+        ]
+      }
+    },
+    "pathC_compact_direct_solidity": {
+      "1": {
+        "n": 1,
+        "txCount": 1,
+        "totalGas": 254470,
+        "gasPerOp": 254470.0,
+        "totalFloorGas": 254470,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 6244,
+        "txs": [
+          {
+            "ops": 1,
+            "txHash": "0x2d978ddd42d89e08e1a8faa1fc86928f3a87818e9af39da2399c13b491501ede",
+            "gasUsed": 254470,
+            "floorGas": 254470,
+            "floorBound": true,
+            "calldataBytes": 6244
+          }
+        ]
+      },
+      "2": {
+        "n": 2,
+        "txCount": 1,
+        "totalGas": 481820,
+        "gasPerOp": 240910.0,
+        "totalFloorGas": 481820,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 12068,
+        "txs": [
+          {
+            "ops": 2,
+            "txHash": "0x914a9f5e1913a5f0c1ed7b425a793028f5eaa68e9c20826fb11ac1ddd37a3059",
+            "gasUsed": 481820,
+            "floorGas": 481820,
+            "floorBound": true,
+            "calldataBytes": 12068
+          }
+        ]
+      },
+      "3": {
+        "n": 3,
+        "txCount": 1,
+        "totalGas": 710150,
+        "gasPerOp": 236716.7,
+        "totalFloorGas": 710150,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 17924,
+        "txs": [
+          {
+            "ops": 3,
+            "txHash": "0x9a185f07b6f1cff8654157e1837840f0fecd0d0a0ec799375c2034580e6112be",
+            "gasUsed": 710150,
+            "floorGas": 710150,
+            "floorBound": true,
+            "calldataBytes": 17924
+          }
+        ]
+      },
+      "4": {
+        "n": 4,
+        "txCount": 1,
+        "totalGas": 937500,
+        "gasPerOp": 234375.0,
+        "totalFloorGas": 937500,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 23748,
+        "txs": [
+          {
+            "ops": 4,
+            "txHash": "0xf7ccec2f5c147f41f5c01546337eeca24da5b5e62c9f69f305cfc9cdae447743",
+            "gasUsed": 937500,
+            "floorGas": 937500,
+            "floorBound": true,
+            "calldataBytes": 23748
+          }
+        ]
+      },
+      "5": {
+        "n": 5,
+        "txCount": 1,
+        "totalGas": 1165680,
+        "gasPerOp": 233136.0,
+        "totalFloorGas": 1165680,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 29604,
+        "txs": [
+          {
+            "ops": 5,
+            "txHash": "0x7bf372ed3dd83d9c6378faa296c5611a82010b5a782038a1faacc88770fb78f2",
+            "gasUsed": 1165680,
+            "floorGas": 1165680,
+            "floorBound": true,
+            "calldataBytes": 29604
+          }
+        ]
+      },
+      "6": {
+        "n": 6,
+        "txCount": 1,
+        "totalGas": 1393240,
+        "gasPerOp": 232206.7,
+        "totalFloorGas": 1393240,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 35428,
+        "txs": [
+          {
+            "ops": 6,
+            "txHash": "0x0a5899d258bceb3016d3ed00ba307e93a058590390110e11a9516fe7b84eb965",
+            "gasUsed": 1393240,
+            "floorGas": 1393240,
+            "floorBound": true,
+            "calldataBytes": 35428
+          }
+        ]
+      },
+      "7": {
+        "n": 7,
+        "txCount": 1,
+        "totalGas": 1621520,
+        "gasPerOp": 231645.7,
+        "totalFloorGas": 1621520,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 41252,
+        "txs": [
+          {
+            "ops": 7,
+            "txHash": "0x7cffceef372c831576aba536830590f5044cfe740588dae025c9fab537838d64",
+            "gasUsed": 1621520,
+            "floorGas": 1621520,
+            "floorBound": true,
+            "calldataBytes": 41252
+          }
+        ]
+      },
+      "8": {
+        "n": 8,
+        "txCount": 1,
+        "totalGas": 1848600,
+        "gasPerOp": 231075.0,
+        "totalFloorGas": 1848600,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 47076,
+        "txs": [
+          {
+            "ops": 8,
+            "txHash": "0x467d7baa6114f88b6ec3c2d517620b5983d08fa1dc6bbd8772d7fe8a3f55758e",
+            "gasUsed": 1848600,
+            "floorGas": 1848600,
+            "floorBound": true,
+            "calldataBytes": 47076
+          }
+        ]
+      },
+      "16": {
+        "n": 16,
+        "txCount": 1,
+        "totalGas": 3671430,
+        "gasPerOp": 229464.4,
+        "totalFloorGas": 3671430,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 93732,
+        "txs": [
+          {
+            "ops": 16,
+            "txHash": "0x4929be7c33b373a79d2d20b200709d57ac561fc1de0ba184eab14c25152af845",
+            "gasUsed": 3671430,
+            "floorGas": 3671430,
+            "floorBound": true,
+            "calldataBytes": 93732
+          }
+        ]
+      },
+      "32": {
+        "n": 32,
+        "txCount": 1,
+        "totalGas": 7315310,
+        "gasPerOp": 228603.4,
+        "totalFloorGas": 7315310,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 187076,
+        "txs": [
+          {
+            "ops": 32,
+            "txHash": "0x74e8bc09f28a74090327c5f6f26e343e472346db898991dd06c8698db02b7917",
+            "gasUsed": 7315310,
+            "floorGas": 7315310,
+            "floorBound": true,
+            "calldataBytes": 187076
+          }
+        ]
+      },
+      "64": {
+        "n": 64,
+        "txCount": 1,
+        "totalGas": 14606020,
+        "gasPerOp": 228219.1,
+        "totalFloorGas": 14606020,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 373732,
+        "txs": [
+          {
+            "ops": 64,
+            "txHash": "0x333cb76021bb51e261747b413e247c6d8ab579ba784a80ed89403690b8a33ed1",
+            "gasUsed": 14606020,
+            "floorGas": 14606020,
+            "floorBound": true,
+            "calldataBytes": 373732
+          }
+        ]
+      },
+      "128": {
+        "n": 128,
+        "txCount": 2,
+        "totalGas": 29210030,
+        "gasPerOp": 228203.4,
+        "totalFloorGas": 29210030,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 747464,
+        "txs": [
+          {
+            "ops": 72,
+            "txHash": "0x21a7e6f740b4424b06855382a3a8334ca1d357a6fefd994128df61a0bb5a1efc",
+            "gasUsed": 16426330,
+            "floorGas": 16426330,
+            "floorBound": true,
+            "calldataBytes": 420388
+          },
+          {
+            "ops": 56,
+            "txHash": "0x1dcd5883abd5eb242ea644f8fec961cbea664c2a8f0ce45fdaf44777deb8bb46",
+            "gasUsed": 12783700,
+            "floorGas": 12783700,
+            "floorBound": true,
+            "calldataBytes": 327076
+          }
+        ]
+      },
+      "256": {
+        "n": 256,
+        "txCount": 4,
+        "totalGas": 58416920,
+        "gasPerOp": 228191.1,
+        "totalFloorGas": 58416920,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 1494896,
+        "txs": [
+          {
+            "ops": 72,
+            "txHash": "0x17f340c4ee2c933aecacb376fb4960d5527f211a84a33f0d72e610923b69538b",
+            "gasUsed": 16428490,
+            "floorGas": 16428490,
+            "floorBound": true,
+            "calldataBytes": 420388
+          },
+          {
+            "ops": 72,
+            "txHash": "0x003cf8943e8f8911e282686d2f19435f83d5ef68a59a1c4ff67ced2469fafed3",
+            "gasUsed": 16425280,
+            "floorGas": 16425280,
+            "floorBound": true,
+            "calldataBytes": 420388
+          },
+          {
+            "ops": 72,
+            "txHash": "0x5c5d0b705d9fa49de63ab39472e7ab6d9fd532f70802abbe5c6d3a0f7d6b800a",
+            "gasUsed": 16426360,
+            "floorGas": 16426360,
+            "floorBound": true,
+            "calldataBytes": 420388
+          },
+          {
+            "ops": 40,
+            "txHash": "0x93eae632fa80d1535c1c73a0002180361739c70975fb71d751e927b69ebd44cf",
+            "gasUsed": 9136790,
+            "floorGas": 9136790,
+            "floorBound": true,
+            "calldataBytes": 233732
+          }
+        ]
+      }
+    },
+    "pathC_compact_direct_handrolled": {
+      "1": {
+        "n": 1,
+        "txCount": 1,
+        "totalGas": 254410,
+        "gasPerOp": 254410.0,
+        "totalFloorGas": 254410,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 6244,
+        "txs": [
+          {
+            "ops": 1,
+            "txHash": "0x6c902c62f4f2d62990de492f9ae0e4d7480b740e679515bca7ff56bec770f7e6",
+            "gasUsed": 254410,
+            "floorGas": 254410,
+            "floorBound": true,
+            "calldataBytes": 6244
+          }
+        ]
+      },
+      "2": {
+        "n": 2,
+        "txCount": 1,
+        "totalGas": 481910,
+        "gasPerOp": 240955.0,
+        "totalFloorGas": 481910,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 12068,
+        "txs": [
+          {
+            "ops": 2,
+            "txHash": "0xaf618c506acf52d272380c32c37450542c1a6e197df3489c32c5d5d75e6f976e",
+            "gasUsed": 481910,
+            "floorGas": 481910,
+            "floorBound": true,
+            "calldataBytes": 12068
+          }
+        ]
+      },
+      "3": {
+        "n": 3,
+        "txCount": 1,
+        "totalGas": 710000,
+        "gasPerOp": 236666.7,
+        "totalFloorGas": 710000,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 17924,
+        "txs": [
+          {
+            "ops": 3,
+            "txHash": "0xb050fed9d6e5d13cc568b9b56919553e7b6a1fcdd45d31413c0f9ddb481048f6",
+            "gasUsed": 710000,
+            "floorGas": 710000,
+            "floorBound": true,
+            "calldataBytes": 17924
+          }
+        ]
+      },
+      "4": {
+        "n": 4,
+        "txCount": 1,
+        "totalGas": 938040,
+        "gasPerOp": 234510.0,
+        "totalFloorGas": 938040,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 23748,
+        "txs": [
+          {
+            "ops": 4,
+            "txHash": "0xc3b4ccc363ceae1a92a0ebc7689042aea9a911d24eb0e8e4f5e9756d26d6ee42",
+            "gasUsed": 938040,
+            "floorGas": 938040,
+            "floorBound": true,
+            "calldataBytes": 23748
+          }
+        ]
+      },
+      "5": {
+        "n": 5,
+        "txCount": 1,
+        "totalGas": 1165860,
+        "gasPerOp": 233172.0,
+        "totalFloorGas": 1165860,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 29604,
+        "txs": [
+          {
+            "ops": 5,
+            "txHash": "0x5714aa01458a9bed411bbf363389474706872960b7dcacfa69c79bd30a8e3e47",
+            "gasUsed": 1165860,
+            "floorGas": 1165860,
+            "floorBound": true,
+            "calldataBytes": 29604
+          }
+        ]
+      },
+      "6": {
+        "n": 6,
+        "txCount": 1,
+        "totalGas": 1393150,
+        "gasPerOp": 232191.7,
+        "totalFloorGas": 1393150,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 35428,
+        "txs": [
+          {
+            "ops": 6,
+            "txHash": "0xb90f6840333aa2bada2c8c180a097d10d5133bae488107ad0a8592dbb2aae553",
+            "gasUsed": 1393150,
+            "floorGas": 1393150,
+            "floorBound": true,
+            "calldataBytes": 35428
+          }
+        ]
+      },
+      "7": {
+        "n": 7,
+        "txCount": 1,
+        "totalGas": 1621160,
+        "gasPerOp": 231594.3,
+        "totalFloorGas": 1621160,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 41252,
+        "txs": [
+          {
+            "ops": 7,
+            "txHash": "0xd936ba660ecc4609dee568bc6332bf947c65d31455d970f02abfae091af9d994",
+            "gasUsed": 1621160,
+            "floorGas": 1621160,
+            "floorBound": true,
+            "calldataBytes": 41252
+          }
+        ]
+      },
+      "8": {
+        "n": 8,
+        "txCount": 1,
+        "totalGas": 1848960,
+        "gasPerOp": 231120.0,
+        "totalFloorGas": 1848960,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 47076,
+        "txs": [
+          {
+            "ops": 8,
+            "txHash": "0x98fe7da3113e7458193afcd66c7538f0a7aaf6d96eb28798123b21ef3410d52e",
+            "gasUsed": 1848960,
+            "floorGas": 1848960,
+            "floorBound": true,
+            "calldataBytes": 47076
+          }
+        ]
+      },
+      "16": {
+        "n": 16,
+        "txCount": 1,
+        "totalGas": 3670950,
+        "gasPerOp": 229434.4,
+        "totalFloorGas": 3670950,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 93732,
+        "txs": [
+          {
+            "ops": 16,
+            "txHash": "0x3f205a0c855bf2026d1210829245db12ad5c4286fbdfd564e1c4653b00386887",
+            "gasUsed": 3670950,
+            "floorGas": 3670950,
+            "floorBound": true,
+            "calldataBytes": 93732
+          }
+        ]
+      },
+      "32": {
+        "n": 32,
+        "txCount": 1,
+        "totalGas": 7315100,
+        "gasPerOp": 228596.9,
+        "totalFloorGas": 7315100,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 187076,
+        "txs": [
+          {
+            "ops": 32,
+            "txHash": "0x7bead9fb8e6d2ece51e31f72d0d0c3bb1135eb1000e3463efd10707d22e4b767",
+            "gasUsed": 7315100,
+            "floorGas": 7315100,
+            "floorBound": true,
+            "calldataBytes": 187076
+          }
+        ]
+      },
+      "64": {
+        "n": 64,
+        "txCount": 1,
+        "totalGas": 14605240,
+        "gasPerOp": 228206.9,
+        "totalFloorGas": 14605240,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 373732,
+        "txs": [
+          {
+            "ops": 64,
+            "txHash": "0xeaf677e2c8d886afb8157ad18fbb3a6105e128a5898831100323b08a81ca1580",
+            "gasUsed": 14605240,
+            "floorGas": 14605240,
+            "floorBound": true,
+            "calldataBytes": 373732
+          }
+        ]
+      },
+      "128": {
+        "n": 128,
+        "txCount": 2,
+        "totalGas": 29208110,
+        "gasPerOp": 228188.4,
+        "totalFloorGas": 29208110,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 747464,
+        "txs": [
+          {
+            "ops": 72,
+            "txHash": "0x452e7f679a24bcc8781277234d3a859e56ea306d04cf4032c3a71efac43baa7a",
+            "gasUsed": 16426720,
+            "floorGas": 16426720,
+            "floorBound": true,
+            "calldataBytes": 420388
+          },
+          {
+            "ops": 56,
+            "txHash": "0xdef44a9ba739a23c49e45cc9dc451ded55f12afa511f2475ab769ed723aa49ab",
+            "gasUsed": 12781390,
+            "floorGas": 12781390,
+            "floorBound": true,
+            "calldataBytes": 327076
+          }
+        ]
+      },
+      "256": {
+        "n": 256,
+        "txCount": 4,
+        "totalGas": 58420940,
+        "gasPerOp": 228206.8,
+        "totalFloorGas": 58420940,
+        "floorBoundAllTxs": true,
+        "totalCalldataBytes": 1494896,
+        "txs": [
+          {
+            "ops": 72,
+            "txHash": "0x99a4b1bd2e0b5737cd3bb15a3b0aa2c8fe60392e7a0ff24c4148c2754c5e90e2",
+            "gasUsed": 16425880,
+            "floorGas": 16425880,
+            "floorBound": true,
+            "calldataBytes": 420388
+          },
+          {
+            "ops": 72,
+            "txHash": "0xb87719cfd9ce4c3dd49a1e5c3d46a927fc8766a70e2801287f1cf4d7df937d10",
+            "gasUsed": 16429030,
+            "floorGas": 16429030,
+            "floorBound": true,
+            "calldataBytes": 420388
+          },
+          {
+            "ops": 72,
+            "txHash": "0x25c9e143a8393b59439fdf2872370d3275a622a14cc78d3d246e4275a45da308",
+            "gasUsed": 16426540,
+            "floorGas": 16426540,
+            "floorBound": true,
+            "calldataBytes": 420388
+          },
+          {
+            "ops": 40,
+            "txHash": "0x47e8049b919310baaed6f7573027eb7cb95f1555357b75655a3941cd270e637a",
+            "gasUsed": 9139490,
+            "floorGas": 9139490,
+            "floorBound": true,
+            "calldataBytes": 233732
+          }
+        ]
+      }
+    },
+    "forkOverheadDecomposition_epOnly": {
+      "1": {
+        "stockB_epOnly": {
+          "gasUsed": 119678,
+          "floorGas": 35210,
+          "calldataBytes": 1028
+        },
+        "minimalClaimOnly_epOnly": {
+          "gasUsed": 117645,
+          "floorGas": 33310,
+          "calldataBytes": 964
+        },
+        "compactD_perOpEvents_epOnly": {
+          "gasUsed": 84292,
+          "floorGas": 29460,
+          "calldataBytes": 612
+        },
+        "compactD_batchEvent_epOnly": {
+          "gasUsed": 82157,
+          "floorGas": 29430,
+          "calldataBytes": 612
+        },
+        "delta_claimOnly_vs_stockB": -2033,
+        "delta_compactPerOp_vs_claimOnly": -33353,
+        "delta_batchEvent_vs_perOpEvent": -2135,
+        "delta_compactD_vs_stockB_total": -37521
+      },
+      "8": {
+        "stockB_epOnly": {
+          "gasUsed": 595583,
+          "floorGas": 104830,
+          "calldataBytes": 5956
+        },
+        "minimalClaimOnly_epOnly": {
+          "gasUsed": 575506,
+          "floorGas": 89900,
+          "calldataBytes": 5444
+        },
+        "compactD_perOpEvents_epOnly": {
+          "gasUsed": 327922,
+          "floorGas": 49120,
+          "calldataBytes": 1924
+        },
+        "compactD_batchEvent_epOnly": {
+          "gasUsed": 310831,
+          "floorGas": 49090,
+          "calldataBytes": 1924
+        },
+        "delta_claimOnly_vs_stockB": -20077,
+        "delta_compactPerOp_vs_claimOnly": -247584,
+        "delta_batchEvent_vs_perOpEvent": -17091,
+        "delta_compactD_vs_stockB_total": -284752
+      },
+      "64": {
+        "stockB_epOnly": {
+          "gasUsed": 4505704,
+          "floorGas": 661490,
+          "calldataBytes": 45380
+        },
+        "minimalClaimOnly_epOnly": {
+          "gasUsed": 4342720,
+          "floorGas": 542050,
+          "calldataBytes": 41284
+        },
+        "compactD_perOpEvents_epOnly": {
+          "gasUsed": 2384612,
+          "floorGas": 206040,
+          "calldataBytes": 12420
+        },
+        "compactD_batchEvent_epOnly": {
+          "gasUsed": 2248918,
+          "floorGas": 206010,
+          "calldataBytes": 12420
+        },
+        "delta_claimOnly_vs_stockB": -162984,
+        "delta_compactPerOp_vs_claimOnly": -1958108,
+        "delta_batchEvent_vs_perOpEvent": -135694,
+        "delta_compactD_vs_stockB_total": -2256786
+      }
+    },
+    "realLvo1Delivery": {
+      "8": {
+        "proofBytes": 230584,
+        "proveMs": 310,
+        "augmentMs": 456,
+        "inlineDelivery": {
+          "submitted": true,
+          "txHash": "0x41bd21e44e3bb0b3cc91520b2d4ae59a88ce7e0d5a09e0a2ea5113b7c3989377",
+          "txInputBytes": 230584,
+          "zeros": 7879,
+          "nonzeros": 222705,
+          "calldataFloorGas": 9007990,
+          "sinkReceiptGas": 9007990,
+          "remainingUnderEIP7825": 7769226
+        },
+        "lvc1CodeStorage": {
+          "chunkSizeBytes": 24575,
+          "chunkCount": 10,
+          "totalDeployGas": 50313539,
+          "txs": [
+            {
+              "chunkIndex": 0,
+              "bytes": 24575,
+              "gasUsed": 5359402,
+              "txHash": "0x7fb24af565c31f02865c8031e20d6bd089a8f7824a4af0b3029d5192105828f7"
+            },
+            {
+              "chunkIndex": 1,
+              "bytes": 24575,
+              "gasUsed": 5362174,
+              "txHash": "0xe4bbf2d9372fc95adaefe3355ce73572008a95c997b036ffbf10bd157e316bb0"
+            },
+            {
+              "chunkIndex": 2,
+              "bytes": 24575,
+              "gasUsed": 5367730,
+              "txHash": "0xfce8f4f0d0d91c3c25ee48a89f12001a6ed968c33df549fd23f29dc5add00a9c"
+            },
+            {
+              "chunkIndex": 3,
+              "bytes": 24575,
+              "gasUsed": 5367682,
+              "txHash": "0x15b65669415e7d1be597667b1cf04df9a0cc782ed461785af27544ea0797fa66"
+            },
+            {
+              "chunkIndex": 4,
+              "bytes": 24575,
+              "gasUsed": 5367502,
+              "txHash": "0x91949bc87f8d64e7a55f0bdaba0cc65187515d1e2b423acb3b2433b4692f0561"
+            },
+            {
+              "chunkIndex": 5,
+              "bytes": 24575,
+              "gasUsed": 5361982,
+              "txHash": "0x8351fe7368f8ea90ddc7707be3cb4318ced2a46042969225cbfd2296b8026186"
+            },
+            {
+              "chunkIndex": 6,
+              "bytes": 24575,
+              "gasUsed": 5367946,
+              "txHash": "0x25a9602503fee9d5da8ac7f6a85863a6d5d5b9d8a018c266bf7978673ef8ff08"
+            },
+            {
+              "chunkIndex": 7,
+              "bytes": 24575,
+              "gasUsed": 5367778,
+              "txHash": "0xdbadd91868dadf1c562ab5115a4d17b7d0431c8ff930c234edfc23037606552d"
+            },
+            {
+              "chunkIndex": 8,
+              "bytes": 24575,
+              "gasUsed": 5326366,
+              "txHash": "0x656dfc5bdbcd9eb878472548c8119cbd7b21b7a5f0e3b7881a0c7e1415e148fc"
+            },
+            {
+              "chunkIndex": 9,
+              "bytes": 9409,
+              "gasUsed": 2064977,
+              "txHash": "0x3c3693e1de8258066c25dfc6c1c0d7ed208bde6997376e2805df30788bea8f63"
+            }
+          ]
+        }
+      },
+      "256": {
+        "proofBytes": 265728,
+        "proveMs": 4443,
+        "augmentMs": 396,
+        "inlineDelivery": {
+          "submitted": true,
+          "txHash": "0x99791a0330a4a31d05537b638d1c4554388ae7818aa1f9f4756457533abde530",
+          "txInputBytes": 265728,
+          "zeros": 8144,
+          "nonzeros": 257584,
+          "calldataFloorGas": 10405800,
+          "sinkReceiptGas": 10405800,
+          "remainingUnderEIP7825": 6371416
+        },
+        "lvc1CodeStorage": {
+          "chunkSizeBytes": 24575,
+          "chunkCount": 11,
+          "totalDeployGas": 57965366,
+          "txs": [
+            {
+              "chunkIndex": 0,
+              "bytes": 24575,
+              "gasUsed": 5360062,
+              "txHash": "0xe49a6d07161e0216403f35835e83a78afd2e99ddd87ea8db201a0177e02ce36e"
+            },
+            {
+              "chunkIndex": 1,
+              "bytes": 24575,
+              "gasUsed": 5360734,
+              "txHash": "0x6df46632a7f5c030272d81d5a3fd64af523aaba49027276ed8bbedbd0b7df7f3"
+            },
+            {
+              "chunkIndex": 2,
+              "bytes": 24575,
+              "gasUsed": 5367814,
+              "txHash": "0x14ce4c348754c095c10fbb1dcb2266182641dc1c587728411a82dbacf299112a"
+            },
+            {
+              "chunkIndex": 3,
+              "bytes": 24575,
+              "gasUsed": 5367646,
+              "txHash": "0xbd7818052c4fd6c3650b698c1a272a1ecb2803bfb10470df55da7ad6d99938b5"
+            },
+            {
+              "chunkIndex": 4,
+              "bytes": 24575,
+              "gasUsed": 5367742,
+              "txHash": "0x30ffd5e9c6b46e9797bb9aa37596f88e30a0899fb48b081ec60cbdbb186d3f3f"
+            },
+            {
+              "chunkIndex": 5,
+              "bytes": 24575,
+              "gasUsed": 5367802,
+              "txHash": "0xccdd5af84e978ead1b84d5ff03d7334f1473789ec774bac2500f4782a6c9899d"
+            },
+            {
+              "chunkIndex": 6,
+              "bytes": 24575,
+              "gasUsed": 5362342,
+              "txHash": "0x68f32bc131eb7bf2e8703099b39fa2a43a32baaf16bddeb56d9faa4b319d0a58"
+            },
+            {
+              "chunkIndex": 7,
+              "bytes": 24575,
+              "gasUsed": 5367658,
+              "txHash": "0x0dd811625c2cee15f4f06a1bd86b43fcd9242c5597373b718c7121840fa7a730"
+            },
+            {
+              "chunkIndex": 8,
+              "bytes": 24575,
+              "gasUsed": 5367838,
+              "txHash": "0xf02fe335d355ef9d8a4759fdca9708b3896e3a2e1ad06487577d8a808f216f9b"
+            },
+            {
+              "chunkIndex": 9,
+              "bytes": 24575,
+              "gasUsed": 5349418,
+              "txHash": "0x134c7dbb6ac70396028c35ce2555e698901ce5757064bc0da6eb663ab963758c"
+            },
+            {
+              "chunkIndex": 10,
+              "bytes": 19978,
+              "gasUsed": 4326310,
+              "txHash": "0x554cf6cc48ccbc67d051fa8c42d808287cc73f9a4785956e4b94f1bd76fa4f9e"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "amsterdam": {
+    "hardfork": "amsterdam",
+    "eip7825TxGasCap": 16777216,
+    "maxOpsPerTx": {
+      "pathA": 41,
+      "pathC": 44
+    },
+    "setupCosts": {
+      "deploy_LeanSphincs_sol": 18039340,
+      "deploy_LeanSphincsVerifierHandrolled_v4": 36058339,
+      "deploy_LeanSphincsValidator_stock": 4284738,
+      "deploy_LeanSphincsValidatorFast": 3091346,
+      "deploy_LeanSphincsValidatorHandrolled_v5_inlined": 36987287,
+      "deploy_EntryPoint_v09": 25982257,
+      "deploy_EntryPointClaimAgg": 24192793,
+      "deploy_EntryPointCompactChunkAgg": 38378593,
+      "account_depositFast_cold": 134206,
+      "account_setFastCredential_36B_cold": 240025
+    },
+    "pathA_solidity_before": {
+      "1": {
+        "n": 1,
+        "txCount": 1,
+        "totalGas": 426904,
+        "gasPerOp": 426904.0,
+        "totalFloorGas": 375210,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 6436,
+        "txs": [
+          {
+            "ops": 1,
+            "txHash": "0xe2f9ed7b1d6cf69a182313d7d40f4a409b1244f161ed0c1af9257acf764e0fca",
+            "gasUsed": 426904,
+            "floorGas": 375210,
+            "floorBound": false,
+            "calldataBytes": 6436
+          }
+        ]
+      },
+      "2": {
+        "n": 2,
+        "txCount": 1,
+        "totalGas": 832408,
+        "gasPerOp": 416204.0,
+        "totalFloorGas": 727740,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 12772,
+        "txs": [
+          {
+            "ops": 2,
+            "txHash": "0xf61d3a5a561d73fce7c392afe77436d0f52d81c9e2f3c249d9519cd885c205a4",
+            "gasUsed": 832408,
+            "floorGas": 727740,
+            "floorBound": false,
+            "calldataBytes": 12772
+          }
+        ]
+      },
+      "3": {
+        "n": 3,
+        "txCount": 1,
+        "totalGas": 1237912,
+        "gasPerOp": 412637.3,
+        "totalFloorGas": 1079910,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 19108,
+        "txs": [
+          {
+            "ops": 3,
+            "txHash": "0x8b605f70fc3f6faf79e458a5570b8489f69b82e70a2652bb5d8c8c7073796f1a",
+            "gasUsed": 1237912,
+            "floorGas": 1079910,
+            "floorBound": false,
+            "calldataBytes": 19108
+          }
+        ]
+      },
+      "4": {
+        "n": 4,
+        "txCount": 1,
+        "totalGas": 1643416,
+        "gasPerOp": 410854.0,
+        "totalFloorGas": 1430775,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 25444,
+        "txs": [
+          {
+            "ops": 4,
+            "txHash": "0x3e02e8553ee7d4a5b38f44a41f52c2b657f59d2cd0d265f7a120d67cd6bd8175",
+            "gasUsed": 1643416,
+            "floorGas": 1430775,
+            "floorBound": false,
+            "calldataBytes": 25444
+          }
+        ]
+      },
+      "5": {
+        "n": 5,
+        "txCount": 1,
+        "totalGas": 2048920,
+        "gasPerOp": 409784.0,
+        "totalFloorGas": 1783890,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 31780,
+        "txs": [
+          {
+            "ops": 5,
+            "txHash": "0xf48b8cea3ea8008643756c5b40e493f8bd78405906bef4404d8fcb0ea69c3717",
+            "gasUsed": 2048920,
+            "floorGas": 1783890,
+            "floorBound": false,
+            "calldataBytes": 31780
+          }
+        ]
+      },
+      "6": {
+        "n": 6,
+        "txCount": 1,
+        "totalGas": 2454424,
+        "gasPerOp": 409070.7,
+        "totalFloorGas": 2135880,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 38116,
+        "txs": [
+          {
+            "ops": 6,
+            "txHash": "0xad9f222c36b369a3ef769950d020af714bc57823e0753a1b1660a1b65f7a87f5",
+            "gasUsed": 2454424,
+            "floorGas": 2135880,
+            "floorBound": false,
+            "calldataBytes": 38116
+          }
+        ]
+      },
+      "7": {
+        "n": 7,
+        "txCount": 1,
+        "totalGas": 2859928,
+        "gasPerOp": 408561.1,
+        "totalFloorGas": 2487825,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 44452,
+        "txs": [
+          {
+            "ops": 7,
+            "txHash": "0x7bb9a1c98828187942ea348c3e6940b2a2c75a1d94b9d2ff60f6c62c2192646c",
+            "gasUsed": 2859928,
+            "floorGas": 2487825,
+            "floorBound": false,
+            "calldataBytes": 44452
+          }
+        ]
+      },
+      "8": {
+        "n": 8,
+        "txCount": 1,
+        "totalGas": 3265432,
+        "gasPerOp": 408179.0,
+        "totalFloorGas": 2840400,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 50788,
+        "txs": [
+          {
+            "ops": 8,
+            "txHash": "0x3c866831e6f23e040132acc07511174d78d12cf0940988e07bcb4b6fb4f2aadd",
+            "gasUsed": 3265432,
+            "floorGas": 2840400,
+            "floorBound": false,
+            "calldataBytes": 50788
+          }
+        ]
+      }
+    },
+    "pathA_solidity_after": {
+      "1": {
+        "n": 1,
+        "txCount": 1,
+        "totalGas": 426904,
+        "gasPerOp": 426904.0,
+        "totalFloorGas": 374895,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 6436,
+        "txs": [
+          {
+            "ops": 1,
+            "txHash": "0x1cfea17f63a807db49a769cbc2f0538951e8ad0b1aeaf6bd462acf4c5917272a",
+            "gasUsed": 426904,
+            "floorGas": 374895,
+            "floorBound": false,
+            "calldataBytes": 6436
+          }
+        ]
+      },
+      "2": {
+        "n": 2,
+        "txCount": 1,
+        "totalGas": 832408,
+        "gasPerOp": 416204.0,
+        "totalFloorGas": 727425,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 12772,
+        "txs": [
+          {
+            "ops": 2,
+            "txHash": "0x7e0caba69ad9adfdd66c1b908d1e7e4052b34a9e39ce4f9354d8f606c5889a08",
+            "gasUsed": 832408,
+            "floorGas": 727425,
+            "floorBound": false,
+            "calldataBytes": 12772
+          }
+        ]
+      },
+      "3": {
+        "n": 3,
+        "txCount": 1,
+        "totalGas": 1237912,
+        "gasPerOp": 412637.3,
+        "totalFloorGas": 1079730,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 19108,
+        "txs": [
+          {
+            "ops": 3,
+            "txHash": "0x5bc6f7fa1d9d819990f9d1bf2e12c80d619a4a1ce08bd42d98277ed2e4954e94",
+            "gasUsed": 1237912,
+            "floorGas": 1079730,
+            "floorBound": false,
+            "calldataBytes": 19108
+          }
+        ]
+      },
+      "4": {
+        "n": 4,
+        "txCount": 1,
+        "totalGas": 1643416,
+        "gasPerOp": 410854.0,
+        "totalFloorGas": 1431810,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 25444,
+        "txs": [
+          {
+            "ops": 4,
+            "txHash": "0xc961c99af31813db535e12a49b2702bc54ddcd23169ee7748f3299b9fe0db5d1",
+            "gasUsed": 1643416,
+            "floorGas": 1431810,
+            "floorBound": false,
+            "calldataBytes": 25444
+          }
+        ]
+      },
+      "5": {
+        "n": 5,
+        "txCount": 1,
+        "totalGas": 2048920,
+        "gasPerOp": 409784.0,
+        "totalFloorGas": 1783755,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 31780,
+        "txs": [
+          {
+            "ops": 5,
+            "txHash": "0x47b8c7ab1062b84fd416bc47271422d396fa1ff9d36164b957f9954c11cb7a52",
+            "gasUsed": 2048920,
+            "floorGas": 1783755,
+            "floorBound": false,
+            "calldataBytes": 31780
+          }
+        ]
+      },
+      "6": {
+        "n": 6,
+        "txCount": 1,
+        "totalGas": 2454424,
+        "gasPerOp": 409070.7,
+        "totalFloorGas": 2135835,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 38116,
+        "txs": [
+          {
+            "ops": 6,
+            "txHash": "0xa034de4a64c8568173e7914cd97fd0da383475069e903b53aa98d57bf9f9ab5a",
+            "gasUsed": 2454424,
+            "floorGas": 2135835,
+            "floorBound": false,
+            "calldataBytes": 38116
+          }
+        ]
+      },
+      "7": {
+        "n": 7,
+        "txCount": 1,
+        "totalGas": 2859928,
+        "gasPerOp": 408561.1,
+        "totalFloorGas": 2487780,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 44452,
+        "txs": [
+          {
+            "ops": 7,
+            "txHash": "0x0732a1444a55eddff5e0704eb64fdedc66a7edb81af903ec99a6d69524a01696",
+            "gasUsed": 2859928,
+            "floorGas": 2487780,
+            "floorBound": false,
+            "calldataBytes": 44452
+          }
+        ]
+      },
+      "8": {
+        "n": 8,
+        "txCount": 1,
+        "totalGas": 3265432,
+        "gasPerOp": 408179.0,
+        "totalFloorGas": 2840130,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 50788,
+        "txs": [
+          {
+            "ops": 8,
+            "txHash": "0xedcdccb7c55645b8d4af6df78dfd76ff335ce9d7e8cdbcdd7e23e42fcdf5f3f4",
+            "gasUsed": 3265432,
+            "floorGas": 2840130,
+            "floorBound": false,
+            "calldataBytes": 50788
+          }
+        ]
+      },
+      "16": {
+        "n": 16,
+        "txCount": 1,
+        "totalGas": 6509464,
+        "gasPerOp": 406841.5,
+        "totalFloorGas": 5658435,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 101476,
+        "txs": [
+          {
+            "ops": 16,
+            "txHash": "0xba163f59a3e95974e3ed60536e5fec7ae352c9055f050fd447ca3c8d6db400ba",
+            "gasUsed": 6509464,
+            "floorGas": 5658435,
+            "floorBound": false,
+            "calldataBytes": 101476
+          }
+        ]
+      },
+      "32": {
+        "n": 32,
+        "txCount": 1,
+        "totalGas": 12997528,
+        "gasPerOp": 406172.8,
+        "totalFloorGas": 11293920,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 202852,
+        "txs": [
+          {
+            "ops": 32,
+            "txHash": "0xd7d091358657e97171fc6a1ab80f421b6a06d94b70d0df2bd1c4ffbb7fb19ac6",
+            "gasUsed": 12997528,
+            "floorGas": 11293920,
+            "floorBound": false,
+            "calldataBytes": 202852
+          }
+        ]
+      },
+      "64": {
+        "n": 64,
+        "txCount": 2,
+        "totalGas": 25995056,
+        "gasPerOp": 406172.8,
+        "totalFloorGas": 22587120,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 405704,
+        "txs": [
+          {
+            "ops": 41,
+            "txHash": "0xe7995520c22177fb09d7f1acb26037d84f7d59e3e584c183dc0801b466bc98ee",
+            "gasUsed": 16647064,
+            "floorGas": 14463495,
+            "floorBound": false,
+            "calldataBytes": 259876
+          },
+          {
+            "ops": 23,
+            "txHash": "0xb8bc811e4e160bde9cbb884e714c7f2e04e21849b8438e6d6c91a8e89e50c5f5",
+            "gasUsed": 9347992,
+            "floorGas": 8123625,
+            "floorBound": false,
+            "calldataBytes": 145828
+          }
+        ]
+      },
+      "128": {
+        "n": 128,
+        "txCount": 4,
+        "totalGas": 51990112,
+        "gasPerOp": 406172.8,
+        "totalFloorGas": 45172260,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 811408,
+        "txs": [
+          {
+            "ops": 41,
+            "txHash": "0xf0d8c7c0d4f8fc7d12934c4a83e54674fec5e0fcb8d5979b3076c8aee4df8fa4",
+            "gasUsed": 16647064,
+            "floorGas": 14465295,
+            "floorBound": false,
+            "calldataBytes": 259876
+          },
+          {
+            "ops": 41,
+            "txHash": "0xfa61ab4209ff25f98cbcdc705bf2de5a37015eb8f191b3fa52a7e0523810f77a",
+            "gasUsed": 16647064,
+            "floorGas": 14462505,
+            "floorBound": false,
+            "calldataBytes": 259876
+          },
+          {
+            "ops": 41,
+            "txHash": "0xfa59c5c7caf129a5dc8b40363fe8013b311924bbc6a095999b698bd69e73e52b",
+            "gasUsed": 16647064,
+            "floorGas": 14460570,
+            "floorBound": false,
+            "calldataBytes": 259876
+          },
+          {
+            "ops": 5,
+            "txHash": "0xd8f620d10105483c8e6ac44e90d568c36081980575fda89d11900b8e21ac742e",
+            "gasUsed": 2048920,
+            "floorGas": 1783890,
+            "floorBound": false,
+            "calldataBytes": 31780
+          }
+        ]
+      },
+      "256": {
+        "n": 256,
+        "txCount": 7,
+        "totalGas": 103958824,
+        "gasPerOp": 406089.2,
+        "totalFloorGas": 90326250,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 1622716,
+        "txs": [
+          {
+            "ops": 41,
+            "txHash": "0xdbaac11ead16f55cfe1e68854ac8f1d842a639b86f2645aa13688dccae1c1ea5",
+            "gasUsed": 16647064,
+            "floorGas": 14462550,
+            "floorBound": false,
+            "calldataBytes": 259876
+          },
+          {
+            "ops": 41,
+            "txHash": "0x2957933f9f8b310d46eb1c712e020e8303e63aae5fc47c133ac596b75910c750",
+            "gasUsed": 16647064,
+            "floorGas": 14464260,
+            "floorBound": false,
+            "calldataBytes": 259876
+          },
+          {
+            "ops": 41,
+            "txHash": "0xebb31a3e4ee59efa1c25e420d25719506291cc51f358051c47b0e1bb39a23934",
+            "gasUsed": 16647064,
+            "floorGas": 14462505,
+            "floorBound": false,
+            "calldataBytes": 259876
+          },
+          {
+            "ops": 41,
+            "txHash": "0x111e58801cb74dcf06cd2f1745fb6e30332443bedada7614868a21dfa9ecd05e",
+            "gasUsed": 16647064,
+            "floorGas": 14463585,
+            "floorBound": false,
+            "calldataBytes": 259876
+          },
+          {
+            "ops": 41,
+            "txHash": "0xcfb36c3be9e7d32bd80c8fe47f8434eabdf863abdc16171f3d1017dcb546ac2d",
+            "gasUsed": 16647064,
+            "floorGas": 14465475,
+            "floorBound": false,
+            "calldataBytes": 259876
+          },
+          {
+            "ops": 41,
+            "txHash": "0x6c32d19a18b615cff71adf56670fe065bf4e5faa2326c57c6bf871994d2665e5",
+            "gasUsed": 16647064,
+            "floorGas": 14462640,
+            "floorBound": false,
+            "calldataBytes": 259876
+          },
+          {
+            "ops": 10,
+            "txHash": "0xdaebc0d5f82b75ce9bc43fb25feed3026a727c63287e6abab296724b9a8fc34f",
+            "gasUsed": 4076440,
+            "floorGas": 3545235,
+            "floorBound": false,
+            "calldataBytes": 63460
+          }
+        ]
+      }
+    },
+    "pathA_handrolled_v4_before": {
+      "1": {
+        "n": 1,
+        "txCount": 1,
+        "totalGas": 426904,
+        "gasPerOp": 426904.0,
+        "totalFloorGas": 375435,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 6436,
+        "txs": [
+          {
+            "ops": 1,
+            "txHash": "0x7b43531dd2cf967e9c01658f49e3d4a0baa3b0ffb9798b892ca182f0524b123f",
+            "gasUsed": 426904,
+            "floorGas": 375435,
+            "floorBound": false,
+            "calldataBytes": 6436
+          }
+        ]
+      },
+      "2": {
+        "n": 2,
+        "txCount": 1,
+        "totalGas": 832408,
+        "gasPerOp": 416204.0,
+        "totalFloorGas": 727515,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 12772,
+        "txs": [
+          {
+            "ops": 2,
+            "txHash": "0x75c3384181ce05c3fd0791fa2c9413aef23b6679f44f4c2a9459b27990496366",
+            "gasUsed": 832408,
+            "floorGas": 727515,
+            "floorBound": false,
+            "calldataBytes": 12772
+          }
+        ]
+      },
+      "3": {
+        "n": 3,
+        "txCount": 1,
+        "totalGas": 1237912,
+        "gasPerOp": 412637.3,
+        "totalFloorGas": 1079280,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 19108,
+        "txs": [
+          {
+            "ops": 3,
+            "txHash": "0x674bab528e186f5f63752a9aab36b4cc756029a4ed2991ddd288db7bbd4f196e",
+            "gasUsed": 1237912,
+            "floorGas": 1079280,
+            "floorBound": false,
+            "calldataBytes": 19108
+          }
+        ]
+      },
+      "4": {
+        "n": 4,
+        "txCount": 1,
+        "totalGas": 1643416,
+        "gasPerOp": 410854.0,
+        "totalFloorGas": 1431810,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 25444,
+        "txs": [
+          {
+            "ops": 4,
+            "txHash": "0xdc11c17feeeaf3cc0fa9b473b8e4e1a511c83ebbc83fc09ec563ab9324c6dc6c",
+            "gasUsed": 1643416,
+            "floorGas": 1431810,
+            "floorBound": false,
+            "calldataBytes": 25444
+          }
+        ]
+      },
+      "5": {
+        "n": 5,
+        "txCount": 1,
+        "totalGas": 2048920,
+        "gasPerOp": 409784.0,
+        "totalFloorGas": 1784655,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 31780,
+        "txs": [
+          {
+            "ops": 5,
+            "txHash": "0x9ad8203903994f4f86c1ca9eb53833d847470a2dcc58bddd4ad9913749cf3c37",
+            "gasUsed": 2048920,
+            "floorGas": 1784655,
+            "floorBound": false,
+            "calldataBytes": 31780
+          }
+        ]
+      },
+      "6": {
+        "n": 6,
+        "txCount": 1,
+        "totalGas": 2454424,
+        "gasPerOp": 409070.7,
+        "totalFloorGas": 2135070,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 38116,
+        "txs": [
+          {
+            "ops": 6,
+            "txHash": "0x3f53c43a3b5001e900e554d8a1d44d25df461004eb6ba123b8dbe9f263ae928b",
+            "gasUsed": 2454424,
+            "floorGas": 2135070,
+            "floorBound": false,
+            "calldataBytes": 38116
+          }
+        ]
+      },
+      "7": {
+        "n": 7,
+        "txCount": 1,
+        "totalGas": 2859928,
+        "gasPerOp": 408561.1,
+        "totalFloorGas": 2487735,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 44452,
+        "txs": [
+          {
+            "ops": 7,
+            "txHash": "0x88723183a605bc6135bfe5535862cc61280648753ea3ddbcb9db3b97bfdd5f2f",
+            "gasUsed": 2859928,
+            "floorGas": 2487735,
+            "floorBound": false,
+            "calldataBytes": 44452
+          }
+        ]
+      },
+      "8": {
+        "n": 8,
+        "txCount": 1,
+        "totalGas": 3265432,
+        "gasPerOp": 408179.0,
+        "totalFloorGas": 2841210,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 50788,
+        "txs": [
+          {
+            "ops": 8,
+            "txHash": "0xffdee5c907a97d4d761f6ff47081e99709aec83faf7d4a6ecae2b019074f6539",
+            "gasUsed": 3265432,
+            "floorGas": 2841210,
+            "floorBound": false,
+            "calldataBytes": 50788
+          }
+        ]
+      }
+    },
+    "pathA_handrolled_v5_after": {
+      "1": {
+        "n": 1,
+        "txCount": 1,
+        "totalGas": 426904,
+        "gasPerOp": 426904.0,
+        "totalFloorGas": 374715,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 6436,
+        "txs": [
+          {
+            "ops": 1,
+            "txHash": "0x74125555f240a8192893c486abf3c2babdaed7a433c16c0421e5d18dc9a3f8e0",
+            "gasUsed": 426904,
+            "floorGas": 374715,
+            "floorBound": false,
+            "calldataBytes": 6436
+          }
+        ]
+      },
+      "2": {
+        "n": 2,
+        "txCount": 1,
+        "totalGas": 832408,
+        "gasPerOp": 416204.0,
+        "totalFloorGas": 727830,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 12772,
+        "txs": [
+          {
+            "ops": 2,
+            "txHash": "0x16b82a2a32c882e1b93ffc55875bc423ecb6e1e68f666b21a257e8bbffaed1b0",
+            "gasUsed": 832408,
+            "floorGas": 727830,
+            "floorBound": false,
+            "calldataBytes": 12772
+          }
+        ]
+      },
+      "3": {
+        "n": 3,
+        "txCount": 1,
+        "totalGas": 1237912,
+        "gasPerOp": 412637.3,
+        "totalFloorGas": 1079190,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 19108,
+        "txs": [
+          {
+            "ops": 3,
+            "txHash": "0x9f73871461500e727bb1587b963b4421603f6dee13c96205abeb759269118795",
+            "gasUsed": 1237912,
+            "floorGas": 1079190,
+            "floorBound": false,
+            "calldataBytes": 19108
+          }
+        ]
+      },
+      "4": {
+        "n": 4,
+        "txCount": 1,
+        "totalGas": 1643416,
+        "gasPerOp": 410854.0,
+        "totalFloorGas": 1431675,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 25444,
+        "txs": [
+          {
+            "ops": 4,
+            "txHash": "0xe3d5379ba416afac424cc5ffe74945e7981b4998247c88d228b584366b738192",
+            "gasUsed": 1643416,
+            "floorGas": 1431675,
+            "floorBound": false,
+            "calldataBytes": 25444
+          }
+        ]
+      },
+      "5": {
+        "n": 5,
+        "txCount": 1,
+        "totalGas": 2048920,
+        "gasPerOp": 409784.0,
+        "totalFloorGas": 1783440,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 31780,
+        "txs": [
+          {
+            "ops": 5,
+            "txHash": "0x6752df8dcabe156fea21862678869a52f4bf0b0937c1aa7a9f93fc7bd1dc2a26",
+            "gasUsed": 2048920,
+            "floorGas": 1783440,
+            "floorBound": false,
+            "calldataBytes": 31780
+          }
+        ]
+      },
+      "6": {
+        "n": 6,
+        "txCount": 1,
+        "totalGas": 2454424,
+        "gasPerOp": 409070.7,
+        "totalFloorGas": 2135160,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 38116,
+        "txs": [
+          {
+            "ops": 6,
+            "txHash": "0xcd8dee7a0c27e7b11171c50d9cc35be09a30815cb59acfc149b38fff4b91cd37",
+            "gasUsed": 2454424,
+            "floorGas": 2135160,
+            "floorBound": false,
+            "calldataBytes": 38116
+          }
+        ]
+      },
+      "7": {
+        "n": 7,
+        "txCount": 1,
+        "totalGas": 2859928,
+        "gasPerOp": 408561.1,
+        "totalFloorGas": 2487915,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 44452,
+        "txs": [
+          {
+            "ops": 7,
+            "txHash": "0x3b64d4b266d16d501deede68859fd2dfe5a8ac9926a748304c799b0f13018957",
+            "gasUsed": 2859928,
+            "floorGas": 2487915,
+            "floorBound": false,
+            "calldataBytes": 44452
+          }
+        ]
+      },
+      "8": {
+        "n": 8,
+        "txCount": 1,
+        "totalGas": 3265432,
+        "gasPerOp": 408179.0,
+        "totalFloorGas": 2840175,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 50788,
+        "txs": [
+          {
+            "ops": 8,
+            "txHash": "0xa91a9f92681efc7a06ac199f78eb0af4365494d8a0473e5478b3697e21d4c452",
+            "gasUsed": 3265432,
+            "floorGas": 2840175,
+            "floorBound": false,
+            "calldataBytes": 50788
+          }
+        ]
+      },
+      "16": {
+        "n": 16,
+        "txCount": 1,
+        "totalGas": 6509464,
+        "gasPerOp": 406841.5,
+        "totalFloorGas": 5659020,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 101476,
+        "txs": [
+          {
+            "ops": 16,
+            "txHash": "0xf226569c904b082c7ef68b0f6b81d44a477f26323956a44e2cbb1342d7fbb239",
+            "gasUsed": 6509464,
+            "floorGas": 5659020,
+            "floorBound": false,
+            "calldataBytes": 101476
+          }
+        ]
+      },
+      "32": {
+        "n": 32,
+        "txCount": 1,
+        "totalGas": 12997528,
+        "gasPerOp": 406172.8,
+        "totalFloorGas": 11293785,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 202852,
+        "txs": [
+          {
+            "ops": 32,
+            "txHash": "0xbe7c5b1d928693780060f29bcf789f3a45cfdd1ab0f58566f91965a052113de8",
+            "gasUsed": 12997528,
+            "floorGas": 11293785,
+            "floorBound": false,
+            "calldataBytes": 202852
+          }
+        ]
+      },
+      "64": {
+        "n": 64,
+        "txCount": 2,
+        "totalGas": 25995056,
+        "gasPerOp": 406172.8,
+        "totalFloorGas": 22588065,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 405704,
+        "txs": [
+          {
+            "ops": 41,
+            "txHash": "0x0284ebf254d21a2b22bcc16e9a067c0f9adb78f9aeed0d516a7398515da6300a",
+            "gasUsed": 16647064,
+            "floorGas": 14463270,
+            "floorBound": false,
+            "calldataBytes": 259876
+          },
+          {
+            "ops": 23,
+            "txHash": "0xeedc9129e59e696959a030f5b1cc97dbd58e2a97c693964839ddd0de45029216",
+            "gasUsed": 9347992,
+            "floorGas": 8124795,
+            "floorBound": false,
+            "calldataBytes": 145828
+          }
+        ]
+      },
+      "128": {
+        "n": 128,
+        "txCount": 4,
+        "totalGas": 51990112,
+        "gasPerOp": 406172.8,
+        "totalFloorGas": 45172665,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 811408,
+        "txs": [
+          {
+            "ops": 41,
+            "txHash": "0x95cb8872c13198082bb907205eebbf3ba4e507e6eb7f05f1827f353352c523b7",
+            "gasUsed": 16647064,
+            "floorGas": 14463360,
+            "floorBound": false,
+            "calldataBytes": 259876
+          },
+          {
+            "ops": 41,
+            "txHash": "0x1c962d70cd5db1477a1b303ce8bec15da78773e666ff4038f5fddfb4ecff4a2c",
+            "gasUsed": 16647064,
+            "floorGas": 14461425,
+            "floorBound": false,
+            "calldataBytes": 259876
+          },
+          {
+            "ops": 41,
+            "txHash": "0xaf2eabf22a8a949ab4ce28362525e3187575398f7551602c09900a83db403858",
+            "gasUsed": 16647064,
+            "floorGas": 14463855,
+            "floorBound": false,
+            "calldataBytes": 259876
+          },
+          {
+            "ops": 5,
+            "txHash": "0x56b1fee145e38694d41895d5f60402d55d305d4cd2a53e9700180c22b507ecf5",
+            "gasUsed": 2048920,
+            "floorGas": 1784025,
+            "floorBound": false,
+            "calldataBytes": 31780
+          }
+        ]
+      },
+      "256": {
+        "n": 256,
+        "txCount": 7,
+        "totalGas": 103958824,
+        "gasPerOp": 406089.2,
+        "totalFloorGas": 90322155,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 1622716,
+        "txs": [
+          {
+            "ops": 41,
+            "txHash": "0x448921c9f276be037a5952f399576b5279a0fbf050b14fc104a658892dda8890",
+            "gasUsed": 16647064,
+            "floorGas": 14463630,
+            "floorBound": false,
+            "calldataBytes": 259876
+          },
+          {
+            "ops": 41,
+            "txHash": "0x695fa6a269d85499f98ea76e940dffb31190cadcea682980527f2ff7b3700f77",
+            "gasUsed": 16647064,
+            "floorGas": 14464620,
+            "floorBound": false,
+            "calldataBytes": 259876
+          },
+          {
+            "ops": 41,
+            "txHash": "0x9d42cd6e62a8e073fda96d0642981a6697722438832267266d4fa87b40881088",
+            "gasUsed": 16647064,
+            "floorGas": 14460210,
+            "floorBound": false,
+            "calldataBytes": 259876
+          },
+          {
+            "ops": 41,
+            "txHash": "0x4195e5613a401a449a993e1d1276c07a54f6acea734e575600230dc2cef3d0fa",
+            "gasUsed": 16647064,
+            "floorGas": 14463855,
+            "floorBound": false,
+            "calldataBytes": 259876
+          },
+          {
+            "ops": 41,
+            "txHash": "0x83db1e42ef4d3588f94d823385a2d38e26b2fad8b6fd275e5fa763b565729d26",
+            "gasUsed": 16647064,
+            "floorGas": 14462505,
+            "floorBound": false,
+            "calldataBytes": 259876
+          },
+          {
+            "ops": 41,
+            "txHash": "0xfaa2fa33f72ad97485b579ea292963c563954660a487b2f2c74000b52dd6ba0d",
+            "gasUsed": 16647064,
+            "floorGas": 14463270,
+            "floorBound": false,
+            "calldataBytes": 259876
+          },
+          {
+            "ops": 10,
+            "txHash": "0x6f7863e0ba50fb01f2532f14060eeb84dd4f0f89b7a63098ef865c3e03709fd5",
+            "gasUsed": 4076440,
+            "floorGas": 3544065,
+            "floorBound": false,
+            "calldataBytes": 63460
+          }
+        ]
+      }
+    },
+    "pathC_compact_direct_solidity": {
+      "1": {
+        "n": 1,
+        "txCount": 1,
+        "totalGas": 414616,
+        "gasPerOp": 414616.0,
+        "totalFloorGas": 371205,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 6244,
+        "txs": [
+          {
+            "ops": 1,
+            "txHash": "0x16099daba2c0d090e32abda48d4f1d1e3c67fd7a0ef8bb7130c9862f7473987b",
+            "gasUsed": 414616,
+            "floorGas": 371205,
+            "floorBound": false,
+            "calldataBytes": 6244
+          }
+        ]
+      },
+      "2": {
+        "n": 2,
+        "txCount": 1,
+        "totalGas": 787352,
+        "gasPerOp": 393676.0,
+        "totalFloorGas": 712230,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 12068,
+        "txs": [
+          {
+            "ops": 2,
+            "txHash": "0x9048ddef9f349826e5900c6508c98a30963f3010e0f15d7e4b1336a82fe19978",
+            "gasUsed": 787352,
+            "floorGas": 712230,
+            "floorBound": false,
+            "calldataBytes": 12068
+          }
+        ]
+      },
+      "3": {
+        "n": 3,
+        "txCount": 1,
+        "totalGas": 1162136,
+        "gasPerOp": 387378.7,
+        "totalFloorGas": 1054725,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 17924,
+        "txs": [
+          {
+            "ops": 3,
+            "txHash": "0xa85d65053d483bcef4f2cb96e52a01fd192243d4bfb7e9b3842c75714a81bbc3",
+            "gasUsed": 1162136,
+            "floorGas": 1054725,
+            "floorBound": false,
+            "calldataBytes": 17924
+          }
+        ]
+      },
+      "4": {
+        "n": 4,
+        "txCount": 1,
+        "totalGas": 1534872,
+        "gasPerOp": 383718.0,
+        "totalFloorGas": 1395750,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 23748,
+        "txs": [
+          {
+            "ops": 4,
+            "txHash": "0xe57cb29c4cd44c0fc7259f840ae75ea92749708154e091d12a93b71ac51a48ee",
+            "gasUsed": 1534872,
+            "floorGas": 1395750,
+            "floorBound": false,
+            "calldataBytes": 23748
+          }
+        ]
+      },
+      "5": {
+        "n": 5,
+        "txCount": 1,
+        "totalGas": 1909656,
+        "gasPerOp": 381931.2,
+        "totalFloorGas": 1738020,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 29604,
+        "txs": [
+          {
+            "ops": 5,
+            "txHash": "0x7c5cbd83eb8cbd6337b275fe7bc7ab715f937da73d1775698bdd4c8181093596",
+            "gasUsed": 1909656,
+            "floorGas": 1738020,
+            "floorBound": false,
+            "calldataBytes": 29604
+          }
+        ]
+      },
+      "6": {
+        "n": 6,
+        "txCount": 1,
+        "totalGas": 2282392,
+        "gasPerOp": 380398.7,
+        "totalFloorGas": 2079360,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 35428,
+        "txs": [
+          {
+            "ops": 6,
+            "txHash": "0x135232f0ef5c230fff8c4d7c76390a028bbf2c918869d71abaaddf570fbc46cc",
+            "gasUsed": 2282392,
+            "floorGas": 2079360,
+            "floorBound": false,
+            "calldataBytes": 35428
+          }
+        ]
+      },
+      "7": {
+        "n": 7,
+        "txCount": 1,
+        "totalGas": 2655128,
+        "gasPerOp": 379304.0,
+        "totalFloorGas": 2421780,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 41252,
+        "txs": [
+          {
+            "ops": 7,
+            "txHash": "0x24b6204b2326a7d8046825dee0b89dbc06fc8487d07878b4704bb836f79219c9",
+            "gasUsed": 2655128,
+            "floorGas": 2421780,
+            "floorBound": false,
+            "calldataBytes": 41252
+          }
+        ]
+      },
+      "8": {
+        "n": 8,
+        "txCount": 1,
+        "totalGas": 3027864,
+        "gasPerOp": 378483.0,
+        "totalFloorGas": 2762400,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 47076,
+        "txs": [
+          {
+            "ops": 8,
+            "txHash": "0xf1ccb479e0f7532cb430ba30a905bc82fd219c0ff213957f3831b24a9bc68d58",
+            "gasUsed": 3027864,
+            "floorGas": 2762400,
+            "floorBound": false,
+            "calldataBytes": 47076
+          }
+        ]
+      },
+      "16": {
+        "n": 16,
+        "txCount": 1,
+        "totalGas": 6013848,
+        "gasPerOp": 375865.5,
+        "totalFloorGas": 5496645,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 93732,
+        "txs": [
+          {
+            "ops": 16,
+            "txHash": "0xb151f373a18f051241e79223b104249e4490ee8d7125c64daef3999d9a681cec",
+            "gasUsed": 6013848,
+            "floorGas": 5496645,
+            "floorBound": false,
+            "calldataBytes": 93732
+          }
+        ]
+      },
+      "32": {
+        "n": 32,
+        "txCount": 1,
+        "totalGas": 11987864,
+        "gasPerOp": 374620.8,
+        "totalFloorGas": 10962465,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 187076,
+        "txs": [
+          {
+            "ops": 32,
+            "txHash": "0x4fe749f897b878673b65ed19747a6185f136d99074174d4b8a3bf22a24827879",
+            "gasUsed": 11987864,
+            "floorGas": 10962465,
+            "floorBound": false,
+            "calldataBytes": 187076
+          }
+        ]
+      },
+      "64": {
+        "n": 64,
+        "txCount": 2,
+        "totalGas": 23975728,
+        "gasPerOp": 374620.8,
+        "totalFloorGas": 21927990,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 374152,
+        "txs": [
+          {
+            "ops": 44,
+            "txHash": "0xd2996f3c7e42dca3b8e6d2f452a0df13add2be799a0e69329ecb864a9ef90fde",
+            "gasUsed": 16468888,
+            "floorGas": 15064605,
+            "floorBound": false,
+            "calldataBytes": 257092
+          },
+          {
+            "ops": 20,
+            "txHash": "0xb1f27045312beac83d74b756dc3c4bd312f8335c289910e6bcde6698df2d9462",
+            "gasUsed": 7506840,
+            "floorGas": 6863385,
+            "floorBound": false,
+            "calldataBytes": 117060
+          }
+        ]
+      },
+      "128": {
+        "n": 128,
+        "txCount": 3,
+        "totalGas": 47911624,
+        "gasPerOp": 374309.6,
+        "totalFloorGas": 43824075,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 747916,
+        "txs": [
+          {
+            "ops": 44,
+            "txHash": "0x2d71fbcb12eb42b2ed32f581ba6a21932c2889ba6e2617fa26d25f640d5c8b11",
+            "gasUsed": 16468888,
+            "floorGas": 15061185,
+            "floorBound": false,
+            "calldataBytes": 257092
+          },
+          {
+            "ops": 44,
+            "txHash": "0x93024a33608eada22363ea4d4e3ef6bce670ddde407cb405e12f210652299183",
+            "gasUsed": 16468888,
+            "floorGas": 15063975,
+            "floorBound": false,
+            "calldataBytes": 257092
+          },
+          {
+            "ops": 40,
+            "txHash": "0x851ad3b0c84516e33522e646ed33594dab8a90b99c44c036dbc4e70c1a0a4a92",
+            "gasUsed": 14973848,
+            "floorGas": 13698915,
+            "floorBound": false,
+            "calldataBytes": 233732
+          }
+        ]
+      },
+      "256": {
+        "n": 256,
+        "txCount": 6,
+        "totalGas": 95825296,
+        "gasPerOp": 374317.6,
+        "totalFloorGas": 87644445,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 1495864,
+        "txs": [
+          {
+            "ops": 44,
+            "txHash": "0xf707c92deeecee3acb23bc36fb4b8349a6c4b15576128bc21afce4cb25d55970",
+            "gasUsed": 16468888,
+            "floorGas": 15064740,
+            "floorBound": false,
+            "calldataBytes": 257092
+          },
+          {
+            "ops": 44,
+            "txHash": "0xeba6ada03a51d3a2dae2eff052101b45cb05d6312a1108a2d046a6abbdf27681",
+            "gasUsed": 16468888,
+            "floorGas": 15063840,
+            "floorBound": false,
+            "calldataBytes": 257092
+          },
+          {
+            "ops": 44,
+            "txHash": "0x9a961328d0074f8d2f40903ee17630b5550b8b68ce476b155f727ba3e7ab8d05",
+            "gasUsed": 16468888,
+            "floorGas": 15062625,
+            "floorBound": false,
+            "calldataBytes": 257092
+          },
+          {
+            "ops": 44,
+            "txHash": "0x3d20ca0782519c1d8e0ba892846866de1af22dfdfa3ab87b25062dd9710d1bca",
+            "gasUsed": 16468888,
+            "floorGas": 15062850,
+            "floorBound": false,
+            "calldataBytes": 257092
+          },
+          {
+            "ops": 44,
+            "txHash": "0x735c19246a9dc7ce6589f0fcc84b1ca7c222c48435c1e52249fb683d8a426ee3",
+            "gasUsed": 16468888,
+            "floorGas": 15061905,
+            "floorBound": false,
+            "calldataBytes": 257092
+          },
+          {
+            "ops": 36,
+            "txHash": "0x931f05eee13d44f12e0bd73f86705f77121a393c0b6b246daa9fecd5fc4a954b",
+            "gasUsed": 13480856,
+            "floorGas": 12328485,
+            "floorBound": false,
+            "calldataBytes": 210404
+          }
+        ]
+      }
+    },
+    "pathC_compact_direct_handrolled": {
+      "1": {
+        "n": 1,
+        "txCount": 1,
+        "totalGas": 414616,
+        "gasPerOp": 414616.0,
+        "totalFloorGas": 371115,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 6244,
+        "txs": [
+          {
+            "ops": 1,
+            "txHash": "0xfc4840757f37b7dcbe769e307c05494434d4e10eb176121dbe8fa1f080ba91e9",
+            "gasUsed": 414616,
+            "floorGas": 371115,
+            "floorBound": false,
+            "calldataBytes": 6244
+          }
+        ]
+      },
+      "2": {
+        "n": 2,
+        "txCount": 1,
+        "totalGas": 787352,
+        "gasPerOp": 393676.0,
+        "totalFloorGas": 712365,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 12068,
+        "txs": [
+          {
+            "ops": 2,
+            "txHash": "0x34952088bba3a47389306adfc151ff2297ef1bf72013e5f744398cc17f72abdb",
+            "gasUsed": 787352,
+            "floorGas": 712365,
+            "floorBound": false,
+            "calldataBytes": 12068
+          }
+        ]
+      },
+      "3": {
+        "n": 3,
+        "txCount": 1,
+        "totalGas": 1162136,
+        "gasPerOp": 387378.7,
+        "totalFloorGas": 1054500,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 17924,
+        "txs": [
+          {
+            "ops": 3,
+            "txHash": "0x0a356ea0d6d9f3e37dec53bb5b70996f69905d84ac16ee4274f4a15a33a91403",
+            "gasUsed": 1162136,
+            "floorGas": 1054500,
+            "floorBound": false,
+            "calldataBytes": 17924
+          }
+        ]
+      },
+      "4": {
+        "n": 4,
+        "txCount": 1,
+        "totalGas": 1534872,
+        "gasPerOp": 383718.0,
+        "totalFloorGas": 1396560,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 23748,
+        "txs": [
+          {
+            "ops": 4,
+            "txHash": "0x6356b8e943cfb856606ba9c9748567a9bd8e54c88afff817cefe32150b3f51b2",
+            "gasUsed": 1534872,
+            "floorGas": 1396560,
+            "floorBound": false,
+            "calldataBytes": 23748
+          }
+        ]
+      },
+      "5": {
+        "n": 5,
+        "txCount": 1,
+        "totalGas": 1909656,
+        "gasPerOp": 381931.2,
+        "totalFloorGas": 1738290,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 29604,
+        "txs": [
+          {
+            "ops": 5,
+            "txHash": "0xd3076a09459a0e841e9d65eb32a65c4ba920beb9f835a30aa4c461687e28ce67",
+            "gasUsed": 1909656,
+            "floorGas": 1738290,
+            "floorBound": false,
+            "calldataBytes": 29604
+          }
+        ]
+      },
+      "6": {
+        "n": 6,
+        "txCount": 1,
+        "totalGas": 2282392,
+        "gasPerOp": 380398.7,
+        "totalFloorGas": 2079225,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 35428,
+        "txs": [
+          {
+            "ops": 6,
+            "txHash": "0xc2126ae542f6e6db0a789f4bcdf33b7f9bb403b1e751aa1f07c49b821422559c",
+            "gasUsed": 2282392,
+            "floorGas": 2079225,
+            "floorBound": false,
+            "calldataBytes": 35428
+          }
+        ]
+      },
+      "7": {
+        "n": 7,
+        "txCount": 1,
+        "totalGas": 2655128,
+        "gasPerOp": 379304.0,
+        "totalFloorGas": 2421240,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 41252,
+        "txs": [
+          {
+            "ops": 7,
+            "txHash": "0x80f99bec0cb810ee55024941d710014f9ab0ff6d9907e3f70823e657f498b7ef",
+            "gasUsed": 2655128,
+            "floorGas": 2421240,
+            "floorBound": false,
+            "calldataBytes": 41252
+          }
+        ]
+      },
+      "8": {
+        "n": 8,
+        "txCount": 1,
+        "totalGas": 3027864,
+        "gasPerOp": 378483.0,
+        "totalFloorGas": 2762940,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 47076,
+        "txs": [
+          {
+            "ops": 8,
+            "txHash": "0xe7cef25cbae738fbb2181dd243d1d71d7be63426374cdb3817c56b8179228fe1",
+            "gasUsed": 3027864,
+            "floorGas": 2762940,
+            "floorBound": false,
+            "calldataBytes": 47076
+          }
+        ]
+      },
+      "16": {
+        "n": 16,
+        "txCount": 1,
+        "totalGas": 6013848,
+        "gasPerOp": 375865.5,
+        "totalFloorGas": 5495925,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 93732,
+        "txs": [
+          {
+            "ops": 16,
+            "txHash": "0x075e58dda9e2ab36eb14b884f6051c24be39c21e805397e1d64c0d48de7ddf77",
+            "gasUsed": 6013848,
+            "floorGas": 5495925,
+            "floorBound": false,
+            "calldataBytes": 93732
+          }
+        ]
+      },
+      "32": {
+        "n": 32,
+        "txCount": 1,
+        "totalGas": 11987864,
+        "gasPerOp": 374620.8,
+        "totalFloorGas": 10962150,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 187076,
+        "txs": [
+          {
+            "ops": 32,
+            "txHash": "0xfdaeaf681a7d1be3d672ee6b53b4cd043926ed76ceafb2a87623f2d259776925",
+            "gasUsed": 11987864,
+            "floorGas": 10962150,
+            "floorBound": false,
+            "calldataBytes": 187076
+          }
+        ]
+      },
+      "64": {
+        "n": 64,
+        "txCount": 2,
+        "totalGas": 23975728,
+        "gasPerOp": 374620.8,
+        "totalFloorGas": 21926820,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 374152,
+        "txs": [
+          {
+            "ops": 44,
+            "txHash": "0xcf6ba94b754ab49c5e8fa0c4f7b3bb4a9a50818a4314ed46a78691daa7116ee2",
+            "gasUsed": 16468888,
+            "floorGas": 15064245,
+            "floorBound": false,
+            "calldataBytes": 257092
+          },
+          {
+            "ops": 20,
+            "txHash": "0x5af5fcce7e722c58e806ccdf4c9b885e94781535cf8d90cb66c5d7182c283852",
+            "gasUsed": 7506840,
+            "floorGas": 6862575,
+            "floorBound": false,
+            "calldataBytes": 117060
+          }
+        ]
+      },
+      "128": {
+        "n": 128,
+        "txCount": 3,
+        "totalGas": 47911624,
+        "gasPerOp": 374309.6,
+        "totalFloorGas": 43821195,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 747916,
+        "txs": [
+          {
+            "ops": 44,
+            "txHash": "0x09361551250f4ecce93be3862ad4e383572508f514629291347aabf00f6010bc",
+            "gasUsed": 16468888,
+            "floorGas": 15063660,
+            "floorBound": false,
+            "calldataBytes": 257092
+          },
+          {
+            "ops": 44,
+            "txHash": "0xd7e5eb510f983a04851ad7acdb55f2fc30ecac0d5c7268889e1ce011c1f3fc2e",
+            "gasUsed": 16468888,
+            "floorGas": 15062445,
+            "floorBound": false,
+            "calldataBytes": 257092
+          },
+          {
+            "ops": 40,
+            "txHash": "0xa2c603b778c5aaa6a6110c6ae3ac5883224e66b779bf943b8dcd4e864ec26ae6",
+            "gasUsed": 14973848,
+            "floorGas": 13695090,
+            "floorBound": false,
+            "calldataBytes": 233732
+          }
+        ]
+      },
+      "256": {
+        "n": 256,
+        "txCount": 6,
+        "totalGas": 95825296,
+        "gasPerOp": 374317.6,
+        "totalFloorGas": 87650475,
+        "floorBoundAllTxs": false,
+        "totalCalldataBytes": 1495864,
+        "txs": [
+          {
+            "ops": 44,
+            "txHash": "0x6a15a5305b1c688c3ee3fcef0f216daf19ae4ed6771abf68360a0ea421442efb",
+            "gasUsed": 16468888,
+            "floorGas": 15062625,
+            "floorBound": false,
+            "calldataBytes": 257092
+          },
+          {
+            "ops": 44,
+            "txHash": "0x4fc89f90974f776deda9b41fa30d31bff3e37132b54857d0e6b49c10724146b2",
+            "gasUsed": 16468888,
+            "floorGas": 15062445,
+            "floorBound": false,
+            "calldataBytes": 257092
+          },
+          {
+            "ops": 44,
+            "txHash": "0xbd1d982864215476cd5b874c77d376eac0aad9e3a0b8727b1e39fea6798ffc95",
+            "gasUsed": 16468888,
+            "floorGas": 15066810,
+            "floorBound": false,
+            "calldataBytes": 257092
+          },
+          {
+            "ops": 44,
+            "txHash": "0x3e9c34b96eee009e86c97cf196c4c54b70fe003db566e50a00df9ae941c29020",
+            "gasUsed": 16468888,
+            "floorGas": 15062490,
+            "floorBound": false,
+            "calldataBytes": 257092
+          },
+          {
+            "ops": 44,
+            "txHash": "0x52e1393a588ad2fbde36c20a2ba77926809d781d0ab9b33988a0e3cb2ba534be",
+            "gasUsed": 16468888,
+            "floorGas": 15064200,
+            "floorBound": false,
+            "calldataBytes": 257092
+          },
+          {
+            "ops": 36,
+            "txHash": "0x9addb7af8ea8c2db7e0c15bac16f4d2a0d949ebf9fa054f5dd7b62741d9af7c0",
+            "gasUsed": 13480856,
+            "floorGas": 12331905,
+            "floorBound": false,
+            "calldataBytes": 210404
+          }
+        ]
+      }
+    },
+    "forkOverheadDecomposition_epOnly": {
+      "1": {
+        "stockB_epOnly": {
+          "gasUsed": 135678,
+          "floorGas": 42315,
+          "calldataBytes": 1028
+        },
+        "minimalClaimOnly_epOnly": {
+          "gasUsed": 133745,
+          "floorGas": 39465,
+          "calldataBytes": 964
+        },
+        "compactD_perOpEvents_epOnly": {
+          "gasUsed": 92692,
+          "floorGas": 33690,
+          "calldataBytes": 612
+        },
+        "compactD_batchEvent_epOnly": {
+          "gasUsed": 90557,
+          "floorGas": 33645,
+          "calldataBytes": 612
+        },
+        "delta_claimOnly_vs_stockB": -1933,
+        "delta_compactPerOp_vs_claimOnly": -41053,
+        "delta_batchEvent_vs_perOpEvent": -2135,
+        "delta_compactD_vs_stockB_total": -45121
+      },
+      "8": {
+        "stockB_epOnly": {
+          "gasUsed": 731283,
+          "floorGas": 146745,
+          "calldataBytes": 5956
+        },
+        "minimalClaimOnly_epOnly": {
+          "gasUsed": 712006,
+          "floorGas": 124350,
+          "calldataBytes": 5444
+        },
+        "compactD_perOpEvents_epOnly": {
+          "gasUsed": 405622,
+          "floorGas": 63180,
+          "calldataBytes": 1924
+        },
+        "compactD_batchEvent_epOnly": {
+          "gasUsed": 388531,
+          "floorGas": 63135,
+          "calldataBytes": 1924
+        },
+        "delta_claimOnly_vs_stockB": -19277,
+        "delta_compactPerOp_vs_claimOnly": -306384,
+        "delta_batchEvent_vs_perOpEvent": -17091,
+        "delta_compactD_vs_stockB_total": -342752
+      },
+      "64": {
+        "stockB_epOnly": {
+          "gasUsed": 5599004,
+          "floorGas": 981735,
+          "calldataBytes": 45380
+        },
+        "minimalClaimOnly_epOnly": {
+          "gasUsed": 5442420,
+          "floorGas": 802575,
+          "calldataBytes": 41284
+        },
+        "compactD_perOpEvents_epOnly": {
+          "gasUsed": 3016712,
+          "floorGas": 298560,
+          "calldataBytes": 12420
+        },
+        "compactD_batchEvent_epOnly": {
+          "gasUsed": 2881018,
+          "floorGas": 298515,
+          "calldataBytes": 12420
+        },
+        "delta_claimOnly_vs_stockB": -156584,
+        "delta_compactPerOp_vs_claimOnly": -2425708,
+        "delta_batchEvent_vs_perOpEvent": -135694,
+        "delta_compactD_vs_stockB_total": -2717986
+      }
+    },
+    "realLvo1Delivery": {
+      "8": {
+        "proofBytes": 230584,
+        "proveMs": 332,
+        "augmentMs": 520,
+        "inlineDelivery": {
+          "submitted": true,
+          "txHash": "0x4f4770cda4e5a56286212828c1a3ba53783128b19ccbdf559ab5ba09f2335c9f",
+          "txInputBytes": 230584,
+          "zeros": 7879,
+          "nonzeros": 222705,
+          "calldataFloorGas": 13501485,
+          "sinkReceiptGas": 14772376,
+          "remainingUnderEIP7825": 2004840
+        },
+        "lvc1CodeStorage": {
+          "chunkSizeBytes": 9500,
+          "chunkCount": 25,
+          "totalDeployGas": 361726282,
+          "txs": [
+            {
+              "chunkIndex": 0,
+              "bytes": 9500,
+              "gasUsed": 14893182,
+              "txHash": "0x17d517338bd3fcc4378c851565e9c6abc8d5dda89205313a17d45cbb0d75803f"
+            },
+            {
+              "chunkIndex": 1,
+              "bytes": 9500,
+              "gasUsed": 14899530,
+              "txHash": "0x0b7573b5432948b1eac3c27a1c5f2cdc13bec0c261ca93112aafb4da1f51d5cc"
+            },
+            {
+              "chunkIndex": 2,
+              "bytes": 9500,
+              "gasUsed": 14899182,
+              "txHash": "0x172cf0396836289a32def016662e77ca31c4ccd3c4eea6d22235a75f71f1766d"
+            },
+            {
+              "chunkIndex": 3,
+              "bytes": 9500,
+              "gasUsed": 14895138,
+              "txHash": "0x9bce44cf5c7ac8d4f34ebec5d9664fcc3cdebc5af900ef34849f54e997b4d472"
+            },
+            {
+              "chunkIndex": 4,
+              "bytes": 9500,
+              "gasUsed": 14900142,
+              "txHash": "0x3e64749f59be1382507d9c29516879075b85c7c42f697030df69ee56925a6464"
+            },
+            {
+              "chunkIndex": 5,
+              "bytes": 9500,
+              "gasUsed": 14900142,
+              "txHash": "0xb097d2ab6ffeae051969d1b84472cdaedb77a4f0c9c4407e778bab3ed0776fd4"
+            },
+            {
+              "chunkIndex": 6,
+              "bytes": 9500,
+              "gasUsed": 14900274,
+              "txHash": "0x9ec99ed3fe644c24c0e8ced80cc489c581c6d4e60360135abb71edce890f8b74"
+            },
+            {
+              "chunkIndex": 7,
+              "bytes": 9500,
+              "gasUsed": 14900166,
+              "txHash": "0x67438990346660e0966b571d2f1f46d6a935ff82ea1070d9b1b848e7fd197941"
+            },
+            {
+              "chunkIndex": 8,
+              "bytes": 9500,
+              "gasUsed": 14900118,
+              "txHash": "0x0cbb3064fced85cbe2af07fd21b06e28644b1cc7eb455b7c916e31b0e9df6710"
+            },
+            {
+              "chunkIndex": 9,
+              "bytes": 9500,
+              "gasUsed": 14900226,
+              "txHash": "0x39238896002cafb265cc0ede23d661671cb0b957e01e82172c5ed4e9b614c7d2"
+            },
+            {
+              "chunkIndex": 10,
+              "bytes": 9500,
+              "gasUsed": 14900094,
+              "txHash": "0x4eb6eb5caac8bff5c6db09a113cf2007f671806ebb708adef6ef80357401584a"
+            },
+            {
+              "chunkIndex": 11,
+              "bytes": 9500,
+              "gasUsed": 14900286,
+              "txHash": "0xdb525032d9f75029bbcc252359fbb08a45d14101e0c96c40c62a17a9194cc16d"
+            },
+            {
+              "chunkIndex": 12,
+              "bytes": 9500,
+              "gasUsed": 14899362,
+              "txHash": "0x66c07c3c602a65fada4f7e191ba0da0bf876b4e78f5e6a088ba502d3f7f7b5da"
+            },
+            {
+              "chunkIndex": 13,
+              "bytes": 9500,
+              "gasUsed": 14895066,
+              "txHash": "0x0d5021bc9796bfeec9b35f2fc10c6464d391e142e3199251244918aa2e7166b7"
+            },
+            {
+              "chunkIndex": 14,
+              "bytes": 9500,
+              "gasUsed": 14900250,
+              "txHash": "0x3f452f1d896005016fc3b4be6a21067831266809fe5f5e954eac97447b09f5f1"
+            },
+            {
+              "chunkIndex": 15,
+              "bytes": 9500,
+              "gasUsed": 14900238,
+              "txHash": "0x5aa5de5194ffbda4583acff79d2ffaf2f34582be9dbd82e4c3e7a1ba0f8c2c36"
+            },
+            {
+              "chunkIndex": 16,
+              "bytes": 9500,
+              "gasUsed": 14900358,
+              "txHash": "0x4b35e6b226daee7423d2d1e6344f0b89222e8fc3bd74f894574e6cdf83fea04e"
+            },
+            {
+              "chunkIndex": 17,
+              "bytes": 9500,
+              "gasUsed": 14900238,
+              "txHash": "0x87051dd0c5e983e361aafcaa1a1dca93d9dc9b6953a9513c3db5db23174170dd"
+            },
+            {
+              "chunkIndex": 18,
+              "bytes": 9500,
+              "gasUsed": 14900298,
+              "txHash": "0x50fc8b10651c73d0cc8e28deee4d56a2f10b6987101c7c244b8e91778f1ffffa"
+            },
+            {
+              "chunkIndex": 19,
+              "bytes": 9500,
+              "gasUsed": 14900154,
+              "txHash": "0xe9c23fddd281e41c31afc0b035469271b65f69364ebc26a60a1cda51452f829f"
+            },
+            {
+              "chunkIndex": 20,
+              "bytes": 9500,
+              "gasUsed": 14900226,
+              "txHash": "0x8aeb214d9d6e22e11fa4d26832506cef34162fd840861c6688268328f859c009"
+            },
+            {
+              "chunkIndex": 21,
+              "bytes": 9500,
+              "gasUsed": 14886198,
+              "txHash": "0x5433bfbb82c3c4fd28b3f5d7794c7002dc0453188e6d8bda2f3610661c6b4bf8"
+            },
+            {
+              "chunkIndex": 22,
+              "bytes": 9500,
+              "gasUsed": 14878602,
+              "txHash": "0x0ef6aa272fc9e1b98f176feb3dd3f69d889a5944c71b3439da0d067010017092"
+            },
+            {
+              "chunkIndex": 23,
+              "bytes": 9500,
+              "gasUsed": 14878674,
+              "txHash": "0xe76067e59d8243f967e5a804169410c80d692098158d3ef3cf26a72989144caf"
+            },
+            {
+              "chunkIndex": 24,
+              "bytes": 2584,
+              "gasUsed": 4198138,
+              "txHash": "0x1ba7019e00fb158fce465bd8ccc42ce4bcc64915255d1d4b26c1df84bddbce5d"
+            }
+          ]
+        }
+      },
+      "256": {
+        "proofBytes": 265728,
+        "proveMs": 4938,
+        "augmentMs": 492,
+        "inlineDelivery": {
+          "submitted": false,
+          "error": "timeout waiting for 0x793b625c2f8c30093fbec637031ecd68fa74dbf2f28c44f9dd4275fb1aa6a3fb",
+          "txInputBytes": 265728,
+          "zeros": 8144,
+          "nonzeros": 257584,
+          "calldataFloorGas": 15598200
+        },
+        "lvc1CodeStorage": {
+          "chunkSizeBytes": 9500,
+          "chunkCount": 28,
+          "totalDeployGas": 416699725,
+          "txs": [
+            {
+              "chunkIndex": 0,
+              "bytes": 9500,
+              "gasUsed": 14893410,
+              "txHash": "0xd263aa282a2e834ab5b2d3430b114d71aafbc570fb676b5e22fff291a2ad3dc9"
+            },
+            {
+              "chunkIndex": 1,
+              "bytes": 9500,
+              "gasUsed": 14899914,
+              "txHash": "0xa916d8b2f978c6eb66c9b58038d6a85e1e517304fccf6e3ce2cefda1247d99d9"
+            },
+            {
+              "chunkIndex": 2,
+              "bytes": 9500,
+              "gasUsed": 14899302,
+              "txHash": "0xc1f8a81bac4f28217b95846805e862a646e987c931644634d20499bd371dd292"
+            },
+            {
+              "chunkIndex": 3,
+              "bytes": 9500,
+              "gasUsed": 14899242,
+              "txHash": "0xea7087f00e44440191c974bbf677309e4dbe500ce9aa75028c28e8356d21ee8a"
+            },
+            {
+              "chunkIndex": 4,
+              "bytes": 9500,
+              "gasUsed": 14894490,
+              "txHash": "0x9edb1a68c9423c77e3b154b633f0677784e804dde4d7d6e86aa515dfafb987d9"
+            },
+            {
+              "chunkIndex": 5,
+              "bytes": 9500,
+              "gasUsed": 14900202,
+              "txHash": "0xa39666cc53a2c0051ae9ae8559232d50de075bde522e79592d5ef70c06573956"
+            },
+            {
+              "chunkIndex": 6,
+              "bytes": 9500,
+              "gasUsed": 14900262,
+              "txHash": "0x7542a5a2761a7f7555bfa462bc9224d7f3aa68bdf56b3085c9b047ed4978648e"
+            },
+            {
+              "chunkIndex": 7,
+              "bytes": 9500,
+              "gasUsed": 14900214,
+              "txHash": "0x5a159b3104dfba3737ed1d827b3b2672e3cfcdb7d5185915533de948d7a9c6d1"
+            },
+            {
+              "chunkIndex": 8,
+              "bytes": 9500,
+              "gasUsed": 14900166,
+              "txHash": "0xd23a86711750a16828d4734c8af6e126d49c6dfaddcd8fb5167441ca1b3ae62d"
+            },
+            {
+              "chunkIndex": 9,
+              "bytes": 9500,
+              "gasUsed": 14900106,
+              "txHash": "0xe561ca3b12c2115416aba356ca1489cf6c077c860323903d16ba917350cefc77"
+            },
+            {
+              "chunkIndex": 10,
+              "bytes": 9500,
+              "gasUsed": 14900178,
+              "txHash": "0x6c902d4e5ef620bb273fcde04cca55eec62c16ed17131351b52d2b5846a37f3b"
+            },
+            {
+              "chunkIndex": 11,
+              "bytes": 9500,
+              "gasUsed": 14900202,
+              "txHash": "0xbfd20314db4f61f3aaa0f0619d546df877704feb855c028a25bdc1dc7dc8572f"
+            },
+            {
+              "chunkIndex": 12,
+              "bytes": 9500,
+              "gasUsed": 14900322,
+              "txHash": "0x1dda8a725b6fad867ff2aafb8579c7696a07d31d440c4c0bfbeb3016bccb14e5"
+            },
+            {
+              "chunkIndex": 13,
+              "bytes": 9500,
+              "gasUsed": 14900310,
+              "txHash": "0xaaf600a2772886ef7710c044eae397f2850fcd574a8dabe1ab4a61b611f62b3b"
+            },
+            {
+              "chunkIndex": 14,
+              "bytes": 9500,
+              "gasUsed": 14900202,
+              "txHash": "0xb7b50e2abe51162242859f72573f4b8cb86eff26b5aed9ad960512fbd66ddea0"
+            },
+            {
+              "chunkIndex": 15,
+              "bytes": 9500,
+              "gasUsed": 14900070,
+              "txHash": "0x416db9d87d7d7deb1c3e24dbf85ee23512bbae2842c940184f02ae39e0af045a"
+            },
+            {
+              "chunkIndex": 16,
+              "bytes": 9500,
+              "gasUsed": 14895042,
+              "txHash": "0x7a0fba1b1a913e8ea654056fbc1130023277324d78ad7091c979ea4e25f871b1"
+            },
+            {
+              "chunkIndex": 17,
+              "bytes": 9500,
+              "gasUsed": 14900118,
+              "txHash": "0x776297730068b289ff8bafc35e94d80d1024893242768f1554ba9de7f1bfbcc5"
+            },
+            {
+              "chunkIndex": 18,
+              "bytes": 9500,
+              "gasUsed": 14900166,
+              "txHash": "0x451b14956633a225e717fba1b4e3ed62b041885903b5ccc1c5446fcf0902ac45"
+            },
+            {
+              "chunkIndex": 19,
+              "bytes": 9500,
+              "gasUsed": 14900106,
+              "txHash": "0x9bb66c21f1fab6b5f27c07f4dd421338011176d1d9cca712b68574b30333584d"
+            },
+            {
+              "chunkIndex": 20,
+              "bytes": 9500,
+              "gasUsed": 14900274,
+              "txHash": "0xa3f3e02ef0fa0fd021828d75ccdb73e53ef66bf0b8b5e7aa3e4a1b8abbc5949e"
+            },
+            {
+              "chunkIndex": 21,
+              "bytes": 9500,
+              "gasUsed": 14900166,
+              "txHash": "0x6514be97a53e5c78d6b22433f9979f22adc20df08a37ab0923070b3a2ed5758b"
+            },
+            {
+              "chunkIndex": 22,
+              "bytes": 9500,
+              "gasUsed": 14900286,
+              "txHash": "0xdf08f5543177550c7faa5eba3ec82ccaaea035c3406952d37d930c2850f16a13"
+            },
+            {
+              "chunkIndex": 23,
+              "bytes": 9500,
+              "gasUsed": 14900250,
+              "txHash": "0x8f968ebef2f3680119d0ee277dcd990a0106ad395b325647b09a1cc3b416879f"
+            },
+            {
+              "chunkIndex": 24,
+              "bytes": 9500,
+              "gasUsed": 14900094,
+              "txHash": "0xa8b834f156ba716faf4123f88ecad9c26ef95960710df40cfae64df0f48051f0"
+            },
+            {
+              "chunkIndex": 25,
+              "bytes": 9500,
+              "gasUsed": 14879586,
+              "txHash": "0x8b62e334d5895d31eb73b553bd64a3244b05cdce6466e78305360c4e046f5a5f"
+            },
+            {
+              "chunkIndex": 26,
+              "bytes": 9500,
+              "gasUsed": 14878494,
+              "txHash": "0x51058f52f1ad416c4eb85b0beb4a70d172dd55b69037e8263a54f72213d0b548"
+            },
+            {
+              "chunkIndex": 27,
+              "bytes": 9228,
+              "gasUsed": 14456551,
+              "txHash": "0x2ca57c5f4312d767492d959b98d382913644af9b06b75fd9a2690f283ba572f3"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
