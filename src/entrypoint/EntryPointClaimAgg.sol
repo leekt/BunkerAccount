@@ -8,22 +8,24 @@ import {AuthenticatedClaim, IClaimAggregator, IEntryPointClaimAggregation} from 
 /// @notice Experimental EntryPoint v0.9 fork — Patch A (Opt-in Claim Aggregation).
 /// @dev Independent of Patch B (nonce freshness) and EIP-8037 accounting changes.
 /// Reuses `opInfo.userOpHash` already computed in `_validatePrepayment`, captures each participating account's
-/// authenticated credential during `_callValidateUserOp`, and calls `IClaimAggregator.validateClaims(claims, proof)`
+/// full 36-byte authenticated credential during `_callValidateUserOp`, and calls `IClaimAggregator.validateClaims`
 /// BEFORE executing any op—without forwarding or rehashing full `PackedUserOperation` structs.
 /// Stock `handleOps` and `handleAggregatedOps` remain untouched.
 contract EntryPointClaimAgg is EntryPoint, IEntryPointClaimAggregation {
     bool private transient _inClaimAggregation;
     address private transient _claimValidatingSender;
-    bytes32 private transient _registeredClaim;
+    bytes32 private transient _registeredClaimWord0;
+    bytes4 private transient _registeredClaimTail;
     bool private transient _claimRegistered;
 
     /// @inheritdoc IEntryPointClaimAggregation
-    function registerAggregationClaim(address expectedAccount, bytes32 credential) external override {
+    function registerAggregationClaim(address expectedAccount, bytes32 pkWord0, bytes4 pkTail) external override {
         if (expectedAccount == address(0) || expectedAccount != _claimValidatingSender) {
             revert ClaimRegistrationInactive();
         }
         if (_claimRegistered) revert ClaimAlreadyRegistered();
-        _registeredClaim = credential;
+        _registeredClaimWord0 = pkWord0;
+        _registeredClaimTail = pkTail;
         _claimRegistered = true;
     }
 
@@ -66,9 +68,14 @@ contract EntryPointClaimAgg is EntryPoint, IEntryPointClaimAggregation {
 
                     if (agg != address(0)) {
                         if (!_claimRegistered) revert ClaimNotRegistered(opIndex);
-                        claims[i] = AuthenticatedClaim({credential: _registeredClaim, userOpHash: opInfo.userOpHash});
+                        claims[i] = AuthenticatedClaim({
+                            pkWord0: _registeredClaimWord0,
+                            pkTail: _registeredClaimTail,
+                            userOpHash: opInfo.userOpHash
+                        });
                         _claimRegistered = false;
-                        _registeredClaim = bytes32(0);
+                        _registeredClaimWord0 = bytes32(0);
+                        _registeredClaimTail = bytes4(0);
                     }
                     ++opIndex;
                 }
@@ -117,7 +124,8 @@ contract EntryPointClaimAgg is EntryPoint, IEntryPointClaimAggregation {
             return super._callValidateUserOp(opIndex, op, opInfo, missingAccountFunds);
         }
         _claimRegistered = false;
-        _registeredClaim = bytes32(0);
+        _registeredClaimWord0 = bytes32(0);
+        _registeredClaimTail = bytes4(0);
         _claimValidatingSender = opInfo.mUserOp.sender;
         validationData = super._callValidateUserOp(opIndex, op, opInfo, missingAccountFunds);
         _claimValidatingSender = address(0);

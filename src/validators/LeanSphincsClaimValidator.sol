@@ -75,16 +75,23 @@ contract LeanSphincsClaimValidator is IValidator {
         emit KeyRemoved(msg.sender, oldKey);
     }
 
-    function replaceKey(bytes32 expected, bytes32 replacement) external {
+    function replaceKey(bytes calldata expected, bytes calldata replacement) external {
+        if (expected.length != Encoding.PUBLIC_KEY_SIZE || replacement.length != Encoding.PUBLIC_KEY_SIZE) {
+            revert InvalidKeyData();
+        }
+        (bytes32 expW0, bytes4 expTail) = Encoding.parsePublicKey(expected);
+        (bytes32 repW0, bytes4 repTail) = Encoding.parsePublicKey(replacement);
         KeySlot storage slot = _keys[msg.sender];
-        if (!slot.installed || slot.pkWord0 != expected) revert UnexpectedKey();
-        slot.pkWord0 = replacement;
-        emit KeyReplaced(msg.sender, expected, replacement);
+        if (!slot.installed || slot.pkWord0 != expW0 || slot.pkTail != expTail) revert UnexpectedKey();
+        slot.pkWord0 = repW0;
+        slot.pkTail = repTail;
+        emit KeyReplaced(msg.sender, expW0, repW0);
     }
 
-    function keyOf(address account) external view returns (bytes32, bool) {
+    function keyOf(address account) external view returns (bytes memory, bool) {
         KeySlot storage slot = _keys[account];
-        return (slot.pkWord0, slot.installed);
+        if (!slot.installed) return ("", false);
+        return (Encoding.packPublicKey(slot.pkWord0, slot.pkTail), true);
     }
 
     function isModuleType(uint256 moduleTypeId) external pure override returns (bool) {
@@ -108,7 +115,7 @@ contract LeanSphincsClaimValidator is IValidator {
         uint8 nonceMode = uint8(op.nonce >> 248);
         if (op.signature.length == 0) {
             if (nonceMode != 0) return 1;
-            ENTRY_POINT.registerAggregationClaim(msg.sender, slot.pkWord0);
+            ENTRY_POINT.registerAggregationClaim(msg.sender, slot.pkWord0, slot.pkTail);
             return uint256(uint160(CLAIM_AGGREGATOR));
         }
 

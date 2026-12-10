@@ -24,3 +24,8 @@ docs/
 
 # Editor
 *.swp
+
+# Rust & Python build artifacts
+**/target/
+**/__pycache__/
+*.pyc

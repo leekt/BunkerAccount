@@ -1,0 +1,22 @@
+[package]
+name = "leanvm-144b-prover"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+lean_vm = { path = "/tmp/leanvm-144b/crates/lean_vm" }
+aggregation = { path = "/tmp/leanvm-144b/crates/aggregation" }
+pcs = { package = "stable_pcs", path = "/tmp/leanvm-144b/crates/stable_prover/pcs" }
+primitives = { package = "stable_primitives", path = "/tmp/leanvm-144b/crates/stable_prover/primitives" }
+upstream_verifier = { package = "verifier", path = "/tmp/leanvm-144b/crates/verifier" }
+verifier = { package = "stylus-leanvm-verifier", path = "../../stylus/aggregate-verifier-144b/crates/verifier" }
+hex = "0.4.3"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0
 pragma solidity ^0.8.28;
 
-import {EntryPointClaimAgg} from "./EntryPointClaimAgg.sol";
+import {EntryPoint} from "account-abstraction/core/EntryPoint.sol";
 import {AuthenticatedClaim, IClaimAggregator} from "../interfaces/IClaimAggregator.sol";
 
 /// @notice Optional aggregator interface for pre-hashed multi-chunk roots (unlocks N = 1,024+ in one proof).
@@ -9,15 +9,17 @@ interface IChunkRootAggregator {
     function validateChunkRoots(bytes32[] calldata chunkHashes, bytes calldata proof) external view;
 }
 
-/// @notice Redesigned EntryPoint v0.9 aggregation extension implementing all four EntryPoint-side layers:
-/// - Layer 1: Compact binary batch wire format (`~187 B/op` for unmodified Kernel `execute`, vs `649 B/op` ABI).
-/// - Layer 2: EntryPoint-native credential registry (`fastCredential[aggregator][sender]`, 1 SLOAD) that skips
+/// @notice Redesigned EntryPoint v0.9 extension supporting BOTH symmetric Path C (`handleCompactDirectOps`)
+/// and Path D (`handleCompactAggregatedOps` + Layer 4 two-phase `verifyAndCommitClaimChunks`/`executeClaimChunk`)
+/// for the finalized 36-byte `ethereum/lean-sphincs` (commit `164608f`) public key format:
+/// - Layer 1: Compact binary batch wire format (`~127–187 B/op` for unmodified Kernel `execute`, vs `649 B/op` ABI).
+/// - Layer 2: EntryPoint-native 36-byte credential registry (`fastCredential[authority][sender]`) that skips
 ///            `validateUserOp` and all cross-contract validation hops for opted-in steady-state accounts.
 /// - Layer 3: Single-slot packed `(uint192 deposit | uint64 seq0)`, direct in-loop `call()` (eliminating
 ///            `this.innerHandleOp` self-calls when paymaster is absent), and single `CompactBatchExecuted` event.
 /// - Layer 4: Decoupled two-phase multi-tx proof amortization (`verifyAndCommitClaimChunks` / `verifyAndCommitChunkRoots`
 ///            followed by `K` signature-free `executeClaimChunk` txs with per-op no-DoS skip on mid-flight key change).
-contract EntryPointCompactChunkAgg is EntryPointClaimAgg {
+contract EntryPointCompactChunkAgg is EntryPoint {
     bytes32 public constant COMPACT_OP_TYPEHASH = keccak256(
         "CompactUserOp(address sender,uint256 nonce,bytes32 callDataHash,uint32 callGasLimit,uint32 preVerificationGas,uint64 maxPriorityFeePerGas,uint64 maxFeePerGas,address entryPoint,uint256 chainId)"
     );
@@ -44,6 +46,13 @@ contract EntryPointCompactChunkAgg is EntryPointClaimAgg {
         uint64 seq0;
     }
 
+    /// @dev 2-slot registered 36-byte public key for the validation-skip fast path.
+    struct FastCredential {
+        bytes32 pkWord0;
+        bytes4 pkTail;
+        bool registered;
+    }
+
     /// @dev Decoded in-memory compact operation.
     struct DecodedOp {
         uint8 flags;
@@ -54,22 +63,24 @@ contract EntryPointCompactChunkAgg is EntryPointClaimAgg {
         uint256 cdOffset;
         uint256 cdLen;
         bytes32 opHash;
-        bytes32 credential;
+        bytes32 pkWord0;
+        bytes4 pkTail;
         uint256 maxCost;
         bool eligible;
     }
 
-    /// @dev Layer 2: 1-slot check of BOTH aggregator authorization and active credential (`cred != 0` opts in).
-    mapping(address aggregator => mapping(address account => bytes32 credential)) public fastCredential;
+    /// @dev Layer 2: Registered 36-byte credential for `(aggregator, account)` (`registered == true` opts in).
+    mapping(address aggregator => mapping(address account => FastCredential)) public fastCredential;
 
     /// @dev Layer 3: Single-slot packed `(uint192 deposit | uint64 seq0)` for common `nonceKey == 0` fast ops.
     mapping(address account => FastAccountState) public fastAccount;
 
-    /// @dev Layer 4: Approved claim-chunk hashes (`keccak256(abi.encodePacked(chunkClaims))`) with `validUntil`.
+    /// @dev Layer 4: Approved claim-chunk hashes (`keccak256(abi.encodePacked(chunkClaims68))`) with `validUntil`.
     mapping(address aggregator => mapping(bytes32 chunkHash => uint48 validUntil)) public approvedChunks;
 
     error InvalidCompactBatch();
     error InvalidCompactRecord();
+    error InvalidDirectSignature(uint256 opIndex, address sender);
     error FastCredentialNotRegistered(uint256 opIndex, address sender);
     error InsufficientFastDeposit(uint256 opIndex, address sender);
     error InvalidFastNonce(uint256 opIndex, address sender);
@@ -78,7 +89,12 @@ contract EntryPointCompactChunkAgg is EntryPointClaimAgg {
     error ChunkNotApprovedOrExpired(bytes32 chunkHash);
     error BeneficiaryTransferFailed();
 
-    event FastCredentialSet(address indexed account, address indexed aggregator, bytes32 credential);
+    bytes32 private constant LEAN_SPHINCS_USER_OP_TYPEHASH =
+        keccak256("LeanSphincsUserOperationV2(bytes32 userOpHash)");
+    bytes4 private constant LEAN_SPHINCS_VERIFY_SELECTOR = 0xf2fd7e98; // verify(bytes32,bytes32,bytes32,bytes32,bytes)
+    uint256 private constant LEAN_SPHINCS_SIG_SIZE = 5646;
+
+    event FastCredentialSet(address indexed account, address indexed aggregator, bytes32 pkWord0, bytes4 pkTail);
     event FastDeposited(address indexed account, uint192 newDeposit);
     event FastWithdrawn(address indexed account, address indexed to, uint192 amount);
     event ClaimChunksCommitted(address indexed aggregator, uint256 chunkCount, uint48 validUntil);
@@ -95,12 +111,14 @@ contract EntryPointCompactChunkAgg is EntryPointClaimAgg {
     // Layer 2 & 3: Account Registry & Packed Deposit Management
     // =========================================================================
 
-    /// @notice Opts `msg.sender` into (or updates / revokes via `bytes32(0)`) the validation-skip fast path
+    /// @notice Opts `msg.sender` into (or updates / revokes via `(0, 0)`) the validation-skip fast path
     /// for `aggregator`. Only callable by the account itself (e.g., via self-call during setup or key rotation).
-    function setFastCredential(address aggregator, bytes32 credential) external {
+    function setFastCredential(address aggregator, bytes32 pkWord0, bytes4 pkTail) external {
         require(aggregator != address(0), InvalidCompactBatch());
-        fastCredential[aggregator][msg.sender] = credential;
-        emit FastCredentialSet(msg.sender, aggregator, credential);
+        bool isActive = (pkWord0 != bytes32(0) || pkTail != bytes4(0));
+        fastCredential[aggregator][msg.sender] =
+            FastCredential({pkWord0: pkWord0, pkTail: pkTail, registered: isActive});
+        emit FastCredentialSet(msg.sender, aggregator, pkWord0, pkTail);
     }
 
     /// @notice Deposits ETH into `account`'s single-slot packed `(deposit, seq0)` balance.
@@ -144,62 +162,133 @@ contract EntryPointCompactChunkAgg is EntryPointClaimAgg {
         uint32 preVerificationGas,
         uint64 maxPriorityFeePerGas,
         uint64 maxFeePerGas
-    ) public view returns (bytes32) {
-        return keccak256(
-            abi.encode(
-                COMPACT_OP_TYPEHASH,
-                sender,
-                nonce,
-                callDataHash,
-                callGasLimit,
-                preVerificationGas,
-                maxPriorityFeePerGas,
-                maxFeePerGas,
-                address(this),
-                block.chainid
-            )
-        );
+    ) public view returns (bytes32 h) {
+        bytes32 typeHash = COMPACT_OP_TYPEHASH;
+        assembly ("memory-safe") {
+            let p := mload(0x40)
+            mstore(p, typeHash)
+            mstore(add(p, 0x20), and(sender, 0xffffffffffffffffffffffffffffffffffffffff))
+            mstore(add(p, 0x40), nonce)
+            mstore(add(p, 0x60), callDataHash)
+            mstore(add(p, 0x80), and(callGasLimit, 0xffffffff))
+            mstore(add(p, 0xa0), and(preVerificationGas, 0xffffffff))
+            mstore(add(p, 0xc0), and(maxPriorityFeePerGas, 0xffffffffffffffff))
+            mstore(add(p, 0xe0), and(maxFeePerGas, 0xffffffffffffffff))
+            mstore(add(p, 0x100), address())
+            mstore(add(p, 0x120), chainid())
+            h := keccak256(p, 0x140)
+        }
     }
 
-    /// @notice Single-transaction compact aggregated execution combining Layers 1, 2, and 3.
-    /// @dev Decodes compact binary records, reads `fastCredential[aggregator][sender]` (1 SLOAD/op, skipping
-    /// `validateUserOp`), verifies the single aggregate proof before executing any op, then executes directly
-    /// in-loop via `call()` without `this.innerHandleOp` self-calls.
-    function handleCompactAggregatedOps(
+    uint8 public constant COMPACT_MODE_AGGREGATED = 0;
+    uint8 public constant COMPACT_MODE_DIRECT = 1;
+    uint8 public constant COMPACT_MODE_APPROVED_CHUNK = 2;
+
+    /// @notice Unified symmetric compact batch entrypoint supporting ALL THREE compact execution modes on the
+    /// exact same compact wire format, 36-byte `fastCredential` registry, `getCompactUserOpHash` digest,
+    /// single-slot `(deposit, seq0)` accounting, direct `call()` execution, fee settlement, and event path:
+    /// - `mode == 0` (`COMPACT_MODE_AGGREGATED`, Path D): verifies 1 aggregate proof via `IClaimAggregator(authority)`.
+    /// - `mode == 1` (`COMPACT_MODE_DIRECT`, Path C): verifies N real 5,646-byte signatures via `ILeanSphincs(authority)`.
+    /// - `mode == 2` (`COMPACT_MODE_APPROVED_CHUNK`, Layer 4 Phase 2): executes a pre-approved claim chunk (`authData = expectedCredentials`).
+    function handleCompactBatch(
         CompactBatchHeader calldata header,
-        IClaimAggregator aggregator,
+        address authority,
         bytes calldata compactOps,
-        bytes calldata proof,
-        address payable beneficiary
+        bytes calldata authData,
+        address payable beneficiary,
+        uint8 mode
     ) external nonReentrant {
         require(beneficiary != address(0), InvalidBeneficiary(beneficiary));
-        require(address(aggregator) != address(0), InvalidCompactBatch());
+        require(authority != address(0) && mode <= 2, InvalidCompactBatch());
+
+        uint256 aOff;
+        uint256 aLen;
+        assembly ("memory-safe") {
+            aOff := authData.offset
+            aLen := authData.length
+        }
 
         uint256 gasPrice = _effectiveGasPrice(header.maxFeePerGas, header.maxPriorityFeePerGas);
-        (DecodedOp[] memory ops, AuthenticatedClaim[] memory claims) =
-            _decodeAndPrepareCompactOps(header, address(aggregator), compactOps, gasPrice, true, new bytes32[](0));
+        bool isChunk = (mode == COMPACT_MODE_APPROVED_CHUNK);
+        (DecodedOp[] memory ops, AuthenticatedClaim[] memory claims) = _decodeAndPrepareCompactOps(
+            header, authority, compactOps, gasPrice, !isChunk, isChunk ? aOff : 0, isChunk ? aLen : 0
+        );
 
-        // Verify the single group proof BEFORE any execution.
-        aggregator.validateClaims(claims, proof);
+        bytes32 batchHash;
+        if (isChunk) {
+            batchHash = _hashClaimsMemory(claims);
+            uint48 validUntil = approvedChunks[authority][batchHash];
+            require(validUntil != 0 && validUntil >= block.timestamp, ChunkNotApprovedOrExpired(batchHash));
+            delete approvedChunks[authority][batchHash];
+        } else {
+            if (mode == COMPACT_MODE_DIRECT) {
+                _verifyDirectSignatures(authority, ops, aOff, aLen);
+            } else {
+                IClaimAggregator(authority).validateClaims(claims, authData);
+            }
+            batchHash = keccak256(abi.encodePacked(authority, _hashClaimsMemory(claims)));
+        }
 
-        bytes32 batchHash = keccak256(abi.encode(address(aggregator), claims));
         (uint256 collected, uint256 successBitmap, uint256 skippedBitmap) =
-            _executeCompactOps(header, address(aggregator), compactOps, ops, gasPrice, false);
+            _executeCompactOps(header, authority, compactOps, ops, gasPrice, isChunk);
 
         if (collected != 0) {
             (bool paid,) = beneficiary.call{value: collected}("");
             require(paid, BeneficiaryTransferFailed());
         }
 
-        emit CompactBatchExecuted(address(aggregator), batchHash, uint32(ops.length), successBitmap, skippedBitmap);
+        emit CompactBatchExecuted(authority, batchHash, uint32(ops.length), successBitmap, skippedBitmap);
+    }
+
+    function _verifyDirectSignatures(
+        address directVerifier,
+        DecodedOp[] memory ops,
+        uint256 sigBase,
+        uint256 sigBytesLen
+    ) internal view {
+        uint256 count = ops.length;
+        require(sigBytesLen == count * LEAN_SPHINCS_SIG_SIZE, InvalidCompactBatch());
+
+        bytes32 typeHash = LEAN_SPHINCS_USER_OP_TYPEHASH;
+        bytes4 verifySel = LEAN_SPHINCS_VERIFY_SELECTOR;
+        for (uint256 i; i < count; ++i) {
+            DecodedOp memory op = ops[i];
+            bool ok;
+            assembly ("memory-safe") {
+                let w0 := mload(add(op, 0x100))
+                let tail := mload(add(op, 0x120))
+                let opHash := mload(add(op, 0xe0))
+                mstore(0x00, typeHash)
+                mstore(0x20, opHash)
+                let digest := keccak256(0x00, 0x40)
+
+                let mask18 := 0xffffffffffffffffffffffffffffffffffff0000000000000000000000000000
+                let pWord := and(w0, mask18)
+                let rootWord := or(shl(144, w0), shr(112, tail))
+
+                let ptr := mload(0x40)
+                mstore(ptr, verifySel)
+                mstore(add(ptr, 0x04), pWord)
+                mstore(add(ptr, 0x24), rootWord)
+                mstore(add(ptr, 0x44), digest)
+                mstore(add(ptr, 0x64), 0)
+                mstore(add(ptr, 0x84), 0xa0)
+                mstore(add(ptr, 0xa4), 5646)
+                mstore(add(ptr, 0x16c4), 0)
+                calldatacopy(add(ptr, 0xc4), add(sigBase, mul(i, 5646)), 5646)
+
+                let callOk := staticcall(gas(), directVerifier, ptr, 0x16e4, 0x00, 0x20)
+                ok := and(and(callOk, iszero(lt(returndatasize(), 0x20))), eq(mload(0x00), 1))
+            }
+            if (!ok) revert InvalidDirectSignature(i, op.sender);
+        }
     }
 
     // =========================================================================
     // Layer 4: Two-Phase Multi-Tx Proof Amortization
     // =========================================================================
 
-    /// @notice Phase 1A (works with unmodified Stylus WASM aggregate verifier up to `N = 256` claims):
-    /// Verifies ONE aggregate proof over `claims[]` (only `64 * N` bytes, zero `callData` or execution!) and commits
+    /// @notice Phase 1A: Verifies ONE aggregate proof over `claims[]` (zero `callData` or execution!) and commits
     /// `ceil(N / chunkSize)` chunk hashes into `approvedChunks` for independent Phase 2 execution transactions.
     function verifyAndCommitClaimChunks(
         IClaimAggregator aggregator,
@@ -234,8 +323,7 @@ contract EntryPointCompactChunkAgg is EntryPointClaimAgg {
         emit ClaimChunksCommitted(address(aggregator), chunkCount, validUntil);
     }
 
-    /// @notice Phase 1B (for pre-hashed chunk-root aggregators, unlocking `N = 1,024+` ops in one proof):
-    /// Verifies ONE proof over `32 * K` bytes of chunk hashes and commits them to `approvedChunks`.
+    /// @notice Phase 1B: Verifies ONE proof over `32 * K` bytes of chunk hashes and commits them to `approvedChunks`.
     function verifyAndCommitChunkRoots(
         IChunkRootAggregator aggregator,
         bytes32[] calldata chunkHashes,
@@ -260,46 +348,6 @@ contract EntryPointCompactChunkAgg is EntryPointClaimAgg {
         emit ClaimChunksCommitted(address(aggregator), chunkCount, validUntil);
     }
 
-    /// @notice Phase 2: Executes one pre-verified chunk of compact ops with ZERO signatures and ZERO proof bytes.
-    /// @dev Reconstructs the chunk's `AuthenticatedClaim[]` hash in memory, verifies & deletes `approvedChunks[agg][h]`
-    /// (preventing replay and earning SSTORE refund), then executes each op. If an individual op's active credential,
-    /// nonce, or deposit changed between Phase 1 and Phase 2, ONLY that op is skipped (`skippedBitmap`) — preventing
-    /// any single account from DoS-ing the rest of the chunk!
-    /// @param expectedCredentials Optional override array (pass empty `[]` in the common case where no account rotated
-    /// between Phase 1 and Phase 2; pass `expectedCredentials[i]` if account `i` rotated mid-flight so the chunk hash
-    /// still matches Phase 1 and account `i` is cleanly skipped).
-    function executeClaimChunk(
-        CompactBatchHeader calldata header,
-        address aggregator,
-        bytes calldata compactOps,
-        bytes32[] calldata expectedCredentials,
-        address payable beneficiary
-    ) external nonReentrant {
-        require(beneficiary != address(0), InvalidBeneficiary(beneficiary));
-        require(aggregator != address(0), InvalidCompactBatch());
-
-        uint256 gasPrice = _effectiveGasPrice(header.maxFeePerGas, header.maxPriorityFeePerGas);
-        (DecodedOp[] memory ops, AuthenticatedClaim[] memory claims) =
-            _decodeAndPrepareCompactOps(header, aggregator, compactOps, gasPrice, false, expectedCredentials);
-
-        bytes32 chunkHash = _hashClaimsMemory(claims);
-        uint48 validUntil = approvedChunks[aggregator][chunkHash];
-        require(validUntil != 0 && validUntil >= block.timestamp, ChunkNotApprovedOrExpired(chunkHash));
-
-        // Consume chunk atomically before executing any external call (prevents replay + reclaims storage refund).
-        delete approvedChunks[aggregator][chunkHash];
-
-        (uint256 collected, uint256 successBitmap, uint256 skippedBitmap) =
-            _executeCompactOps(header, aggregator, compactOps, ops, gasPrice, true);
-
-        if (collected != 0) {
-            (bool paid,) = beneficiary.call{value: collected}("");
-            require(paid, BeneficiaryTransferFailed());
-        }
-
-        emit CompactBatchExecuted(aggregator, chunkHash, uint32(ops.length), successBitmap, skippedBitmap);
-    }
-
     /// @notice Helper view for off-chain bundlers / provers to compute the exact chunk hash for a claim slice.
     function computeChunkHash(AuthenticatedClaim[] calldata claims) external pure returns (bytes32) {
         return _hashClaimSliceCalldata(claims, 0, claims.length);
@@ -322,16 +370,16 @@ contract EntryPointCompactChunkAgg is EntryPointClaimAgg {
         bytes calldata compactOps,
         uint256 gasPrice,
         bool strictChecks,
-        bytes32[] memory expectedCredentials
+        uint256 expOff,
+        uint256 expLen
     ) internal view returns (DecodedOp[] memory ops, AuthenticatedClaim[] memory claims) {
         uint256 len = compactOps.length;
         require(len >= 2, InvalidCompactBatch());
 
-        // First 2 bytes: big-endian uint16 opCount (supports up to 65,535; bitmap covers first 256 per chunk).
         uint256 count = (uint256(uint8(compactOps[0])) << 8) | uint256(uint8(compactOps[1]));
         require(count != 0 && count <= 256, InvalidCompactBatch());
-        if (expectedCredentials.length != 0) {
-            require(expectedCredentials.length == count, InvalidCompactBatch());
+        if (expLen != 0) {
+            require(expLen == count * 36, InvalidCompactBatch());
         }
 
         ops = new DecodedOp[](count);
@@ -408,18 +456,36 @@ contract EntryPointCompactChunkAgg is EntryPointClaimAgg {
                 sender, nonce, callDataHash, callGasLimit, pvg, header.maxPriorityFeePerGas, header.maxFeePerGas
             );
 
-            // Layer 2: Single SLOAD reads active registered credential for (aggregator, sender).
-            bytes32 activeCred = fastCredential[aggregator][sender];
-            bytes32 claimCred = expectedCredentials.length != 0 ? expectedCredentials[i] : activeCred;
+            // Layer 2: Read registered 36-byte credential for (aggregator, sender).
+            FastCredential storage credSlot = fastCredential[aggregator][sender];
+            bytes32 activeW0 = credSlot.pkWord0;
+            bytes4 activeTail = credSlot.pkTail;
+            bool activeReg = credSlot.registered;
+
+            bytes32 claimW0 = activeW0;
+            bytes4 claimTail = activeTail;
+            if (expLen != 0) {
+                assembly ("memory-safe") {
+                    let p := add(expOff, mul(i, 36))
+                    claimW0 := calldataload(p)
+                    claimTail := and(
+                        calldataload(add(p, 32)),
+                        0xffffffff00000000000000000000000000000000000000000000000000000000
+                    )
+                }
+            }
             uint256 maxCost = (uint256(callGasLimit) + uint256(pvg) + 15_000) * gasPrice;
 
             bool eligible = true;
             if (strictChecks) {
-                require(activeCred != bytes32(0), FastCredentialNotRegistered(i, sender));
+                require(activeReg, FastCredentialNotRegistered(i, sender));
                 require(nonceOk, InvalidFastNonce(i, sender));
                 require(uint256(dep) >= maxCost, InsufficientFastDeposit(i, sender));
             } else {
-                if (activeCred == bytes32(0) || activeCred != claimCred || !nonceOk || uint256(dep) < maxCost) {
+                if (
+                    !activeReg || activeW0 != claimW0 || activeTail != claimTail || !nonceOk
+                        || uint256(dep) < maxCost
+                ) {
                     eligible = false;
                 }
             }
@@ -433,11 +499,12 @@ contract EntryPointCompactChunkAgg is EntryPointClaimAgg {
                 cdOffset: cdOffset,
                 cdLen: cdLen,
                 opHash: opHash,
-                credential: claimCred,
+                pkWord0: claimW0,
+                pkTail: claimTail,
                 maxCost: maxCost,
                 eligible: eligible
             });
-            claims[i] = AuthenticatedClaim({credential: claimCred, userOpHash: opHash});
+            claims[i] = AuthenticatedClaim({pkWord0: claimW0, pkTail: claimTail, userOpHash: opHash});
         }
 
         require(cursor == len, InvalidCompactRecord());
@@ -462,24 +529,20 @@ contract EntryPointCompactChunkAgg is EntryPointClaimAgg {
         for (uint256 i; i < count; ++i) {
             DecodedOp memory op = ops[i];
             FastAccountState storage st = fastAccount[op.sender];
+            FastCredential storage credSlot = fastCredential[aggregator][op.sender];
 
-            // Re-verify live state in case an earlier op in the same chunk belonged to the same sender or rotated keys.
             uint192 dep = st.deposit;
             uint64 currentSeq = st.seq0;
-            bool liveValid = op.eligible && fastCredential[aggregator][op.sender] == op.credential
-                && uint64(op.nonce) == currentSeq && uint256(dep) >= op.maxCost;
+            bool credMatches = credSlot.registered && credSlot.pkWord0 == op.pkWord0 && credSlot.pkTail == op.pkTail;
+            bool liveValid = op.eligible && credMatches && uint64(op.nonce) == currentSeq && uint256(dep) >= op.maxCost;
 
             if (!liveValid) {
                 if (allowSkip) {
                     skippedBitmap |= (uint256(1) << i);
                     continue;
                 }
-                if (fastCredential[aggregator][op.sender] != op.credential) {
-                    revert FastCredentialNotRegistered(i, op.sender);
-                }
-                if (uint64(op.nonce) != currentSeq) {
-                    revert InvalidFastNonce(i, op.sender);
-                }
+                if (!credMatches) revert FastCredentialNotRegistered(i, op.sender);
+                if (uint64(op.nonce) != currentSeq) revert InvalidFastNonce(i, op.sender);
                 revert InsufficientFastDeposit(i, op.sender);
             }
 
@@ -503,9 +566,7 @@ contract EntryPointCompactChunkAgg is EntryPointClaimAgg {
             uint256 actualCost = (execGasUsed + uint256(op.preVerificationGas) + 6_500) * gasPrice;
             if (actualCost > op.maxCost) actualCost = op.maxCost;
 
-            // Single-slot packed update: deduct gas + increment seq0 in ONE SSTORE!
             unchecked {
-                // Re-read deposit in case the account itself called depositFast/withdrawFast during execution.
                 uint192 liveDep = st.deposit;
                 uint192 charge = actualCost > liveDep ? liveDep : uint192(actualCost);
                 st.deposit = liveDep - charge;
@@ -527,32 +588,36 @@ contract EntryPointCompactChunkAgg is EntryPointClaimAgg {
         pure
         returns (bytes32 h)
     {
-        uint256 count = end - start;
-        bytes memory buf = new bytes(count * 64);
-        for (uint256 i; i < count; ++i) {
-            bytes32 cred = claims[start + i].credential;
-            bytes32 opHash = claims[start + i].userOpHash;
-            assembly ("memory-safe") {
-                let dst := add(add(buf, 32), mul(i, 64))
-                mstore(dst, cred)
-                mstore(add(dst, 32), opHash)
+        assembly ("memory-safe") {
+            let count := sub(end, start)
+            let p := mload(0x40)
+            let dst := p
+            let src := add(claims.offset, mul(start, 0x60))
+            for { let i := 0 } lt(i, count) { i := add(i, 1) } {
+                mstore(dst, calldataload(src))
+                mstore(add(dst, 32), calldataload(add(src, 0x20)))
+                mstore(add(dst, 36), calldataload(add(src, 0x40)))
+                dst := add(dst, 68)
+                src := add(src, 0x60)
             }
+            h := keccak256(p, mul(count, 68))
         }
-        h = keccak256(buf);
     }
 
     function _hashClaimsMemory(AuthenticatedClaim[] memory claims) internal pure returns (bytes32 h) {
-        uint256 count = claims.length;
-        bytes memory buf = new bytes(count * 64);
-        for (uint256 i; i < count; ++i) {
-            bytes32 cred = claims[i].credential;
-            bytes32 opHash = claims[i].userOpHash;
-            assembly ("memory-safe") {
-                let dst := add(add(buf, 32), mul(i, 64))
-                mstore(dst, cred)
-                mstore(add(dst, 32), opHash)
+        assembly ("memory-safe") {
+            let count := mload(claims)
+            let p := mload(0x40)
+            let dst := p
+            let arr := add(claims, 32)
+            for { let i := 0 } lt(i, count) { i := add(i, 1) } {
+                let elem := mload(add(arr, shl(5, i)))
+                mstore(dst, mload(elem))
+                mstore(add(dst, 32), mload(add(elem, 32)))
+                mstore(add(dst, 36), mload(add(elem, 64)))
+                dst := add(dst, 68)
             }
+            h := keccak256(p, mul(count, 68))
         }
-        h = keccak256(buf);
     }
 }

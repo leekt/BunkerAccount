@@ -12,7 +12,11 @@ import {LeanSphincsVerifierHandrolled} from "kernel-7579-plugins/utils/LeanSphin
 import {ILeanSphincs} from "kernel-7579-plugins/interfaces/ILeanSphincs.sol";
 
 import {EntryPointCompactChunkAgg, IChunkRootAggregator} from "../../src/entrypoint/EntryPointCompactChunkAgg.sol";
-import {AuthenticatedClaim, IClaimAggregator} from "../../src/interfaces/IClaimAggregator.sol";
+import {
+    AuthenticatedClaim,
+    IClaimAggregator,
+    IEntryPointClaimAggregation
+} from "../../src/interfaces/IClaimAggregator.sol";
 import {LeanSphincsClaimAggregator} from "../../src/aggregators/LeanSphincsClaimAggregator.sol";
 import {LeanSphincsClaimValidator} from "../../src/validators/LeanSphincsClaimValidator.sol";
 import {Groth16ClaimAggregator} from "../../src/aggregators/Groth16ClaimAggregator.sol";
@@ -22,6 +26,12 @@ import {StatementBoundAggregateVerifier} from "./EntryPointClaimAggregation.t.so
 contract RevertingCallTarget {
     function boom() external pure {
         revert("app boom");
+    }
+}
+
+contract UnitDirectVerifier is ILeanSphincs {
+    function verify(bytes32, bytes32, bytes32, bytes32, bytes calldata sig) external pure returns (bool) {
+        return sig.length == 5646 && sig[0] == 0xAA;
     }
 }
 
@@ -67,7 +77,9 @@ contract EntryPointCompactChunkAggTest is Test {
         directVerifier = new LeanSphincsVerifierHandrolled();
         mockAggVerifier = new StatementBoundAggregateVerifier();
         claimAgg = new LeanSphincsClaimAggregator(mockAggVerifier);
-        claimVal = new LeanSphincsClaimValidator(ep, ILeanSphincs(address(directVerifier)), address(claimAgg));
+        claimVal = new LeanSphincsClaimValidator(
+            IEntryPointClaimAggregation(address(ep)), ILeanSphincs(address(directVerifier)), address(claimAgg)
+        );
         chunkRootAgg = new StatementBoundChunkRootAggregator();
         kernelImpl = new KernelUUPS(ep);
         revertTarget = new RevertingCallTarget();
@@ -139,12 +151,12 @@ contract EntryPointCompactChunkAggTest is Test {
         );
     }
 
-    function _deployKernelFast(bytes32 pk, address agg) internal returns (KernelUUPS acc) {
+    function _deployKernelFast(bytes32 pk, bytes4 tail, address agg) internal returns (KernelUUPS acc) {
         Install[] memory pkgs = new Install[](1);
         pkgs[0] = Install({
             moduleType: MODULE_TYPE_VALIDATOR,
             module: address(claimVal),
-            moduleData: abi.encodePacked(pk),
+            moduleData: abi.encodePacked(pk, tail),
             internalData: ""
         });
         acc = KernelUUPS(payable(new ERC1967Proxy(address(kernelImpl), abi.encodeCall(KernelUUPS.initialize, (pkgs)))));
@@ -152,7 +164,7 @@ contract EntryPointCompactChunkAggTest is Test {
         ep.depositFast{value: 0.5 ether}(address(acc));
         // Account opts into EntryPoint fast credential registry via self-call (simulating setup batch).
         vm.prank(address(acc));
-        ep.setFastCredential(agg, pk);
+        ep.setFastCredential(agg, pk, tail);
     }
 
     function _singleTransferCd(address to, uint256 val) internal pure returns (bytes memory) {
@@ -189,6 +201,7 @@ contract EntryPointCompactChunkAggTest is Test {
         EntryPointCompactChunkAgg.CompactBatchHeader memory hdr,
         address[] memory senders,
         bytes32[] memory creds,
+        bytes4[] memory tails,
         uint256[] memory nonces,
         bytes[] memory callDatas
     ) internal view returns (AuthenticatedClaim[] memory claims) {
@@ -203,7 +216,7 @@ contract EntryPointCompactChunkAggTest is Test {
                 hdr.maxPriorityFeePerGas,
                 hdr.maxFeePerGas
             );
-            claims[i] = AuthenticatedClaim({credential: creds[i], userOpHash: h});
+            claims[i] = AuthenticatedClaim({pkWord0: creds[i], pkTail: tails[i], userOpHash: h});
         }
     }
 
@@ -215,12 +228,14 @@ contract EntryPointCompactChunkAggTest is Test {
         uint256 n = 4;
         address[] memory senders = new address[](n);
         bytes32[] memory creds = new bytes32[](n);
+        bytes4[] memory tails = new bytes4[](n);
         uint256[] memory nonces = new uint256[](n);
         bytes[] memory cds = new bytes[](n);
 
         for (uint256 i; i < n; ++i) {
             creds[i] = keccak256(abi.encode("groth16-pk", i));
-            senders[i] = address(_deployKernelFast(creds[i], address(groth16Agg)));
+            tails[i] = bytes4(uint32(i + 1));
+            senders[i] = address(_deployKernelFast(creds[i], tails[i], address(groth16Agg)));
             cds[i] = _singleTransferCd(recipient, 1);
         }
 
@@ -229,7 +244,7 @@ contract EntryPointCompactChunkAggTest is Test {
         // Verify compact wire size: 2 + 4 * (1 + 20 + 2 + 164) = 750 bytes (187.5 B/op vs 649 B/op!)
         assertEq(compact.length, 2 + n * (1 + 20 + 2 + cds[0].length));
 
-        AuthenticatedClaim[] memory claims = _buildClaims(hdr, senders, creds, nonces, cds);
+        AuthenticatedClaim[] memory claims = _buildClaims(hdr, senders, creds, tails, nonces, cds);
         bytes memory proof = _proveGroth16(claims);
         assertEq(proof.length, 256);
 
@@ -237,9 +252,53 @@ contract EntryPointCompactChunkAggTest is Test {
         uint256 benBefore = beneficiary.balance;
 
         vm.prank(bundler, bundler);
-        ep.handleCompactAggregatedOps(hdr, groth16Agg, compact, proof, beneficiary);
+        ep.handleCompactBatch(hdr, address(groth16Agg), compact, proof, beneficiary, 0);
 
         assertEq(recipient.balance, recipientBefore + n);
+        assertGt(beneficiary.balance, benBefore);
+        for (uint256 i; i < n; ++i) {
+            (, uint64 seq0) = ep.getFastAccount(senders[i]);
+            assertEq(seq0, 1);
+        }
+    }
+
+    function test_pathC_symmetricCompactDirect_SuccessAndRejectsBadSig() public {
+        UnitDirectVerifier unitVer = new UnitDirectVerifier();
+        uint256 n = 3;
+        address[] memory senders = new address[](n);
+        bytes32[] memory creds = new bytes32[](n);
+        bytes4[] memory tails = new bytes4[](n);
+        bytes[] memory cds = new bytes[](n);
+
+        for (uint256 i; i < n; ++i) {
+            creds[i] = keccak256(abi.encode("direct-c-pk", i));
+            tails[i] = bytes4(uint32(i + 100));
+            senders[i] = address(_deployKernelFast(creds[i], tails[i], address(unitVer)));
+            cds[i] = _singleTransferCd(recipient, 1);
+        }
+
+        EntryPointCompactChunkAgg.CompactBatchHeader memory hdr = _defaultHeader();
+        bytes memory compact = _encodeCompactOps(senders, cds);
+
+        bytes memory validSigs = new bytes(n * 5646);
+        for (uint256 i; i < n; ++i) {
+            validSigs[i * 5646] = 0xAA;
+        }
+        bytes memory badSigs = bytes.concat(validSigs);
+        badSigs[1 * 5646] = 0x00;
+
+        uint256 recipBefore = recipient.balance;
+        vm.prank(bundler, bundler);
+        vm.expectRevert(
+            abi.encodeWithSelector(EntryPointCompactChunkAgg.InvalidDirectSignature.selector, 1, senders[1])
+        );
+        ep.handleCompactBatch(hdr, address(unitVer), compact, badSigs, beneficiary, 1);
+        assertEq(recipient.balance, recipBefore);
+
+        uint256 benBefore = beneficiary.balance;
+        vm.prank(bundler, bundler);
+        ep.handleCompactBatch(hdr, address(unitVer), compact, validSigs, beneficiary, 1);
+        assertEq(recipient.balance, recipBefore + n);
         assertGt(beneficiary.balance, benBefore);
         for (uint256 i; i < n; ++i) {
             (, uint64 seq0) = ep.getFastAccount(senders[i]);
@@ -250,18 +309,20 @@ contract EntryPointCompactChunkAggTest is Test {
     function test_layer5_groth16RejectsTamperedProofAndTamperedClaim() public {
         address[] memory senders = new address[](2);
         bytes32[] memory creds = new bytes32[](2);
+        bytes4[] memory tails = new bytes4[](2);
         uint256[] memory nonces = new uint256[](2);
         bytes[] memory cds = new bytes[](2);
 
         for (uint256 i; i < 2; ++i) {
             creds[i] = keccak256(abi.encode("tamper-pk", i));
-            senders[i] = address(_deployKernelFast(creds[i], address(groth16Agg)));
+            tails[i] = bytes4(uint32(i + 10));
+            senders[i] = address(_deployKernelFast(creds[i], tails[i], address(groth16Agg)));
             cds[i] = _singleTransferCd(recipient, 1);
         }
 
         EntryPointCompactChunkAgg.CompactBatchHeader memory hdr = _defaultHeader();
         bytes memory compact = _encodeCompactOps(senders, cds);
-        AuthenticatedClaim[] memory claims = _buildClaims(hdr, senders, creds, nonces, cds);
+        AuthenticatedClaim[] memory claims = _buildClaims(hdr, senders, creds, tails, nonces, cds);
         bytes memory proof = _proveGroth16(claims);
 
         // 1) Tamper 1 bit of proof -> reverts InvalidProof
@@ -269,23 +330,24 @@ contract EntryPointCompactChunkAggTest is Test {
         badProof[31] = bytes1(uint8(badProof[31]) ^ 0x01);
         vm.prank(bundler, bundler);
         vm.expectRevert(Groth16ClaimAggregator.InvalidProof.selector);
-        ep.handleCompactAggregatedOps(hdr, groth16Agg, compact, badProof, beneficiary);
+        ep.handleCompactBatch(hdr, address(groth16Agg), compact, badProof, beneficiary, 0);
 
         // 2) Tamper op 1's transfer value from 1 wei to 2 wei -> reverts InvalidProof
         cds[1] = _singleTransferCd(recipient, 2);
         bytes memory badCompact = _encodeCompactOps(senders, cds);
         vm.prank(bundler, bundler);
         vm.expectRevert(Groth16ClaimAggregator.InvalidProof.selector);
-        ep.handleCompactAggregatedOps(hdr, groth16Agg, badCompact, proof, beneficiary);
+        ep.handleCompactBatch(hdr, address(groth16Agg), badCompact, proof, beneficiary, 0);
     }
 
     function test_layer2_revokedCredentialRejectedImmediately() public {
         bytes32 pk = keccak256("revoke-pk");
-        KernelUUPS acc = _deployKernelFast(pk, address(claimAgg));
+        bytes4 tail = 0xaabbccdd;
+        KernelUUPS acc = _deployKernelFast(pk, tail, address(claimAgg));
 
         // Account revokes fast path immediately
         vm.prank(address(acc));
-        ep.setFastCredential(address(claimAgg), bytes32(0));
+        ep.setFastCredential(address(claimAgg), bytes32(0), bytes4(0));
 
         address[] memory senders = new address[](1);
         senders[0] = address(acc);
@@ -296,33 +358,36 @@ contract EntryPointCompactChunkAggTest is Test {
         vm.expectRevert(
             abi.encodeWithSelector(EntryPointCompactChunkAgg.FastCredentialNotRegistered.selector, 0, address(acc))
         );
-        ep.handleCompactAggregatedOps(
-            _defaultHeader(), claimAgg, _encodeCompactOps(senders, cds), hex"dead", beneficiary
+        ep.handleCompactBatch(
+            _defaultHeader(), address(claimAgg), _encodeCompactOps(senders, cds), hex"dead", beneficiary, 0
         );
     }
 
     function test_layer3_appRevertIsolatedAndSiblingSucceeds() public {
         address[] memory senders = new address[](2);
         bytes32[] memory creds = new bytes32[](2);
+        bytes4[] memory tails = new bytes4[](2);
         uint256[] memory nonces = new uint256[](2);
         bytes[] memory cds = new bytes[](2);
 
         creds[0] = keccak256("rev-pk-0");
         creds[1] = keccak256("rev-pk-1");
-        senders[0] = address(_deployKernelFast(creds[0], address(groth16Agg)));
-        senders[1] = address(_deployKernelFast(creds[1], address(groth16Agg)));
+        tails[0] = 0x00000001;
+        tails[1] = 0x00000002;
+        senders[0] = address(_deployKernelFast(creds[0], tails[0], address(groth16Agg)));
+        senders[1] = address(_deployKernelFast(creds[1], tails[1], address(groth16Agg)));
         cds[0] = _singleCallCd(address(revertTarget), abi.encodeCall(RevertingCallTarget.boom, ()));
         cds[1] = _singleTransferCd(recipient, 1);
 
         EntryPointCompactChunkAgg.CompactBatchHeader memory hdr = _defaultHeader();
         bytes memory compact = _encodeCompactOps(senders, cds);
-        bytes memory proof = _proveGroth16(_buildClaims(hdr, senders, creds, nonces, cds));
+        bytes memory proof = _proveGroth16(_buildClaims(hdr, senders, creds, tails, nonces, cds));
 
         uint256 recipientBefore = recipient.balance;
         (uint192 dep0Before,) = ep.getFastAccount(senders[0]);
 
         vm.prank(bundler, bundler);
-        ep.handleCompactAggregatedOps(hdr, groth16Agg, compact, proof, beneficiary);
+        ep.handleCompactBatch(hdr, address(groth16Agg), compact, proof, beneficiary, 0);
 
         // Op 0 reverted internally but still advanced seq0 and paid gas; Op 1 succeeded!
         assertEq(recipient.balance, recipientBefore + 1);
@@ -338,17 +403,19 @@ contract EntryPointCompactChunkAggTest is Test {
         uint256 n = 4;
         address[] memory senders = new address[](n);
         bytes32[] memory creds = new bytes32[](n);
+        bytes4[] memory tails = new bytes4[](n);
         uint256[] memory nonces = new uint256[](n);
         bytes[] memory cds = new bytes[](n);
 
         for (uint256 i; i < n; ++i) {
             creds[i] = keccak256(abi.encode("chunk-pk", i));
-            senders[i] = address(_deployKernelFast(creds[i], address(groth16Agg)));
+            tails[i] = bytes4(uint32(i + 20));
+            senders[i] = address(_deployKernelFast(creds[i], tails[i], address(groth16Agg)));
             cds[i] = _singleTransferCd(recipient, 1);
         }
 
         EntryPointCompactChunkAgg.CompactBatchHeader memory hdr = _defaultHeader();
-        AuthenticatedClaim[] memory allClaims = _buildClaims(hdr, senders, creds, nonces, cds);
+        AuthenticatedClaim[] memory allClaims = _buildClaims(hdr, senders, creds, tails, nonces, cds);
         bytes memory proof = _proveGroth16(allClaims);
 
         // Phase 1: verify ONE Groth16 proof over all 4 claims, committing 2 chunks of size 2.
@@ -359,7 +426,7 @@ contract EntryPointCompactChunkAggTest is Test {
 
         // Mid-flight key rotation on sender[2] (inside Chunk 1) BEFORE Phase 2 executes!
         vm.prank(senders[2]);
-        ep.setFastCredential(address(groth16Agg), keccak256("rotated-new-key"));
+        ep.setFastCredential(address(groth16Agg), keccak256("rotated-new-key"), 0x99999999);
 
         // Phase 2 — Chunk 0 (senders 0 & 1): no rotation -> pass empty expectedCredentials.
         address[] memory s0 = new address[](2);
@@ -372,11 +439,10 @@ contract EntryPointCompactChunkAggTest is Test {
 
         uint256 bal0 = recipient.balance;
         vm.prank(bundler, bundler);
-        ep.executeClaimChunk(hdr, address(groth16Agg), compact0, new bytes32[](0), beneficiary);
+        ep.handleCompactBatch(hdr, address(groth16Agg), compact0, "", beneficiary, 2);
         assertEq(recipient.balance, bal0 + 2);
 
         // Replay of Chunk 0 MUST revert because approvedChunks[chunk0] was deleted!
-        // Encode with explicit nonce=0 (`flags = 0x03`) so the reconstructed hash is literally `chunkHashes[0]`.
         bytes memory compact0ExplicitNonce0 = abi.encodePacked(
             uint16(2),
             uint8(0x03),
@@ -394,27 +460,22 @@ contract EntryPointCompactChunkAggTest is Test {
         vm.expectRevert(
             abi.encodeWithSelector(EntryPointCompactChunkAgg.ChunkNotApprovedOrExpired.selector, chunkHashes[0])
         );
-        ep.executeClaimChunk(hdr, address(groth16Agg), compact0ExplicitNonce0, new bytes32[](0), beneficiary);
+        ep.handleCompactBatch(hdr, address(groth16Agg), compact0ExplicitNonce0, "", beneficiary, 2);
 
         // Phase 2 — Chunk 1 (senders 2 & 3): sender[2] rotated mid-flight!
-        // Bundler passes original expectedCredentials so chunkHash matches Phase 1 -> sender[2] is skipped (no DoS!),
-        // and sender[3] STILL executes cleanly!
         address[] memory s1 = new address[](2);
         bytes[] memory c1 = new bytes[](2);
-        bytes32[] memory exp1 = new bytes32[](2);
         s1[0] = senders[2];
         s1[1] = senders[3];
         c1[0] = cds[2];
         c1[1] = cds[3];
-        exp1[0] = creds[2];
-        exp1[1] = creds[3];
+        bytes memory expCreds1 = abi.encodePacked(creds[2], tails[2], creds[3], tails[3]);
 
         uint256 bal1 = recipient.balance;
         (uint192 dep2Before, uint64 seq2Before) = ep.getFastAccount(senders[2]);
         vm.prank(bundler, bundler);
-        ep.executeClaimChunk(hdr, address(groth16Agg), _encodeCompactOps(s1, c1), exp1, beneficiary);
+        ep.handleCompactBatch(hdr, address(groth16Agg), _encodeCompactOps(s1, c1), expCreds1, beneficiary, 2);
 
-        // Only sender[3] transferred 1 wei; sender[2] was skipped with zero debit and seq unchanged!
         assertEq(recipient.balance, bal1 + 1);
         (uint192 dep2After, uint64 seq2After) = ep.getFastAccount(senders[2]);
         (, uint64 seq3After) = ep.getFastAccount(senders[3]);
@@ -426,16 +487,18 @@ contract EntryPointCompactChunkAggTest is Test {
     function test_layer4_chunkRootPathAndExpiry() public {
         address[] memory senders = new address[](2);
         bytes32[] memory creds = new bytes32[](2);
+        bytes4[] memory tails = new bytes4[](2);
         uint256[] memory nonces = new uint256[](2);
         bytes[] memory cds = new bytes[](2);
         for (uint256 i; i < 2; ++i) {
             creds[i] = keccak256(abi.encode("root-pk", i));
-            senders[i] = address(_deployKernelFast(creds[i], address(chunkRootAgg)));
+            tails[i] = bytes4(uint32(i + 30));
+            senders[i] = address(_deployKernelFast(creds[i], tails[i], address(chunkRootAgg)));
             cds[i] = _singleTransferCd(recipient, 1);
         }
 
         EntryPointCompactChunkAgg.CompactBatchHeader memory hdr = _defaultHeader();
-        AuthenticatedClaim[] memory claims = _buildClaims(hdr, senders, creds, nonces, cds);
+        AuthenticatedClaim[] memory claims = _buildClaims(hdr, senders, creds, tails, nonces, cds);
         bytes32[] memory roots = new bytes32[](1);
         roots[0] = ep.computeChunkHash(claims);
         bytes memory proof = hex"cafe1234";
@@ -448,7 +511,7 @@ contract EntryPointCompactChunkAggTest is Test {
         vm.warp(block.timestamp + 11);
         vm.prank(bundler, bundler);
         vm.expectRevert(abi.encodeWithSelector(EntryPointCompactChunkAgg.ChunkNotApprovedOrExpired.selector, roots[0]));
-        ep.executeClaimChunk(hdr, address(chunkRootAgg), _encodeCompactOps(senders, cds), new bytes32[](0), beneficiary);
+        ep.handleCompactBatch(hdr, address(chunkRootAgg), _encodeCompactOps(senders, cds), "", beneficiary, 2);
     }
 
     function test_ringBufferProofStoreWritesNonZeroWords() public {
