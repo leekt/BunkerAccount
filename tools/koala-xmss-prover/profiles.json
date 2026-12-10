@@ -1,0 +1,255 @@
+{
+  "p22": {
+    "bytecodeLog": 16,
+    "capacity": [
+      1440172834,
+      434517928,
+      1158287393,
+      30352379,
+      1870363174,
+      1929481496,
+      1475759789,
+      978951727
+    ],
+    "cumulatedVars": 20,
+    "endingPc": 65535,
+    "expectedSecondaryRoot": [
+      701864563,
+      674312496,
+      929846770,
+      942750632,
+      646032788,
+      352655082,
+      601084497,
+      227214355
+    ],
+    "nVars": 22,
+    "powBits": 28,
+    "prefixLen": 2,
+    "publicMemoryOffset": 16384,
+    "rate": 6,
+    "securityBits": 100,
+    "whir": {
+      "commitmentOod": 1,
+      "finalRound": {
+        "domain_size": 33554432,
+        "folded_domain_gen": 1213133211,
+        "folding_factor": 4,
+        "folding_pow_bits": 0,
+        "num_queries": 10,
+        "num_variables": 5,
+        "ood_samples": 1,
+        "query_pow_bits": 23
+      },
+      "finalRounds": 5,
+      "firstFold": 5,
+      "firstPow": 0,
+      "nextFold": 4,
+      "rounds": [
+        {
+          "domain_size": 268435456,
+          "folded_domain_gen": 1760025929,
+          "folding_factor": 5,
+          "folding_pow_bits": 0,
+          "num_queries": 25,
+          "num_variables": 17,
+          "ood_samples": 1,
+          "query_pow_bits": 28
+        },
+        {
+          "domain_size": 134217728,
+          "folded_domain_gen": 1760025929,
+          "folding_factor": 4,
+          "folding_pow_bits": 0,
+          "num_queries": 15,
+          "num_variables": 13,
+          "ood_samples": 1,
+          "query_pow_bits": 28
+        },
+        {
+          "domain_size": 67108864,
+          "folded_domain_gen": 542991299,
+          "folding_factor": 4,
+          "folding_pow_bits": 3,
+          "num_queries": 12,
+          "num_variables": 9,
+          "ood_samples": 1,
+          "query_pow_bits": 25
+        }
+      ],
+      "variables": 22
+    }
+  },
+  "p23": {
+    "bytecodeLog": 16,
+    "capacity": [
+      940451974,
+      1941431154,
+      288398031,
+      1995772972,
+      2117306918,
+      733465143,
+      1514606771,
+      631459129
+    ],
+    "cumulatedVars": 20,
+    "endingPc": 65535,
+    "expectedSecondaryRoot": [
+      315828355,
+      875962096,
+      218052263,
+      191224399,
+      663369458,
+      928585877,
+      795235898,
+      268652676
+    ],
+    "nVars": 23,
+    "powBits": 28,
+    "prefixLen": 3,
+    "publicMemoryOffset": 16384,
+    "rate": 6,
+    "securityBits": 100,
+    "whir": {
+      "commitmentOod": 1,
+      "finalRound": {
+        "domain_size": 67108864,
+        "folded_domain_gen": 542991299,
+        "folding_factor": 4,
+        "folding_pow_bits": 0,
+        "num_queries": 10,
+        "num_variables": 6,
+        "ood_samples": 1,
+        "query_pow_bits": 23
+      },
+      "finalRounds": 6,
+      "firstFold": 5,
+      "firstPow": 0,
+      "nextFold": 4,
+      "rounds": [
+        {
+          "domain_size": 536870912,
+          "folded_domain_gen": 1791270792,
+          "folding_factor": 5,
+          "folding_pow_bits": 0,
+          "num_queries": 25,
+          "num_variables": 18,
+          "ood_samples": 1,
+          "query_pow_bits": 28
+        },
+        {
+          "domain_size": 268435456,
+          "folded_domain_gen": 1791270792,
+          "folding_factor": 4,
+          "folding_pow_bits": 0,
+          "num_queries": 15,
+          "num_variables": 14,
+          "ood_samples": 1,
+          "query_pow_bits": 28
+        },
+        {
+          "domain_size": 134217728,
+          "folded_domain_gen": 1760025929,
+          "folding_factor": 4,
+          "folding_pow_bits": 4,
+          "num_queries": 12,
+          "num_variables": 10,
+          "ood_samples": 1,
+          "query_pow_bits": 25
+        }
+      ],
+      "variables": 23
+    }
+  },
+  "p24": {
+    "bytecodeLog": 16,
+    "capacity": [
+      1736522134,
+      531762130,
+      569077408,
+      1913704791,
+      562220538,
+      262033806,
+      1506939469,
+      1691502929
+    ],
+    "cumulatedVars": 20,
+    "endingPc": 65535,
+    "expectedSecondaryRoot": [
+      982531810,
+      617747477,
+      329320239,
+      480691540,
+      265797879,
+      431817170,
+      589671670,
+      414603026
+    ],
+    "nVars": 24,
+    "powBits": 28,
+    "prefixLen": 4,
+    "publicMemoryOffset": 16384,
+    "rate": 5,
+    "securityBits": 100,
+    "whir": {
+      "commitmentOod": 1,
+      "finalRound": {
+        "domain_size": 33554432,
+        "folded_domain_gen": 1213133211,
+        "folding_factor": 4,
+        "folding_pow_bits": 0,
+        "num_queries": 9,
+        "num_variables": 3,
+        "ood_samples": 1,
+        "query_pow_bits": 22
+      },
+      "finalRounds": 3,
+      "firstFold": 5,
+      "firstPow": 8,
+      "nextFold": 4,
+      "rounds": [
+        {
+          "domain_size": 536870912,
+          "folded_domain_gen": 1791270792,
+          "folding_factor": 5,
+          "folding_pow_bits": 0,
+          "num_queries": 29,
+          "num_variables": 19,
+          "ood_samples": 1,
+          "query_pow_bits": 28
+        },
+        {
+          "domain_size": 268435456,
+          "folded_domain_gen": 1791270792,
+          "folding_factor": 4,
+          "folding_pow_bits": 0,
+          "num_queries": 17,
+          "num_variables": 15,
+          "ood_samples": 1,
+          "query_pow_bits": 28
+        },
+        {
+          "domain_size": 134217728,
+          "folded_domain_gen": 1760025929,
+          "folding_factor": 4,
+          "folding_pow_bits": 2,
+          "num_queries": 13,
+          "num_variables": 11,
+          "ood_samples": 1,
+          "query_pow_bits": 25
+        },
+        {
+          "domain_size": 67108864,
+          "folded_domain_gen": 542991299,
+          "folding_factor": 4,
+          "folding_pow_bits": 6,
+          "num_queries": 10,
+          "num_variables": 7,
+          "ood_samples": 1,
+          "query_pow_bits": 28
+        }
+      ],
+      "variables": 24
+    }
+  }
+}

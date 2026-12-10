@@ -1,0 +1,263 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import { KoalaBearExt5 as EF } from "../field/KoalaBearExt5.sol";
+import { KoalaBearPackedField as Packed } from "../field/KoalaBearPackedField.sol";
+import { LeanVmTranscript as Transcript } from "./LeanVmTranscript.sol";
+
+library LeanVmPolynomial {
+    using Transcript for Transcript.State;
+    uint256 internal constant ONE = uint256(1) << 224;
+
+    function slice(uint256[] memory values, uint256 start, uint256 length)
+        internal
+        pure
+        returns (uint256[] memory out)
+    {
+        require(start + length <= values.length, "SLICE");
+        out = new uint256[](length);
+        assembly ("memory-safe") {
+            mcopy(add(out, 32), add(add(values, 32), shl(5, start)), shl(5, length))
+        }
+    }
+
+    function reverse(uint256[] memory values) internal pure returns (uint256[] memory out) {
+        uint256 n = values.length;
+        out = new uint256[](n);
+        assembly ("memory-safe") {
+            let src := add(add(values, 32), shl(5, n))
+            let dst := add(out, 32)
+            let dstEnd := add(dst, shl(5, n))
+            for { } lt(dst, dstEnd) { dst := add(dst, 32) } {
+                src := sub(src, 32)
+                mstore(dst, mload(src))
+            }
+        }
+    }
+
+    function expand(uint256 value, uint256 count) internal pure returns (uint256[] memory point) {
+        point = new uint256[](count);
+        unchecked {
+            for (uint256 i; i < count; ++i) {
+                point[i] = value;
+                value = EF.square(value);
+            }
+        }
+    }
+
+    function horner(uint256[] memory coeffs, uint256 value) internal pure returns (uint256 out) {
+        uint256 n = coeffs.length;
+        if (n == 0) return 0;
+        unchecked {
+            out = coeffs[n - 1];
+            for (uint256 i = n - 1; i != 0; --i) {
+                out = EF.add(coeffs[i - 1], Packed.mul(out, value));
+            }
+        }
+    }
+
+    /// @dev 2-word 64-bit SWAR Horner evaluation at a base-field point `value`.
+    /// Even lanes hold (r0, r2, r4) at bits (128, 64, 0); odd lanes hold (r1, r3) at bits (64, 0).
+    function hornerBase(uint256[] memory coeffs, uint256 value)
+        internal
+        pure
+        returns (uint256 out)
+    {
+        require(value < 2_130_706_433, "BASE_HORNER");
+        uint256 n = coeffs.length;
+        if (n == 0) return 0;
+        assembly ("memory-safe") {
+            let M := 0x7f000001
+            let maskE := 0xffffffff00000000ffffffff00000000ffffffff
+            let maskO := 0xffffffff00000000ffffffff
+            let base := add(coeffs, 32)
+            let ptr := add(base, shl(5, sub(n, 1)))
+            let c := mload(ptr)
+            let even := and(shr(96, c), maskE)
+            let odd := and(shr(128, c), maskO)
+            for { } gt(ptr, base) { } {
+                ptr := sub(ptr, 32)
+                c := mload(ptr)
+                even := add(mul(even, value), and(shr(96, c), maskE))
+                odd := add(mul(odd, value), and(shr(128, c), maskO))
+                even := or(
+                    or(
+                        shl(128, mod(shr(128, even), M)),
+                        shl(64, mod(shr(192, shl(128, even)), M))
+                    ),
+                    mod(shr(192, shl(192, even)), M)
+                )
+                odd := or(
+                    shl(64, mod(shr(64, odd), M)),
+                    mod(shr(192, shl(192, odd)), M)
+                )
+            }
+            out := or(
+                or(
+                    or(shl(224, shr(128, even)), shl(192, shr(64, odd))),
+                    or(shl(160, and(shr(64, even), 0xffffffff)), shl(128, and(odd, 0xffffffff)))
+                ),
+                shl(96, and(even, 0xffffffff))
+            )
+        }
+    }
+
+    function sumcheck(
+        Transcript.State memory state,
+        bytes calldata transcript,
+        uint256 target,
+        uint256 rounds,
+        uint256 degree,
+        uint256 powBits
+    ) internal pure returns (uint256[] memory point, uint256 finalValue) {
+        point = new uint256[](rounds);
+        if (degree == 2) {
+            unchecked {
+                for (uint256 i; i < rounds; ++i) {
+                    (uint256 c0, uint256 c1, uint256 c2) = state.readThreeExtensions(transcript);
+                    uint256 sum = EF.add(EF.add(EF.add(c0, c0), c1), c2);
+                    require(sum == target, "SUMCHECK_IDENTITY");
+                    state.checkPow(transcript, powBits);
+                    uint256 r = state.sample();
+                    point[i] = r;
+                    target = EF.add(c0, Packed.mul(r, EF.add(c1, Packed.mul(r, c2))));
+                }
+            }
+            return (point, target);
+        }
+        unchecked {
+            for (uint256 i; i < rounds; ++i) {
+                uint256[] memory coeffs = state.readExtension(transcript, degree + 1);
+                uint256 sum = coeffs[0];
+                uint256 len = coeffs.length;
+                for (uint256 j; j < len; ++j) {
+                    sum = EF.add(sum, coeffs[j]);
+                }
+                require(sum == target, "SUMCHECK_IDENTITY");
+                state.checkPow(transcript, powBits);
+                uint256 r = state.sample();
+                point[i] = r;
+                target = horner(coeffs, r);
+            }
+        }
+        finalValue = target;
+    }
+
+    function next(uint256[] memory x, uint256[] memory y) internal pure returns (uint256 out) {
+        uint256 n = x.length;
+        require(n == y.length, "NEXT_DIM");
+        uint256 prefix = ONE;
+        uint256 product = ONE;
+        unchecked {
+            for (uint256 i; i < n; ++i) {
+                uint256 xi = x[i];
+                uint256 yi = y[i];
+                uint256 xy = Packed.mul(xi, yi);
+                uint256 xOnly = EF.sub(xi, xy);
+                uint256 yOnly = EF.sub(yi, xy);
+                out = EF.add(Packed.mul(xOnly, out), Packed.mul(prefix, yOnly));
+                prefix = Packed.mul(prefix, EF.sub(ONE, EF.add(xOnly, yOnly)));
+                product = Packed.mul(product, xy);
+            }
+        }
+        out = EF.add(out, product);
+    }
+
+    /// @dev The successor recurrence also computes the ordinary equality product.
+    function nextAndEq(uint256[] memory x, uint256[] memory y, uint256 offset)
+        internal
+        pure
+        returns (uint256 out, uint256 equality)
+    {
+        uint256 n = x.length;
+        require(offset <= y.length && n == y.length - offset, "NEXT_DIM");
+        equality = ONE;
+        uint256 product = ONE;
+        unchecked {
+            for (uint256 i; i < n; ++i) {
+                uint256 xi = x[i];
+                uint256 yi = y[offset + i];
+                uint256 xy = Packed.mul(xi, yi);
+                uint256 xOnly = EF.sub(xi, xy);
+                uint256 yOnly = EF.sub(yi, xy);
+                out = EF.add(Packed.mul(xOnly, out), Packed.mul(equality, yOnly));
+                equality = Packed.mul(equality, EF.sub(ONE, EF.add(xOnly, yOnly)));
+                product = Packed.mul(product, xy);
+            }
+        }
+        out = EF.add(out, product);
+    }
+
+    /// @dev Zero-copy calldata variant of nextAndEq for WHIR statement weights.
+    function nextAndEqCalldata(uint256[] calldata x, uint256[] memory y, uint256 offset)
+        internal
+        pure
+        returns (uint256 out, uint256 equality)
+    {
+        uint256 n = x.length;
+        require(offset <= y.length && n == y.length - offset, "NEXT_DIM");
+        equality = ONE;
+        uint256 product = ONE;
+        unchecked {
+            for (uint256 i; i < n; ++i) {
+                uint256 xi = x[i];
+                uint256 yi = y[offset + i];
+                uint256 xy = Packed.mul(xi, yi);
+                uint256 xOnly = EF.sub(xi, xy);
+                uint256 yOnly = EF.sub(yi, xy);
+                out = EF.add(Packed.mul(xOnly, out), Packed.mul(equality, yOnly));
+                equality = Packed.mul(equality, EF.sub(ONE, EF.add(xOnly, yOnly)));
+                product = Packed.mul(product, xy);
+            }
+        }
+        out = EF.add(out, product);
+    }
+
+    function coefficients(uint256[] memory values, uint256[] memory point)
+        internal
+        pure
+        returns (uint256 out)
+    {
+        uint256 size = values.length;
+        uint256 pLen = point.length;
+        require(size == (uint256(1) << pLen), "COEFF_DIM");
+        uint256[] memory work = slice(values, 0, size);
+        unchecked {
+            for (uint256 i; i < pLen; ++i) {
+                size >>= 1;
+                uint256 r = point[i];
+                for (uint256 j; j < size; ++j) {
+                    work[j] = EF.add(work[j], Packed.mul(work[j + size], r));
+                }
+            }
+        }
+        out = work[0];
+    }
+
+    function log2(uint256 value) internal pure returns (uint256 out) {
+        require(value != 0 && (value & (value - 1)) == 0, "POWER_OF_TWO");
+        assembly ("memory-safe") {
+            if gt(value, 0xffffffff) {
+                value := shr(32, value)
+                out := 32
+            }
+            if gt(value, 0xffff) {
+                value := shr(16, value)
+                out := add(out, 16)
+            }
+            if gt(value, 0xff) {
+                value := shr(8, value)
+                out := add(out, 8)
+            }
+            if gt(value, 0xf) {
+                value := shr(4, value)
+                out := add(out, 4)
+            }
+            if gt(value, 3) {
+                value := shr(2, value)
+                out := add(out, 2)
+            }
+            if gt(value, 1) { out := add(out, 1) }
+        }
+    }
+}

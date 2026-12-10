@@ -1,0 +1,50 @@
+[
+  {
+    "n": 8,
+    "rate": 6,
+    "nVars": 22,
+    "regionLen": 256,
+    "transcriptBytes": 12384,
+    "openingsBytes": 79730,
+    "totalProofBytes": 92114,
+    "proveMs": 8699,
+    "verifyMs": 1,
+    "peakRssMB": 10061.1
+  },
+  {
+    "n": 64,
+    "rate": 6,
+    "nVars": 22,
+    "regionLen": 2048,
+    "transcriptBytes": 12128,
+    "openingsBytes": 81170,
+    "totalProofBytes": 93298,
+    "proveMs": 13675,
+    "verifyMs": 1,
+    "peakRssMB": 10309.8
+  },
+  {
+    "n": 128,
+    "rate": 6,
+    "nVars": 23,
+    "regionLen": 4096,
+    "transcriptBytes": 13088,
+    "openingsBytes": 84140,
+    "totalProofBytes": 97228,
+    "proveMs": 14512,
+    "verifyMs": 1,
+    "peakRssMB": 20419.2
+  },
+  {
+    "n": 256,
+    "rate": 5,
+    "nVars": 24,
+    "regionLen": 8192,
+    "transcriptBytes": 12672,
+    "openingsBytes": 102506,
+    "totalProofBytes": 115178,
+    "proveMs": 30761,
+    "verifyMs": 2,
+    "peakRssMB": 21108.7
+  }
+]
