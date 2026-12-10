@@ -3,23 +3,24 @@ pragma solidity ^0.8.24;
 
 import {PackedUserOperation} from "account-abstraction-0.9.0/contracts/interfaces/PackedUserOperation.sol";
 import {IValidator} from "kernel-7579-plugins/interfaces/IERC7579Modules.sol";
-import {ILeanSphincsVerifier} from "kernel-7579-plugins/interfaces/ILeanSphincsVerifier.sol";
+import {ILeanSphincs} from "kernel-7579-plugins/interfaces/ILeanSphincs.sol";
 import {LeanSphincsEncoding as Encoding} from "kernel-7579-plugins/utils/LeanSphincsEncoding.sol";
 import {IEntryPointClaimAggregation} from "../interfaces/IClaimAggregator.sol";
 
 /// @notice ERC-7579 Type 1 leanSPHINCS validator compatible with unchanged Kernel v4 supporting BOTH:
-/// - Direct verification (`op.signature` carries `PROFILE || DIRECT || pk(32) || sig(7740)`), and
+/// - Direct verification (`op.signature` carries `PROFILE || DIRECT || pk(36) || sig(5646)`), and
 /// - Opt-in EntryPoint Patch A claim aggregation (`op.signature.length == 0`, registering the active on-chain
-///   `slot.publicKey` directly with `ENTRY_POINT.registerAggregationClaim(msg.sender, slot.publicKey)` and returning
+///   credential directly with `ENTRY_POINT.registerAggregationClaim(msg.sender, credential)` and returning
 ///   `uint256(uint160(CLAIM_AGGREGATOR))` as `validationData.aggregator`).
 contract LeanSphincsClaimValidator is IValidator {
     struct KeySlot {
-        bytes32 publicKey;
+        bytes32 pkWord0;
+        bytes4 pkTail;
         bool installed;
     }
 
     IEntryPointClaimAggregation public immutable ENTRY_POINT;
-    ILeanSphincsVerifier public immutable VERIFIER;
+    ILeanSphincs public immutable VERIFIER;
     address public immutable CLAIM_AGGREGATOR;
 
     mapping(address account => KeySlot) private _keys;
@@ -33,7 +34,7 @@ contract LeanSphincsClaimValidator is IValidator {
     event KeyReplaced(address indexed account, bytes32 oldKey, bytes32 newKey);
     event KeyRemoved(address indexed account, bytes32 oldKey);
 
-    constructor(IEntryPointClaimAggregation entryPoint, ILeanSphincsVerifier verifier, address claimAggregator) {
+    constructor(IEntryPointClaimAggregation entryPoint, ILeanSphincs verifier, address claimAggregator) {
         if (
             address(entryPoint).code.length == 0 || address(verifier).code.length == 0
                 || claimAggregator.code.length == 0
@@ -44,34 +45,46 @@ contract LeanSphincsClaimValidator is IValidator {
     }
 
     function onInstall(bytes calldata data) external payable override {
-        if (data.length != 32) revert InvalidKeyData();
         KeySlot storage slot = _keys[msg.sender];
         if (slot.installed) revert KeyAlreadyInstalled();
-        slot.publicKey = bytes32(data);
-        slot.installed = true;
-        emit KeyInstalled(msg.sender, bytes32(data));
+        if (data.length == Encoding.PUBLIC_KEY_SIZE) {
+            (bytes32 w0, bytes4 tail) = Encoding.parsePublicKey(data);
+            slot.pkWord0 = w0;
+            slot.pkTail = tail;
+            slot.installed = true;
+            emit KeyInstalled(msg.sender, w0);
+        } else if (data.length == 32) {
+            bytes32 cred = bytes32(data);
+            slot.pkWord0 = cred;
+            slot.pkTail = bytes4(0);
+            slot.installed = true;
+            emit KeyInstalled(msg.sender, cred);
+        } else {
+            revert InvalidKeyData();
+        }
     }
 
     function onUninstall(bytes calldata data) external payable override {
         if (data.length != 0) revert InvalidKeyData();
         KeySlot storage slot = _keys[msg.sender];
         if (!slot.installed) revert UnexpectedKey();
-        bytes32 oldKey = slot.publicKey;
-        slot.publicKey = bytes32(0);
+        bytes32 oldKey = slot.pkWord0;
+        slot.pkWord0 = bytes32(0);
+        slot.pkTail = bytes4(0);
         slot.installed = false;
         emit KeyRemoved(msg.sender, oldKey);
     }
 
     function replaceKey(bytes32 expected, bytes32 replacement) external {
         KeySlot storage slot = _keys[msg.sender];
-        if (!slot.installed || slot.publicKey != expected) revert UnexpectedKey();
-        slot.publicKey = replacement;
+        if (!slot.installed || slot.pkWord0 != expected) revert UnexpectedKey();
+        slot.pkWord0 = replacement;
         emit KeyReplaced(msg.sender, expected, replacement);
     }
 
     function keyOf(address account) external view returns (bytes32, bool) {
         KeySlot storage slot = _keys[account];
-        return (slot.publicKey, slot.installed);
+        return (slot.pkWord0, slot.installed);
     }
 
     function isModuleType(uint256 moduleTypeId) external pure override returns (bool) {
@@ -95,15 +108,19 @@ contract LeanSphincsClaimValidator is IValidator {
         uint8 nonceMode = uint8(op.nonce >> 248);
         if (op.signature.length == 0) {
             if (nonceMode != 0) return 1;
-            ENTRY_POINT.registerAggregationClaim(msg.sender, slot.publicKey);
+            ENTRY_POINT.registerAggregationClaim(msg.sender, slot.pkWord0);
             return uint256(uint160(CLAIM_AGGREGATOR));
         }
 
-        (uint8 mode, bytes32 publicKey) = Encoding.decode(op.signature);
-        if (mode != Encoding.DIRECT || publicKey != slot.publicKey) return 1;
+        (uint8 mode, bytes32 pkWord0, bytes4 pkTail) = Encoding.decode(op.signature);
+        if (mode != Encoding.DIRECT || pkWord0 != slot.pkWord0 || pkTail != slot.pkTail) return 1;
         if (nonceMode != 0 && nonceMode != 0x08) return 1;
-        return
-            VERIFIER.verify(publicKey, Encoding.userOpDigest(userOpHash), op.signature[Encoding.HEADER_SIZE:]) ? 0 : 1;
+        (bytes32 pWord, bytes32 rootWord) = Encoding.splitPublicKey(pkWord0, pkTail);
+        return VERIFIER.verify(
+            pWord, rootWord, Encoding.userOpDigest(userOpHash), bytes32(0), op.signature[Encoding.HEADER_SIZE:]
+        )
+            ? 0
+            : 1;
     }
 
     function isValidSignatureWithSender(address, bytes32 hash, bytes calldata signature)
@@ -113,11 +130,19 @@ contract LeanSphincsClaimValidator is IValidator {
         returns (bytes4)
     {
         KeySlot storage slot = _keys[msg.sender];
-        (uint8 mode, bytes32 publicKey) = Encoding.decode(signature);
-        if (
-            mode == Encoding.DIRECT && slot.installed && publicKey == slot.publicKey
-                && VERIFIER.verify(publicKey, Encoding.kernelDigest(msg.sender, hash), signature[Encoding.HEADER_SIZE:])
-        ) return 0x1626ba7e;
+        (uint8 mode, bytes32 pkWord0, bytes4 pkTail) = Encoding.decode(signature);
+        if (mode == Encoding.DIRECT && slot.installed && pkWord0 == slot.pkWord0 && pkTail == slot.pkTail) {
+            (bytes32 pWord, bytes32 rootWord) = Encoding.splitPublicKey(pkWord0, pkTail);
+            if (VERIFIER.verify(
+                    pWord,
+                    rootWord,
+                    Encoding.kernelDigest(msg.sender, hash),
+                    bytes32(0),
+                    signature[Encoding.HEADER_SIZE:]
+                )) {
+                return 0x1626ba7e;
+            }
+        }
         return 0xffffffff;
     }
 }

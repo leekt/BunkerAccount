@@ -2,7 +2,7 @@
 pragma solidity ^0.8.24;
 
 import {LibSort} from "solady/utils/LibSort.sol";
-import {ILeanSphincsAggregateVerifier} from "kernel-7579-plugins/aggregators/LeanSphincsAggregator.sol";
+import {ILeanSphincsAggregateVerifier} from "kernel-7579-plugins/interfaces/ILeanSphincsAggregateVerifier.sol";
 import {LeanSphincsEncoding as Encoding} from "kernel-7579-plugins/utils/LeanSphincsEncoding.sol";
 import {AuthenticatedClaim, IClaimAggregator} from "../interfaces/IClaimAggregator.sol";
 
