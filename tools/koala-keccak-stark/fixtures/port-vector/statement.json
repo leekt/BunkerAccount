@@ -1,0 +1,191 @@
+{
+  "accumulator_roots": [
+    [
+      274551857,
+      1142640274,
+      1556515632,
+      1982406400,
+      1343460748,
+      1871935562,
+      1640278014,
+      140797815
+    ]
+  ],
+  "alpha": [
+    318096778,
+    1143840286,
+    2016665320,
+    1059788406,
+    1379034727
+  ],
+  "beta": [
+    1792684479,
+    81735934,
+    1868115480,
+    2008092158,
+    2008582069
+  ],
+  "metrics": {
+    "accumulator_whir_n_vars": 12,
+    "degree": 4,
+    "fixed_columns": 149,
+    "messages": null,
+    "permutations": 1,
+    "postcard_proof_bytes": 276306,
+    "proof_field_elements": 63303,
+    "prove_ns": 53350208,
+    "rows_per_permutation": 32,
+    "shard_sizes": [
+      1
+    ],
+    "trace_log_n_rows": [
+      5
+    ],
+    "trace_whir_n_vars": [
+      17
+    ],
+    "verify_ns": 37372250,
+    "witness_columns": 3840
+  },
+  "public": {
+    "claimed_h": [
+      611148937,
+      1469735856,
+      452216167,
+      934404489,
+      2077736170
+    ],
+    "io_commitment": [
+      1303882487,
+      1522563780,
+      577528924,
+      900820613,
+      571850464,
+      832129107,
+      935234791,
+      198522842
+    ],
+    "lengths": [
+      136
+    ],
+    "messages": false
+  },
+  "trace_roots": [
+    [
+      1608626576,
+      285873749,
+      1112242094,
+      857713355,
+      1801950006,
+      1075031450,
+      891696121,
+      1362415291
+    ]
+  ],
+  "whir": [
+    {
+      "commitment_ood_samples": 1,
+      "final_log_inv_rate": 3,
+      "final_sumcheck_rounds": 3,
+      "folds": [
+        6,
+        3
+      ],
+      "max_num_variables_to_send_coeffs": 3,
+      "n_vars": 12,
+      "pow_bits": 8,
+      "rounds_including_final": [
+        {
+          "domain_size": 8192,
+          "folded_domain_gen": 699882112,
+          "folding_factor": 6,
+          "folding_pow_bits": 0,
+          "log_inv_rate": 1,
+          "num_queries": 187,
+          "num_variables": 6,
+          "ood_samples": 1,
+          "query_pow_bits": 8
+        },
+        {
+          "domain_size": 512,
+          "folded_domain_gen": 1548376985,
+          "folding_factor": 3,
+          "folding_pow_bits": 0,
+          "log_inv_rate": 1,
+          "num_queries": 62,
+          "num_variables": 3,
+          "ood_samples": 1,
+          "query_pow_bits": 8
+        }
+      ],
+      "rs_domain_initial_reduction_factor": 4,
+      "security_level": 100,
+      "soundness_type": "JohnsonBound",
+      "starting_folding_pow_bits": 0,
+      "starting_log_inv_rate": 1
+    },
+    {
+      "commitment_ood_samples": 1,
+      "final_log_inv_rate": 7,
+      "final_sumcheck_rounds": 2,
+      "folds": [
+        6,
+        3
+      ],
+      "max_num_variables_to_send_coeffs": 3,
+      "n_vars": 17,
+      "pow_bits": 8,
+      "rounds_including_final": [
+        {
+          "domain_size": 262144,
+          "folded_domain_gen": 1989134074,
+          "folding_factor": 6,
+          "folding_pow_bits": 0,
+          "log_inv_rate": 1,
+          "num_queries": 187,
+          "num_variables": 11,
+          "ood_samples": 1,
+          "query_pow_bits": 8
+        },
+        {
+          "domain_size": 16384,
+          "folded_domain_gen": 2000983452,
+          "folding_factor": 3,
+          "folding_pow_bits": 0,
+          "log_inv_rate": 3,
+          "num_queries": 62,
+          "num_variables": 8,
+          "ood_samples": 1,
+          "query_pow_bits": 8
+        },
+        {
+          "domain_size": 8192,
+          "folded_domain_gen": 860702919,
+          "folding_factor": 3,
+          "folding_pow_bits": 0,
+          "log_inv_rate": 5,
+          "num_queries": 37,
+          "num_variables": 5,
+          "ood_samples": 1,
+          "query_pow_bits": 8
+        },
+        {
+          "domain_size": 4096,
+          "folded_domain_gen": 665670555,
+          "folding_factor": 3,
+          "folding_pow_bits": 0,
+          "log_inv_rate": 5,
+          "num_queries": 27,
+          "num_variables": 2,
+          "ood_samples": 1,
+          "query_pow_bits": 8
+        }
+      ],
+      "rs_domain_initial_reduction_factor": 4,
+      "security_level": 100,
+      "soundness_type": "JohnsonBound",
+      "starting_folding_pow_bits": 0,
+      "starting_log_inv_rate": 1
+    }
+  ]
+}
