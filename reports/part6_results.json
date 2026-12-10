@@ -1,0 +1,1645 @@
+{
+  "leanSphincsFixtures": {
+    "fixtureOpsCount": 9,
+    "knownAnswerSigBytes": 7740,
+    "signatureBytes": 7740,
+    "op1Stats": {
+      "bytes": 7740,
+      "zeroBytes": 32,
+      "nonzeroBytes": 7708,
+      "zeroPct": 0.413,
+      "shannonEntropyBitsPerByte": 7.972861,
+      "theoreticalMinBytesFromEntropy": 7713.74,
+      "chiSquared256": 290.0
+    },
+    "knownAnswerStats": {
+      "bytes": 7740,
+      "zeroBytes": 28,
+      "nonzeroBytes": 7712,
+      "zeroPct": 0.362,
+      "shannonEntropyBitsPerByte": 7.973054,
+      "theoreticalMinBytesFromEntropy": 7713.93,
+      "chiSquared256": 288.48
+    },
+    "meanAcross10Sigs": {
+      "meanZeroBytes": 32.3,
+      "meanNonzeroBytes": 7707.7,
+      "meanEntropyBitsPerByte": 7.976267
+    },
+    "regionsOp1": {
+      "randomizer_R": {
+        "bytes": 16,
+        "zeroBytes": 0,
+        "nonzeroBytes": 16,
+        "zeroPct": 0.0,
+        "shannonEntropyBitsPerByte": 4.0,
+        "theoreticalMinBytesFromEntropy": 8.0,
+        "chiSquared256": 240.0,
+        "meanZeroBytesAcross10Sigs": 0.0
+      },
+      "fors_24x176": {
+        "bytes": 4224,
+        "zeroBytes": 12,
+        "nonzeroBytes": 4212,
+        "zeroPct": 0.284,
+        "shannonEntropyBitsPerByte": 7.956854,
+        "theoreticalMinBytesFromEntropy": 4201.22,
+        "chiSquared256": 251.27,
+        "meanZeroBytesAcross10Sigs": 13.1
+      },
+      "layer0_h8_total": {
+        "bytes": 1156,
+        "zeroBytes": 5,
+        "nonzeroBytes": 1151,
+        "zeroPct": 0.433,
+        "shannonEntropyBitsPerByte": 7.830044,
+        "theoreticalMinBytesFromEntropy": 1131.44,
+        "chiSquared256": 243.14,
+        "meanZeroBytesAcross10Sigs": 6.2
+      },
+      "layer0_ctr": {
+        "bytes": 4,
+        "zeroBytes": 2,
+        "nonzeroBytes": 2,
+        "zeroPct": 50.0,
+        "shannonEntropyBitsPerByte": 1.5,
+        "theoreticalMinBytesFromEntropy": 0.75,
+        "chiSquared256": 380.0,
+        "meanZeroBytesAcross10Sigs": 2.1
+      },
+      "layer0_wotsc_64x16": {
+        "bytes": 1024,
+        "zeroBytes": 3,
+        "nonzeroBytes": 1021,
+        "zeroPct": 0.293,
+        "shannonEntropyBitsPerByte": 7.81037,
+        "theoreticalMinBytesFromEntropy": 999.73,
+        "chiSquared256": 244.5,
+        "meanZeroBytesAcross10Sigs": 3.8
+      },
+      "layer0_auth_8x16": {
+        "bytes": 128,
+        "zeroBytes": 0,
+        "nonzeroBytes": 128,
+        "zeroPct": 0.0,
+        "shannonEntropyBitsPerByte": 6.464615,
+        "theoreticalMinBytesFromEntropy": 103.43,
+        "chiSquared256": 280.0,
+        "meanZeroBytesAcross10Sigs": 0.3
+      },
+      "layer1_h8_total": {
+        "bytes": 1156,
+        "zeroBytes": 9,
+        "nonzeroBytes": 1147,
+        "zeroPct": 0.779,
+        "shannonEntropyBitsPerByte": 7.826605,
+        "theoreticalMinBytesFromEntropy": 1130.94,
+        "chiSquared256": 260.42,
+        "meanZeroBytesAcross10Sigs": 6.8
+      },
+      "layer1_ctr": {
+        "bytes": 4,
+        "zeroBytes": 2,
+        "nonzeroBytes": 2,
+        "zeroPct": 50.0,
+        "shannonEntropyBitsPerByte": 1.5,
+        "theoreticalMinBytesFromEntropy": 0.75,
+        "chiSquared256": 380.0,
+        "meanZeroBytesAcross10Sigs": 2.0
+      },
+      "layer1_wotsc_64x16": {
+        "bytes": 1024,
+        "zeroBytes": 7,
+        "nonzeroBytes": 1017,
+        "zeroPct": 0.684,
+        "shannonEntropyBitsPerByte": 7.810567,
+        "theoreticalMinBytesFromEntropy": 999.75,
+        "chiSquared256": 254.5,
+        "meanZeroBytesAcross10Sigs": 4.5
+      },
+      "layer1_auth_8x16": {
+        "bytes": 128,
+        "zeroBytes": 0,
+        "nonzeroBytes": 128,
+        "zeroPct": 0.0,
+        "shannonEntropyBitsPerByte": 6.50383,
+        "theoreticalMinBytesFromEntropy": 104.06,
+        "chiSquared256": 268.0,
+        "meanZeroBytesAcross10Sigs": 0.3
+      },
+      "layer2_h10_total": {
+        "bytes": 1188,
+        "zeroBytes": 6,
+        "nonzeroBytes": 1182,
+        "zeroPct": 0.505,
+        "shannonEntropyBitsPerByte": 7.826578,
+        "theoreticalMinBytesFromEntropy": 1162.25,
+        "chiSquared256": 264.82,
+        "meanZeroBytesAcross10Sigs": 6.2
+      },
+      "layer2_ctr": {
+        "bytes": 4,
+        "zeroBytes": 2,
+        "nonzeroBytes": 2,
+        "zeroPct": 50.0,
+        "shannonEntropyBitsPerByte": 1.5,
+        "theoreticalMinBytesFromEntropy": 0.75,
+        "chiSquared256": 380.0,
+        "meanZeroBytesAcross10Sigs": 1.9
+      },
+      "layer2_wotsc_64x16": {
+        "bytes": 1024,
+        "zeroBytes": 3,
+        "nonzeroBytes": 1021,
+        "zeroPct": 0.293,
+        "shannonEntropyBitsPerByte": 7.799483,
+        "theoreticalMinBytesFromEntropy": 998.33,
+        "chiSquared256": 258.0,
+        "meanZeroBytesAcross10Sigs": 3.8
+      },
+      "layer2_auth_10x16": {
+        "bytes": 160,
+        "zeroBytes": 1,
+        "nonzeroBytes": 159,
+        "zeroPct": 0.625,
+        "shannonEntropyBitsPerByte": 6.726402,
+        "theoreticalMinBytesFromEntropy": 134.53,
+        "chiSquared256": 262.4,
+        "meanZeroBytesAcross10Sigs": 0.5
+      }
+    }
+  },
+  "compressionBenchmark": {
+    "onchainBenchmarks": {
+      "osaka": {
+        "baselineUncompressed": {
+          "signatureBytes": 7740,
+          "outerCalldataBytes": 8644,
+          "zeroBytes": 831,
+          "nonzeroBytes": 7813,
+          "eip7623Floor": 341830,
+          "eip7976Floor": 568216,
+          "receiptGasUsed": 341830
+        },
+        "soladyCdCompress": {
+          "compressedOuterBytes": 7948,
+          "deltaBytes": -696,
+          "zeroBytes": 106,
+          "nonzeroBytes": 7842,
+          "decoderExecutionGas": 79899,
+          "eip7623Floor": 335740,
+          "eip7623FloorDelta": -6090,
+          "eip7976Floor": 523672,
+          "eip7976FloorDelta": -44544,
+          "receiptGasUsed": 358853,
+          "netReceiptGasDelta": 17023
+        },
+        "soladyFlzCompress": {
+          "compressedOuterBytes": 8209,
+          "deltaBytes": -435,
+          "zeroBytes": 61,
+          "nonzeroBytes": 8148,
+          "decoderExecutionGas": 84397,
+          "eip7623Floor": 347530,
+          "eip7623FloorDelta": 5700,
+          "eip7976Floor": 540376,
+          "eip7976FloorDelta": -27840,
+          "receiptGasUsed": 368123,
+          "netReceiptGasDelta": 26293
+        }
+      },
+      "amsterdam": {
+        "baselineUncompressed": {
+          "signatureBytes": 7740,
+          "outerCalldataBytes": 8644,
+          "zeroBytes": 831,
+          "nonzeroBytes": 7813,
+          "eip7623Floor": 341830,
+          "eip7976Floor": 568216,
+          "receiptGasUsed": 568216
+        },
+        "soladyCdCompress": {
+          "compressedOuterBytes": 7948,
+          "deltaBytes": -696,
+          "zeroBytes": 106,
+          "nonzeroBytes": 7842,
+          "decoderExecutionGas": 79899,
+          "eip7623Floor": 335740,
+          "eip7623FloorDelta": -6090,
+          "eip7976Floor": 523672,
+          "eip7976FloorDelta": -44544,
+          "receiptGasUsed": 523672,
+          "netReceiptGasDelta": -44544
+        },
+        "soladyFlzCompress": {
+          "compressedOuterBytes": 8209,
+          "deltaBytes": -435,
+          "zeroBytes": 61,
+          "nonzeroBytes": 8148,
+          "decoderExecutionGas": 84397,
+          "eip7623Floor": 347530,
+          "eip7623FloorDelta": 5700,
+          "eip7976Floor": 540376,
+          "eip7976FloorDelta": -27840,
+          "receiptGasUsed": 540376,
+          "netReceiptGasDelta": -27840
+        }
+      }
+    },
+    "outerCalldataStats": {
+      "bytes": 8644,
+      "zeroBytes": 831,
+      "nonzeroBytes": 7813,
+      "zeroPct": 9.614,
+      "shannonEntropyBitsPerByte": 7.658388,
+      "theoreticalMinBytesFromEntropy": 8274.89,
+      "chiSquared256": 19158.0
+    },
+    "packedUserOpAbiStats": {
+      "bytes": 8544,
+      "zeroBytes": 757,
+      "nonzeroBytes": 7787,
+      "zeroPct": 8.86,
+      "shannonEntropyBitsPerByte": 7.693679,
+      "theoreticalMinBytesFromEntropy": 8216.85,
+      "chiSquared256": 16012.04
+    },
+    "rawSignatureOp1Compression": {
+      "zlib_lvl9": {
+        "compressedBytes": 7751,
+        "deltaBytes": 11,
+        "ratio": 1.00142,
+        "zeroBytes": 32,
+        "nonzeroBytes": 7719,
+        "eip7623Floor": 330080,
+        "eip7623FloorDelta": 440,
+        "eip7976Floor": 511064,
+        "eip7976FloorDelta": 704
+      },
+      "lzma_preset9": {
+        "compressedBytes": 7800,
+        "deltaBytes": 60,
+        "ratio": 1.00775,
+        "zeroBytes": 46,
+        "nonzeroBytes": 7754,
+        "eip7623Floor": 331620,
+        "eip7623FloorDelta": 1980,
+        "eip7976Floor": 514200,
+        "eip7976FloorDelta": 3840
+      },
+      "bz2_lvl9": {
+        "compressedBytes": 8216,
+        "deltaBytes": 476,
+        "ratio": 1.0615,
+        "zeroBytes": 35,
+        "nonzeroBytes": 8181,
+        "eip7623Floor": 348590,
+        "eip7623FloorDelta": 18950,
+        "eip7976Floor": 540824,
+        "eip7976FloorDelta": 30464
+      },
+      "zstd_lvl19": {
+        "compressedBytes": 7750,
+        "deltaBytes": 10,
+        "ratio": 1.00129,
+        "zeroBytes": 33,
+        "nonzeroBytes": 7717,
+        "eip7623Floor": 330010,
+        "eip7623FloorDelta": 370,
+        "eip7976Floor": 511000,
+        "eip7976FloorDelta": 640
+      },
+      "brotli_q11": {
+        "compressedBytes": 7744,
+        "deltaBytes": 4,
+        "ratio": 1.00052,
+        "zeroBytes": 32,
+        "nonzeroBytes": 7712,
+        "eip7623Floor": 329800,
+        "eip7623FloorDelta": 160,
+        "eip7976Floor": 510616,
+        "eip7976FloorDelta": 256
+      },
+      "zero_rle": {
+        "compressedBytes": 7766,
+        "deltaBytes": 26,
+        "ratio": 1.00336,
+        "zeroBytes": 29,
+        "nonzeroBytes": 7737,
+        "eip7623Floor": 330770,
+        "eip7623FloorDelta": 1130,
+        "eip7976Floor": 512024,
+        "eip7976FloorDelta": 1664
+      },
+      "solady_cdCompress": {
+        "compressedBytes": 7790,
+        "deltaBytes": 50,
+        "ratio": 1.00646,
+        "zeroBytes": 79,
+        "nonzeroBytes": 7711,
+        "eip7623Floor": 330230,
+        "eip7623FloorDelta": 590,
+        "eip7976Floor": 513560,
+        "eip7976FloorDelta": 3200
+      },
+      "solady_flzCompress": {
+        "compressedBytes": 7980,
+        "deltaBytes": 240,
+        "ratio": 1.03101,
+        "zeroBytes": 32,
+        "nonzeroBytes": 7948,
+        "eip7623Floor": 339240,
+        "eip7623FloorDelta": 9600,
+        "eip7976Floor": 525720,
+        "eip7976FloorDelta": 15360
+      }
+    },
+    "rawSignatureAll10Summary": {
+      "zlib_lvl9": {
+        "minBytes": 7751,
+        "meanBytes": 7751.0,
+        "maxBytes": 7751,
+        "meanRatio": 1.00142
+      },
+      "lzma_preset9": {
+        "minBytes": 7800,
+        "meanBytes": 7800.0,
+        "maxBytes": 7800,
+        "meanRatio": 1.00775
+      },
+      "bz2_lvl9": {
+        "minBytes": 8216,
+        "meanBytes": 8235.0,
+        "maxBytes": 8263,
+        "meanRatio": 1.06395
+      },
+      "zstd_lvl19": {
+        "minBytes": 7750,
+        "meanBytes": 7750.0,
+        "maxBytes": 7750,
+        "meanRatio": 1.00129
+      },
+      "zero_rle": {
+        "minBytes": 7762,
+        "meanBytes": 7766.5,
+        "maxBytes": 7774,
+        "meanRatio": 1.00342
+      }
+    },
+    "packedUserOpAbiCompression": {
+      "zlib_lvl9": {
+        "compressedBytes": 7939,
+        "deltaBytes": -605,
+        "ratio": 0.92919,
+        "zeroBytes": 19,
+        "nonzeroBytes": 7920,
+        "eip7623Floor": 337990,
+        "eip7623FloorDelta": -2060,
+        "eip7976Floor": 523096,
+        "eip7976FloorDelta": -38720
+      },
+      "lzma_preset9": {
+        "compressedBytes": 8028,
+        "deltaBytes": -516,
+        "ratio": 0.93961,
+        "zeroBytes": 51,
+        "nonzeroBytes": 7977,
+        "eip7623Floor": 340590,
+        "eip7623FloorDelta": 540,
+        "eip7976Floor": 528792,
+        "eip7976FloorDelta": -33024
+      },
+      "bz2_lvl9": {
+        "compressedBytes": 8365,
+        "deltaBytes": -179,
+        "ratio": 0.97905,
+        "zeroBytes": 30,
+        "nonzeroBytes": 8335,
+        "eip7623Floor": 354700,
+        "eip7623FloorDelta": 14650,
+        "eip7976Floor": 550360,
+        "eip7976FloorDelta": -11456
+      },
+      "zstd_lvl19": {
+        "compressedBytes": 7889,
+        "deltaBytes": -655,
+        "ratio": 0.92334,
+        "zeroBytes": 41,
+        "nonzeroBytes": 7848,
+        "eip7623Floor": 335330,
+        "eip7623FloorDelta": -4720,
+        "eip7976Floor": 519896,
+        "eip7976FloorDelta": -41920
+      },
+      "brotli_q11": {
+        "compressedBytes": 7906,
+        "deltaBytes": -638,
+        "ratio": 0.92533,
+        "zeroBytes": 20,
+        "nonzeroBytes": 7886,
+        "eip7623Floor": 336640,
+        "eip7623FloorDelta": -3410,
+        "eip7976Floor": 520984,
+        "eip7976FloorDelta": -40832
+      },
+      "zero_rle": {
+        "compressedBytes": 7891,
+        "deltaBytes": -653,
+        "ratio": 0.92357,
+        "zeroBytes": 52,
+        "nonzeroBytes": 7839,
+        "eip7623Floor": 335080,
+        "eip7623FloorDelta": -4970,
+        "eip7976Floor": 520024,
+        "eip7976FloorDelta": -41792
+      },
+      "solady_cdCompress": {
+        "compressedBytes": 7916,
+        "deltaBytes": -628,
+        "ratio": 0.9265,
+        "zeroBytes": 101,
+        "nonzeroBytes": 7815,
+        "eip7623Floor": 334610,
+        "eip7623FloorDelta": -5440,
+        "eip7976Floor": 521624,
+        "eip7976FloorDelta": -40192
+      },
+      "solady_flzCompress": {
+        "compressedBytes": 8169,
+        "deltaBytes": -375,
+        "ratio": 0.95611,
+        "zeroBytes": 56,
+        "nonzeroBytes": 8113,
+        "eip7623Floor": 346080,
+        "eip7623FloorDelta": 6030,
+        "eip7976Floor": 537816,
+        "eip7976FloorDelta": -24000
+      }
+    },
+    "outerHandleOpsCalldataCompression": {
+      "zlib_lvl9": {
+        "compressedBytes": 7969,
+        "deltaBytes": -675,
+        "ratio": 0.92191,
+        "zeroBytes": 23,
+        "nonzeroBytes": 7946,
+        "eip7623Floor": 339070,
+        "eip7623FloorDelta": -2760,
+        "eip7976Floor": 525016,
+        "eip7976FloorDelta": -43200
+      },
+      "lzma_preset9": {
+        "compressedBytes": 8056,
+        "deltaBytes": -588,
+        "ratio": 0.93198,
+        "zeroBytes": 44,
+        "nonzeroBytes": 8012,
+        "eip7623Floor": 341920,
+        "eip7623FloorDelta": 90,
+        "eip7976Floor": 530584,
+        "eip7976FloorDelta": -37632
+      },
+      "bz2_lvl9": {
+        "compressedBytes": 8392,
+        "deltaBytes": -252,
+        "ratio": 0.97085,
+        "zeroBytes": 35,
+        "nonzeroBytes": 8357,
+        "eip7623Floor": 355630,
+        "eip7623FloorDelta": 13800,
+        "eip7976Floor": 552088,
+        "eip7976FloorDelta": -16128
+      },
+      "zstd_lvl19": {
+        "compressedBytes": 7919,
+        "deltaBytes": -725,
+        "ratio": 0.91613,
+        "zeroBytes": 41,
+        "nonzeroBytes": 7878,
+        "eip7623Floor": 336530,
+        "eip7623FloorDelta": -5300,
+        "eip7976Floor": 521816,
+        "eip7976FloorDelta": -46400
+      },
+      "brotli_q11": {
+        "compressedBytes": 7931,
+        "deltaBytes": -713,
+        "ratio": 0.91752,
+        "zeroBytes": 26,
+        "nonzeroBytes": 7905,
+        "eip7623Floor": 337460,
+        "eip7623FloorDelta": -4370,
+        "eip7976Floor": 522584,
+        "eip7976FloorDelta": -45632
+      },
+      "zero_rle": {
+        "compressedBytes": 7923,
+        "deltaBytes": -721,
+        "ratio": 0.91659,
+        "zeroBytes": 55,
+        "nonzeroBytes": 7868,
+        "eip7623Floor": 336270,
+        "eip7623FloorDelta": -5560,
+        "eip7976Floor": 522072,
+        "eip7976FloorDelta": -46144
+      },
+      "solady_cdCompress": {
+        "compressedBytes": 7948,
+        "deltaBytes": -696,
+        "ratio": 0.91948,
+        "zeroBytes": 106,
+        "nonzeroBytes": 7842,
+        "eip7623Floor": 335740,
+        "eip7623FloorDelta": -6090,
+        "eip7976Floor": 523672,
+        "eip7976FloorDelta": -44544
+      },
+      "solady_flzCompress": {
+        "compressedBytes": 8209,
+        "deltaBytes": -435,
+        "ratio": 0.94968,
+        "zeroBytes": 61,
+        "nonzeroBytes": 8148,
+        "eip7623Floor": 347530,
+        "eip7623FloorDelta": 5700,
+        "eip7976Floor": 540376,
+        "eip7976FloorDelta": -27840
+      }
+    }
+  },
+  "cachedUpperHypertree": {
+    "profile": {
+      "d": 3,
+      "heights": [
+        8,
+        8,
+        10
+      ],
+      "totalHeight": 26,
+      "nBytes": 16,
+      "wotscBytes": 1028,
+      "layoutBytes": {
+        "randomizer": 16,
+        "fors": 4224,
+        "layer0": 1156,
+        "layer1": 1156,
+        "layer2": 1188,
+        "total": 7740
+      }
+    },
+    "cacheLayer2Only": {
+      "mode": "cache_L2_top_subtree",
+      "removedBytes": 1188,
+      "remainingSignatureBytes": 6552,
+      "reductionPct": 15.35,
+      "subtreeLifetimeLeaves": 65536,
+      "eip7623FloorDeltaAllNonzero": -47520,
+      "eip7623FloorDeltaOp1Exact": -47340,
+      "eip7623FloorDeltaMean10Sigs": -47334.0,
+      "eip7976FloorDeltaExact": -76032,
+      "cacheWriteCostsOnSubtreeBoundary": {
+        "osakaFreshSlotSstoreGas": 20000,
+        "osakaWarmExistingSlotSstoreGas": 2900,
+        "osakaIsolatedReceiptDeltaFreshVsWarm": 17064,
+        "amsterdamFreshSlotExecutionGas": 10100,
+        "amsterdamFreshSlotStateGasReservoirDelta": 97920,
+        "amsterdamFreshSlotTotalGas": 108020,
+        "amsterdamWarmExistingSlotExecutionGas": 10100,
+        "amsterdamWarmExistingSlotStateGasReservoirDelta": 0,
+        "amsterdamIsolatedReceiptDeltaFreshVsWarm": 97884,
+        "amortizedPerLeafOsakaFresh": 0.31,
+        "amortizedPerLeafOsakaWarm": 0.04,
+        "amortizedPerLeafAmsterdamFreshTotal": 1.65
+      }
+    },
+    "cacheLayers1And2": {
+      "mode": "cache_L1_and_L2_subtrees",
+      "removedBytes": 2344,
+      "remainingSignatureBytes": 5396,
+      "reductionPct": 30.28,
+      "subtreeLifetimeLeaves": 256,
+      "eip7623FloorDeltaAllNonzero": -93760,
+      "eip7623FloorDeltaOp1Exact": -93310,
+      "eip7623FloorDeltaMean10Sigs": -93370.0,
+      "eip7976FloorDeltaExact": -150016,
+      "cacheWriteCostsOnSubtreeBoundary": {
+        "osakaFreshSlotSstoreGas": 20000,
+        "osakaWarmExistingSlotSstoreGas": 2900,
+        "osakaIsolatedReceiptDeltaFreshVsWarm": 17064,
+        "amsterdamFreshSlotExecutionGas": 10100,
+        "amsterdamFreshSlotStateGasReservoirDelta": 97920,
+        "amsterdamFreshSlotTotalGas": 108020,
+        "amsterdamWarmExistingSlotExecutionGas": 10100,
+        "amsterdamWarmExistingSlotStateGasReservoirDelta": 0,
+        "amsterdamIsolatedReceiptDeltaFreshVsWarm": 97884,
+        "amortizedPerLeafOsakaFresh": 78.12,
+        "amortizedPerLeafOsakaWarm": 11.33,
+        "amortizedPerLeafAmsterdamFreshTotal": 421.95
+      }
+    },
+    "statelessIndexingCaveat": {
+      "l2SubtreeCount": 1024,
+      "l1SubtreeCount": 262144,
+      "singleSlotRandomHitRateL2": "1 / 1,024 (0.098%)",
+      "singleSlotRandomHitRateL1AndL2": "1 / 262,144 (0.00038%)",
+      "analysis": "In stateless leanSPHINCS, the 26-bit hypertree index is derived pseudorandomly from H_msg(R, PK, M). A single cached L2 slot hits only 1/1,024 of random signatures; caching L1+L2 hits 1/262,144. Forcing hits via R-grinding collapses the 2^26 FORS space into a single 2^16 or 2^8 subtree and weakens FORS few-time security. Making leaf selection sequential restores 100% hit rate between boundaries, but then the 4,224 B FORS layer (54.6% of the signature) is redundant and a stateful Merkle-WOTS+C tree (696 B) strictly dominates 5,396 B cached-hypertree leanSPHINCS."
+    }
+  },
+  "merkleWotsCHypothesisAudit": {
+    "claimedHypothesis": {
+      "signatureBytes": "~680 B",
+      "verifierGas": "~15-20k gas",
+      "calldataFloor": "~48k gas"
+    },
+    "auditOf64ChainDepth10": {
+      "chains": 64,
+      "nBytes": 16,
+      "treeHeight": 10,
+      "rawWotsPlusAuthPlusCtrBytes": 1188,
+      "withLeafIndex4B": 1192,
+      "withLeafIndex4BAndRandomizer16B": 1208,
+      "measuredBareVerifierGas_w4_T128": 26529,
+      "verdict": "REFUTED for ~680 B: 64 chains of 16 bytes alone are 1,024 B, yielding 1,188 B (ctr+chains+auth), 1,192 B (+leafIndex), or 1,208 B (+leafIndex+16B randomizer). For compute, 64-chain w=4 T=128 needs only 64 chain hashes (3,288 bare KECCAK256 opcode gas; 26529 gas measured in looped Yul, where unrolling can approach ~15-20k)."
+    },
+    "optionA_32Chain_w256_full256bitDigest": {
+      "chains": 32,
+      "radix": 256,
+      "digestBits": 256,
+      "signatureBytesUnrandomized": 680,
+      "signatureBytesRandomized": 696,
+      "grindingCurve": [
+        {
+          "targetSum": 4064,
+          "verifyChainHashes": 4096,
+          "totalKeccaksWithEncLeafAnd10Merkle": 4108,
+          "bareKeccakOpcodeGas": 172632,
+          "exactProbability": 0.00094914257515215,
+          "expectedGrindingTrials": 1053.58
+        },
+        {
+          "targetSum": 4080,
+          "verifyChainHashes": 4080,
+          "totalKeccaksWithEncLeafAnd10Merkle": 4092,
+          "bareKeccakOpcodeGas": 171960,
+          "exactProbability": 0.0009498250439565,
+          "expectedGrindingTrials": 1052.83
+        },
+        {
+          "targetSum": 4500,
+          "verifyChainHashes": 3660,
+          "totalKeccaksWithEncLeafAnd10Merkle": 3672,
+          "bareKeccakOpcodeGas": 154320,
+          "exactProbability": 0.0005779348755096855,
+          "expectedGrindingTrials": 1730.3
+        },
+        {
+          "targetSum": 5000,
+          "verifyChainHashes": 3160,
+          "totalKeccaksWithEncLeafAnd10Merkle": 3172,
+          "bareKeccakOpcodeGas": 133320,
+          "exactProbability": 8.507772095824388e-05,
+          "expectedGrindingTrials": 11753.96
+        },
+        {
+          "targetSum": 5500,
+          "verifyChainHashes": 2660,
+          "totalKeccaksWithEncLeafAnd10Merkle": 2672,
+          "bareKeccakOpcodeGas": 112320,
+          "exactProbability": 2.661999992542814e-06,
+          "expectedGrindingTrials": 375657.4
+        }
+      ],
+      "measuredBareVerifierGas_T4064": 573449,
+      "verdict": "REFUTED for ~15-20k verifier gas: w=256 requires 4,096 chain hashes at T=4064 (measured 573449 gas, >18x over the 15-20k claim; even bare KECCAK256 opcode cost is 172,032 gas)."
+    },
+    "optionB_32Chain_w16_128bitDigest": {
+      "chains": 32,
+      "radix": 16,
+      "digestBits": 128,
+      "signatureBytesUnrandomized": 680,
+      "signatureBytesRandomized": 696,
+      "securityTradeoff": "Without a 16-byte randomizer R (680 B exact: leafIndex 4 + ctr 4 + 32*16 + 10*16), a 128-bit digest suffers 64-bit offline birthday collision risk. Adding a 16-byte randomizer R (696 B exact) restores 128-bit eTCR / second-preimage resistance (matching leanSPHINCS n=16 NIST Level 1).",
+      "grindingCurve": [
+        {
+          "targetSum": 224,
+          "verifyChainHashes": 256,
+          "totalKeccaksWithEncLeafAnd10Merkle": 268,
+          "bareKeccakOpcodeGas": 11352,
+          "exactProbability": 0.012655745042705365,
+          "expectedGrindingTrials": 79.02
+        },
+        {
+          "targetSum": 240,
+          "verifyChainHashes": 240,
+          "totalKeccaksWithEncLeafAnd10Merkle": 252,
+          "bareKeccakOpcodeGas": 10680,
+          "exactProbability": 0.015226299284759666,
+          "expectedGrindingTrials": 65.68
+        },
+        {
+          "targetSum": 272,
+          "verifyChainHashes": 208,
+          "totalKeccaksWithEncLeafAnd10Merkle": 220,
+          "bareKeccakOpcodeGas": 9336,
+          "exactProbability": 0.007248368209385631,
+          "expectedGrindingTrials": 137.96
+        },
+        {
+          "targetSum": 288,
+          "verifyChainHashes": 192,
+          "totalKeccaksWithEncLeafAnd10Merkle": 204,
+          "bareKeccakOpcodeGas": 8664,
+          "exactProbability": 0.002837810869174253,
+          "expectedGrindingTrials": 352.38
+        },
+        {
+          "targetSum": 304,
+          "verifyChainHashes": 176,
+          "totalKeccaksWithEncLeafAnd10Merkle": 188,
+          "bareKeccakOpcodeGas": 7992,
+          "exactProbability": 0.0007489182535610732,
+          "expectedGrindingTrials": 1335.26
+        },
+        {
+          "targetSum": 320,
+          "verifyChainHashes": 160,
+          "totalKeccaksWithEncLeafAnd10Merkle": 172,
+          "bareKeccakOpcodeGas": 7320,
+          "exactProbability": 0.00013043144611264238,
+          "expectedGrindingTrials": 7666.86
+        },
+        {
+          "targetSum": 336,
+          "verifyChainHashes": 144,
+          "totalKeccaksWithEncLeafAnd10Merkle": 156,
+          "bareKeccakOpcodeGas": 6648,
+          "exactProbability": 1.454207432690701e-05,
+          "expectedGrindingTrials": 68765.98
+        }
+      ],
+      "measuredBareVerifierGas_T240": 44063,
+      "measuredBareVerifierGas_T320": 33118,
+      "verdict": "PARTIALLY CONFIRMED WITH CAVEATS: 680 B matches unrandomized 32-chain w=16 (696 B with 16B randomizer). At T=240 (66 trials), bare verifier is 44063 gas; grinding to T=320 (7,667 trials) lowers bare verifier to 33118 gas. The ~48k floor claim (21,000 + 40*680 = 48,200) omits the ERC-4337 handleOps ABI envelope: actual outer tx EIP-7623 floor is 58700 gas (Osaka receipt 139259 gas, execution-bound) and EIP-7976 floor is 105368 gas (Amsterdam receipt 161159 gas)."
+    },
+    "chains64_w4_grindingCurve": [
+      {
+        "targetSum": 96,
+        "verifyChainHashes": 96,
+        "totalKeccaksWithEncLeafAnd10Merkle": 108,
+        "bareKeccakOpcodeGas": 4632,
+        "exactProbability": 0.044484576313767676,
+        "expectedGrindingTrials": 22.48
+      },
+      {
+        "targetSum": 112,
+        "verifyChainHashes": 80,
+        "totalKeccaksWithEncLeafAnd10Merkle": 92,
+        "bareKeccakOpcodeGas": 3960,
+        "exactProbability": 0.009053295600690476,
+        "expectedGrindingTrials": 110.46
+      },
+      {
+        "targetSum": 128,
+        "verifyChainHashes": 64,
+        "totalKeccaksWithEncLeafAnd10Merkle": 76,
+        "bareKeccakOpcodeGas": 3288,
+        "exactProbability": 6.816459761850757e-05,
+        "expectedGrindingTrials": 14670.37
+      }
+    ]
+  },
+  "merkleWotsCAnvilBenchmarks": {
+    "bareVerifierGas": {
+      "chains32_w16_T240_696B": {
+        "valid": true,
+        "gas": 44063,
+        "chainHashes": 240,
+        "totalKeccaks": 252
+      },
+      "chains32_w16_T320_696B": {
+        "valid": true,
+        "gas": 33118,
+        "chainHashes": 160,
+        "totalKeccaks": 172
+      },
+      "chains64_w4_T128_1208B": {
+        "valid": true,
+        "gas": 26529,
+        "chainHashes": 64,
+        "totalKeccaks": 76
+      },
+      "chains32_w256_T4064_680B": {
+        "valid": true,
+        "gas": 573449,
+        "chainHashes": 4096,
+        "totalKeccaks": 4108
+      }
+    },
+    "statefulAccountHandleOps": {
+      "osaka": {
+        "transactions": {
+          "leaf0_fresh_word0_fresh_nonce": {
+            "leafIndex": 0,
+            "ctr": 90,
+            "signatureBytes": 696,
+            "outerTxInputBytes": 1412,
+            "zeroBytes": 630,
+            "nonzeroBytes": 782,
+            "eip7623Floor": 58580,
+            "eip7976Floor": 105368,
+            "receiptGasUsed": 173411,
+            "userOpActualGasUsed": 186592,
+            "sstoreTrace": [
+              {
+                "depth": 2,
+                "gasCost": 20000,
+                "gasBefore": 348757,
+                "gasAfter": 328757,
+                "reservoirBefore": null,
+                "reservoirAfter": null,
+                "reservoirDelta": null
+              },
+              {
+                "depth": 1,
+                "gasCost": 2900,
+                "gasBefore": 15880392,
+                "gasAfter": 15877492,
+                "reservoirBefore": null,
+                "reservoirAfter": null,
+                "reservoirDelta": null
+              },
+              {
+                "depth": 1,
+                "gasCost": 20000,
+                "gasBefore": 15875071,
+                "gasAfter": 15855071,
+                "reservoirBefore": null,
+                "reservoirAfter": null,
+                "reservoirDelta": null
+              },
+              {
+                "depth": 2,
+                "gasCost": 100,
+                "gasBefore": 15591850,
+                "gasAfter": 15591750,
+                "reservoirBefore": null,
+                "reservoirAfter": null,
+                "reservoirDelta": null
+              }
+            ]
+          },
+          "leaf1_warm_word0_warm_nonce": {
+            "leafIndex": 1,
+            "ctr": 68,
+            "signatureBytes": 696,
+            "outerTxInputBytes": 1412,
+            "zeroBytes": 626,
+            "nonzeroBytes": 786,
+            "eip7623Floor": 58700,
+            "eip7976Floor": 105368,
+            "receiptGasUsed": 139259,
+            "userOpActualGasUsed": 152392,
+            "sstoreTrace": [
+              {
+                "depth": 2,
+                "gasCost": 2900,
+                "gasBefore": 348757,
+                "gasAfter": 345857,
+                "reservoirBefore": null,
+                "reservoirAfter": null,
+                "reservoirDelta": null
+              },
+              {
+                "depth": 1,
+                "gasCost": 2900,
+                "gasBefore": 15897444,
+                "gasAfter": 15894544,
+                "reservoirBefore": null,
+                "reservoirAfter": null,
+                "reservoirDelta": null
+              },
+              {
+                "depth": 1,
+                "gasCost": 2900,
+                "gasBefore": 15892123,
+                "gasAfter": 15889223,
+                "reservoirBefore": null,
+                "reservoirAfter": null,
+                "reservoirDelta": null
+              },
+              {
+                "depth": 2,
+                "gasCost": 100,
+                "gasBefore": 15625468,
+                "gasAfter": 15625368,
+                "reservoirBefore": null,
+                "reservoirAfter": null,
+                "reservoirDelta": null
+              }
+            ]
+          },
+          "leaf256_fresh_word1_warm_nonce": {
+            "leafIndex": 256,
+            "ctr": 20,
+            "signatureBytes": 696,
+            "outerTxInputBytes": 1412,
+            "zeroBytes": 629,
+            "nonzeroBytes": 783,
+            "eip7623Floor": 58610,
+            "eip7976Floor": 105368,
+            "receiptGasUsed": 156323,
+            "userOpActualGasUsed": 169492,
+            "sstoreTrace": [
+              {
+                "depth": 2,
+                "gasCost": 20000,
+                "gasBefore": 348757,
+                "gasAfter": 328757,
+                "reservoirBefore": null,
+                "reservoirAfter": null,
+                "reservoirDelta": null
+              },
+              {
+                "depth": 1,
+                "gasCost": 2900,
+                "gasBefore": 15880380,
+                "gasAfter": 15877480,
+                "reservoirBefore": null,
+                "reservoirAfter": null,
+                "reservoirDelta": null
+              },
+              {
+                "depth": 1,
+                "gasCost": 2900,
+                "gasBefore": 15875059,
+                "gasAfter": 15872159,
+                "reservoirBefore": null,
+                "reservoirAfter": null,
+                "reservoirDelta": null
+              },
+              {
+                "depth": 2,
+                "gasCost": 100,
+                "gasBefore": 15608671,
+                "gasAfter": 15608571,
+                "reservoirBefore": null,
+                "reservoirAfter": null,
+                "reservoirDelta": null
+              }
+            ]
+          },
+          "leaf257_warm_word1_warm_nonce": {
+            "leafIndex": 257,
+            "ctr": 26,
+            "signatureBytes": 696,
+            "outerTxInputBytes": 1412,
+            "zeroBytes": 626,
+            "nonzeroBytes": 786,
+            "eip7623Floor": 58700,
+            "eip7976Floor": 105368,
+            "receiptGasUsed": 139259,
+            "userOpActualGasUsed": 152392,
+            "sstoreTrace": [
+              {
+                "depth": 2,
+                "gasCost": 2900,
+                "gasBefore": 348757,
+                "gasAfter": 345857,
+                "reservoirBefore": null,
+                "reservoirAfter": null,
+                "reservoirDelta": null
+              },
+              {
+                "depth": 1,
+                "gasCost": 2900,
+                "gasBefore": 15897444,
+                "gasAfter": 15894544,
+                "reservoirBefore": null,
+                "reservoirAfter": null,
+                "reservoirDelta": null
+              },
+              {
+                "depth": 1,
+                "gasCost": 2900,
+                "gasBefore": 15892123,
+                "gasAfter": 15889223,
+                "reservoirBefore": null,
+                "reservoirAfter": null,
+                "reservoirDelta": null
+              },
+              {
+                "depth": 2,
+                "gasCost": 100,
+                "gasBefore": 15625468,
+                "gasAfter": 15625368,
+                "reservoirBefore": null,
+                "reservoirAfter": null,
+                "reservoirDelta": null
+              }
+            ]
+          },
+          "leaf1023_root_renewal_epoch0_to_1": {
+            "leafIndex": 1023,
+            "ctr": 47,
+            "signatureBytes": 696,
+            "outerTxInputBytes": 1316,
+            "zeroBytes": 517,
+            "nonzeroBytes": 799,
+            "eip7623Floor": 58130,
+            "eip7976Floor": 99224,
+            "receiptGasUsed": 180847,
+            "userOpActualGasUsed": 218306,
+            "sstoreTrace": [
+              {
+                "depth": 2,
+                "gasCost": 20000,
+                "gasBefore": 348757,
+                "gasAfter": 328757,
+                "reservoirBefore": null,
+                "reservoirAfter": null,
+                "reservoirDelta": null
+              },
+              {
+                "depth": 1,
+                "gasCost": 2900,
+                "gasBefore": 15880618,
+                "gasAfter": 15877718,
+                "reservoirBefore": null,
+                "reservoirAfter": null,
+                "reservoirDelta": null
+              },
+              {
+                "depth": 1,
+                "gasCost": 2900,
+                "gasBefore": 15875297,
+                "gasAfter": 15872397,
+                "reservoirBefore": null,
+                "reservoirAfter": null,
+                "reservoirDelta": null
+              },
+              {
+                "depth": 3,
+                "gasCost": 20000,
+                "gasBefore": 194984,
+                "gasAfter": 174984,
+                "reservoirBefore": null,
+                "reservoirAfter": null,
+                "reservoirDelta": null
+              },
+              {
+                "depth": 3,
+                "gasCost": 2900,
+                "gasBefore": 174979,
+                "gasAfter": 172079,
+                "reservoirBefore": null,
+                "reservoirAfter": null,
+                "reservoirDelta": null
+              },
+              {
+                "depth": 3,
+                "gasCost": 20000,
+                "gasBefore": 169915,
+                "gasAfter": 149915,
+                "reservoirBefore": null,
+                "reservoirAfter": null,
+                "reservoirDelta": null
+              },
+              {
+                "depth": 3,
+                "gasCost": 5000,
+                "gasBefore": 149878,
+                "gasAfter": 144878,
+                "reservoirBefore": null,
+                "reservoirAfter": null,
+                "reservoirDelta": null
+              },
+              {
+                "depth": 3,
+                "gasCost": 5000,
+                "gasBefore": 144826,
+                "gasAfter": 139826,
+                "reservoirBefore": null,
+                "reservoirAfter": null,
+                "reservoirDelta": null
+              },
+              {
+                "depth": 3,
+                "gasCost": 2200,
+                "gasBefore": 139774,
+                "gasAfter": 137574,
+                "reservoirBefore": null,
+                "reservoirAfter": null,
+                "reservoirDelta": null
+              },
+              {
+                "depth": 3,
+                "gasCost": 100,
+                "gasBefore": 137522,
+                "gasAfter": 137422,
+                "reservoirBefore": null,
+                "reservoirAfter": null,
+                "reservoirDelta": null
+              },
+              {
+                "depth": 2,
+                "gasCost": 100,
+                "gasBefore": 15554643,
+                "gasAfter": 15554543,
+                "reservoirBefore": null,
+                "reservoirAfter": null,
+                "reservoirDelta": null
+              }
+            ]
+          },
+          "epoch1_leaf0_fresh_word0_post_renewal": {
+            "leafIndex": 0,
+            "ctr": 44,
+            "signatureBytes": 696,
+            "outerTxInputBytes": 1412,
+            "zeroBytes": 629,
+            "nonzeroBytes": 783,
+            "eip7623Floor": 58610,
+            "eip7976Floor": 105368,
+            "receiptGasUsed": 156323,
+            "userOpActualGasUsed": 169492,
+            "sstoreTrace": [
+              {
+                "depth": 2,
+                "gasCost": 20000,
+                "gasBefore": 348757,
+                "gasAfter": 328757,
+                "reservoirBefore": null,
+                "reservoirAfter": null,
+                "reservoirDelta": null
+              },
+              {
+                "depth": 1,
+                "gasCost": 2900,
+                "gasBefore": 15880380,
+                "gasAfter": 15877480,
+                "reservoirBefore": null,
+                "reservoirAfter": null,
+                "reservoirDelta": null
+              },
+              {
+                "depth": 1,
+                "gasCost": 2900,
+                "gasBefore": 15875059,
+                "gasAfter": 15872159,
+                "reservoirBefore": null,
+                "reservoirAfter": null,
+                "reservoirDelta": null
+              },
+              {
+                "depth": 2,
+                "gasCost": 100,
+                "gasBefore": 15608671,
+                "gasAfter": 15608571,
+                "reservoirBefore": null,
+                "reservoirAfter": null,
+                "reservoirDelta": null
+              }
+            ]
+          }
+        },
+        "isolatedBitmapFreshVsWarmSlotDelta": 17064
+      },
+      "amsterdam": {
+        "transactions": {
+          "leaf0_fresh_word0_fresh_nonce": {
+            "leafIndex": 0,
+            "ctr": 90,
+            "signatureBytes": 696,
+            "outerTxInputBytes": 1412,
+            "zeroBytes": 630,
+            "nonzeroBytes": 782,
+            "eip7623Floor": 58580,
+            "eip7976Floor": 105368,
+            "receiptGasUsed": 356951,
+            "userOpActualGasUsed": 177222,
+            "sstoreTrace": [
+              {
+                "depth": 2,
+                "gasCost": 10100,
+                "gasBefore": 348357,
+                "gasAfter": 338257,
+                "reservoirBefore": 13222784,
+                "reservoirAfter": 13124864,
+                "reservoirDelta": 97920
+              },
+              {
+                "depth": 1,
+                "gasCost": 10100,
+                "gasBefore": 16672608,
+                "gasAfter": 16662508,
+                "reservoirBefore": 13124864,
+                "reservoirAfter": 13124864,
+                "reservoirDelta": 0
+              },
+              {
+                "depth": 1,
+                "gasCost": 10100,
+                "gasBefore": 16660087,
+                "gasAfter": 16649987,
+                "reservoirBefore": 13124864,
+                "reservoirAfter": 13026944,
+                "reservoirDelta": 97920
+              },
+              {
+                "depth": 2,
+                "gasCost": 100,
+                "gasBefore": 16371646,
+                "gasAfter": 16371546,
+                "reservoirBefore": 13026944,
+                "reservoirAfter": 13026944,
+                "reservoirDelta": 0
+              }
+            ]
+          },
+          "leaf1_warm_word0_warm_nonce": {
+            "leafIndex": 1,
+            "ctr": 68,
+            "signatureBytes": 696,
+            "outerTxInputBytes": 1412,
+            "zeroBytes": 626,
+            "nonzeroBytes": 786,
+            "eip7623Floor": 58700,
+            "eip7976Floor": 105368,
+            "receiptGasUsed": 161159,
+            "userOpActualGasUsed": 177222,
+            "sstoreTrace": [
+              {
+                "depth": 2,
+                "gasCost": 10100,
+                "gasBefore": 348357,
+                "gasAfter": 338257,
+                "reservoirBefore": 13222784,
+                "reservoirAfter": 13222784,
+                "reservoirDelta": 0
+              },
+              {
+                "depth": 1,
+                "gasCost": 10100,
+                "gasBefore": 16672560,
+                "gasAfter": 16662460,
+                "reservoirBefore": 13222784,
+                "reservoirAfter": 13222784,
+                "reservoirDelta": 0
+              },
+              {
+                "depth": 1,
+                "gasCost": 10100,
+                "gasBefore": 16660039,
+                "gasAfter": 16649939,
+                "reservoirBefore": 13222784,
+                "reservoirAfter": 13222784,
+                "reservoirDelta": 0
+              },
+              {
+                "depth": 2,
+                "gasCost": 100,
+                "gasBefore": 16371598,
+                "gasAfter": 16371498,
+                "reservoirBefore": 13222784,
+                "reservoirAfter": 13222784,
+                "reservoirDelta": 0
+              }
+            ]
+          },
+          "leaf256_fresh_word1_warm_nonce": {
+            "leafIndex": 256,
+            "ctr": 20,
+            "signatureBytes": 696,
+            "outerTxInputBytes": 1412,
+            "zeroBytes": 629,
+            "nonzeroBytes": 783,
+            "eip7623Floor": 58610,
+            "eip7976Floor": 105368,
+            "receiptGasUsed": 259043,
+            "userOpActualGasUsed": 177222,
+            "sstoreTrace": [
+              {
+                "depth": 2,
+                "gasCost": 10100,
+                "gasBefore": 348357,
+                "gasAfter": 338257,
+                "reservoirBefore": 13222784,
+                "reservoirAfter": 13124864,
+                "reservoirDelta": 97920
+              },
+              {
+                "depth": 1,
+                "gasCost": 10100,
+                "gasBefore": 16672596,
+                "gasAfter": 16662496,
+                "reservoirBefore": 13124864,
+                "reservoirAfter": 13124864,
+                "reservoirDelta": 0
+              },
+              {
+                "depth": 1,
+                "gasCost": 10100,
+                "gasBefore": 16660075,
+                "gasAfter": 16649975,
+                "reservoirBefore": 13124864,
+                "reservoirAfter": 13124864,
+                "reservoirDelta": 0
+              },
+              {
+                "depth": 2,
+                "gasCost": 100,
+                "gasBefore": 16371634,
+                "gasAfter": 16371534,
+                "reservoirBefore": 13124864,
+                "reservoirAfter": 13124864,
+                "reservoirDelta": 0
+              }
+            ]
+          },
+          "leaf257_warm_word1_warm_nonce": {
+            "leafIndex": 257,
+            "ctr": 26,
+            "signatureBytes": 696,
+            "outerTxInputBytes": 1412,
+            "zeroBytes": 626,
+            "nonzeroBytes": 786,
+            "eip7623Floor": 58700,
+            "eip7976Floor": 105368,
+            "receiptGasUsed": 161159,
+            "userOpActualGasUsed": 177222,
+            "sstoreTrace": [
+              {
+                "depth": 2,
+                "gasCost": 10100,
+                "gasBefore": 348357,
+                "gasAfter": 338257,
+                "reservoirBefore": 13222784,
+                "reservoirAfter": 13222784,
+                "reservoirDelta": 0
+              },
+              {
+                "depth": 1,
+                "gasCost": 10100,
+                "gasBefore": 16672560,
+                "gasAfter": 16662460,
+                "reservoirBefore": 13222784,
+                "reservoirAfter": 13222784,
+                "reservoirDelta": 0
+              },
+              {
+                "depth": 1,
+                "gasCost": 10100,
+                "gasBefore": 16660039,
+                "gasAfter": 16649939,
+                "reservoirBefore": 13222784,
+                "reservoirAfter": 13222784,
+                "reservoirDelta": 0
+              },
+              {
+                "depth": 2,
+                "gasCost": 100,
+                "gasBefore": 16371598,
+                "gasAfter": 16371498,
+                "reservoirBefore": 13222784,
+                "reservoirAfter": 13222784,
+                "reservoirDelta": 0
+              }
+            ]
+          },
+          "leaf1023_root_renewal_epoch0_to_1": {
+            "leafIndex": 1023,
+            "ctr": 47,
+            "signatureBytes": 696,
+            "outerTxInputBytes": 1316,
+            "zeroBytes": 517,
+            "nonzeroBytes": 799,
+            "eip7623Floor": 58130,
+            "eip7976Floor": 99224,
+            "receiptGasUsed": 376555,
+            "userOpActualGasUsed": 224956,
+            "sstoreTrace": [
+              {
+                "depth": 2,
+                "gasCost": 10100,
+                "gasBefore": 348357,
+                "gasAfter": 338257,
+                "reservoirBefore": 13222784,
+                "reservoirAfter": 13124864,
+                "reservoirDelta": 97920
+              },
+              {
+                "depth": 1,
+                "gasCost": 10100,
+                "gasBefore": 16672834,
+                "gasAfter": 16662734,
+                "reservoirBefore": 13124864,
+                "reservoirAfter": 13124864,
+                "reservoirDelta": 0
+              },
+              {
+                "depth": 1,
+                "gasCost": 10100,
+                "gasBefore": 16660313,
+                "gasAfter": 16650213,
+                "reservoirBefore": 13124864,
+                "reservoirAfter": 13124864,
+                "reservoirDelta": 0
+              },
+              {
+                "depth": 3,
+                "gasCost": 10100,
+                "gasBefore": 194984,
+                "gasAfter": 184884,
+                "reservoirBefore": 13124864,
+                "reservoirAfter": 13026944,
+                "reservoirDelta": 97920
+              },
+              {
+                "depth": 3,
+                "gasCost": 10100,
+                "gasBefore": 184879,
+                "gasAfter": 174779,
+                "reservoirBefore": 13026944,
+                "reservoirAfter": 13026944,
+                "reservoirDelta": 0
+              },
+              {
+                "depth": 3,
+                "gasCost": 10100,
+                "gasBefore": 172615,
+                "gasAfter": 162515,
+                "reservoirBefore": 13026944,
+                "reservoirAfter": 12929024,
+                "reservoirDelta": 97920
+              },
+              {
+                "depth": 3,
+                "gasCost": 12100,
+                "gasBefore": 162478,
+                "gasAfter": 150378,
+                "reservoirBefore": 12929024,
+                "reservoirAfter": 12929024,
+                "reservoirDelta": 0
+              },
+              {
+                "depth": 3,
+                "gasCost": 12100,
+                "gasBefore": 150326,
+                "gasAfter": 138226,
+                "reservoirBefore": 12929024,
+                "reservoirAfter": 12929024,
+                "reservoirDelta": 0
+              },
+              {
+                "depth": 3,
+                "gasCost": 2100,
+                "gasBefore": 138174,
+                "gasAfter": 136074,
+                "reservoirBefore": 12929024,
+                "reservoirAfter": 12929024,
+                "reservoirDelta": 0
+              },
+              {
+                "depth": 3,
+                "gasCost": 100,
+                "gasBefore": 136022,
+                "gasAfter": 135922,
+                "reservoirBefore": 12929024,
+                "reservoirAfter": 13026944,
+                "reservoirDelta": -97920
+              },
+              {
+                "depth": 2,
+                "gasCost": 100,
+                "gasBefore": 16318806,
+                "gasAfter": 16318706,
+                "reservoirBefore": 13026944,
+                "reservoirAfter": 13026944,
+                "reservoirDelta": 0
+              }
+            ]
+          },
+          "epoch1_leaf0_fresh_word0_post_renewal": {
+            "leafIndex": 0,
+            "ctr": 44,
+            "signatureBytes": 696,
+            "outerTxInputBytes": 1412,
+            "zeroBytes": 629,
+            "nonzeroBytes": 783,
+            "eip7623Floor": 58610,
+            "eip7976Floor": 105368,
+            "receiptGasUsed": 259043,
+            "userOpActualGasUsed": 177222,
+            "sstoreTrace": [
+              {
+                "depth": 2,
+                "gasCost": 10100,
+                "gasBefore": 348357,
+                "gasAfter": 338257,
+                "reservoirBefore": 13222784,
+                "reservoirAfter": 13124864,
+                "reservoirDelta": 97920
+              },
+              {
+                "depth": 1,
+                "gasCost": 10100,
+                "gasBefore": 16672596,
+                "gasAfter": 16662496,
+                "reservoirBefore": 13124864,
+                "reservoirAfter": 13124864,
+                "reservoirDelta": 0
+              },
+              {
+                "depth": 1,
+                "gasCost": 10100,
+                "gasBefore": 16660075,
+                "gasAfter": 16649975,
+                "reservoirBefore": 13124864,
+                "reservoirAfter": 13124864,
+                "reservoirDelta": 0
+              },
+              {
+                "depth": 2,
+                "gasCost": 100,
+                "gasBefore": 16371634,
+                "gasAfter": 16371534,
+                "reservoirBefore": 13124864,
+                "reservoirAfter": 13124864,
+                "reservoirDelta": 0
+              }
+            ]
+          }
+        },
+        "isolatedBitmapFreshVsWarmSlotDelta": 97884
+      }
+    }
+  },
+  "statefulWalletLifecycle": {
+    "1_durable_reservation_crash": {
+      "passed": true,
+      "burnedLeaf": 0,
+      "usedLeaf": 1,
+      "burnedLeafOnchainUsed": false,
+      "executedLeafOnchainUsed": true,
+      "receiptGasUsed": 173447
+    },
+    "2_concurrent_devices": {
+      "passed": true,
+      "uncoordinatedCollisionLeaf": 0,
+      "deviceASucceeded": true,
+      "deviceBRejectedOnchain": true,
+      "wotsChainsLeakingDeeperPreimage": 31,
+      "partitionedDeviceALeaf": 1,
+      "partitionedDeviceBLeaf": 512,
+      "partitionedBundleSucceeded": true
+    },
+    "3_backup_restore_stale_state": {
+      "passed": true,
+      "onchainSpentLeaves": [
+        0,
+        1,
+        2
+      ],
+      "staleAttemptLeaf": 0,
+      "staleRejectedOnchain": true,
+      "resyncedNextLeaf": 3,
+      "resyncedExecutedLeaf": 3,
+      "resyncedSucceeded": true
+    },
+    "4_dropped_operation": {
+      "passed": true,
+      "droppedLeaf": 0,
+      "retryLeaf": 1,
+      "reusedEntryPointNonce": 0,
+      "droppedLeafNeverReused": true,
+      "retrySucceeded": true
+    },
+    "5_fee_replacement": {
+      "passed": true,
+      "lowFeeLeaf": 0,
+      "highFeeLeaf": 1,
+      "userOpHashChanged": true,
+      "walletRefusedLeafReuse": true,
+      "highFeeSucceeded": true,
+      "oldLowFeeInvalidatedByNonce": true
+    },
+    "6_reorg_recovery": {
+      "passed": true,
+      "reorgedOutLeaf": 0,
+      "postReorgLeaf": 1,
+      "preReorgReceiptGas": 173423,
+      "postReorgSucceeded": true,
+      "reorgedLeafRemainsUnusedOnchain": true
+    },
+    "7_root_renewal_1024_boundary": {
+      "passed": true,
+      "renewalLeaf": 1023,
+      "renewalReceiptGas": 201923,
+      "newEpoch": 1,
+      "bitmapResetToZero": true,
+      "epoch0LeafRejectedInEpoch1": true,
+      "epoch1Leaf0Succeeded": true,
+      "epoch1Leaf0ReceiptGas": 156335
+    }
+  }
+}

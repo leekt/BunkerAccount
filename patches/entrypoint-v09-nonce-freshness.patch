@@ -1,0 +1,41 @@
+--- a/contracts/core/EntryPoint.sol
++++ b/contracts/core/EntryPoint.sol
+@@ -614,16 +614,23 @@
+         uint256 gasLimit = opInfo.mUserOp.verificationGasLimit;
+         address sender = opInfo.mUserOp.sender;
+         bool success;
++        bool extended;
++        uint256 nextKey;
+         {
+             uint256 saveFreePtr = _getFreePtr();
+             bytes memory callData = abi.encodeCall(IAccount.validateUserOp, (op, opInfo.userOpHash, missingAccountFunds));
+             assembly ("memory-safe"){
+                 success := call(gasLimit, sender, 0, add(callData, 0x20), mload(callData), 0, 32)
+                 validationData := mload(0)
+-            // any return data size other than 32 is considered failure
+-                if iszero(eq(returndatasize(), 32)) {
+-                    success := 0
++            // Stock accounts return one word. Opt-in accounts append a uint192 lane.
++                switch returndatasize()
++                case 32 {}
++                case 64 {
++                    extended := 1
++                    returndatacopy(32, 32, 32)
++                    nextKey := mload(32)
+                 }
++                default { success := 0 }
+             }
+             _restoreFreePtr(saveFreePtr);
+         }
+@@ -633,6 +640,11 @@
+             } else {
+                 revert FailedOpWithRevert(opIndex, "AA23 reverted", Exec.getReturnData(REVERT_REASON_MAX_LEN));
+             }
++        }
++        if (extended) {
++            require(nextKey <= type(uint192).max && nextKey != op.nonce >> 64
++                && nonceSequenceNumber[sender][uint192(nextKey)] == 0,
++                FailedOp(opIndex, "next nonce lane unavailable"));
+         }
+     }
+ 

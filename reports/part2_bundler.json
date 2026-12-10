@@ -1,0 +1,341 @@
+{
+  "chain": {
+    "client": "anvil/v1.9.0",
+    "hardFork": "osaka",
+    "chainId": 31337
+  },
+  "bundlerImage": "localhost/alto:9652959",
+  "entryPoint": "0x433709009B8330FDa32311DF1C2AFA402eD8D009",
+  "verifier": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+  "migrationValidator": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+  "accounts": {
+    "kernelBunker": "0xB7f8BC63BbcaD18155201308C8f3540b07f84F5e",
+    "kernelDirect": "0x0DCd1Bf9A1b36cE34237eEaFef220932846BCD82",
+    "msaBunker": "0x0B306BF915C4d645ff596e518fAf3F9669b97016",
+    "msaDirect": "0x9A9f2CCfdE556A7E9Ff0848998Aa4a0CFD8863AE",
+    "pqProbe": "0x59b670e9fA9D0A427751Af201D676719a970857b"
+  },
+  "canonicalSafeModeProbe": {
+    "safeModeFlag": true,
+    "packedBytes": 8512,
+    "erc7562Lim010Limit": 8192,
+    "exceedsErc7562Lim010": true,
+    "estimateResponse": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "preVerificationGas": "0x5ba83",
+        "verificationGasLimit": "0x21134",
+        "callGasLimit": "0x3fc3",
+        "paymasterVerificationGasLimit": "0x0",
+        "paymasterPostOpGasLimit": "0x0"
+      }
+    },
+    "sendResponse": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "error": {
+        "message": "Encoded error signature \"0x99410554\" not found on ABI.\nMake sure you are using the correct ABI and that the error exists on it.\nYou can look up the decoded signature here: https://openchain.xyz/signatures?query=0x99410554.\n\nDocs: https://viem.sh/docs/contract/decodeErrorResult\nVersion: viem@2.44.4"
+      }
+    },
+    "receiptIncluded": false,
+    "receiptTxGasUsed": null
+  },
+  "pqEnabledFlows": {
+    "preflightEstimate": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "preVerificationGas": "0x5ba83",
+        "verificationGasLimit": "0x21134",
+        "callGasLimit": "0x3fc3",
+        "paymasterVerificationGasLimit": "0x0",
+        "paymasterPostOpGasLimit": "0x0"
+      }
+    },
+    "kernelLegacyBunkerPQ": [
+      {
+        "label": "kernel_legacy_to_bunker",
+        "stage": "included",
+        "userOpHash": "0xbe5bfc7f51c38d21816cc7ca24c415b6d0b44fba092b5aea73a880805cb06fe3",
+        "packedBytes": 2688,
+        "canonicalLimit": 8192,
+        "exceedsCanonical8192": false,
+        "estimate": {
+          "preVerificationGas": "0xebff",
+          "verificationGasLimit": "0x1320b",
+          "callGasLimit": "0x29893",
+          "paymasterVerificationGasLimit": "0x0",
+          "paymasterPostOpGasLimit": "0x0"
+        },
+        "actualGasUsed": 310209,
+        "actualGasCost": 334965676566378,
+        "txHash": "0x84264c3eb708be8e2fc47b534a076424975b3e1f96dfcafeb9efeaee2cecb6fb",
+        "txGasUsed": 249982
+      },
+      {
+        "label": "kernel_bunker_rotate_and_1271_setup",
+        "stage": "included",
+        "userOpHash": "0xda1dafeab732cd421b997cd8e5c4867f56ec0f6a52b95b9e7adb451b92d581bb",
+        "packedBytes": 1536,
+        "canonicalLimit": 8192,
+        "exceedsCanonical8192": false,
+        "estimate": {
+          "preVerificationGas": "0xd547",
+          "verificationGasLimit": "0x10cd9",
+          "callGasLimit": "0xeb6b",
+          "paymasterVerificationGasLimit": "0x0",
+          "paymasterPostOpGasLimit": "0x0"
+        },
+        "actualGasUsed": 211452,
+        "actualGasCost": 244073722198968,
+        "txHash": "0xa15f81846f7198897e3454b35ada6f160fdc07b57f514b47bcc0bb8fd872acd2",
+        "txGasUsed": 160300
+      },
+      {
+        "label": "kernel_bunker_rotate_approve_1271",
+        "stage": "included",
+        "userOpHash": "0x38a385236b0b4f9081dfd2dbc8d0ec003e5712082eb386fb1d26c660577f3aa6",
+        "packedBytes": 1312,
+        "canonicalLimit": 8192,
+        "exceedsCanonical8192": false,
+        "estimate": {
+          "preVerificationGas": "0xce2a",
+          "verificationGasLimit": "0x10cd9",
+          "callGasLimit": "0xeb6b",
+          "paymasterVerificationGasLimit": "0x0",
+          "paymasterPostOpGasLimit": "0x0"
+        },
+        "actualGasUsed": 206076,
+        "actualGasCost": 268165491812868,
+        "txHash": "0xe4824242c786d6ea0980770bd80d778e629e8280a73ec5b14fbd7b7efb8f6af9",
+        "txGasUsed": 174608
+      },
+      {
+        "label": "kernel_bunker_to_pq",
+        "stage": "included",
+        "userOpHash": "0xfe360ac6ed88eafa87ced190a564444550540054a6951b8c6ee0abcf64610939",
+        "packedBytes": 832,
+        "canonicalLimit": 8192,
+        "exceedsCanonical8192": false,
+        "estimate": {
+          "preVerificationGas": "0xc044",
+          "verificationGasLimit": "0x10cd9",
+          "callGasLimit": "0x3fc3",
+          "paymasterVerificationGasLimit": "0x0",
+          "paymasterPostOpGasLimit": "0x0"
+        },
+        "actualGasUsed": 162619,
+        "actualGasCost": 237374020866940,
+        "txHash": "0xfb0b75e23c9d7233daa780a000d3d31368be957bb28bfd4bb8a9d263aa3603c2",
+        "txGasUsed": 126286
+      },
+      {
+        "label": "kernel_first_pq_transfer_after_bunker",
+        "stage": "included",
+        "userOpHash": "0xa60808e36a804f70af96ceb3d26948911527326040ae2efe41a93f927a5b4010",
+        "packedBytes": 8512,
+        "canonicalLimit": 8192,
+        "exceedsCanonical8192": true,
+        "estimate": {
+          "preVerificationGas": "0x5baa4",
+          "verificationGasLimit": "0x1c6d1",
+          "callGasLimit": "0x3fc3",
+          "paymasterVerificationGasLimit": "0x0",
+          "paymasterPostOpGasLimit": "0x0"
+        },
+        "actualGasUsed": 533677,
+        "actualGasCost": 944817995708765,
+        "txHash": "0xdba8d702f83c6e815f8bd0eb75ce506dd940c4df233ab310b99819fd88511a40",
+        "txGasUsed": 341200
+      }
+    ],
+    "kernelLegacyDirectPQ": [
+      {
+        "label": "kernel_legacy_to_pq_direct",
+        "stage": "included",
+        "userOpHash": "0x0b419bf14a79fa18d551cc499561cef889657977e2cc1500a23496370ccf2463",
+        "packedBytes": 2720,
+        "canonicalLimit": 8192,
+        "exceedsCanonical8192": false,
+        "estimate": {
+          "preVerificationGas": "0xee56",
+          "verificationGasLimit": "0x1320b",
+          "callGasLimit": "0x29893",
+          "paymasterVerificationGasLimit": "0x0",
+          "paymasterPostOpGasLimit": "0x0"
+        },
+        "actualGasUsed": 315863,
+        "actualGasCost": 1455785905951759,
+        "txHash": "0x39f22b882c58d3f8183bde6fda5cd87fe2f5924b326ff5b2e74f41001ded7f36",
+        "txGasUsed": 256153
+      },
+      {
+        "label": "kernel_first_pq_transfer_direct",
+        "stage": "included",
+        "userOpHash": "0x42cdcefa317389aabc320845bcb9d222e3d09a014a9243e17f065aab14d98e41",
+        "packedBytes": 8512,
+        "canonicalLimit": 8192,
+        "exceedsCanonical8192": true,
+        "estimate": {
+          "preVerificationGas": "0x5baa4",
+          "verificationGasLimit": "0x1c6d1",
+          "callGasLimit": "0x3fc3",
+          "paymasterVerificationGasLimit": "0x0",
+          "paymasterPostOpGasLimit": "0x0"
+        },
+        "actualGasUsed": 533695,
+        "actualGasCost": 2554928615137085,
+        "txHash": "0xfe2aaf13ed5099d7f461191b3897c4ee49dec0d8ad85e6d635679d411fd9a8ad",
+        "txGasUsed": 341230
+      }
+    ],
+    "msaLegacyBunkerPQ": [
+      {
+        "label": "msa_legacy_to_bunker",
+        "stage": "included",
+        "userOpHash": "0xcc3a14bee3e8ccacb6d5ca0c5d59808f939e2a065578a0eed952c349a6beb077",
+        "packedBytes": 2624,
+        "canonicalLimit": 8192,
+        "exceedsCanonical8192": false,
+        "estimate": {
+          "preVerificationGas": "0xeef1",
+          "verificationGasLimit": "0x1320b",
+          "callGasLimit": "0x2d1cc",
+          "paymasterVerificationGasLimit": "0x0",
+          "paymasterPostOpGasLimit": "0x0"
+        },
+        "actualGasUsed": 326793,
+        "actualGasCost": 4055771428333332,
+        "txHash": "0x0b1d0ab38bb3d3f077eee3c2212cd0b4e91513ca0383743c42c6e153f825fcd9",
+        "txGasUsed": 257264
+      },
+      {
+        "label": "msa_bunker_rotate",
+        "stage": "included",
+        "userOpHash": "0xbaa83ed7d03087b7d222d8e321a5b1a43e9edbf0b3f9ea1c36f2eef3cffb2e23",
+        "packedBytes": 1056,
+        "canonicalLimit": 8192,
+        "exceedsCanonical8192": false,
+        "estimate": {
+          "preVerificationGas": "0xc713",
+          "verificationGasLimit": "0x1573d",
+          "callGasLimit": "0x78fb",
+          "paymasterVerificationGasLimit": "0x0",
+          "paymasterPostOpGasLimit": "0x0"
+        },
+        "actualGasUsed": 197416,
+        "actualGasCost": 2530632548270152,
+        "txHash": "0x4396a5e8ed5363416f0a9400d49e20c10f94f0c411f9b31ff216b19c57e3aa28",
+        "txGasUsed": 163709
+      },
+      {
+        "label": "msa_bunker_to_pq",
+        "stage": "included",
+        "userOpHash": "0x8b785ccbb673955fc3872af3308a4212063b01b12b474c81cf7a9b4f04df9bee",
+        "packedBytes": 832,
+        "canonicalLimit": 8192,
+        "exceedsCanonical8192": false,
+        "estimate": {
+          "preVerificationGas": "0xc14c",
+          "verificationGasLimit": "0xe7a8",
+          "callGasLimit": "0x3fc3",
+          "paymasterVerificationGasLimit": "0x0",
+          "paymasterPostOpGasLimit": "0x0"
+        },
+        "actualGasUsed": 162684,
+        "actualGasCost": 2337059254080204,
+        "txHash": "0x8238db9f9fd15e95b20928272413ddef90e518f190a5bc9543b0e501cf194a9b",
+        "txGasUsed": 126531
+      },
+      {
+        "label": "msa_first_pq_transfer_after_bunker",
+        "stage": "included",
+        "userOpHash": "0x6127db6c04f77b10620fe153d0db8962e2131986f1765b83959741b56b62c14d",
+        "packedBytes": 8512,
+        "canonicalLimit": 8192,
+        "exceedsCanonical8192": true,
+        "estimate": {
+          "preVerificationGas": "0x5ba13",
+          "verificationGasLimit": "0x1c6d1",
+          "callGasLimit": "0x5c5f",
+          "paymasterVerificationGasLimit": "0x0",
+          "paymasterPostOpGasLimit": "0x0"
+        },
+        "actualGasUsed": 531204,
+        "actualGasCost": 9136998546815412,
+        "txHash": "0x7f895da792be098e867f3df76c0c0e767591cde7ea3272d94ffe0b72792fcc26",
+        "txGasUsed": 341650
+      }
+    ],
+    "msaLegacyDirectPQ": [
+      {
+        "label": "msa_legacy_to_pq_direct",
+        "stage": "included",
+        "userOpHash": "0x2e68a6425fe076cd3c2c120852c3fb2e98e1d0698f86574153e060b0d33cecfa",
+        "packedBytes": 2656,
+        "canonicalLimit": 8192,
+        "exceedsCanonical8192": false,
+        "estimate": {
+          "preVerificationGas": "0xf114",
+          "verificationGasLimit": "0x1320b",
+          "callGasLimit": "0x2ee68",
+          "paymasterVerificationGasLimit": "0x0",
+          "paymasterPostOpGasLimit": "0x0"
+        },
+        "actualGasUsed": 333133,
+        "actualGasCost": 14940302460190685,
+        "txHash": "0xc46b576a94040327a2141fd1bae97c215746743c34ade59b8e47c03f9381dbbe",
+        "txGasUsed": 263380
+      },
+      {
+        "label": "msa_first_pq_transfer_direct",
+        "stage": "included",
+        "userOpHash": "0x0d5cdb0190177db4bfda9d5498d78fa6295576b3f6483921dc85dc2243358b0f",
+        "packedBytes": 8512,
+        "canonicalLimit": 8192,
+        "exceedsCanonical8192": true,
+        "estimate": {
+          "preVerificationGas": "0x5b9f2",
+          "verificationGasLimit": "0x21134",
+          "callGasLimit": "0x5c5f",
+          "paymasterVerificationGasLimit": "0x0",
+          "paymasterPostOpGasLimit": "0x0"
+        },
+        "actualGasUsed": 548231,
+        "actualGasCost": 25356944066184818,
+        "txHash": "0x32c10a451d9796163839f2e39a8f848a3389be8dc3a2297bebde6ef2e24697d9",
+        "txGasUsed": 342250
+      }
+    ]
+  },
+  "securityChecks": {
+    "kernel": {
+      "legacyRootStillInstalled": false,
+      "legacyExtraStillInstalled": false,
+      "legacyExecutorStillInstalled": false,
+      "legacyFallbackStillInstalled": false,
+      "retiredBunkerUserOpRejected": true,
+      "retiredBunkerError": {
+        "message": "UserOperation reverted with reason: AA24 signature error",
+        "code": -32507
+      },
+      "erc1271BunkerApproved": "0x1626ba7e",
+      "erc1271BunkerRawEcdsa": "0xffffffff",
+      "erc1271PqValidSig": "0x1626ba7e",
+      "erc1271PqSurvivingHash": "0x1626ba7e",
+      "erc1271PqOldEcdsa": "0xffffffff"
+    },
+    "msa": {
+      "legacyValidatorStillInstalled": false,
+      "legacyExecutorStillInstalled": false,
+      "legacyFallbackStillInstalled": false,
+      "legacyHookStillInstalled": false,
+      "erc1271BunkerApproved": "0x1626ba7e",
+      "erc1271BunkerRawEcdsa": "0xffffffff",
+      "erc1271PqValidSig": "0x1626ba7e",
+      "erc1271PqSurvivingHash": "0x1626ba7e",
+      "erc1271PqOldEcdsa": "0xffffffff"
+    }
+  }
+}

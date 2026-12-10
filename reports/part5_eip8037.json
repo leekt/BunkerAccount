@@ -1,0 +1,1601 @@
+[
+  {
+    "name": "osaka-EntryPoint-B-PQ",
+    "gasLimit": 16000000,
+    "gasUsed": 355100,
+    "effectiveGasPrice": 1000000000,
+    "events": {
+      "B": {
+        "gas": 137338,
+        "wei": 137338000000000,
+        "success": true
+      },
+      "PQ": {
+        "gas": 188140,
+        "wei": 188140000000000,
+        "success": true
+      }
+    },
+    "debitWei": [
+      137338000000000,
+      188140000000000
+    ],
+    "payoutWei": 325478000000000,
+    "bundlerFeeWei": 355100000000000,
+    "tx": "0xb03c2e035648530e087dac0f02aec30707439442ccc41b3c64692bee443d8324",
+    "status": "0x1",
+    "receiptStateFields": {},
+    "traceReturn": "0x",
+    "stores": [
+      {
+        "pc": 7543,
+        "op": "SSTORE",
+        "gas": 575739,
+        "gasCost": 2900,
+        "depth": 3,
+        "refund": 0,
+        "nextGas": 572839,
+        "nextReservoir": null
+      },
+      {
+        "pc": 15744,
+        "op": "SSTORE",
+        "gas": 15813113,
+        "gasCost": 2900,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 15810213,
+        "nextReservoir": null
+      },
+      {
+        "pc": 10698,
+        "op": "SSTORE",
+        "gas": 15807792,
+        "gasCost": 20000,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 15787792,
+        "nextReservoir": null
+      },
+      {
+        "pc": 15744,
+        "op": "SSTORE",
+        "gas": 15698088,
+        "gasCost": 2900,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 15695188,
+        "nextReservoir": null
+      },
+      {
+        "pc": 10698,
+        "op": "SSTORE",
+        "gas": 15692767,
+        "gasCost": 2900,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 15689867,
+        "nextReservoir": null
+      },
+      {
+        "pc": 7238,
+        "op": "SSTORE",
+        "gas": 15437447,
+        "gasCost": 100,
+        "depth": 2,
+        "refund": 0,
+        "nextGas": 15437347,
+        "nextReservoir": null
+      },
+      {
+        "pc": 7238,
+        "op": "SSTORE",
+        "gas": 15418580,
+        "gasCost": 100,
+        "depth": 2,
+        "refund": 0,
+        "nextGas": 15418480,
+        "nextReservoir": null
+      }
+    ]
+  },
+  {
+    "name": "osaka-EntryPoint-PQ-B",
+    "gasLimit": 16000000,
+    "gasUsed": 355100,
+    "effectiveGasPrice": 1000000000,
+    "events": {
+      "PQ": {
+        "gas": 188237,
+        "wei": 188237000000000,
+        "success": true
+      },
+      "B": {
+        "gas": 137241,
+        "wei": 137241000000000,
+        "success": true
+      }
+    },
+    "debitWei": [
+      137241000000000,
+      188237000000000
+    ],
+    "payoutWei": 325478000000000,
+    "bundlerFeeWei": 355100000000000,
+    "tx": "0x90d71e0337a499a990044bfeec485b9766a1f5e54284dd5a7b9650e30d1bb875",
+    "status": "0x1",
+    "receiptStateFields": {},
+    "traceReturn": "0x",
+    "stores": [
+      {
+        "pc": 15744,
+        "op": "SSTORE",
+        "gas": 15753699,
+        "gasCost": 2900,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 15750799,
+        "nextReservoir": null
+      },
+      {
+        "pc": 10698,
+        "op": "SSTORE",
+        "gas": 15748378,
+        "gasCost": 2900,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 15745478,
+        "nextReservoir": null
+      },
+      {
+        "pc": 7543,
+        "op": "SSTORE",
+        "gas": 575739,
+        "gasCost": 2900,
+        "depth": 3,
+        "refund": 0,
+        "nextGas": 572839,
+        "nextReservoir": null
+      },
+      {
+        "pc": 15744,
+        "op": "SSTORE",
+        "gas": 15715188,
+        "gasCost": 2900,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 15712288,
+        "nextReservoir": null
+      },
+      {
+        "pc": 10698,
+        "op": "SSTORE",
+        "gas": 15709867,
+        "gasCost": 20000,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 15689867,
+        "nextReservoir": null
+      },
+      {
+        "pc": 7238,
+        "op": "SSTORE",
+        "gas": 15427889,
+        "gasCost": 100,
+        "depth": 2,
+        "refund": 0,
+        "nextGas": 15427789,
+        "nextReservoir": null
+      },
+      {
+        "pc": 7238,
+        "op": "SSTORE",
+        "gas": 15418731,
+        "gasCost": 100,
+        "depth": 2,
+        "refund": 0,
+        "nextGas": 15418631,
+        "nextReservoir": null
+      }
+    ]
+  },
+  {
+    "name": "osaka-EntryPoint-app-revert",
+    "gasLimit": 16000000,
+    "gasUsed": 357920,
+    "effectiveGasPrice": 1000000000,
+    "events": {
+      "B": {
+        "gas": 139024,
+        "wei": 139024000000000,
+        "success": false
+      },
+      "PQ": {
+        "gas": 188120,
+        "wei": 188120000000000,
+        "success": true
+      }
+    },
+    "debitWei": [
+      139024000000000,
+      188120000000000
+    ],
+    "payoutWei": 327144000000000,
+    "bundlerFeeWei": 357920000000000,
+    "tx": "0x27c55fcdcead2b796fe7ef92163a9a111c0f8916dec682bbea0640bff46b6079",
+    "status": "0x1",
+    "receiptStateFields": {},
+    "traceReturn": "0x",
+    "stores": [
+      {
+        "pc": 7543,
+        "op": "SSTORE",
+        "gas": 575702,
+        "gasCost": 2900,
+        "depth": 3,
+        "refund": 0,
+        "nextGas": 572802,
+        "nextReservoir": null
+      },
+      {
+        "pc": 15744,
+        "op": "SSTORE",
+        "gas": 15811856,
+        "gasCost": 2900,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 15808956,
+        "nextReservoir": null
+      },
+      {
+        "pc": 10698,
+        "op": "SSTORE",
+        "gas": 15806535,
+        "gasCost": 20000,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 15786535,
+        "nextReservoir": null
+      },
+      {
+        "pc": 15744,
+        "op": "SSTORE",
+        "gas": 15696851,
+        "gasCost": 2900,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 15693951,
+        "nextReservoir": null
+      },
+      {
+        "pc": 10698,
+        "op": "SSTORE",
+        "gas": 15691530,
+        "gasCost": 2900,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 15688630,
+        "nextReservoir": null
+      },
+      {
+        "pc": 7238,
+        "op": "SSTORE",
+        "gas": 15434447,
+        "gasCost": 100,
+        "depth": 2,
+        "refund": 0,
+        "nextGas": 15434347,
+        "nextReservoir": null
+      },
+      {
+        "pc": 7238,
+        "op": "SSTORE",
+        "gas": 15415609,
+        "gasCost": 100,
+        "depth": 2,
+        "refund": 0,
+        "nextGas": 15415509,
+        "nextReservoir": null
+      }
+    ]
+  },
+  {
+    "name": "osaka-EntryPoint-AA95",
+    "gasLimit": 540000,
+    "gasUsed": 355100,
+    "effectiveGasPrice": 1000000000,
+    "events": {},
+    "debitWei": [
+      0,
+      0
+    ],
+    "payoutWei": 0,
+    "bundlerFeeWei": 355100000000000,
+    "tx": "0x4630b8e69cc325457c90cb7e0e88922014b2f9c45083a22a1920a1ac060ba89b",
+    "status": "0x0",
+    "receiptStateFields": {},
+    "traceReturn": "0x220266b600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000f41413935206f7574206f66206761730000000000000000000000000000000000",
+    "stores": [
+      {
+        "pc": 7543,
+        "op": "SSTORE",
+        "gas": 346478,
+        "gasCost": 2900,
+        "depth": 3,
+        "refund": 0,
+        "nextGas": 343578,
+        "nextReservoir": null
+      },
+      {
+        "pc": 15744,
+        "op": "SSTORE",
+        "gas": 353113,
+        "gasCost": 2900,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 350213,
+        "nextReservoir": null
+      },
+      {
+        "pc": 10698,
+        "op": "SSTORE",
+        "gas": 347792,
+        "gasCost": 20000,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 327792,
+        "nextReservoir": null
+      },
+      {
+        "pc": 15744,
+        "op": "SSTORE",
+        "gas": 238088,
+        "gasCost": 2900,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 235188,
+        "nextReservoir": null
+      },
+      {
+        "pc": 10698,
+        "op": "SSTORE",
+        "gas": 232767,
+        "gasCost": 2900,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 229867,
+        "nextReservoir": null
+      }
+    ]
+  },
+  {
+    "name": "amsterdam-EntryPoint-B-PQ",
+    "gasLimit": 30000000,
+    "gasUsed": 621464,
+    "effectiveGasPrice": 1000000000,
+    "events": {
+      "B": {
+        "gas": 142638,
+        "wei": 142638000000000,
+        "success": true
+      },
+      "PQ": {
+        "gas": 206170,
+        "wei": 206170000000000,
+        "success": true
+      }
+    },
+    "debitWei": [
+      142638000000000,
+      206170000000000
+    ],
+    "payoutWei": 348808000000000,
+    "bundlerFeeWei": 621464000000000,
+    "tx": "0xa822cd81a063c4d9dcd9ff28adc3b613ee914b60181059c0af2130c22474065a",
+    "status": "0x1",
+    "receiptStateFields": {},
+    "traceReturn": "0x",
+    "stores": [
+      {
+        "pc": 7543,
+        "op": "SSTORE",
+        "gas": 575345,
+        "gasCost": 10100,
+        "stateGasReservoir": 13222784,
+        "depth": 3,
+        "refund": 0,
+        "nextGas": 565245,
+        "nextReservoir": 13222784
+      },
+      {
+        "pc": 15744,
+        "op": "SSTORE",
+        "gas": 16588229,
+        "gasCost": 10100,
+        "stateGasReservoir": 13222784,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 16578129,
+        "nextReservoir": 13222784
+      },
+      {
+        "pc": 10698,
+        "op": "SSTORE",
+        "gas": 16575708,
+        "gasCost": 10100,
+        "stateGasCost": 97920,
+        "stateGasReservoir": 13222784,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 16565608,
+        "nextReservoir": 13124864
+      },
+      {
+        "pc": 15744,
+        "op": "SSTORE",
+        "gas": 16474704,
+        "gasCost": 10100,
+        "stateGasReservoir": 13124864,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 16464604,
+        "nextReservoir": 13124864
+      },
+      {
+        "pc": 10698,
+        "op": "SSTORE",
+        "gas": 16462183,
+        "gasCost": 10100,
+        "stateGasReservoir": 13124864,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 16452083,
+        "nextReservoir": 13124864
+      },
+      {
+        "pc": 7238,
+        "op": "SSTORE",
+        "gas": 16187753,
+        "gasCost": 100,
+        "stateGasReservoir": 13124864,
+        "depth": 2,
+        "refund": 0,
+        "nextGas": 16187653,
+        "nextReservoir": 13124864
+      },
+      {
+        "pc": 7238,
+        "op": "SSTORE",
+        "gas": 16166187,
+        "gasCost": 100,
+        "stateGasReservoir": 13124864,
+        "depth": 2,
+        "refund": 0,
+        "nextGas": 16166087,
+        "nextReservoir": 13124864
+      }
+    ]
+  },
+  {
+    "name": "amsterdam-EntryPoint-PQ-B",
+    "gasLimit": 30000000,
+    "gasUsed": 621464,
+    "effectiveGasPrice": 1000000000,
+    "events": {
+      "PQ": {
+        "gas": 206267,
+        "wei": 206267000000000,
+        "success": true
+      },
+      "B": {
+        "gas": 142541,
+        "wei": 142541000000000,
+        "success": true
+      }
+    },
+    "debitWei": [
+      142541000000000,
+      206267000000000
+    ],
+    "payoutWei": 348808000000000,
+    "bundlerFeeWei": 621464000000000,
+    "tx": "0x64f71d80d39ec4d8fbe4aeb894cc2c080833edce3f53d37140f0a76da7162779",
+    "status": "0x1",
+    "receiptStateFields": {},
+    "traceReturn": "0x",
+    "stores": [
+      {
+        "pc": 15744,
+        "op": "SSTORE",
+        "gas": 16535615,
+        "gasCost": 10100,
+        "stateGasReservoir": 13222784,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 16525515,
+        "nextReservoir": 13222784
+      },
+      {
+        "pc": 10698,
+        "op": "SSTORE",
+        "gas": 16523094,
+        "gasCost": 10100,
+        "stateGasReservoir": 13222784,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 16512994,
+        "nextReservoir": 13222784
+      },
+      {
+        "pc": 7543,
+        "op": "SSTORE",
+        "gas": 575345,
+        "gasCost": 10100,
+        "stateGasReservoir": 13222784,
+        "depth": 3,
+        "refund": 0,
+        "nextGas": 565245,
+        "nextReservoir": 13222784
+      },
+      {
+        "pc": 15744,
+        "op": "SSTORE",
+        "gas": 16474704,
+        "gasCost": 10100,
+        "stateGasReservoir": 13222784,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 16464604,
+        "nextReservoir": 13222784
+      },
+      {
+        "pc": 10698,
+        "op": "SSTORE",
+        "gas": 16462183,
+        "gasCost": 10100,
+        "stateGasCost": 97920,
+        "stateGasReservoir": 13222784,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 16452083,
+        "nextReservoir": 13124864
+      },
+      {
+        "pc": 7238,
+        "op": "SSTORE",
+        "gas": 16175495,
+        "gasCost": 100,
+        "stateGasReservoir": 13124864,
+        "depth": 2,
+        "refund": 0,
+        "nextGas": 16175395,
+        "nextReservoir": 13124864
+      },
+      {
+        "pc": 7238,
+        "op": "SSTORE",
+        "gas": 16166379,
+        "gasCost": 100,
+        "stateGasReservoir": 13124864,
+        "depth": 2,
+        "refund": 0,
+        "nextGas": 16166279,
+        "nextReservoir": 13124864
+      }
+    ]
+  },
+  {
+    "name": "amsterdam-EntryPoint-app-revert",
+    "gasLimit": 30000000,
+    "gasUsed": 633752,
+    "effectiveGasPrice": 1000000000,
+    "events": {
+      "B": {
+        "gas": 144324,
+        "wei": 144324000000000,
+        "success": false
+      },
+      "PQ": {
+        "gas": 206150,
+        "wei": 206150000000000,
+        "success": true
+      }
+    },
+    "debitWei": [
+      144324000000000,
+      206150000000000
+    ],
+    "payoutWei": 350474000000000,
+    "bundlerFeeWei": 633752000000000,
+    "tx": "0xc2af8d9f5a14fd8c0b23136c9ee95c61e66ba4bf6baac115cd9f4377c356fabf",
+    "status": "0x1",
+    "receiptStateFields": {},
+    "traceReturn": "0x",
+    "stores": [
+      {
+        "pc": 7543,
+        "op": "SSTORE",
+        "gas": 575308,
+        "gasCost": 10100,
+        "stateGasReservoir": 13222784,
+        "depth": 3,
+        "refund": 0,
+        "nextGas": 565208,
+        "nextReservoir": 13222784
+      },
+      {
+        "pc": 15744,
+        "op": "SSTORE",
+        "gas": 16586972,
+        "gasCost": 10100,
+        "stateGasReservoir": 13222784,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 16576872,
+        "nextReservoir": 13222784
+      },
+      {
+        "pc": 10698,
+        "op": "SSTORE",
+        "gas": 16574451,
+        "gasCost": 10100,
+        "stateGasCost": 97920,
+        "stateGasReservoir": 13222784,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 16564351,
+        "nextReservoir": 13124864
+      },
+      {
+        "pc": 15744,
+        "op": "SSTORE",
+        "gas": 16473467,
+        "gasCost": 10100,
+        "stateGasReservoir": 13124864,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 16463367,
+        "nextReservoir": 13124864
+      },
+      {
+        "pc": 10698,
+        "op": "SSTORE",
+        "gas": 16460946,
+        "gasCost": 10100,
+        "stateGasReservoir": 13124864,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 16450846,
+        "nextReservoir": 13124864
+      },
+      {
+        "pc": 7238,
+        "op": "SSTORE",
+        "gas": 16184754,
+        "gasCost": 100,
+        "stateGasReservoir": 13124864,
+        "depth": 2,
+        "refund": 0,
+        "nextGas": 16184654,
+        "nextReservoir": 13124864
+      },
+      {
+        "pc": 7238,
+        "op": "SSTORE",
+        "gas": 16163215,
+        "gasCost": 100,
+        "stateGasReservoir": 13124864,
+        "depth": 2,
+        "refund": 0,
+        "nextGas": 16163115,
+        "nextReservoir": 13124864
+      }
+    ]
+  },
+  {
+    "name": "amsterdam-EntryPoint-AA95",
+    "gasLimit": 720000,
+    "gasUsed": 621464,
+    "effectiveGasPrice": 1000000000,
+    "events": {},
+    "debitWei": [
+      0,
+      0
+    ],
+    "payoutWei": 0,
+    "bundlerFeeWei": 621464000000000,
+    "tx": "0x77dfd72557f2f6ff75c5e82a358a3dfed980429b55332cc326c21b819be0366f",
+    "status": "0x0",
+    "receiptStateFields": {},
+    "traceReturn": "0x220266b600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000f41413935206f7574206f66206761730000000000000000000000000000000000",
+    "stores": [
+      {
+        "pc": 7543,
+        "op": "SSTORE",
+        "gas": 525832,
+        "gasCost": 10100,
+        "stateGasReservoir": 0,
+        "depth": 3,
+        "refund": 0,
+        "nextGas": 515732,
+        "nextReservoir": 0
+      },
+      {
+        "pc": 15744,
+        "op": "SSTORE",
+        "gas": 531013,
+        "gasCost": 10100,
+        "stateGasReservoir": 0,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 520913,
+        "nextReservoir": 0
+      },
+      {
+        "pc": 10698,
+        "op": "SSTORE",
+        "gas": 518492,
+        "gasCost": 108020,
+        "stateGasCost": 97920,
+        "stateGasReservoir": 0,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 410472,
+        "nextReservoir": 0
+      },
+      {
+        "pc": 15744,
+        "op": "SSTORE",
+        "gas": 319568,
+        "gasCost": 10100,
+        "stateGasReservoir": 0,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 309468,
+        "nextReservoir": 0
+      },
+      {
+        "pc": 10698,
+        "op": "SSTORE",
+        "gas": 307047,
+        "gasCost": 10100,
+        "stateGasReservoir": 0,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 296947,
+        "nextReservoir": 0
+      }
+    ]
+  },
+  {
+    "name": "amsterdam-EntryPoint-empty",
+    "gasLimit": 2000000,
+    "gasUsed": 621464,
+    "effectiveGasPrice": 1000000000,
+    "events": {
+      "B": {
+        "gas": 240558,
+        "wei": 240558000000000,
+        "success": true
+      },
+      "PQ": {
+        "gas": 206170,
+        "wei": 206170000000000,
+        "success": true
+      }
+    },
+    "debitWei": [
+      240558000000000,
+      206170000000000
+    ],
+    "payoutWei": 446728000000000,
+    "bundlerFeeWei": 621464000000000,
+    "tx": "0x4fd753c87eadc364776a11b8ba3794f23b9b2f3709f2af215ec495c49a196575",
+    "status": "0x1",
+    "receiptStateFields": {},
+    "traceReturn": "0x",
+    "stores": [
+      {
+        "pc": 7543,
+        "op": "SSTORE",
+        "gas": 575345,
+        "gasCost": 10100,
+        "stateGasReservoir": 0,
+        "depth": 3,
+        "refund": 0,
+        "nextGas": 565245,
+        "nextReservoir": 0
+      },
+      {
+        "pc": 15744,
+        "op": "SSTORE",
+        "gas": 1811013,
+        "gasCost": 10100,
+        "stateGasReservoir": 0,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 1800913,
+        "nextReservoir": 0
+      },
+      {
+        "pc": 10698,
+        "op": "SSTORE",
+        "gas": 1798492,
+        "gasCost": 108020,
+        "stateGasCost": 97920,
+        "stateGasReservoir": 0,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 1690472,
+        "nextReservoir": 0
+      },
+      {
+        "pc": 15744,
+        "op": "SSTORE",
+        "gas": 1599568,
+        "gasCost": 10100,
+        "stateGasReservoir": 0,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 1589468,
+        "nextReservoir": 0
+      },
+      {
+        "pc": 10698,
+        "op": "SSTORE",
+        "gas": 1587047,
+        "gasCost": 10100,
+        "stateGasReservoir": 0,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 1576947,
+        "nextReservoir": 0
+      },
+      {
+        "pc": 7238,
+        "op": "SSTORE",
+        "gas": 1545041,
+        "gasCost": 100,
+        "stateGasReservoir": 0,
+        "depth": 2,
+        "refund": 0,
+        "nextGas": 1544941,
+        "nextReservoir": 0
+      },
+      {
+        "pc": 7238,
+        "op": "SSTORE",
+        "gas": 1523475,
+        "gasCost": 100,
+        "stateGasReservoir": 0,
+        "depth": 2,
+        "refund": 0,
+        "nextGas": 1523375,
+        "nextReservoir": 0
+      }
+    ]
+  },
+  {
+    "name": "amsterdam-EntryPoint-partial",
+    "gasLimit": 16827216,
+    "gasUsed": 621464,
+    "effectiveGasPrice": 1000000000,
+    "events": {
+      "B": {
+        "gas": 190558,
+        "wei": 190558000000000,
+        "success": true
+      },
+      "PQ": {
+        "gas": 206170,
+        "wei": 206170000000000,
+        "success": true
+      }
+    },
+    "debitWei": [
+      190558000000000,
+      206170000000000
+    ],
+    "payoutWei": 396728000000000,
+    "bundlerFeeWei": 621464000000000,
+    "tx": "0x9157f9f23e6cbe1275044073edbabf5cd137b58477e4786074c79828cee87bc1",
+    "status": "0x1",
+    "receiptStateFields": {},
+    "traceReturn": "0x",
+    "stores": [
+      {
+        "pc": 7543,
+        "op": "SSTORE",
+        "gas": 575345,
+        "gasCost": 10100,
+        "stateGasReservoir": 50000,
+        "depth": 3,
+        "refund": 0,
+        "nextGas": 565245,
+        "nextReservoir": 50000
+      },
+      {
+        "pc": 15744,
+        "op": "SSTORE",
+        "gas": 16588229,
+        "gasCost": 10100,
+        "stateGasReservoir": 50000,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 16578129,
+        "nextReservoir": 50000
+      },
+      {
+        "pc": 10698,
+        "op": "SSTORE",
+        "gas": 16575708,
+        "gasCost": 58020,
+        "stateGasCost": 97920,
+        "stateGasReservoir": 50000,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 16517688,
+        "nextReservoir": 0
+      },
+      {
+        "pc": 15744,
+        "op": "SSTORE",
+        "gas": 16426784,
+        "gasCost": 10100,
+        "stateGasReservoir": 0,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 16416684,
+        "nextReservoir": 0
+      },
+      {
+        "pc": 10698,
+        "op": "SSTORE",
+        "gas": 16414263,
+        "gasCost": 10100,
+        "stateGasReservoir": 0,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 16404163,
+        "nextReservoir": 0
+      },
+      {
+        "pc": 7238,
+        "op": "SSTORE",
+        "gas": 16140582,
+        "gasCost": 100,
+        "stateGasReservoir": 0,
+        "depth": 2,
+        "refund": 0,
+        "nextGas": 16140482,
+        "nextReservoir": 0
+      },
+      {
+        "pc": 7238,
+        "op": "SSTORE",
+        "gas": 16119016,
+        "gasCost": 100,
+        "stateGasReservoir": 0,
+        "depth": 2,
+        "refund": 0,
+        "nextGas": 16118916,
+        "nextReservoir": 0
+      }
+    ]
+  },
+  {
+    "name": "amsterdam-EntryPoint8037Accounting-B-PQ",
+    "gasLimit": 30000000,
+    "gasUsed": 621464,
+    "effectiveGasPrice": 1000000000,
+    "events": {
+      "B": {
+        "gas": 240749,
+        "wei": 240749000000000,
+        "success": true
+      },
+      "PQ": {
+        "gas": 206315,
+        "wei": 206315000000000,
+        "success": true
+      }
+    },
+    "debitWei": [
+      240749000000000,
+      206315000000000
+    ],
+    "payoutWei": 447064000000000,
+    "bundlerFeeWei": 621464000000000,
+    "tx": "0xa822cd81a063c4d9dcd9ff28adc3b613ee914b60181059c0af2130c22474065a",
+    "status": "0x1",
+    "receiptStateFields": {},
+    "traceReturn": "0x",
+    "stores": [
+      {
+        "pc": 7543,
+        "op": "SSTORE",
+        "gas": 575345,
+        "gasCost": 10100,
+        "stateGasReservoir": 13222784,
+        "depth": 3,
+        "refund": 0,
+        "nextGas": 565245,
+        "nextReservoir": 13222784
+      },
+      {
+        "pc": 15869,
+        "op": "SSTORE",
+        "gas": 16588181,
+        "gasCost": 10100,
+        "stateGasReservoir": 13222784,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 16578081,
+        "nextReservoir": 13222784
+      },
+      {
+        "pc": 14313,
+        "op": "SSTORE",
+        "gas": 16575652,
+        "gasCost": 10100,
+        "stateGasCost": 97920,
+        "stateGasReservoir": 13222784,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 16565552,
+        "nextReservoir": 13124864
+      },
+      {
+        "pc": 15869,
+        "op": "SSTORE",
+        "gas": 16474461,
+        "gasCost": 10100,
+        "stateGasReservoir": 13124864,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 16464361,
+        "nextReservoir": 13124864
+      },
+      {
+        "pc": 14376,
+        "op": "SSTORE",
+        "gas": 16461878,
+        "gasCost": 10100,
+        "stateGasReservoir": 13124864,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 16451778,
+        "nextReservoir": 13124864
+      },
+      {
+        "pc": 7192,
+        "op": "SSTORE",
+        "gas": 16187415,
+        "gasCost": 100,
+        "stateGasReservoir": 13124864,
+        "depth": 2,
+        "refund": 0,
+        "nextGas": 16187315,
+        "nextReservoir": 13124864
+      },
+      {
+        "pc": 7192,
+        "op": "SSTORE",
+        "gas": 16165849,
+        "gasCost": 100,
+        "stateGasReservoir": 13124864,
+        "depth": 2,
+        "refund": 0,
+        "nextGas": 16165749,
+        "nextReservoir": 13124864
+      }
+    ]
+  },
+  {
+    "name": "amsterdam-EntryPoint8037Accounting-PQ-B",
+    "gasLimit": 30000000,
+    "gasUsed": 621464,
+    "effectiveGasPrice": 1000000000,
+    "events": {
+      "PQ": {
+        "gas": 206412,
+        "wei": 206412000000000,
+        "success": true
+      },
+      "B": {
+        "gas": 240652,
+        "wei": 240652000000000,
+        "success": true
+      }
+    },
+    "debitWei": [
+      240652000000000,
+      206412000000000
+    ],
+    "payoutWei": 447064000000000,
+    "bundlerFeeWei": 621464000000000,
+    "tx": "0x64f71d80d39ec4d8fbe4aeb894cc2c080833edce3f53d37140f0a76da7162779",
+    "status": "0x1",
+    "receiptStateFields": {},
+    "traceReturn": "0x",
+    "stores": [
+      {
+        "pc": 15869,
+        "op": "SSTORE",
+        "gas": 16535567,
+        "gasCost": 10100,
+        "stateGasReservoir": 13222784,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 16525467,
+        "nextReservoir": 13222784
+      },
+      {
+        "pc": 14376,
+        "op": "SSTORE",
+        "gas": 16522984,
+        "gasCost": 10100,
+        "stateGasReservoir": 13222784,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 16512884,
+        "nextReservoir": 13222784
+      },
+      {
+        "pc": 7543,
+        "op": "SSTORE",
+        "gas": 575345,
+        "gasCost": 10100,
+        "stateGasReservoir": 13222784,
+        "depth": 3,
+        "refund": 0,
+        "nextGas": 565245,
+        "nextReservoir": 13222784
+      },
+      {
+        "pc": 15869,
+        "op": "SSTORE",
+        "gas": 16474505,
+        "gasCost": 10100,
+        "stateGasReservoir": 13222784,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 16464405,
+        "nextReservoir": 13222784
+      },
+      {
+        "pc": 14313,
+        "op": "SSTORE",
+        "gas": 16461976,
+        "gasCost": 10100,
+        "stateGasCost": 97920,
+        "stateGasReservoir": 13222784,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 16451876,
+        "nextReservoir": 13124864
+      },
+      {
+        "pc": 7192,
+        "op": "SSTORE",
+        "gas": 16175157,
+        "gasCost": 100,
+        "stateGasReservoir": 13124864,
+        "depth": 2,
+        "refund": 0,
+        "nextGas": 16175057,
+        "nextReservoir": 13124864
+      },
+      {
+        "pc": 7192,
+        "op": "SSTORE",
+        "gas": 16166042,
+        "gasCost": 100,
+        "stateGasReservoir": 13124864,
+        "depth": 2,
+        "refund": 0,
+        "nextGas": 16165942,
+        "nextReservoir": 13124864
+      }
+    ]
+  },
+  {
+    "name": "amsterdam-EntryPoint8037Accounting-app-revert",
+    "gasLimit": 30000000,
+    "gasUsed": 633752,
+    "effectiveGasPrice": 1000000000,
+    "events": {
+      "B": {
+        "gas": 242435,
+        "wei": 242435000000000,
+        "success": false
+      },
+      "PQ": {
+        "gas": 206295,
+        "wei": 206295000000000,
+        "success": true
+      }
+    },
+    "debitWei": [
+      242435000000000,
+      206295000000000
+    ],
+    "payoutWei": 448730000000000,
+    "bundlerFeeWei": 633752000000000,
+    "tx": "0xc2af8d9f5a14fd8c0b23136c9ee95c61e66ba4bf6baac115cd9f4377c356fabf",
+    "status": "0x1",
+    "receiptStateFields": {},
+    "traceReturn": "0x",
+    "stores": [
+      {
+        "pc": 7543,
+        "op": "SSTORE",
+        "gas": 575308,
+        "gasCost": 10100,
+        "stateGasReservoir": 13222784,
+        "depth": 3,
+        "refund": 0,
+        "nextGas": 565208,
+        "nextReservoir": 13222784
+      },
+      {
+        "pc": 15869,
+        "op": "SSTORE",
+        "gas": 16586924,
+        "gasCost": 10100,
+        "stateGasReservoir": 13222784,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 16576824,
+        "nextReservoir": 13222784
+      },
+      {
+        "pc": 14313,
+        "op": "SSTORE",
+        "gas": 16574395,
+        "gasCost": 10100,
+        "stateGasCost": 97920,
+        "stateGasReservoir": 13222784,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 16564295,
+        "nextReservoir": 13124864
+      },
+      {
+        "pc": 15869,
+        "op": "SSTORE",
+        "gas": 16473224,
+        "gasCost": 10100,
+        "stateGasReservoir": 13124864,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 16463124,
+        "nextReservoir": 13124864
+      },
+      {
+        "pc": 14376,
+        "op": "SSTORE",
+        "gas": 16460641,
+        "gasCost": 10100,
+        "stateGasReservoir": 13124864,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 16450541,
+        "nextReservoir": 13124864
+      },
+      {
+        "pc": 7192,
+        "op": "SSTORE",
+        "gas": 16184416,
+        "gasCost": 100,
+        "stateGasReservoir": 13124864,
+        "depth": 2,
+        "refund": 0,
+        "nextGas": 16184316,
+        "nextReservoir": 13124864
+      },
+      {
+        "pc": 7192,
+        "op": "SSTORE",
+        "gas": 16162877,
+        "gasCost": 100,
+        "stateGasReservoir": 13124864,
+        "depth": 2,
+        "refund": 0,
+        "nextGas": 16162777,
+        "nextReservoir": 13124864
+      }
+    ]
+  },
+  {
+    "name": "amsterdam-EntryPoint8037Accounting-AA95",
+    "gasLimit": 720000,
+    "gasUsed": 621464,
+    "effectiveGasPrice": 1000000000,
+    "events": {},
+    "debitWei": [
+      0,
+      0
+    ],
+    "payoutWei": 0,
+    "bundlerFeeWei": 621464000000000,
+    "tx": "0x77dfd72557f2f6ff75c5e82a358a3dfed980429b55332cc326c21b819be0366f",
+    "status": "0x0",
+    "receiptStateFields": {},
+    "traceReturn": "0x220266b600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000f41413935206f7574206f66206761730000000000000000000000000000000000",
+    "stores": [
+      {
+        "pc": 7543,
+        "op": "SSTORE",
+        "gas": 525788,
+        "gasCost": 10100,
+        "stateGasReservoir": 0,
+        "depth": 3,
+        "refund": 0,
+        "nextGas": 515688,
+        "nextReservoir": 0
+      },
+      {
+        "pc": 15869,
+        "op": "SSTORE",
+        "gas": 530965,
+        "gasCost": 10100,
+        "stateGasReservoir": 0,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 520865,
+        "nextReservoir": 0
+      },
+      {
+        "pc": 14313,
+        "op": "SSTORE",
+        "gas": 518436,
+        "gasCost": 108020,
+        "stateGasCost": 97920,
+        "stateGasReservoir": 0,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 410416,
+        "nextReservoir": 0
+      },
+      {
+        "pc": 15869,
+        "op": "SSTORE",
+        "gas": 319325,
+        "gasCost": 10100,
+        "stateGasReservoir": 0,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 309225,
+        "nextReservoir": 0
+      },
+      {
+        "pc": 14376,
+        "op": "SSTORE",
+        "gas": 306742,
+        "gasCost": 10100,
+        "stateGasReservoir": 0,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 296642,
+        "nextReservoir": 0
+      }
+    ]
+  },
+  {
+    "name": "amsterdam-EntryPoint8037Accounting-empty",
+    "gasLimit": 2000000,
+    "gasUsed": 621464,
+    "effectiveGasPrice": 1000000000,
+    "events": {
+      "B": {
+        "gas": 240749,
+        "wei": 240749000000000,
+        "success": true
+      },
+      "PQ": {
+        "gas": 206315,
+        "wei": 206315000000000,
+        "success": true
+      }
+    },
+    "debitWei": [
+      240749000000000,
+      206315000000000
+    ],
+    "payoutWei": 447064000000000,
+    "bundlerFeeWei": 621464000000000,
+    "tx": "0x4fd753c87eadc364776a11b8ba3794f23b9b2f3709f2af215ec495c49a196575",
+    "status": "0x1",
+    "receiptStateFields": {},
+    "traceReturn": "0x",
+    "stores": [
+      {
+        "pc": 7543,
+        "op": "SSTORE",
+        "gas": 575345,
+        "gasCost": 10100,
+        "stateGasReservoir": 0,
+        "depth": 3,
+        "refund": 0,
+        "nextGas": 565245,
+        "nextReservoir": 0
+      },
+      {
+        "pc": 15869,
+        "op": "SSTORE",
+        "gas": 1810965,
+        "gasCost": 10100,
+        "stateGasReservoir": 0,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 1800865,
+        "nextReservoir": 0
+      },
+      {
+        "pc": 14313,
+        "op": "SSTORE",
+        "gas": 1798436,
+        "gasCost": 108020,
+        "stateGasCost": 97920,
+        "stateGasReservoir": 0,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 1690416,
+        "nextReservoir": 0
+      },
+      {
+        "pc": 15869,
+        "op": "SSTORE",
+        "gas": 1599325,
+        "gasCost": 10100,
+        "stateGasReservoir": 0,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 1589225,
+        "nextReservoir": 0
+      },
+      {
+        "pc": 14376,
+        "op": "SSTORE",
+        "gas": 1586742,
+        "gasCost": 10100,
+        "stateGasReservoir": 0,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 1576642,
+        "nextReservoir": 0
+      },
+      {
+        "pc": 7192,
+        "op": "SSTORE",
+        "gas": 1544703,
+        "gasCost": 100,
+        "stateGasReservoir": 0,
+        "depth": 2,
+        "refund": 0,
+        "nextGas": 1544603,
+        "nextReservoir": 0
+      },
+      {
+        "pc": 7192,
+        "op": "SSTORE",
+        "gas": 1523137,
+        "gasCost": 100,
+        "stateGasReservoir": 0,
+        "depth": 2,
+        "refund": 0,
+        "nextGas": 1523037,
+        "nextReservoir": 0
+      }
+    ]
+  },
+  {
+    "name": "amsterdam-EntryPoint8037Accounting-partial",
+    "gasLimit": 16827216,
+    "gasUsed": 621464,
+    "effectiveGasPrice": 1000000000,
+    "events": {
+      "B": {
+        "gas": 240749,
+        "wei": 240749000000000,
+        "success": true
+      },
+      "PQ": {
+        "gas": 206315,
+        "wei": 206315000000000,
+        "success": true
+      }
+    },
+    "debitWei": [
+      240749000000000,
+      206315000000000
+    ],
+    "payoutWei": 447064000000000,
+    "bundlerFeeWei": 621464000000000,
+    "tx": "0x9157f9f23e6cbe1275044073edbabf5cd137b58477e4786074c79828cee87bc1",
+    "status": "0x1",
+    "receiptStateFields": {},
+    "traceReturn": "0x",
+    "stores": [
+      {
+        "pc": 7543,
+        "op": "SSTORE",
+        "gas": 575345,
+        "gasCost": 10100,
+        "stateGasReservoir": 50000,
+        "depth": 3,
+        "refund": 0,
+        "nextGas": 565245,
+        "nextReservoir": 50000
+      },
+      {
+        "pc": 15869,
+        "op": "SSTORE",
+        "gas": 16588181,
+        "gasCost": 10100,
+        "stateGasReservoir": 50000,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 16578081,
+        "nextReservoir": 50000
+      },
+      {
+        "pc": 14313,
+        "op": "SSTORE",
+        "gas": 16575652,
+        "gasCost": 58020,
+        "stateGasCost": 97920,
+        "stateGasReservoir": 50000,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 16517632,
+        "nextReservoir": 0
+      },
+      {
+        "pc": 15869,
+        "op": "SSTORE",
+        "gas": 16426541,
+        "gasCost": 10100,
+        "stateGasReservoir": 0,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 16416441,
+        "nextReservoir": 0
+      },
+      {
+        "pc": 14376,
+        "op": "SSTORE",
+        "gas": 16413958,
+        "gasCost": 10100,
+        "stateGasReservoir": 0,
+        "depth": 1,
+        "refund": 0,
+        "nextGas": 16403858,
+        "nextReservoir": 0
+      },
+      {
+        "pc": 7192,
+        "op": "SSTORE",
+        "gas": 16140244,
+        "gasCost": 100,
+        "stateGasReservoir": 0,
+        "depth": 2,
+        "refund": 0,
+        "nextGas": 16140144,
+        "nextReservoir": 0
+      },
+      {
+        "pc": 7192,
+        "op": "SSTORE",
+        "gas": 16118678,
+        "gasCost": 100,
+        "stateGasReservoir": 0,
+        "depth": 2,
+        "refund": 0,
+        "nextGas": 16118578,
+        "nextReservoir": 0
+      }
+    ]
+  }
+]

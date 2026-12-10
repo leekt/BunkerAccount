@@ -1,0 +1,4184 @@
+{
+  "meta": {
+    "anvil": "anvil Version: 1.9.0",
+    "clientVersion": "anvil/v1.9.0",
+    "forks": [
+      "osaka",
+      "amsterdam"
+    ],
+    "entryPointAddress": "0x433709009B8330FDa32311DF1C2AFA402eD8D009",
+    "entryPointDeployment": "constructor executed in place (deployCodeTo)",
+    "measuredOp": {
+      "verificationGasLimit": 300000,
+      "callGasLimit": 40000,
+      "preVerificationGas": 50000,
+      "maxPriorityFeePerGas": 1000000000,
+      "maxFeePerGas": 2000000000,
+      "unusedGasPenalty": "never (callGasLimit <= 40,000 threshold)",
+      "payload": "1-wei transfer to pre-funded 1-wei recipient",
+      "steadyState": "second rotation after a first-use warm-up op; portable host shares stream 0"
+    },
+    "elapsedSeconds": 5.2
+  },
+  "part1": {
+    "deadlockAudit": [
+      {
+        "host": "standalone",
+        "activeSlots": 1,
+        "rotationIntoConsumedSigner": "accepted",
+        "rejection": null,
+        "innerValidatorRevert": null,
+        "slot0SignerLaneSeq": 1,
+        "probes": {
+          "K0 seq0 (registered slot-0, lane consumed)": "FailedOp(0, 'AA25 invalid account nonce')",
+          "K0 seq1": "FailedOpWithRevert(0, 'AA23 reverted', InvalidNonce())",
+          "K1 (retired, lane consumed)": "FailedOp(0, 'AA25 invalid account nonce')",
+          "K5 (fresh, unregistered)": "FailedOp(0, 'AA24 signature error')"
+        },
+        "directSetSignerFromEOA": "AccountUnauthorized(address)",
+        "outcome": "PERMANENTLY WEDGED: no key can produce an accepted op; no usable signer remains",
+        "log": [
+          {
+            "step": "K0 -> K1",
+            "result": "included",
+            "slots": [
+              "K1",
+              "-"
+            ]
+          },
+          {
+            "step": "K1 -> K0 (rotate slot 0 back into CONSUMED K0)",
+            "result": "accepted",
+            "innerValidatorRevert": null,
+            "slots": [
+              "K0",
+              "-"
+            ]
+          }
+        ]
+      },
+      {
+        "host": "standalone",
+        "activeSlots": 2,
+        "rotationIntoConsumedSigner": "accepted",
+        "rejection": null,
+        "innerValidatorRevert": null,
+        "slot0SignerLaneSeq": 1,
+        "probes": {
+          "K0 seq0 (registered slot-0, lane consumed)": "FailedOp(0, 'AA25 invalid account nonce')",
+          "K0 seq1": "FailedOpWithRevert(0, 'AA23 reverted', InvalidNonce())",
+          "K1 (retired, lane consumed)": "FailedOp(0, 'AA25 invalid account nonce')",
+          "K5 (fresh, unregistered)": "FailedOp(0, 'AA24 signature error')"
+        },
+        "outcome": "RECOVERED by healthy sibling setSigner(0, fresh)",
+        "log": [
+          {
+            "step": "K0 -> K1 + setSigner(1,S)",
+            "result": "included",
+            "slots": [
+              "K1",
+              "S"
+            ]
+          },
+          {
+            "step": "K1 -> K0 (rotate slot 0 back into CONSUMED K0)",
+            "result": "accepted",
+            "innerValidatorRevert": null,
+            "slots": [
+              "K0",
+              "S"
+            ]
+          },
+          {
+            "step": "S: setSigner(0, K1 consumed) + S -> S'",
+            "result": "included, execution reverted (['InvalidNewSigner()']); sibling rotation persisted",
+            "slots": [
+              "K0",
+              "S'"
+            ]
+          },
+          {
+            "step": "S': setSigner(0, K5 fresh) + S' -> S''",
+            "result": "included",
+            "slots": [
+              "K5",
+              "S''"
+            ]
+          },
+          {
+            "step": "K5 -> K6",
+            "result": "included",
+            "slots": [
+              "K6",
+              "S''"
+            ]
+          }
+        ]
+      },
+      {
+        "host": "nonceKernel",
+        "activeSlots": 1,
+        "rotationIntoConsumedSigner": "accepted",
+        "rejection": null,
+        "innerValidatorRevert": null,
+        "slot0SignerLaneSeq": 1,
+        "probes": {
+          "K0 seq0 (registered slot-0, lane consumed)": "FailedOp(0, 'AA25 invalid account nonce')",
+          "K0 seq1": "FailedOp(0, 'AA24 signature error')",
+          "K1 (retired, lane consumed)": "FailedOp(0, 'AA25 invalid account nonce')",
+          "K5 (fresh, unregistered)": "FailedOp(0, 'AA24 signature error')"
+        },
+        "directSetSignerFromEOA": "NotBunkerMode()",
+        "outcome": "PERMANENTLY WEDGED: no key can produce an accepted op; no usable signer remains",
+        "log": [
+          {
+            "step": "K0 -> K1",
+            "result": "included",
+            "slots": [
+              "K1",
+              "-"
+            ]
+          },
+          {
+            "step": "K1 -> K0 (rotate slot 0 back into CONSUMED K0)",
+            "result": "accepted",
+            "innerValidatorRevert": null,
+            "slots": [
+              "K0",
+              "-"
+            ]
+          }
+        ]
+      },
+      {
+        "host": "nonceKernel",
+        "activeSlots": 2,
+        "rotationIntoConsumedSigner": "accepted",
+        "rejection": null,
+        "innerValidatorRevert": null,
+        "slot0SignerLaneSeq": 1,
+        "probes": {
+          "K0 seq0 (registered slot-0, lane consumed)": "FailedOp(0, 'AA25 invalid account nonce')",
+          "K0 seq1": "FailedOp(0, 'AA24 signature error')",
+          "K1 (retired, lane consumed)": "FailedOp(0, 'AA25 invalid account nonce')",
+          "K5 (fresh, unregistered)": "FailedOp(0, 'AA24 signature error')"
+        },
+        "outcome": "RECOVERED by healthy sibling setSigner(0, fresh)",
+        "log": [
+          {
+            "step": "K0 -> K1 + setSigner(1,S)",
+            "result": "included",
+            "slots": [
+              "K1",
+              "S"
+            ]
+          },
+          {
+            "step": "K1 -> K0 (rotate slot 0 back into CONSUMED K0)",
+            "result": "accepted",
+            "innerValidatorRevert": null,
+            "slots": [
+              "K0",
+              "S"
+            ]
+          },
+          {
+            "step": "S: setSigner(0, K1 consumed) + S -> S'",
+            "result": "included, execution reverted (['InvalidNewSigner()']); sibling rotation persisted",
+            "slots": [
+              "K0",
+              "S'"
+            ]
+          },
+          {
+            "step": "S': setSigner(0, K5 fresh) + S' -> S''",
+            "result": "included",
+            "slots": [
+              "K5",
+              "S''"
+            ]
+          },
+          {
+            "step": "K5 -> K6",
+            "result": "included",
+            "slots": [
+              "K6",
+              "S''"
+            ]
+          }
+        ]
+      },
+      {
+        "host": "portableKernel",
+        "activeSlots": 1,
+        "rotationIntoConsumedSigner": "rejected",
+        "rejection": {
+          "error": "FailedOp",
+          "opIndex": 0,
+          "reason": "AA24 signature error"
+        },
+        "innerValidatorRevert": "InvalidNewSigner()",
+        "outcome": "never finishes a rotation into a consumed signer; account stays usable",
+        "log": [
+          {
+            "step": "K0 -> K1",
+            "result": "included",
+            "slots": [
+              "K1",
+              "-"
+            ]
+          },
+          {
+            "step": "K1 -> K0 (rotate slot 0 back into CONSUMED K0)",
+            "result": "FailedOp(0, 'AA24 signature error')",
+            "innerValidatorRevert": "InvalidNewSigner()",
+            "slots": [
+              "K1",
+              "-"
+            ]
+          },
+          {
+            "step": "K1 -> K2 (outgoing signer immediately usable)",
+            "result": "included",
+            "slots": [
+              "K2",
+              "-"
+            ]
+          }
+        ]
+      },
+      {
+        "host": "portableKernel",
+        "activeSlots": 2,
+        "rotationIntoConsumedSigner": "rejected",
+        "rejection": {
+          "error": "FailedOp",
+          "opIndex": 0,
+          "reason": "AA24 signature error"
+        },
+        "innerValidatorRevert": "InvalidNewSigner()",
+        "outcome": "not wedged; sibling recovery path also verified",
+        "log": [
+          {
+            "step": "K0 -> K1 + setSigner(1,S)",
+            "result": "included",
+            "slots": [
+              "K1",
+              "S"
+            ]
+          },
+          {
+            "step": "K1 -> K0 (rotate slot 0 back into CONSUMED K0)",
+            "result": "FailedOp(0, 'AA24 signature error')",
+            "innerValidatorRevert": "InvalidNewSigner()",
+            "slots": [
+              "K1",
+              "S"
+            ]
+          },
+          {
+            "step": "K1 -> K2 (outgoing signer immediately usable)",
+            "result": "included",
+            "slots": [
+              "K2",
+              "S"
+            ]
+          },
+          {
+            "step": "S: setSigner(0, K1 consumed) + S -> S'",
+            "result": "included, execution reverted (['InvalidNewSigner()']); sibling rotation persisted",
+            "slots": [
+              "K2",
+              "S'"
+            ]
+          },
+          {
+            "step": "S': setSigner(0, K5 fresh) + S' -> S''",
+            "result": "included",
+            "slots": [
+              "K5",
+              "S''"
+            ]
+          },
+          {
+            "step": "K5 -> K6",
+            "result": "included",
+            "slots": [
+              "K6",
+              "S''"
+            ]
+          }
+        ]
+      },
+      {
+        "host": "portableMSA",
+        "activeSlots": 1,
+        "rotationIntoConsumedSigner": "rejected",
+        "rejection": {
+          "error": "FailedOpWithRevert",
+          "opIndex": 0,
+          "reason": "AA23 reverted",
+          "inner": "0x70ea704e",
+          "innerDecoded": "InvalidNewSigner()"
+        },
+        "innerValidatorRevert": "InvalidNewSigner()",
+        "outcome": "never finishes a rotation into a consumed signer; account stays usable",
+        "log": [
+          {
+            "step": "K0 -> K1",
+            "result": "included",
+            "slots": [
+              "K1",
+              "-"
+            ]
+          },
+          {
+            "step": "K1 -> K0 (rotate slot 0 back into CONSUMED K0)",
+            "result": "FailedOpWithRevert(0, 'AA23 reverted', InvalidNewSigner())",
+            "innerValidatorRevert": "InvalidNewSigner()",
+            "slots": [
+              "K1",
+              "-"
+            ]
+          },
+          {
+            "step": "K1 -> K2 (outgoing signer immediately usable)",
+            "result": "included",
+            "slots": [
+              "K2",
+              "-"
+            ]
+          }
+        ]
+      },
+      {
+        "host": "portableMSA",
+        "activeSlots": 2,
+        "rotationIntoConsumedSigner": "rejected",
+        "rejection": {
+          "error": "FailedOpWithRevert",
+          "opIndex": 0,
+          "reason": "AA23 reverted",
+          "inner": "0x70ea704e",
+          "innerDecoded": "InvalidNewSigner()"
+        },
+        "innerValidatorRevert": "InvalidNewSigner()",
+        "outcome": "not wedged; sibling recovery path also verified",
+        "log": [
+          {
+            "step": "K0 -> K1 + setSigner(1,S)",
+            "result": "included",
+            "slots": [
+              "K1",
+              "S"
+            ]
+          },
+          {
+            "step": "K1 -> K0 (rotate slot 0 back into CONSUMED K0)",
+            "result": "FailedOpWithRevert(0, 'AA23 reverted', InvalidNewSigner())",
+            "innerValidatorRevert": "InvalidNewSigner()",
+            "slots": [
+              "K1",
+              "S"
+            ]
+          },
+          {
+            "step": "K1 -> K2 (outgoing signer immediately usable)",
+            "result": "included",
+            "slots": [
+              "K2",
+              "S"
+            ]
+          },
+          {
+            "step": "S: setSigner(0, K1 consumed) + S -> S'",
+            "result": "included, execution reverted (['InvalidNewSigner()']); sibling rotation persisted",
+            "slots": [
+              "K2",
+              "S'"
+            ]
+          },
+          {
+            "step": "S': setSigner(0, K5 fresh) + S' -> S''",
+            "result": "included",
+            "slots": [
+              "K5",
+              "S''"
+            ]
+          },
+          {
+            "step": "K5 -> K6",
+            "result": "included",
+            "slots": [
+              "K6",
+              "S''"
+            ]
+          }
+        ]
+      }
+    ],
+    "deadlockSummary": {
+      "standalone/1slot": {
+        "rotationIntoConsumed": "accepted",
+        "outcome": "PERMANENTLY WEDGED: no key can produce an accepted op; no usable signer remains"
+      },
+      "standalone/2slot": {
+        "rotationIntoConsumed": "accepted",
+        "outcome": "RECOVERED by healthy sibling setSigner(0, fresh)"
+      },
+      "nonceKernel/1slot": {
+        "rotationIntoConsumed": "accepted",
+        "outcome": "PERMANENTLY WEDGED: no key can produce an accepted op; no usable signer remains"
+      },
+      "nonceKernel/2slot": {
+        "rotationIntoConsumed": "accepted",
+        "outcome": "RECOVERED by healthy sibling setSigner(0, fresh)"
+      },
+      "portableKernel/1slot": {
+        "rotationIntoConsumed": "rejected",
+        "outcome": "never finishes a rotation into a consumed signer; account stays usable"
+      },
+      "portableKernel/2slot": {
+        "rotationIntoConsumed": "rejected",
+        "outcome": "not wedged; sibling recovery path also verified"
+      },
+      "portableMSA/1slot": {
+        "rotationIntoConsumed": "rejected",
+        "outcome": "never finishes a rotation into a consumed signer; account stays usable"
+      },
+      "portableMSA/2slot": {
+        "rotationIntoConsumed": "rejected",
+        "outcome": "not wedged; sibling recovery path also verified"
+      }
+    },
+    "walletRecovery": {
+      "1_identical_rebroadcast": {
+        "scenario": "1_identical_rebroadcast",
+        "activeSlots": 1,
+        "sameUserOpHash": true,
+        "sameSignatureBytes": true,
+        "distinctDigestsSignedByA": 1,
+        "acceptedOpsOnLaneA": 1,
+        "conclusion": "Safe: rebroadcasting the identical signed op exposes no new signature. EntryPoint accepts it once (the duplicate reverts AA25) and the key has signed exactly one digest.",
+        "steps": [
+          {
+            "step": "wallet signs op1 = A -> B (+1 wei) once and broadcasts",
+            "userOpHash": "0x18460065b486b674e6a1a00250989c3465a679673e7d9b3f5144dcffbe48e0cc",
+            "exposure": {
+              "key": "A",
+              "recoveredPublicKey": "0x3193938a6167401960c65cd7f453628bd72cdd49f25e0386f1b073f3154bb07ff9b3ff94e56926514194cc1386b1c2356575e4cc9d3aac71828548d5f4d9e4ce",
+              "matchesKey": true,
+              "laneSeqAtExposure": 0
+            },
+            "state": {
+              "block": 4,
+              "blockHash": "0x9592fdab89e0321c1925b7d8d55d54f13885e8ccd462ee412846432b224d57c3",
+              "slot0": "A",
+              "slot1": "-",
+              "laneSeq": {
+                "A": 0,
+                "B": 0
+              },
+              "payloadExecutions": 0
+            }
+          },
+          {
+            "step": "two bundlers include the byte-identical op1 in the same block",
+            "result": [
+              "op1 via bundler1: included",
+              "op1 via bundler2 (identical bytes): FailedOp(0, 'AA25 invalid account nonce')"
+            ],
+            "state": {
+              "block": 5,
+              "blockHash": "0xc32bd2821cc3a89295b6a74120296610446e258ac825711e273ec8e509a34209",
+              "slot0": "B",
+              "slot1": "-",
+              "laneSeq": {
+                "A": 1,
+                "B": 0
+              },
+              "payloadExecutions": 1
+            }
+          },
+          {
+            "step": "identical rebroadcast after inclusion",
+            "result": "FailedOp(0, 'AA25 invalid account nonce')",
+            "state": {
+              "block": 5,
+              "blockHash": "0xc32bd2821cc3a89295b6a74120296610446e258ac825711e273ec8e509a34209",
+              "slot0": "B",
+              "slot1": "-",
+              "laneSeq": {
+                "A": 1,
+                "B": 0
+              },
+              "payloadExecutions": 1
+            }
+          }
+        ],
+        "wallet": {
+          "A": {
+            "address": "0x0cC780686dB4A8d95D9C714108b00eb195c8B508",
+            "derivationIndex": 0,
+            "distinctDigestsSigned": 1,
+            "status": "retired"
+          },
+          "B": {
+            "address": "0xAD9fC6E2A8189206159009E705B28bdCB4fec9fD",
+            "derivationIndex": 1,
+            "distinctDigestsSigned": 0,
+            "status": "active"
+          }
+        }
+      },
+      "2_fee_replacement": {
+        "scenario": "2_fee_replacement",
+        "naive": {
+          "scenario": "2a_fee_replacement_naive_resign",
+          "activeSlots": 1,
+          "distinctDigestsSignedByA": 2,
+          "acceptedOpsOnLaneA": 1,
+          "conclusion": "EntryPoint still accepts exactly one op on lane A (classical replay/double-execution prevented), but A has now signed TWO different digests before inclusion. That is a key-exposure boundary EntryPoint does not police.",
+          "steps": [
+            {
+              "step": "op1 = A -> B (+1 wei) broadcast at 1 gwei; stuck in the UserOp mempool",
+              "userOpHash": "0x1541282c865e1b8959af1a9931284b4ee5a00184d31ac1034160a49e3f5e7438",
+              "exposure": {
+                "key": "A",
+                "recoveredPublicKey": "0xdb412a8c15f3eac3cb655bd48394442ab651152c849f9cded041eef69d174d8141168998aa40df1ebc1c2fd729f04f52820bd205f9e5febd0ab25d0d26609712",
+                "matchesKey": true,
+                "laneSeqAtExposure": 0
+              },
+              "state": {
+                "block": 8,
+                "blockHash": "0x3a27a1d60c24f6319fe4fbfd467a1ea09965c864d4d6403c79b78f47ae41770e",
+                "slot0": "A",
+                "slot1": "-",
+                "laneSeq": {
+                  "A": 0,
+                  "B": 0
+                },
+                "payloadExecutions": 0
+              }
+            },
+            {
+              "step": "naive: wallet bumps maxFeePerGas/maxPriorityFeePerGas and re-signs with A (NEW digest)",
+              "userOpHash": "0xdc1c4a84b071a4c34c306f287bb14ea1f4f25e13c87de48f89b5919af2c29e37",
+              "bothValid": [
+                true,
+                true
+              ],
+              "state": {
+                "block": 8,
+                "blockHash": "0x3a27a1d60c24f6319fe4fbfd467a1ea09965c864d4d6403c79b78f47ae41770e",
+                "slot0": "A",
+                "slot1": "-",
+                "laneSeq": {
+                  "A": 0,
+                  "B": 0
+                },
+                "payloadExecutions": 0
+              }
+            },
+            {
+              "step": "both versions reach bundlers; mined in one block",
+              "result": [
+                "op1' (bumped, A): included",
+                "op1 (original, A): FailedOp(0, 'AA25 invalid account nonce')"
+              ],
+              "state": {
+                "block": 9,
+                "blockHash": "0x303064a5dc735ee1888d45384551a77c1a57e2682d189f5fb8c0e0f52a1baca8",
+                "slot0": "B",
+                "slot1": "-",
+                "laneSeq": {
+                  "A": 1,
+                  "B": 0
+                },
+                "payloadExecutions": 1
+              }
+            }
+          ],
+          "wallet": {
+            "A": {
+              "address": "0xb96b2cAC3Cf74108250e021A1Cc6d8Fff5Cdac8f",
+              "derivationIndex": 0,
+              "distinctDigestsSigned": 2,
+              "status": "exposed"
+            },
+            "B": {
+              "address": "0xCBbf1201DB3E1224Bc67eb9328a6FE3F0C757688",
+              "derivationIndex": 1,
+              "distinctDigestsSigned": 0,
+              "status": "fresh"
+            }
+          }
+        },
+        "singleSlot": {
+          "scenario": "2b_fee_replacement_single_slot",
+          "activeSlots": 1,
+          "distinctDigestsSignedByA": 2,
+          "orders": {
+            "replacementWins": {
+              "blockOrder": [
+                "op2: included",
+                "op1: FailedOp(0, 'AA25 invalid account nonce')"
+              ],
+              "slot0": "C",
+              "laneSeqA": 1,
+              "payloadExecutions": 1
+            },
+            "originalWins": {
+              "blockOrder": [
+                "op1: included",
+                "op2: FailedOp(0, 'AA25 invalid account nonce')"
+              ],
+              "slot0": "B",
+              "laneSeqA": 1,
+              "payloadExecutions": 1
+            }
+          },
+          "nextKey": "A signs the replacement (unavoidable: it is the only authorizer) naming a FRESH successor C. Exactly one of op1/op2 lands; A's lane is consumed either way, which retires A immediately. slot0 (B or C) is an on-chain witness of which signed op won; the loser successor is burned.",
+          "steps": [
+            {
+              "step": "op1 = A -> B (+1 wei) broadcast; stuck",
+              "userOpHash": "0x06445cf126253b7f580cc4f726bdb7b9c422dc772d9281f2d178367ba6b7883b",
+              "exposure": {
+                "key": "A",
+                "recoveredPublicKey": "0x3b11ce0b5f43b2d1257395deb00a1f88ea511888c920181167d97210534e6e119010079034e7e0f9aa59fa4385f6e43837097c16dc02ef56bf17c297962ccdb2",
+                "matchesKey": true,
+                "laneSeqAtExposure": 0
+              },
+              "state": {
+                "block": 11,
+                "blockHash": "0x81210610d1f5f7632dd423e5b8e4f21a7a192bfea16d8ccbd3fa2c450ab215f8",
+                "slot0": "A",
+                "slot1": "-",
+                "laneSeq": {
+                  "A": 0,
+                  "B": 0
+                },
+                "payloadExecutions": 0
+              }
+            },
+            {
+              "step": "replacement op2 = A -> C (FRESH successor, same payload, bumped fees) signed by exposed A",
+              "userOpHash": "0x31b4e7a85ffccb5afd05e6104e056a7bb671af764b2f2ee4a2295db45bba68c6",
+              "state": {
+                "block": 11,
+                "blockHash": "0x81210610d1f5f7632dd423e5b8e4f21a7a192bfea16d8ccbd3fa2c450ab215f8",
+                "slot0": "A",
+                "slot1": "-",
+                "laneSeq": {
+                  "A": 0,
+                  "B": 0,
+                  "C": 0
+                },
+                "payloadExecutions": 0
+              }
+            },
+            {
+              "step": "race op1 vs op2 in one block, both orders (snapshot/revert)",
+              "result": {
+                "replacementWins": {
+                  "blockOrder": [
+                    "op2: included",
+                    "op1: FailedOp(0, 'AA25 invalid account nonce')"
+                  ],
+                  "slot0": "C",
+                  "laneSeqA": 1,
+                  "payloadExecutions": 1
+                },
+                "originalWins": {
+                  "blockOrder": [
+                    "op1: included",
+                    "op2: FailedOp(0, 'AA25 invalid account nonce')"
+                  ],
+                  "slot0": "B",
+                  "laneSeqA": 1,
+                  "payloadExecutions": 1
+                }
+              },
+              "state": {
+                "block": 11,
+                "blockHash": "0x81210610d1f5f7632dd423e5b8e4f21a7a192bfea16d8ccbd3fa2c450ab215f8",
+                "slot0": "A",
+                "slot1": "-",
+                "laneSeq": {
+                  "A": 0,
+                  "B": 0,
+                  "C": 0
+                },
+                "payloadExecutions": 0
+              }
+            },
+            {
+              "step": "final (replacement mined first)",
+              "result": "C",
+              "state": {
+                "block": 12,
+                "blockHash": "0xdadf47976bf528802d350d23081dd1fc5997a853d1aa21b3fe5bbdff7730806f",
+                "slot0": "C",
+                "slot1": "-",
+                "laneSeq": {
+                  "A": 1,
+                  "B": 0,
+                  "C": 0
+                },
+                "payloadExecutions": 1
+              }
+            }
+          ],
+          "wallet": {
+            "A": {
+              "address": "0xAA39205aC472462B5cb049A79a8E573e09BF390f",
+              "derivationIndex": 0,
+              "distinctDigestsSigned": 2,
+              "status": "retired"
+            },
+            "B": {
+              "address": "0xa29d7F3cb7DCb69eF09964F74b73988f2C2d41d8",
+              "derivationIndex": 1,
+              "distinctDigestsSigned": 0,
+              "status": "burned (touched successor; never reused)"
+            },
+            "C": {
+              "address": "0x8E42376CBFA47f38D77aC4190aBB95006f5bEfFC",
+              "derivationIndex": 2,
+              "distinctDigestsSigned": 0,
+              "status": "active"
+            }
+          }
+        },
+        "twoSlot": {
+          "scenario": "2c_fee_replacement_two_slot",
+          "activeSlots": 2,
+          "distinctDigestsSignedByA": 1,
+          "orders": {
+            "siblingWins": {
+              "blockOrder": [
+                "op_s: included",
+                "op1: FailedOp(0, 'AA24 signature error')"
+              ],
+              "slot0": "C",
+              "slot1": "S'",
+              "laneSeqA": 0,
+              "payloadExecutions": 0
+            },
+            "originalWins": {
+              "blockOrder": [
+                "op1: included",
+                "op_s: included"
+              ],
+              "slot0": "C",
+              "slot1": "S'",
+              "laneSeqA": 1,
+              "payloadExecutions": 1
+            }
+          },
+          "readmissionProbe": {
+            "probe": "C-signed setSigner(1, A) [simulation, reverted]",
+            "entryPointLaneSeqOfTarget": 0,
+            "onChainWouldReadmit": true
+          },
+          "nextKey": "Do not use exposed A again. The healthy sibling S replaces slot 0 with fresh C, without the payload, so it cannot double-execute if op1 lands first. If op1 lands first, setSigner(0,C) overwrites B. If op_s lands first, op1 fails AA24. The payload is re-issued from C afterwards.",
+          "steps": [
+            {
+              "step": "op1 = A -> B (+1 wei) broadcast; stuck",
+              "userOpHash": "0xc77e9904209549e727f9aa682f6b1d7c36b59a51c20c08a4767dd285136c7615",
+              "exposure": {
+                "key": "A",
+                "recoveredPublicKey": "0x1ab64036106c8f2e2432c23e6a719cd637724c9a9b486bc962c8f7cea57005786236161cac9618f03125d1f79f9c7f40d27e73ddd0d3ee9227298cdc367deb66",
+                "matchesKey": true,
+                "laneSeqAtExposure": 0
+              },
+              "state": {
+                "block": 15,
+                "blockHash": "0xe235efc355dd634d808b53381782cf98328084a0985a708fdfc86bc5946f072d",
+                "slot0": "A",
+                "slot1": "S",
+                "laneSeq": {
+                  "A": 0,
+                  "S": 0,
+                  "B": 0
+                },
+                "payloadExecutions": 0
+              }
+            },
+            {
+              "step": "sibling op_s = S -> S' + setSigner(0, C fresh), bumped fees, NO application payload",
+              "userOpHash": "0xe7643bf099f70accbcc9d3cf47bc3a831c8378b8fd51a5bc26e38ee97d577c73",
+              "state": {
+                "block": 15,
+                "blockHash": "0xe235efc355dd634d808b53381782cf98328084a0985a708fdfc86bc5946f072d",
+                "slot0": "A",
+                "slot1": "S",
+                "laneSeq": {
+                  "A": 0,
+                  "S": 0,
+                  "B": 0,
+                  "C": 0,
+                  "S'": 0
+                },
+                "payloadExecutions": 0
+              }
+            },
+            {
+              "step": "race op1 vs op_s in one block, both orders (snapshot/revert)",
+              "result": {
+                "siblingWins": {
+                  "blockOrder": [
+                    "op_s: included",
+                    "op1: FailedOp(0, 'AA24 signature error')"
+                  ],
+                  "slot0": "C",
+                  "slot1": "S'",
+                  "laneSeqA": 0,
+                  "payloadExecutions": 0
+                },
+                "originalWins": {
+                  "blockOrder": [
+                    "op1: included",
+                    "op_s: included"
+                  ],
+                  "slot0": "C",
+                  "slot1": "S'",
+                  "laneSeqA": 1,
+                  "payloadExecutions": 1
+                }
+              },
+              "state": {
+                "block": 15,
+                "blockHash": "0xe235efc355dd634d808b53381782cf98328084a0985a708fdfc86bc5946f072d",
+                "slot0": "A",
+                "slot1": "S",
+                "laneSeq": {
+                  "A": 0,
+                  "S": 0,
+                  "B": 0,
+                  "C": 0,
+                  "S'": 0
+                },
+                "payloadExecutions": 0
+              }
+            },
+            {
+              "step": "sibling replacement included; stale op1 rebroadcast",
+              "result": "FailedOp(0, 'AA24 signature error')",
+              "state": {
+                "block": 16,
+                "blockHash": "0x7ac49060e5ca5bb369172e72401b893361b40e8a3fb413f22d31332d8319fbc5",
+                "slot0": "C",
+                "slot1": "S'",
+                "laneSeq": {
+                  "A": 0,
+                  "S": 1,
+                  "B": 0,
+                  "C": 0,
+                  "S'": 0
+                },
+                "payloadExecutions": 0
+              }
+            },
+            {
+              "step": "can the chain tell that A is exposed?",
+              "result": {
+                "probe": "C-signed setSigner(1, A) [simulation, reverted]",
+                "entryPointLaneSeqOfTarget": 0,
+                "onChainWouldReadmit": true
+              },
+              "state": {
+                "block": 16,
+                "blockHash": "0x7ac49060e5ca5bb369172e72401b893361b40e8a3fb413f22d31332d8319fbc5",
+                "slot0": "C",
+                "slot1": "S'",
+                "laneSeq": {
+                  "A": 0,
+                  "S": 1,
+                  "B": 0,
+                  "C": 0,
+                  "S'": 0
+                },
+                "payloadExecutions": 0
+              }
+            },
+            {
+              "step": "payload re-issued from fresh C: C -> D (+1 wei)",
+              "result": "included",
+              "state": {
+                "block": 17,
+                "blockHash": "0xb8b28370f36a8cc6d2658a722bda6c7040aed8d4351648ed87169bb4f4e3b381",
+                "slot0": "D",
+                "slot1": "S'",
+                "laneSeq": {
+                  "A": 0,
+                  "S": 1,
+                  "B": 0,
+                  "C": 1,
+                  "S'": 0,
+                  "D": 0
+                },
+                "payloadExecutions": 1
+              }
+            }
+          ],
+          "wallet": {
+            "A": {
+              "address": "0xb0087a3B1b8ceC5168bF4d9B5Aa97Ef6b3fdE5E7",
+              "derivationIndex": 0,
+              "distinctDigestsSigned": 1,
+              "status": "burned (exposed, lane never consumed; must never be re-admitted)"
+            },
+            "S": {
+              "address": "0xba3AA47088054B73B7C1dAc4Fa9318Af5b50FE05",
+              "derivationIndex": 1,
+              "distinctDigestsSigned": 1,
+              "status": "retired"
+            },
+            "B": {
+              "address": "0xD25940B2103826f136390FBcA7eC2Ec46B0c926F",
+              "derivationIndex": 2,
+              "distinctDigestsSigned": 0,
+              "status": "burned (touched successor; never reused)"
+            },
+            "C": {
+              "address": "0x2E327FC73aa81271aC415A567a1845207Cb71734",
+              "derivationIndex": 3,
+              "distinctDigestsSigned": 1,
+              "status": "retired"
+            },
+            "S'": {
+              "address": "0xC7E7CE75A22e4FBEa6D758Fcec94Ed354705f58B",
+              "derivationIndex": 4,
+              "distinctDigestsSigned": 0,
+              "status": "active"
+            },
+            "D": {
+              "address": "0x2fb36f12fB320ee0a9FF01772100BA97E4001C99",
+              "derivationIndex": 5,
+              "distinctDigestsSigned": 0,
+              "status": "active"
+            }
+          }
+        },
+        "securityBoundary": {
+          "entryPointGuarantee": "At most one op is accepted per (sender, nonce key) lane, and each signer has its own lane. However many digests A signs, only one A-authorized op can ever be included. This blocks classical replay and double-execution.",
+          "keyExposureBoundary": "Each broadcast ECDSA signature reveals A's public key via ecrecover, before inclusion (recoveredPublicKey above, captured while laneSeq(A)=0). Signing a second digest with A widens the pre-inclusion window. It also adds a second (r,s) under the same key, which matters classically only with bad nonce generation (k reuse/bias). A quantum adversary needs just one exposed signature on an unincluded or replaced op: it can derive A's private key from the mempool and race a competing op on lane A. EntryPoint would accept that op too, because it is also 'one op on lane A'. So the one-op-per-lane rule and the one-signature-per-key rule are different guarantees; only the wallet can enforce the second.",
+          "policy": {
+            "twoSlotHealthySibling": "rotate/replace the exposed primary via sibling setSigner; never sign with the exposed key again",
+            "singleSlot": "re-sign the replacement with the exposed key exactly once, naming a fresh successor, so inclusion of either version retires the exposed key immediately"
+          }
+        }
+      },
+      "3_dropped": {
+        "scenario": "3_dropped_never_included",
+        "twoSlot": {
+          "scenario": "3a_dropped_two_slot",
+          "activeSlots": 2,
+          "distinctDigestsSignedByA": 1,
+          "readmissionProbe": {
+            "probe": "C-signed setSigner(1, A) [simulation, reverted]",
+            "entryPointLaneSeqOfTarget": 0,
+            "onChainWouldReadmit": true
+          },
+          "conclusion": "Sibling recovery retires exposed A without signing with it again. A's lane is still fresh on-chain (seq 0), so EntryPoint freshness checks (setSigner getNonce, Patch B) would re-admit it. Only the wallet's exposure log prevents that.",
+          "steps": [
+            {
+              "step": "op1 = A -> B (+1 wei) broadcast, then dropped (never included); rotation did not persist",
+              "userOpHash": "0x358216f2a5ff811b39e46b89dbe9c45b97ad6916a0a0e646de68f245fc6897d3",
+              "exposure": {
+                "key": "A",
+                "recoveredPublicKey": "0x1db266dc1cb89ef2645cd4235e5f0f03322011de7cc1220adffec16143dc6b47f412e690b2beab0b3a1797060e86cc70be6684e7e0de5366861654ba45f1a117",
+                "matchesKey": true,
+                "laneSeqAtExposure": 0
+              },
+              "state": {
+                "block": 20,
+                "blockHash": "0xd48a48697eb55373ad1a76f9c0df907126ed8334774af60b2965c278edfb8e13",
+                "slot0": "A",
+                "slot1": "S",
+                "laneSeq": {
+                  "A": 0,
+                  "S": 0,
+                  "B": 0
+                },
+                "payloadExecutions": 0
+              }
+            },
+            {
+              "step": "sibling S: setSigner(0, C fresh) + S -> S' (exposed A never used again)",
+              "result": "included",
+              "state": {
+                "block": 21,
+                "blockHash": "0x1142c56d21a1269a2cf72bfe0b20552e8f0395c3f51a54ce8c99efb3cd5e736b",
+                "slot0": "C",
+                "slot1": "S'",
+                "laneSeq": {
+                  "A": 0,
+                  "S": 1,
+                  "B": 0,
+                  "C": 0,
+                  "S'": 0
+                },
+                "payloadExecutions": 0
+              }
+            },
+            {
+              "step": "adversary rebroadcasts dropped op1",
+              "result": "FailedOp(0, 'AA24 signature error')",
+              "state": {
+                "block": 21,
+                "blockHash": "0x1142c56d21a1269a2cf72bfe0b20552e8f0395c3f51a54ce8c99efb3cd5e736b",
+                "slot0": "C",
+                "slot1": "S'",
+                "laneSeq": {
+                  "A": 0,
+                  "S": 1,
+                  "B": 0,
+                  "C": 0,
+                  "S'": 0
+                },
+                "payloadExecutions": 0
+              }
+            },
+            {
+              "step": "can the chain tell that A is exposed?",
+              "result": {
+                "probe": "C-signed setSigner(1, A) [simulation, reverted]",
+                "entryPointLaneSeqOfTarget": 0,
+                "onChainWouldReadmit": true
+              },
+              "state": {
+                "block": 21,
+                "blockHash": "0x1142c56d21a1269a2cf72bfe0b20552e8f0395c3f51a54ce8c99efb3cd5e736b",
+                "slot0": "C",
+                "slot1": "S'",
+                "laneSeq": {
+                  "A": 0,
+                  "S": 1,
+                  "B": 0,
+                  "C": 0,
+                  "S'": 0
+                },
+                "payloadExecutions": 0
+              }
+            },
+            {
+              "step": "payload re-issued: C -> D (+1 wei)",
+              "result": "included",
+              "state": {
+                "block": 22,
+                "blockHash": "0xb494e8afb4f4bf155e9e2e3a1cca570818e8b9dd6286737a865852c3b6fa7f88",
+                "slot0": "D",
+                "slot1": "S'",
+                "laneSeq": {
+                  "A": 0,
+                  "S": 1,
+                  "B": 0,
+                  "C": 1,
+                  "S'": 0,
+                  "D": 0
+                },
+                "payloadExecutions": 1
+              }
+            }
+          ],
+          "wallet": {
+            "A": {
+              "address": "0xA7D552E0e0FfFe408A9848c878e61da5C26e3006",
+              "derivationIndex": 0,
+              "distinctDigestsSigned": 1,
+              "status": "burned (exposed, lane never consumed; must never be re-admitted)"
+            },
+            "S": {
+              "address": "0x28e729bF04A6b220494DFE19b3C52E9966453243",
+              "derivationIndex": 1,
+              "distinctDigestsSigned": 1,
+              "status": "retired"
+            },
+            "B": {
+              "address": "0x55bC1Bb5A0C0468AfD914E94d597aFaF2e65208a",
+              "derivationIndex": 2,
+              "distinctDigestsSigned": 0,
+              "status": "burned (touched successor; never reused)"
+            },
+            "C": {
+              "address": "0xcFd2845632fd216450d6D36ba8C4b60a378550ce",
+              "derivationIndex": 3,
+              "distinctDigestsSigned": 1,
+              "status": "retired"
+            },
+            "S'": {
+              "address": "0x84e4710828b4a9a85203aeEE42D1b494172b89a0",
+              "derivationIndex": 4,
+              "distinctDigestsSigned": 0,
+              "status": "active"
+            },
+            "D": {
+              "address": "0x85Ba39ab82b67404a5db29e95126E6c9384Ad6c5",
+              "derivationIndex": 5,
+              "distinctDigestsSigned": 0,
+              "status": "active"
+            }
+          }
+        },
+        "singleSlot": {
+          "scenario": "3b_dropped_single_slot",
+          "activeSlots": 1,
+          "distinctDigestsSignedByA": 2,
+          "conclusion": "With one slot, the exposed key is the only authorizer, so it is used exactly once more, solely to rotate to a fresh successor. The dropped op is then dead (AA25). B stays burned, so a resurrected op1 (e.g. after a reorg) can never activate a key the wallet later reuses elsewhere.",
+          "steps": [
+            {
+              "step": "op1 = A -> B (+1 wei) broadcast, then dropped (never included); rotation did not persist",
+              "userOpHash": "0x86ffb50b6d4f2b4d26ba6be57afea927a398509285ecba0614434965cbe2bec4",
+              "exposure": {
+                "key": "A",
+                "recoveredPublicKey": "0xd58d3e44d27fceca6be10241a34be3157bdc98357d15df410c1c7e95174652576d36c6072edb90085f415a81945a011c38792d69643ba1f5c3fefefa651eedd2",
+                "matchesKey": true,
+                "laneSeqAtExposure": 0
+              },
+              "state": {
+                "block": 25,
+                "blockHash": "0xe07300926b5e13bac135b3f9078cf71a73e31dc963465faa35df1227e2f6bdc4",
+                "slot0": "A",
+                "slot1": "-",
+                "laneSeq": {
+                  "A": 0,
+                  "B": 0
+                },
+                "payloadExecutions": 0
+              }
+            },
+            {
+              "step": "single-slot fallback: still-active exposed A signs ONE more op: A -> C (fresh, NOT B)",
+              "result": "included",
+              "userOpHash": "0x3ad2a1cabbcf31a8f43df82b9f5e1bb47b8a287bfbbc671a5652683d380a166a",
+              "state": {
+                "block": 26,
+                "blockHash": "0xf6a72891370c8d16b146b0fa5e1d3f9608043e2145c007d72667c104db02c343",
+                "slot0": "C",
+                "slot1": "-",
+                "laneSeq": {
+                  "A": 1,
+                  "B": 0,
+                  "C": 0
+                },
+                "payloadExecutions": 1
+              }
+            },
+            {
+              "step": "adversary rebroadcasts dropped op1",
+              "result": "FailedOp(0, 'AA25 invalid account nonce')",
+              "state": {
+                "block": 26,
+                "blockHash": "0xf6a72891370c8d16b146b0fa5e1d3f9608043e2145c007d72667c104db02c343",
+                "slot0": "C",
+                "slot1": "-",
+                "laneSeq": {
+                  "A": 1,
+                  "B": 0,
+                  "C": 0
+                },
+                "payloadExecutions": 1
+              }
+            },
+            {
+              "step": "next successor allocated = D (derivation index 3); touched B is never reused",
+              "state": {
+                "block": 26,
+                "blockHash": "0xf6a72891370c8d16b146b0fa5e1d3f9608043e2145c007d72667c104db02c343",
+                "slot0": "C",
+                "slot1": "-",
+                "laneSeq": {
+                  "A": 1,
+                  "B": 0,
+                  "C": 0,
+                  "D": 0
+                },
+                "payloadExecutions": 1
+              }
+            }
+          ],
+          "wallet": {
+            "A": {
+              "address": "0x79781aD6255FA9c63E033799c1796D6982e99EF4",
+              "derivationIndex": 0,
+              "distinctDigestsSigned": 2,
+              "status": "retired"
+            },
+            "B": {
+              "address": "0x5A0e0D56FFDe605E7d77f95ac34A1A0dEdeBA03D",
+              "derivationIndex": 1,
+              "distinctDigestsSigned": 0,
+              "status": "burned (touched successor; never reused)"
+            },
+            "C": {
+              "address": "0xb765b71395A8164D3F6a08542030f035D2905880",
+              "derivationIndex": 2,
+              "distinctDigestsSigned": 0,
+              "status": "active"
+            },
+            "D": {
+              "address": "0x35Ab37403DF5175843331f8e586182fBe8af0aA6",
+              "derivationIndex": 3,
+              "distinctDigestsSigned": 0,
+              "status": "fresh"
+            }
+          }
+        }
+      },
+      "4_reorg": {
+        "scenario": "4_reorg",
+        "activeSlots": 2,
+        "orphanedBlocks": [
+          30,
+          31
+        ],
+        "stateBeforeOps": {
+          "block": 29,
+          "blockHash": "0x42dd1eb1f14b2e8f2e4072a718d5d76b386c42af7b53c8547673ba5958a8b678",
+          "slot0": "A",
+          "slot1": "S",
+          "laneSeq": {
+            "A": 0,
+            "S": 0,
+            "B": 0,
+            "D": 0
+          },
+          "payloadExecutions": 0
+        },
+        "stateIncluded": {
+          "block": 31,
+          "blockHash": "0x762addaeadb911224697480ec1bca176e83c1059f9efa1841febd7713e98d338",
+          "slot0": "D",
+          "slot1": "S",
+          "laneSeq": {
+            "A": 1,
+            "S": 0,
+            "B": 1,
+            "D": 0
+          },
+          "payloadExecutions": 2
+        },
+        "stateAfterReorg": {
+          "block": 29,
+          "blockHash": "0x42dd1eb1f14b2e8f2e4072a718d5d76b386c42af7b53c8547673ba5958a8b678",
+          "slot0": "A",
+          "slot1": "S",
+          "laneSeq": {
+            "A": 0,
+            "S": 0,
+            "B": 0,
+            "D": 0
+          },
+          "payloadExecutions": 0
+        },
+        "identicalRebroadcast": {
+          "state": {
+            "block": 31,
+            "blockHash": "0x762addaeadb911224697480ec1bca176e83c1059f9efa1841febd7713e98d338",
+            "slot0": "D",
+            "slot1": "S",
+            "laneSeq": {
+              "A": 1,
+              "S": 0,
+              "B": 1,
+              "D": 0
+            },
+            "payloadExecutions": 2
+          },
+          "newSignatures": 0,
+          "digestsSigned": {
+            "A": 1,
+            "B": 1
+          }
+        },
+        "siblingReplacement": {
+          "state": {
+            "block": 30,
+            "blockHash": "0x80b7c23b8bf57854001990a41ee18c780d6b924c01817f7de729e53ced736385",
+            "slot0": "C",
+            "slot1": "S'",
+            "laneSeq": {
+              "A": 0,
+              "S": 1,
+              "B": 0,
+              "D": 0,
+              "C": 0,
+              "S'": 0
+            },
+            "payloadExecutions": 0
+          },
+          "readmissionProbe": {
+            "probe": "C-signed setSigner(1, B) [simulation, reverted]",
+            "entryPointLaneSeqOfTarget": 0,
+            "onChainWouldReadmit": true
+          }
+        },
+        "counterexampleResign": {
+          "newDigestUnderA": "0x162916f86399ec7cbb74aae8d2cf9ec87f7d44d0c563143fb60ff28f50cc5153",
+          "distinctDigestsUnderA": 2,
+          "blockOrder": [
+            "op1'' (re-signed by A after reorg): included",
+            "op1 (orphaned, resurrected): FailedOp(0, 'AA25 invalid account nonce')"
+          ],
+          "note": "Still one accepted op on lane A, but A now has two signatures, and the orphaned op1 stays valid for anyone to resurrect. Identical rebroadcast avoids both."
+        },
+        "conclusion": "After a reorg, the identical signed ops can be rebroadcast in order. They reproduce the pre-reorg state with zero new signatures. Sibling replacement also works: it burns every key whose signature appeared in the orphaned blocks (A, B) plus the touched successor D. On the new branch those lanes are fresh again (seq 0), so EntryPoint-level freshness, including Patch B, cannot see the orphaned exposure.",
+        "steps": [
+          {
+            "step": "pre-reorg state",
+            "state": {
+              "block": 29,
+              "blockHash": "0x42dd1eb1f14b2e8f2e4072a718d5d76b386c42af7b53c8547673ba5958a8b678",
+              "slot0": "A",
+              "slot1": "S",
+              "laneSeq": {
+                "A": 0,
+                "S": 0,
+                "B": 0,
+                "D": 0
+              },
+              "payloadExecutions": 0
+            }
+          },
+          {
+            "step": "op1 = A -> B (+1) in block N+1, op_b = B -> D (+1) in block N+2",
+            "state": {
+              "block": 31,
+              "blockHash": "0x762addaeadb911224697480ec1bca176e83c1059f9efa1841febd7713e98d338",
+              "slot0": "D",
+              "slot1": "S",
+              "laneSeq": {
+                "A": 1,
+                "S": 0,
+                "B": 1,
+                "D": 0
+              },
+              "payloadExecutions": 2
+            },
+            "blocks": [
+              30,
+              31
+            ]
+          },
+          {
+            "step": "REORG (evm_revert to pre-op snapshot): blocks N+1, N+2 orphaned",
+            "state": {
+              "block": 29,
+              "blockHash": "0x42dd1eb1f14b2e8f2e4072a718d5d76b386c42af7b53c8547673ba5958a8b678",
+              "slot0": "A",
+              "slot1": "S",
+              "laneSeq": {
+                "A": 0,
+                "S": 0,
+                "B": 0,
+                "D": 0
+              },
+              "payloadExecutions": 0
+            },
+            "orphanedBlocksNowCanonical": [
+              false,
+              false
+            ]
+          },
+          {
+            "step": "(ii) sibling replacement: S -> S' + setSigner(0, C fresh)",
+            "state": {
+              "block": 30,
+              "blockHash": "0x80b7c23b8bf57854001990a41ee18c780d6b924c01817f7de729e53ced736385",
+              "slot0": "C",
+              "slot1": "S'",
+              "laneSeq": {
+                "A": 0,
+                "S": 1,
+                "B": 0,
+                "D": 0,
+                "C": 0,
+                "S'": 0
+              },
+              "payloadExecutions": 0
+            },
+            "orphanedOp1Rebroadcast": "FailedOp(0, 'AA24 signature error')",
+            "orphanedOpBRebroadcast": "FailedOp(0, 'AA24 signature error')",
+            "readmissionProbe": {
+              "probe": "C-signed setSigner(1, B) [simulation, reverted]",
+              "entryPointLaneSeqOfTarget": 0,
+              "onChainWouldReadmit": true
+            }
+          }
+        ],
+        "wallet": {
+          "A": {
+            "address": "0x6a7830c648326cc0D3f1355EB3B4F7D2503061f2",
+            "derivationIndex": 0,
+            "distinctDigestsSigned": 1,
+            "status": "burned (signature exposed in orphaned block)"
+          },
+          "S": {
+            "address": "0x09b734b9B34e603398Fcc632874ac583a9f0ba90",
+            "derivationIndex": 1,
+            "distinctDigestsSigned": 1,
+            "status": "retired"
+          },
+          "B": {
+            "address": "0x6f4827C533377E109c3851B6750c2AF7acB252fc",
+            "derivationIndex": 2,
+            "distinctDigestsSigned": 1,
+            "status": "burned (signature exposed in orphaned block)"
+          },
+          "D": {
+            "address": "0xd1B0635CFAdaa98772FAB6b98B52fB4DA55D1D26",
+            "derivationIndex": 3,
+            "distinctDigestsSigned": 0,
+            "status": "burned (touched successor)"
+          },
+          "C": {
+            "address": "0x95A7209358Bf4F1c48f6bE89278DC56c5fc30796",
+            "derivationIndex": 4,
+            "distinctDigestsSigned": 0,
+            "status": "active"
+          },
+          "S'": {
+            "address": "0xbC1870d32d635870f6532052eF369776c586Cd83",
+            "derivationIndex": 5,
+            "distinctDigestsSigned": 0,
+            "status": "active"
+          }
+        }
+      }
+    }
+  },
+  "part4b": {
+    "notes": {
+      "deltaSigns": "deltas are (row - column) on the same fork/variant; 'c-b' < 0 means Patch B is cheaper than the account-side getNonce control.",
+      "validationGasFromTrace": "gasUsed of the EntryPoint -> account validateUserOp call frame (callTracer). Patch B's freshness SLOAD and 64-byte return handling run in EntryPoint outside that frame; patchB_entryPointSideGas = receipt delta (c-a) minus account-frame delta (c-a).",
+      "freshSlots": "From prestateTracer diffMode: zero -> non-zero slots of the measured tx. (a)/(b)/(c): exactly one, EntryPoint.nonceSequenceNumber[account][signer lane]; Patch B adds a cold READ, not a slot. (d): exactly one, MigrationValidator._usedSigners[next][account]; the EntryPoint stream nonce is a warm write. Each design creates one fresh slot per rotation.",
+      "amsterdam": "On --hardfork amsterdam (EIP-8037), that one fresh slot is charged 97,920 state gas from the reservoir in every configuration. EntryPoint v0.9 measures actualGasUsed with gasleft(), so it misses the reservoir draw: receipt.gasUsed exceeds UserOperationEvent.actualGasUsed by about 92k. The bundler bears the difference (see Part 5). The freshness deltas (b-a, c-a) are identical on osaka and amsterdam because the check adds only reads and calls."
+    },
+    "summary": {
+      "osaka/1slot/a_stock": {
+        "receiptGasUsed": 114664,
+        "eventActualGasUsed": 117104,
+        "validationGasFromTrace": 19534,
+        "validateUserOpReturnBytes": 32,
+        "freshSlots": {
+          "EntryPoint": 1,
+          "Account": 0
+        },
+        "freshSlotMeaning": [
+          "EntryPoint.nonceSequenceNumber[account][0x79a41dd7c6a298ca9ffcf310fbc1cb977aa37f7f]"
+        ]
+      },
+      "osaka/1slot/b_nextLaneControl": {
+        "receiptGasUsed": 119056,
+        "eventActualGasUsed": 121496,
+        "validationGasFromTrace": 23926,
+        "validateUserOpReturnBytes": 32,
+        "freshSlots": {
+          "EntryPoint": 1,
+          "Account": 0
+        },
+        "freshSlotMeaning": [
+          "EntryPoint.nonceSequenceNumber[account][0x79a41dd7c6a298ca9ffcf310fbc1cb977aa37f7f]"
+        ]
+      },
+      "osaka/1slot/c_patchB": {
+        "receiptGasUsed": 118196,
+        "eventActualGasUsed": 120636,
+        "validationGasFromTrace": 20568,
+        "validateUserOpReturnBytes": 64,
+        "freshSlots": {
+          "EntryPoint": 1,
+          "Account": 0
+        },
+        "freshSlotMeaning": [
+          "EntryPoint.nonceSequenceNumber[account][0x79a41dd7c6a298ca9ffcf310fbc1cb977aa37f7f]"
+        ]
+      },
+      "osaka/1slot/d_portableKernel": {
+        "receiptGasUsed": 131797,
+        "eventActualGasUsed": 134477,
+        "validationGasFromTrace": 52838,
+        "validateUserOpReturnBytes": 32,
+        "freshSlots": {
+          "EntryPoint": 0,
+          "MigrationValidator": 1
+        },
+        "freshSlotMeaning": [
+          "MigrationValidator._usedSigners[next][account]"
+        ]
+      },
+      "osaka/2slot_slot0Signs/a_stock": {
+        "receiptGasUsed": 116831,
+        "eventActualGasUsed": 119271,
+        "validationGasFromTrace": 21701,
+        "validateUserOpReturnBytes": 32,
+        "freshSlots": {
+          "EntryPoint": 1,
+          "Account": 0
+        },
+        "freshSlotMeaning": [
+          "EntryPoint.nonceSequenceNumber[account][0x79a41dd7c6a298ca9ffcf310fbc1cb977aa37f7f]"
+        ]
+      },
+      "osaka/2slot_slot0Signs/b_nextLaneControl": {
+        "receiptGasUsed": 121223,
+        "eventActualGasUsed": 123663,
+        "validationGasFromTrace": 26093,
+        "validateUserOpReturnBytes": 32,
+        "freshSlots": {
+          "EntryPoint": 1,
+          "Account": 0
+        },
+        "freshSlotMeaning": [
+          "EntryPoint.nonceSequenceNumber[account][0x79a41dd7c6a298ca9ffcf310fbc1cb977aa37f7f]"
+        ]
+      },
+      "osaka/2slot_slot0Signs/c_patchB": {
+        "receiptGasUsed": 120363,
+        "eventActualGasUsed": 122803,
+        "validationGasFromTrace": 22735,
+        "validateUserOpReturnBytes": 64,
+        "freshSlots": {
+          "EntryPoint": 1,
+          "Account": 0
+        },
+        "freshSlotMeaning": [
+          "EntryPoint.nonceSequenceNumber[account][0x79a41dd7c6a298ca9ffcf310fbc1cb977aa37f7f]"
+        ]
+      },
+      "osaka/2slot_slot0Signs/d_portableKernel": {
+        "receiptGasUsed": 131797,
+        "eventActualGasUsed": 134477,
+        "validationGasFromTrace": 52838,
+        "validateUserOpReturnBytes": 32,
+        "freshSlots": {
+          "EntryPoint": 0,
+          "MigrationValidator": 1
+        },
+        "freshSlotMeaning": [
+          "MigrationValidator._usedSigners[next][account]"
+        ]
+      },
+      "osaka/2slot_slot1Signs/a_stock": {
+        "receiptGasUsed": 116890,
+        "eventActualGasUsed": 119330,
+        "validationGasFromTrace": 21760,
+        "validateUserOpReturnBytes": 32,
+        "freshSlots": {
+          "EntryPoint": 1,
+          "Account": 0
+        },
+        "freshSlotMeaning": [
+          "EntryPoint.nonceSequenceNumber[account][0xe38b34aa45bcd0dc9bd2f94a519b1e0b6281ae79]"
+        ]
+      },
+      "osaka/2slot_slot1Signs/b_nextLaneControl": {
+        "receiptGasUsed": 121282,
+        "eventActualGasUsed": 123722,
+        "validationGasFromTrace": 26152,
+        "validateUserOpReturnBytes": 32,
+        "freshSlots": {
+          "EntryPoint": 1,
+          "Account": 0
+        },
+        "freshSlotMeaning": [
+          "EntryPoint.nonceSequenceNumber[account][0xe38b34aa45bcd0dc9bd2f94a519b1e0b6281ae79]"
+        ]
+      },
+      "osaka/2slot_slot1Signs/c_patchB": {
+        "receiptGasUsed": 120422,
+        "eventActualGasUsed": 122862,
+        "validationGasFromTrace": 22794,
+        "validateUserOpReturnBytes": 64,
+        "freshSlots": {
+          "EntryPoint": 1,
+          "Account": 0
+        },
+        "freshSlotMeaning": [
+          "EntryPoint.nonceSequenceNumber[account][0xe38b34aa45bcd0dc9bd2f94a519b1e0b6281ae79]"
+        ]
+      },
+      "osaka/2slot_slot1Signs/d_portableKernel": {
+        "receiptGasUsed": 133932,
+        "eventActualGasUsed": 136600,
+        "validationGasFromTrace": 54961,
+        "validateUserOpReturnBytes": 32,
+        "freshSlots": {
+          "EntryPoint": 0,
+          "MigrationValidator": 1
+        },
+        "freshSlotMeaning": [
+          "MigrationValidator._usedSigners[next][account]"
+        ]
+      },
+      "amsterdam/1slot/a_stock": {
+        "receiptGasUsed": 217384,
+        "eventActualGasUsed": 125104,
+        "validationGasFromTrace": 27134,
+        "validateUserOpReturnBytes": 32,
+        "freshSlots": {
+          "EntryPoint": 1,
+          "Account": 0
+        },
+        "freshSlotMeaning": [
+          "EntryPoint.nonceSequenceNumber[account][0x79a41dd7c6a298ca9ffcf310fbc1cb977aa37f7f]"
+        ],
+        "amsterdamReservoirStateGas": 97920
+      },
+      "amsterdam/1slot/b_nextLaneControl": {
+        "receiptGasUsed": 221776,
+        "eventActualGasUsed": 129496,
+        "validationGasFromTrace": 31526,
+        "validateUserOpReturnBytes": 32,
+        "freshSlots": {
+          "EntryPoint": 1,
+          "Account": 0
+        },
+        "freshSlotMeaning": [
+          "EntryPoint.nonceSequenceNumber[account][0x79a41dd7c6a298ca9ffcf310fbc1cb977aa37f7f]"
+        ],
+        "amsterdamReservoirStateGas": 97920
+      },
+      "amsterdam/1slot/c_patchB": {
+        "receiptGasUsed": 220916,
+        "eventActualGasUsed": 128636,
+        "validationGasFromTrace": 28168,
+        "validateUserOpReturnBytes": 64,
+        "freshSlots": {
+          "EntryPoint": 1,
+          "Account": 0
+        },
+        "freshSlotMeaning": [
+          "EntryPoint.nonceSequenceNumber[account][0x79a41dd7c6a298ca9ffcf310fbc1cb977aa37f7f]"
+        ],
+        "amsterdamReservoirStateGas": 97920
+      },
+      "amsterdam/1slot/d_portableKernel": {
+        "receiptGasUsed": 242117,
+        "eventActualGasUsed": 150077,
+        "validationGasFromTrace": 50938,
+        "validateUserOpReturnBytes": 32,
+        "freshSlots": {
+          "EntryPoint": 0,
+          "MigrationValidator": 1
+        },
+        "freshSlotMeaning": [
+          "MigrationValidator._usedSigners[next][account]"
+        ],
+        "amsterdamReservoirStateGas": 97920
+      },
+      "amsterdam/2slot_slot0Signs/a_stock": {
+        "receiptGasUsed": 219551,
+        "eventActualGasUsed": 127271,
+        "validationGasFromTrace": 29301,
+        "validateUserOpReturnBytes": 32,
+        "freshSlots": {
+          "EntryPoint": 1,
+          "Account": 0
+        },
+        "freshSlotMeaning": [
+          "EntryPoint.nonceSequenceNumber[account][0x79a41dd7c6a298ca9ffcf310fbc1cb977aa37f7f]"
+        ],
+        "amsterdamReservoirStateGas": 97920
+      },
+      "amsterdam/2slot_slot0Signs/b_nextLaneControl": {
+        "receiptGasUsed": 223943,
+        "eventActualGasUsed": 131663,
+        "validationGasFromTrace": 33693,
+        "validateUserOpReturnBytes": 32,
+        "freshSlots": {
+          "EntryPoint": 1,
+          "Account": 0
+        },
+        "freshSlotMeaning": [
+          "EntryPoint.nonceSequenceNumber[account][0x79a41dd7c6a298ca9ffcf310fbc1cb977aa37f7f]"
+        ],
+        "amsterdamReservoirStateGas": 97920
+      },
+      "amsterdam/2slot_slot0Signs/c_patchB": {
+        "receiptGasUsed": 223083,
+        "eventActualGasUsed": 130803,
+        "validationGasFromTrace": 30335,
+        "validateUserOpReturnBytes": 64,
+        "freshSlots": {
+          "EntryPoint": 1,
+          "Account": 0
+        },
+        "freshSlotMeaning": [
+          "EntryPoint.nonceSequenceNumber[account][0x79a41dd7c6a298ca9ffcf310fbc1cb977aa37f7f]"
+        ],
+        "amsterdamReservoirStateGas": 97920
+      },
+      "amsterdam/2slot_slot0Signs/d_portableKernel": {
+        "receiptGasUsed": 242117,
+        "eventActualGasUsed": 150077,
+        "validationGasFromTrace": 50938,
+        "validateUserOpReturnBytes": 32,
+        "freshSlots": {
+          "EntryPoint": 0,
+          "MigrationValidator": 1
+        },
+        "freshSlotMeaning": [
+          "MigrationValidator._usedSigners[next][account]"
+        ],
+        "amsterdamReservoirStateGas": 97920
+      },
+      "amsterdam/2slot_slot1Signs/a_stock": {
+        "receiptGasUsed": 219610,
+        "eventActualGasUsed": 127330,
+        "validationGasFromTrace": 29360,
+        "validateUserOpReturnBytes": 32,
+        "freshSlots": {
+          "EntryPoint": 1,
+          "Account": 0
+        },
+        "freshSlotMeaning": [
+          "EntryPoint.nonceSequenceNumber[account][0xe38b34aa45bcd0dc9bd2f94a519b1e0b6281ae79]"
+        ],
+        "amsterdamReservoirStateGas": 97920
+      },
+      "amsterdam/2slot_slot1Signs/b_nextLaneControl": {
+        "receiptGasUsed": 224002,
+        "eventActualGasUsed": 131722,
+        "validationGasFromTrace": 33752,
+        "validateUserOpReturnBytes": 32,
+        "freshSlots": {
+          "EntryPoint": 1,
+          "Account": 0
+        },
+        "freshSlotMeaning": [
+          "EntryPoint.nonceSequenceNumber[account][0xe38b34aa45bcd0dc9bd2f94a519b1e0b6281ae79]"
+        ],
+        "amsterdamReservoirStateGas": 97920
+      },
+      "amsterdam/2slot_slot1Signs/c_patchB": {
+        "receiptGasUsed": 223142,
+        "eventActualGasUsed": 130862,
+        "validationGasFromTrace": 30394,
+        "validateUserOpReturnBytes": 64,
+        "freshSlots": {
+          "EntryPoint": 1,
+          "Account": 0
+        },
+        "freshSlotMeaning": [
+          "EntryPoint.nonceSequenceNumber[account][0xe38b34aa45bcd0dc9bd2f94a519b1e0b6281ae79]"
+        ],
+        "amsterdamReservoirStateGas": 97920
+      },
+      "amsterdam/2slot_slot1Signs/d_portableKernel": {
+        "receiptGasUsed": 244252,
+        "eventActualGasUsed": 152200,
+        "validationGasFromTrace": 53061,
+        "validateUserOpReturnBytes": 32,
+        "freshSlots": {
+          "EntryPoint": 0,
+          "MigrationValidator": 1
+        },
+        "freshSlotMeaning": [
+          "MigrationValidator._usedSigners[next][account]"
+        ],
+        "amsterdamReservoirStateGas": 97920
+      }
+    },
+    "deltas": {
+      "osaka/1slot": {
+        "receiptGasUsed": {
+          "b-a": 4392,
+          "c-a": 3532,
+          "c-b": -860,
+          "d-a": 17133
+        },
+        "eventActualGasUsed": {
+          "b-a": 4392,
+          "c-a": 3532,
+          "c-b": -860,
+          "d-a": 17373
+        },
+        "validationGasFromTrace": {
+          "b-a": 4392,
+          "c-a": 1034,
+          "c-b": -3358,
+          "d-a": 33304
+        },
+        "patchB_entryPointSideGas": 2498,
+        "nextLaneControl_getNonceFrame": {
+          "type": "STATICCALL",
+          "gasUsed": 2846
+        },
+        "receiptMinusActualGasUsed": {
+          "a_stock": -2440,
+          "b_nextLaneControl": -2440,
+          "c_patchB": -2440,
+          "d_portableKernel": -2680
+        }
+      },
+      "osaka/2slot_slot0Signs": {
+        "receiptGasUsed": {
+          "b-a": 4392,
+          "c-a": 3532,
+          "c-b": -860,
+          "d-a": 14966
+        },
+        "eventActualGasUsed": {
+          "b-a": 4392,
+          "c-a": 3532,
+          "c-b": -860,
+          "d-a": 15206
+        },
+        "validationGasFromTrace": {
+          "b-a": 4392,
+          "c-a": 1034,
+          "c-b": -3358,
+          "d-a": 31137
+        },
+        "patchB_entryPointSideGas": 2498,
+        "nextLaneControl_getNonceFrame": {
+          "type": "STATICCALL",
+          "gasUsed": 2846
+        },
+        "receiptMinusActualGasUsed": {
+          "a_stock": -2440,
+          "b_nextLaneControl": -2440,
+          "c_patchB": -2440,
+          "d_portableKernel": -2680
+        }
+      },
+      "osaka/2slot_slot1Signs": {
+        "receiptGasUsed": {
+          "b-a": 4392,
+          "c-a": 3532,
+          "c-b": -860,
+          "d-a": 17042
+        },
+        "eventActualGasUsed": {
+          "b-a": 4392,
+          "c-a": 3532,
+          "c-b": -860,
+          "d-a": 17270
+        },
+        "validationGasFromTrace": {
+          "b-a": 4392,
+          "c-a": 1034,
+          "c-b": -3358,
+          "d-a": 33201
+        },
+        "patchB_entryPointSideGas": 2498,
+        "nextLaneControl_getNonceFrame": {
+          "type": "STATICCALL",
+          "gasUsed": 2846
+        },
+        "receiptMinusActualGasUsed": {
+          "a_stock": -2440,
+          "b_nextLaneControl": -2440,
+          "c_patchB": -2440,
+          "d_portableKernel": -2668
+        }
+      },
+      "amsterdam/1slot": {
+        "receiptGasUsed": {
+          "b-a": 4392,
+          "c-a": 3532,
+          "c-b": -860,
+          "d-a": 24733
+        },
+        "eventActualGasUsed": {
+          "b-a": 4392,
+          "c-a": 3532,
+          "c-b": -860,
+          "d-a": 24973
+        },
+        "validationGasFromTrace": {
+          "b-a": 4392,
+          "c-a": 1034,
+          "c-b": -3358,
+          "d-a": 23804
+        },
+        "patchB_entryPointSideGas": 2498,
+        "nextLaneControl_getNonceFrame": {
+          "type": "STATICCALL",
+          "gasUsed": 2846
+        },
+        "receiptMinusActualGasUsed": {
+          "a_stock": 92280,
+          "b_nextLaneControl": 92280,
+          "c_patchB": 92280,
+          "d_portableKernel": 92040
+        },
+        "reservoirStateGas": {
+          "a_stock": 97920,
+          "b_nextLaneControl": 97920,
+          "c_patchB": 97920,
+          "d_portableKernel": 97920
+        }
+      },
+      "amsterdam/2slot_slot0Signs": {
+        "receiptGasUsed": {
+          "b-a": 4392,
+          "c-a": 3532,
+          "c-b": -860,
+          "d-a": 22566
+        },
+        "eventActualGasUsed": {
+          "b-a": 4392,
+          "c-a": 3532,
+          "c-b": -860,
+          "d-a": 22806
+        },
+        "validationGasFromTrace": {
+          "b-a": 4392,
+          "c-a": 1034,
+          "c-b": -3358,
+          "d-a": 21637
+        },
+        "patchB_entryPointSideGas": 2498,
+        "nextLaneControl_getNonceFrame": {
+          "type": "STATICCALL",
+          "gasUsed": 2846
+        },
+        "receiptMinusActualGasUsed": {
+          "a_stock": 92280,
+          "b_nextLaneControl": 92280,
+          "c_patchB": 92280,
+          "d_portableKernel": 92040
+        },
+        "reservoirStateGas": {
+          "a_stock": 97920,
+          "b_nextLaneControl": 97920,
+          "c_patchB": 97920,
+          "d_portableKernel": 97920
+        }
+      },
+      "amsterdam/2slot_slot1Signs": {
+        "receiptGasUsed": {
+          "b-a": 4392,
+          "c-a": 3532,
+          "c-b": -860,
+          "d-a": 24642
+        },
+        "eventActualGasUsed": {
+          "b-a": 4392,
+          "c-a": 3532,
+          "c-b": -860,
+          "d-a": 24870
+        },
+        "validationGasFromTrace": {
+          "b-a": 4392,
+          "c-a": 1034,
+          "c-b": -3358,
+          "d-a": 23701
+        },
+        "patchB_entryPointSideGas": 2498,
+        "nextLaneControl_getNonceFrame": {
+          "type": "STATICCALL",
+          "gasUsed": 2846
+        },
+        "receiptMinusActualGasUsed": {
+          "a_stock": 92280,
+          "b_nextLaneControl": 92280,
+          "c_patchB": 92280,
+          "d_portableKernel": 92052
+        },
+        "reservoirStateGas": {
+          "a_stock": 97920,
+          "b_nextLaneControl": 97920,
+          "c_patchB": 97920,
+          "d_portableKernel": 97920
+        }
+      }
+    },
+    "rows": [
+      {
+        "config": "a_stock",
+        "variant": "1slot",
+        "fork": "osaka",
+        "tx": "0x32e707ed0a544125dd57ceb73403b42c166dd6241535aa19d4f163c14cde7c6e",
+        "receiptGasUsed": 114664,
+        "eventActualGasUsed": 117104,
+        "eventActualGasCost": 117104000000000,
+        "payerDepositDelta": 117104000000000,
+        "validationGasFromTrace": 19534,
+        "validationFrame": {
+          "to": "Account",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 19534,
+          "outputBytes": 32,
+          "calls": [
+            {
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 14533,
+              "outputBytes": 32,
+              "calls": [
+                {
+                  "to": "0x0000000000000000000000000000000000000001",
+                  "type": "STATICCALL",
+                  "selector": "0x983a535e",
+                  "gasUsed": 3000,
+                  "outputBytes": 32,
+                  "calls": []
+                }
+              ]
+            }
+          ]
+        },
+        "validateUserOpReturnBytes": 32,
+        "outerCalldata": {
+          "bytes": 1092,
+          "zeroBytes": 896,
+          "nonzeroBytes": 196
+        },
+        "storage": {
+          "byOwner": {
+            "EntryPoint": {
+              "fresh": 1,
+              "warmWrite": 1,
+              "cleared": 0
+            },
+            "Account": {
+              "fresh": 0,
+              "warmWrite": 1,
+              "cleared": 0
+            }
+          },
+          "freshSlots": [
+            {
+              "owner": "EntryPoint",
+              "slot": "0xfb58e38d131005ca6a91e520e506fc3fe739886231f2b929f1f880d8133fa63d",
+              "meaning": "EntryPoint.nonceSequenceNumber[account][0x79a41dd7c6a298ca9ffcf310fbc1cb977aa37f7f]",
+              "after": "0x0000000000000000000000000000000000000000000000000000000000000001"
+            }
+          ]
+        },
+        "stateGas": {}
+      },
+      {
+        "config": "b_nextLaneControl",
+        "variant": "1slot",
+        "fork": "osaka",
+        "tx": "0x32e707ed0a544125dd57ceb73403b42c166dd6241535aa19d4f163c14cde7c6e",
+        "receiptGasUsed": 119056,
+        "eventActualGasUsed": 121496,
+        "eventActualGasCost": 121496000000000,
+        "payerDepositDelta": 121496000000000,
+        "validationGasFromTrace": 23926,
+        "validationFrame": {
+          "to": "Account",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 23926,
+          "outputBytes": 32,
+          "calls": [
+            {
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 18925,
+              "outputBytes": 32,
+              "calls": [
+                {
+                  "to": "0x0000000000000000000000000000000000000001",
+                  "type": "STATICCALL",
+                  "selector": "0x983a535e",
+                  "gasUsed": 3000,
+                  "outputBytes": 32,
+                  "calls": []
+                },
+                {
+                  "to": "EntryPoint",
+                  "type": "STATICCALL",
+                  "selector": "0x35567e1a",
+                  "gasUsed": 2846,
+                  "outputBytes": 32,
+                  "calls": []
+                }
+              ]
+            }
+          ]
+        },
+        "validateUserOpReturnBytes": 32,
+        "outerCalldata": {
+          "bytes": 1092,
+          "zeroBytes": 896,
+          "nonzeroBytes": 196
+        },
+        "storage": {
+          "byOwner": {
+            "EntryPoint": {
+              "fresh": 1,
+              "warmWrite": 1,
+              "cleared": 0
+            },
+            "Account": {
+              "fresh": 0,
+              "warmWrite": 1,
+              "cleared": 0
+            }
+          },
+          "freshSlots": [
+            {
+              "owner": "EntryPoint",
+              "slot": "0xfb58e38d131005ca6a91e520e506fc3fe739886231f2b929f1f880d8133fa63d",
+              "meaning": "EntryPoint.nonceSequenceNumber[account][0x79a41dd7c6a298ca9ffcf310fbc1cb977aa37f7f]",
+              "after": "0x0000000000000000000000000000000000000000000000000000000000000001"
+            }
+          ]
+        },
+        "stateGas": {}
+      },
+      {
+        "config": "c_patchB",
+        "variant": "1slot",
+        "fork": "osaka",
+        "tx": "0x32e707ed0a544125dd57ceb73403b42c166dd6241535aa19d4f163c14cde7c6e",
+        "receiptGasUsed": 118196,
+        "eventActualGasUsed": 120636,
+        "eventActualGasCost": 120636000000000,
+        "payerDepositDelta": 120636000000000,
+        "validationGasFromTrace": 20568,
+        "validationFrame": {
+          "to": "Account",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 20568,
+          "outputBytes": 64,
+          "calls": [
+            {
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 15564,
+              "outputBytes": 64,
+              "calls": [
+                {
+                  "to": "0x0000000000000000000000000000000000000001",
+                  "type": "STATICCALL",
+                  "selector": "0x983a535e",
+                  "gasUsed": 3000,
+                  "outputBytes": 32,
+                  "calls": []
+                }
+              ]
+            }
+          ]
+        },
+        "validateUserOpReturnBytes": 64,
+        "outerCalldata": {
+          "bytes": 1092,
+          "zeroBytes": 896,
+          "nonzeroBytes": 196
+        },
+        "storage": {
+          "byOwner": {
+            "EntryPoint": {
+              "fresh": 1,
+              "warmWrite": 1,
+              "cleared": 0
+            },
+            "Account": {
+              "fresh": 0,
+              "warmWrite": 1,
+              "cleared": 0
+            }
+          },
+          "freshSlots": [
+            {
+              "owner": "EntryPoint",
+              "slot": "0xfb58e38d131005ca6a91e520e506fc3fe739886231f2b929f1f880d8133fa63d",
+              "meaning": "EntryPoint.nonceSequenceNumber[account][0x79a41dd7c6a298ca9ffcf310fbc1cb977aa37f7f]",
+              "after": "0x0000000000000000000000000000000000000000000000000000000000000001"
+            }
+          ]
+        },
+        "stateGas": {}
+      },
+      {
+        "config": "d_portableKernel",
+        "variant": "1slot",
+        "fork": "osaka",
+        "tx": "0x0dc911e6f60fdbbe264d7f2b960ac323c5b0efc14fb9cdc6ccd1c09362212938",
+        "receiptGasUsed": 131797,
+        "eventActualGasUsed": 134477,
+        "eventActualGasCost": 134477000000000,
+        "payerDepositDelta": 134477000000000,
+        "validationGasFromTrace": 52838,
+        "validationFrame": {
+          "to": "Account",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 52838,
+          "outputBytes": 32,
+          "calls": [
+            {
+              "to": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 47837,
+              "outputBytes": 32,
+              "calls": [
+                {
+                  "to": "MigrationValidator",
+                  "type": "CALL",
+                  "selector": "0x97003203",
+                  "gasUsed": 34695,
+                  "outputBytes": 32,
+                  "calls": [
+                    {
+                      "to": "0x0000000000000000000000000000000000000001",
+                      "type": "STATICCALL",
+                      "selector": "0xd87dcdd7",
+                      "gasUsed": 3000,
+                      "outputBytes": 32,
+                      "calls": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "validateUserOpReturnBytes": 32,
+        "outerCalldata": {
+          "bytes": 1092,
+          "zeroBytes": 916,
+          "nonzeroBytes": 176
+        },
+        "storage": {
+          "byOwner": {
+            "EntryPoint": {
+              "fresh": 0,
+              "warmWrite": 2,
+              "cleared": 0
+            },
+            "MigrationValidator": {
+              "fresh": 1,
+              "warmWrite": 1,
+              "cleared": 0
+            }
+          },
+          "freshSlots": [
+            {
+              "owner": "MigrationValidator",
+              "slot": "0x99b842b99afb5feeed90eaf597579720321bb1f4f710f33d923dc2c0452bc2fb",
+              "meaning": "MigrationValidator._usedSigners[next][account]",
+              "after": "0x0000000000000000000000000000000000000000000000000000000000000001"
+            }
+          ]
+        },
+        "stateGas": {}
+      },
+      {
+        "config": "a_stock",
+        "variant": "2slot_slot0Signs",
+        "fork": "osaka",
+        "tx": "0x32e707ed0a544125dd57ceb73403b42c166dd6241535aa19d4f163c14cde7c6e",
+        "receiptGasUsed": 116831,
+        "eventActualGasUsed": 119271,
+        "eventActualGasCost": 119271000000000,
+        "payerDepositDelta": 119271000000000,
+        "validationGasFromTrace": 21701,
+        "validationFrame": {
+          "to": "Account",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 21701,
+          "outputBytes": 32,
+          "calls": [
+            {
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 16700,
+              "outputBytes": 32,
+              "calls": [
+                {
+                  "to": "0x0000000000000000000000000000000000000001",
+                  "type": "STATICCALL",
+                  "selector": "0x983a535e",
+                  "gasUsed": 3000,
+                  "outputBytes": 32,
+                  "calls": []
+                }
+              ]
+            }
+          ]
+        },
+        "validateUserOpReturnBytes": 32,
+        "outerCalldata": {
+          "bytes": 1092,
+          "zeroBytes": 896,
+          "nonzeroBytes": 196
+        },
+        "storage": {
+          "byOwner": {
+            "EntryPoint": {
+              "fresh": 1,
+              "warmWrite": 1,
+              "cleared": 0
+            },
+            "Account": {
+              "fresh": 0,
+              "warmWrite": 1,
+              "cleared": 0
+            }
+          },
+          "freshSlots": [
+            {
+              "owner": "EntryPoint",
+              "slot": "0xfb58e38d131005ca6a91e520e506fc3fe739886231f2b929f1f880d8133fa63d",
+              "meaning": "EntryPoint.nonceSequenceNumber[account][0x79a41dd7c6a298ca9ffcf310fbc1cb977aa37f7f]",
+              "after": "0x0000000000000000000000000000000000000000000000000000000000000001"
+            }
+          ]
+        },
+        "stateGas": {}
+      },
+      {
+        "config": "b_nextLaneControl",
+        "variant": "2slot_slot0Signs",
+        "fork": "osaka",
+        "tx": "0x32e707ed0a544125dd57ceb73403b42c166dd6241535aa19d4f163c14cde7c6e",
+        "receiptGasUsed": 121223,
+        "eventActualGasUsed": 123663,
+        "eventActualGasCost": 123663000000000,
+        "payerDepositDelta": 123663000000000,
+        "validationGasFromTrace": 26093,
+        "validationFrame": {
+          "to": "Account",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 26093,
+          "outputBytes": 32,
+          "calls": [
+            {
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 21092,
+              "outputBytes": 32,
+              "calls": [
+                {
+                  "to": "0x0000000000000000000000000000000000000001",
+                  "type": "STATICCALL",
+                  "selector": "0x983a535e",
+                  "gasUsed": 3000,
+                  "outputBytes": 32,
+                  "calls": []
+                },
+                {
+                  "to": "EntryPoint",
+                  "type": "STATICCALL",
+                  "selector": "0x35567e1a",
+                  "gasUsed": 2846,
+                  "outputBytes": 32,
+                  "calls": []
+                }
+              ]
+            }
+          ]
+        },
+        "validateUserOpReturnBytes": 32,
+        "outerCalldata": {
+          "bytes": 1092,
+          "zeroBytes": 896,
+          "nonzeroBytes": 196
+        },
+        "storage": {
+          "byOwner": {
+            "EntryPoint": {
+              "fresh": 1,
+              "warmWrite": 1,
+              "cleared": 0
+            },
+            "Account": {
+              "fresh": 0,
+              "warmWrite": 1,
+              "cleared": 0
+            }
+          },
+          "freshSlots": [
+            {
+              "owner": "EntryPoint",
+              "slot": "0xfb58e38d131005ca6a91e520e506fc3fe739886231f2b929f1f880d8133fa63d",
+              "meaning": "EntryPoint.nonceSequenceNumber[account][0x79a41dd7c6a298ca9ffcf310fbc1cb977aa37f7f]",
+              "after": "0x0000000000000000000000000000000000000000000000000000000000000001"
+            }
+          ]
+        },
+        "stateGas": {}
+      },
+      {
+        "config": "c_patchB",
+        "variant": "2slot_slot0Signs",
+        "fork": "osaka",
+        "tx": "0x32e707ed0a544125dd57ceb73403b42c166dd6241535aa19d4f163c14cde7c6e",
+        "receiptGasUsed": 120363,
+        "eventActualGasUsed": 122803,
+        "eventActualGasCost": 122803000000000,
+        "payerDepositDelta": 122803000000000,
+        "validationGasFromTrace": 22735,
+        "validationFrame": {
+          "to": "Account",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 22735,
+          "outputBytes": 64,
+          "calls": [
+            {
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 17731,
+              "outputBytes": 64,
+              "calls": [
+                {
+                  "to": "0x0000000000000000000000000000000000000001",
+                  "type": "STATICCALL",
+                  "selector": "0x983a535e",
+                  "gasUsed": 3000,
+                  "outputBytes": 32,
+                  "calls": []
+                }
+              ]
+            }
+          ]
+        },
+        "validateUserOpReturnBytes": 64,
+        "outerCalldata": {
+          "bytes": 1092,
+          "zeroBytes": 896,
+          "nonzeroBytes": 196
+        },
+        "storage": {
+          "byOwner": {
+            "EntryPoint": {
+              "fresh": 1,
+              "warmWrite": 1,
+              "cleared": 0
+            },
+            "Account": {
+              "fresh": 0,
+              "warmWrite": 1,
+              "cleared": 0
+            }
+          },
+          "freshSlots": [
+            {
+              "owner": "EntryPoint",
+              "slot": "0xfb58e38d131005ca6a91e520e506fc3fe739886231f2b929f1f880d8133fa63d",
+              "meaning": "EntryPoint.nonceSequenceNumber[account][0x79a41dd7c6a298ca9ffcf310fbc1cb977aa37f7f]",
+              "after": "0x0000000000000000000000000000000000000000000000000000000000000001"
+            }
+          ]
+        },
+        "stateGas": {}
+      },
+      {
+        "config": "d_portableKernel",
+        "variant": "2slot_slot0Signs",
+        "fork": "osaka",
+        "tx": "0x0dc911e6f60fdbbe264d7f2b960ac323c5b0efc14fb9cdc6ccd1c09362212938",
+        "receiptGasUsed": 131797,
+        "eventActualGasUsed": 134477,
+        "eventActualGasCost": 134477000000000,
+        "payerDepositDelta": 134477000000000,
+        "validationGasFromTrace": 52838,
+        "validationFrame": {
+          "to": "Account",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 52838,
+          "outputBytes": 32,
+          "calls": [
+            {
+              "to": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 47837,
+              "outputBytes": 32,
+              "calls": [
+                {
+                  "to": "MigrationValidator",
+                  "type": "CALL",
+                  "selector": "0x97003203",
+                  "gasUsed": 34695,
+                  "outputBytes": 32,
+                  "calls": [
+                    {
+                      "to": "0x0000000000000000000000000000000000000001",
+                      "type": "STATICCALL",
+                      "selector": "0xd87dcdd7",
+                      "gasUsed": 3000,
+                      "outputBytes": 32,
+                      "calls": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "validateUserOpReturnBytes": 32,
+        "outerCalldata": {
+          "bytes": 1092,
+          "zeroBytes": 916,
+          "nonzeroBytes": 176
+        },
+        "storage": {
+          "byOwner": {
+            "EntryPoint": {
+              "fresh": 0,
+              "warmWrite": 2,
+              "cleared": 0
+            },
+            "MigrationValidator": {
+              "fresh": 1,
+              "warmWrite": 1,
+              "cleared": 0
+            }
+          },
+          "freshSlots": [
+            {
+              "owner": "MigrationValidator",
+              "slot": "0x99b842b99afb5feeed90eaf597579720321bb1f4f710f33d923dc2c0452bc2fb",
+              "meaning": "MigrationValidator._usedSigners[next][account]",
+              "after": "0x0000000000000000000000000000000000000000000000000000000000000001"
+            }
+          ]
+        },
+        "stateGas": {}
+      },
+      {
+        "config": "a_stock",
+        "variant": "2slot_slot1Signs",
+        "fork": "osaka",
+        "tx": "0x2293e9e333ea73dfa040a6c2c89817090bafcf4166074397f29b847f2b449e89",
+        "receiptGasUsed": 116890,
+        "eventActualGasUsed": 119330,
+        "eventActualGasCost": 119330000000000,
+        "payerDepositDelta": 119330000000000,
+        "validationGasFromTrace": 21760,
+        "validationFrame": {
+          "to": "Account",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 21760,
+          "outputBytes": 32,
+          "calls": [
+            {
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 16759,
+              "outputBytes": 32,
+              "calls": [
+                {
+                  "to": "0x0000000000000000000000000000000000000001",
+                  "type": "STATICCALL",
+                  "selector": "0x1f31e9c0",
+                  "gasUsed": 3000,
+                  "outputBytes": 32,
+                  "calls": []
+                }
+              ]
+            }
+          ]
+        },
+        "validateUserOpReturnBytes": 32,
+        "outerCalldata": {
+          "bytes": 1092,
+          "zeroBytes": 896,
+          "nonzeroBytes": 196
+        },
+        "storage": {
+          "byOwner": {
+            "EntryPoint": {
+              "fresh": 1,
+              "warmWrite": 1,
+              "cleared": 0
+            },
+            "Account": {
+              "fresh": 0,
+              "warmWrite": 1,
+              "cleared": 0
+            }
+          },
+          "freshSlots": [
+            {
+              "owner": "EntryPoint",
+              "slot": "0x4de67d3a19d26439c9a699f670d58b22d56bf984f1096185fdadc7169ad568d4",
+              "meaning": "EntryPoint.nonceSequenceNumber[account][0xe38b34aa45bcd0dc9bd2f94a519b1e0b6281ae79]",
+              "after": "0x0000000000000000000000000000000000000000000000000000000000000001"
+            }
+          ]
+        },
+        "stateGas": {}
+      },
+      {
+        "config": "b_nextLaneControl",
+        "variant": "2slot_slot1Signs",
+        "fork": "osaka",
+        "tx": "0x2293e9e333ea73dfa040a6c2c89817090bafcf4166074397f29b847f2b449e89",
+        "receiptGasUsed": 121282,
+        "eventActualGasUsed": 123722,
+        "eventActualGasCost": 123722000000000,
+        "payerDepositDelta": 123722000000000,
+        "validationGasFromTrace": 26152,
+        "validationFrame": {
+          "to": "Account",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 26152,
+          "outputBytes": 32,
+          "calls": [
+            {
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 21151,
+              "outputBytes": 32,
+              "calls": [
+                {
+                  "to": "0x0000000000000000000000000000000000000001",
+                  "type": "STATICCALL",
+                  "selector": "0x1f31e9c0",
+                  "gasUsed": 3000,
+                  "outputBytes": 32,
+                  "calls": []
+                },
+                {
+                  "to": "EntryPoint",
+                  "type": "STATICCALL",
+                  "selector": "0x35567e1a",
+                  "gasUsed": 2846,
+                  "outputBytes": 32,
+                  "calls": []
+                }
+              ]
+            }
+          ]
+        },
+        "validateUserOpReturnBytes": 32,
+        "outerCalldata": {
+          "bytes": 1092,
+          "zeroBytes": 896,
+          "nonzeroBytes": 196
+        },
+        "storage": {
+          "byOwner": {
+            "EntryPoint": {
+              "fresh": 1,
+              "warmWrite": 1,
+              "cleared": 0
+            },
+            "Account": {
+              "fresh": 0,
+              "warmWrite": 1,
+              "cleared": 0
+            }
+          },
+          "freshSlots": [
+            {
+              "owner": "EntryPoint",
+              "slot": "0x4de67d3a19d26439c9a699f670d58b22d56bf984f1096185fdadc7169ad568d4",
+              "meaning": "EntryPoint.nonceSequenceNumber[account][0xe38b34aa45bcd0dc9bd2f94a519b1e0b6281ae79]",
+              "after": "0x0000000000000000000000000000000000000000000000000000000000000001"
+            }
+          ]
+        },
+        "stateGas": {}
+      },
+      {
+        "config": "c_patchB",
+        "variant": "2slot_slot1Signs",
+        "fork": "osaka",
+        "tx": "0x2293e9e333ea73dfa040a6c2c89817090bafcf4166074397f29b847f2b449e89",
+        "receiptGasUsed": 120422,
+        "eventActualGasUsed": 122862,
+        "eventActualGasCost": 122862000000000,
+        "payerDepositDelta": 122862000000000,
+        "validationGasFromTrace": 22794,
+        "validationFrame": {
+          "to": "Account",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 22794,
+          "outputBytes": 64,
+          "calls": [
+            {
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 17790,
+              "outputBytes": 64,
+              "calls": [
+                {
+                  "to": "0x0000000000000000000000000000000000000001",
+                  "type": "STATICCALL",
+                  "selector": "0x1f31e9c0",
+                  "gasUsed": 3000,
+                  "outputBytes": 32,
+                  "calls": []
+                }
+              ]
+            }
+          ]
+        },
+        "validateUserOpReturnBytes": 64,
+        "outerCalldata": {
+          "bytes": 1092,
+          "zeroBytes": 896,
+          "nonzeroBytes": 196
+        },
+        "storage": {
+          "byOwner": {
+            "EntryPoint": {
+              "fresh": 1,
+              "warmWrite": 1,
+              "cleared": 0
+            },
+            "Account": {
+              "fresh": 0,
+              "warmWrite": 1,
+              "cleared": 0
+            }
+          },
+          "freshSlots": [
+            {
+              "owner": "EntryPoint",
+              "slot": "0x4de67d3a19d26439c9a699f670d58b22d56bf984f1096185fdadc7169ad568d4",
+              "meaning": "EntryPoint.nonceSequenceNumber[account][0xe38b34aa45bcd0dc9bd2f94a519b1e0b6281ae79]",
+              "after": "0x0000000000000000000000000000000000000000000000000000000000000001"
+            }
+          ]
+        },
+        "stateGas": {}
+      },
+      {
+        "config": "d_portableKernel",
+        "variant": "2slot_slot1Signs",
+        "fork": "osaka",
+        "tx": "0x31e1b1038fcf8637a2aeda23bf7517abc82faf7f02a2483dc83733d4c9fcabc5",
+        "receiptGasUsed": 133932,
+        "eventActualGasUsed": 136600,
+        "eventActualGasCost": 136600000000000,
+        "payerDepositDelta": 136600000000000,
+        "validationGasFromTrace": 54961,
+        "validationFrame": {
+          "to": "Account",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 54961,
+          "outputBytes": 32,
+          "calls": [
+            {
+              "to": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 49960,
+              "outputBytes": 32,
+              "calls": [
+                {
+                  "to": "MigrationValidator",
+                  "type": "CALL",
+                  "selector": "0x97003203",
+                  "gasUsed": 36818,
+                  "outputBytes": 32,
+                  "calls": [
+                    {
+                      "to": "0x0000000000000000000000000000000000000001",
+                      "type": "STATICCALL",
+                      "selector": "0xd2af2635",
+                      "gasUsed": 3000,
+                      "outputBytes": 32,
+                      "calls": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "validateUserOpReturnBytes": 32,
+        "outerCalldata": {
+          "bytes": 1092,
+          "zeroBytes": 915,
+          "nonzeroBytes": 177
+        },
+        "storage": {
+          "byOwner": {
+            "EntryPoint": {
+              "fresh": 0,
+              "warmWrite": 2,
+              "cleared": 0
+            },
+            "MigrationValidator": {
+              "fresh": 1,
+              "warmWrite": 1,
+              "cleared": 0
+            }
+          },
+          "freshSlots": [
+            {
+              "owner": "MigrationValidator",
+              "slot": "0xa403ced50cb16bfadf8842dec746e72d5b6950cc29111ad4f02cc0081938cc29",
+              "meaning": "MigrationValidator._usedSigners[next][account]",
+              "after": "0x0000000000000000000000000000000000000000000000000000000000000001"
+            }
+          ]
+        },
+        "stateGas": {}
+      },
+      {
+        "config": "a_stock",
+        "variant": "1slot",
+        "fork": "amsterdam",
+        "tx": "0x515c9da33ce01d8a101b23a6a089b6a9de2dbd304050e2f8c3ed75aae0c15247",
+        "receiptGasUsed": 217384,
+        "eventActualGasUsed": 125104,
+        "eventActualGasCost": 125104000000000,
+        "payerDepositDelta": 125104000000000,
+        "validationGasFromTrace": 27134,
+        "validationFrame": {
+          "to": "Account",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 27134,
+          "outputBytes": 32,
+          "calls": [
+            {
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 21733,
+              "outputBytes": 32,
+              "calls": [
+                {
+                  "to": "0x0000000000000000000000000000000000000001",
+                  "type": "STATICCALL",
+                  "selector": "0x983a535e",
+                  "gasUsed": 3000,
+                  "outputBytes": 32,
+                  "calls": []
+                }
+              ]
+            }
+          ]
+        },
+        "validateUserOpReturnBytes": 32,
+        "outerCalldata": {
+          "bytes": 1092,
+          "zeroBytes": 896,
+          "nonzeroBytes": 196
+        },
+        "storage": {
+          "byOwner": {
+            "EntryPoint": {
+              "fresh": 1,
+              "warmWrite": 1,
+              "cleared": 0
+            },
+            "Account": {
+              "fresh": 0,
+              "warmWrite": 1,
+              "cleared": 0
+            }
+          },
+          "freshSlots": [
+            {
+              "owner": "EntryPoint",
+              "slot": "0xfb58e38d131005ca6a91e520e506fc3fe739886231f2b929f1f880d8133fa63d",
+              "meaning": "EntryPoint.nonceSequenceNumber[account][0x79a41dd7c6a298ca9ffcf310fbc1cb977aa37f7f]",
+              "after": "0x0000000000000000000000000000000000000000000000000000000000000001"
+            }
+          ]
+        },
+        "stateGas": {
+          "sstoreCount": 4,
+          "reservoirStateGas": 97920,
+          "sstores": [
+            {
+              "depth": 3,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 97920
+            },
+            {
+              "depth": 2,
+              "gasDelta": 100,
+              "reservoirDelta": 0
+            }
+          ]
+        }
+      },
+      {
+        "config": "b_nextLaneControl",
+        "variant": "1slot",
+        "fork": "amsterdam",
+        "tx": "0x515c9da33ce01d8a101b23a6a089b6a9de2dbd304050e2f8c3ed75aae0c15247",
+        "receiptGasUsed": 221776,
+        "eventActualGasUsed": 129496,
+        "eventActualGasCost": 129496000000000,
+        "payerDepositDelta": 129496000000000,
+        "validationGasFromTrace": 31526,
+        "validationFrame": {
+          "to": "Account",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 31526,
+          "outputBytes": 32,
+          "calls": [
+            {
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 26125,
+              "outputBytes": 32,
+              "calls": [
+                {
+                  "to": "0x0000000000000000000000000000000000000001",
+                  "type": "STATICCALL",
+                  "selector": "0x983a535e",
+                  "gasUsed": 3000,
+                  "outputBytes": 32,
+                  "calls": []
+                },
+                {
+                  "to": "EntryPoint",
+                  "type": "STATICCALL",
+                  "selector": "0x35567e1a",
+                  "gasUsed": 2846,
+                  "outputBytes": 32,
+                  "calls": []
+                }
+              ]
+            }
+          ]
+        },
+        "validateUserOpReturnBytes": 32,
+        "outerCalldata": {
+          "bytes": 1092,
+          "zeroBytes": 896,
+          "nonzeroBytes": 196
+        },
+        "storage": {
+          "byOwner": {
+            "EntryPoint": {
+              "fresh": 1,
+              "warmWrite": 1,
+              "cleared": 0
+            },
+            "Account": {
+              "fresh": 0,
+              "warmWrite": 1,
+              "cleared": 0
+            }
+          },
+          "freshSlots": [
+            {
+              "owner": "EntryPoint",
+              "slot": "0xfb58e38d131005ca6a91e520e506fc3fe739886231f2b929f1f880d8133fa63d",
+              "meaning": "EntryPoint.nonceSequenceNumber[account][0x79a41dd7c6a298ca9ffcf310fbc1cb977aa37f7f]",
+              "after": "0x0000000000000000000000000000000000000000000000000000000000000001"
+            }
+          ]
+        },
+        "stateGas": {
+          "sstoreCount": 4,
+          "reservoirStateGas": 97920,
+          "sstores": [
+            {
+              "depth": 3,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 97920
+            },
+            {
+              "depth": 2,
+              "gasDelta": 100,
+              "reservoirDelta": 0
+            }
+          ]
+        }
+      },
+      {
+        "config": "c_patchB",
+        "variant": "1slot",
+        "fork": "amsterdam",
+        "tx": "0x515c9da33ce01d8a101b23a6a089b6a9de2dbd304050e2f8c3ed75aae0c15247",
+        "receiptGasUsed": 220916,
+        "eventActualGasUsed": 128636,
+        "eventActualGasCost": 128636000000000,
+        "payerDepositDelta": 128636000000000,
+        "validationGasFromTrace": 28168,
+        "validationFrame": {
+          "to": "Account",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 28168,
+          "outputBytes": 64,
+          "calls": [
+            {
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 22764,
+              "outputBytes": 64,
+              "calls": [
+                {
+                  "to": "0x0000000000000000000000000000000000000001",
+                  "type": "STATICCALL",
+                  "selector": "0x983a535e",
+                  "gasUsed": 3000,
+                  "outputBytes": 32,
+                  "calls": []
+                }
+              ]
+            }
+          ]
+        },
+        "validateUserOpReturnBytes": 64,
+        "outerCalldata": {
+          "bytes": 1092,
+          "zeroBytes": 896,
+          "nonzeroBytes": 196
+        },
+        "storage": {
+          "byOwner": {
+            "EntryPoint": {
+              "fresh": 1,
+              "warmWrite": 1,
+              "cleared": 0
+            },
+            "Account": {
+              "fresh": 0,
+              "warmWrite": 1,
+              "cleared": 0
+            }
+          },
+          "freshSlots": [
+            {
+              "owner": "EntryPoint",
+              "slot": "0xfb58e38d131005ca6a91e520e506fc3fe739886231f2b929f1f880d8133fa63d",
+              "meaning": "EntryPoint.nonceSequenceNumber[account][0x79a41dd7c6a298ca9ffcf310fbc1cb977aa37f7f]",
+              "after": "0x0000000000000000000000000000000000000000000000000000000000000001"
+            }
+          ]
+        },
+        "stateGas": {
+          "sstoreCount": 4,
+          "reservoirStateGas": 97920,
+          "sstores": [
+            {
+              "depth": 3,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 97920
+            },
+            {
+              "depth": 2,
+              "gasDelta": 100,
+              "reservoirDelta": 0
+            }
+          ]
+        }
+      },
+      {
+        "config": "d_portableKernel",
+        "variant": "1slot",
+        "fork": "amsterdam",
+        "tx": "0x5b30e8a24bd7ddcdf50fa6960eec67dd7a61e59522128ce4bd61ceae1c38a66c",
+        "receiptGasUsed": 242117,
+        "eventActualGasUsed": 150077,
+        "eventActualGasCost": 150077000000000,
+        "payerDepositDelta": 150077000000000,
+        "validationGasFromTrace": 50938,
+        "validationFrame": {
+          "to": "Account",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 50938,
+          "outputBytes": 32,
+          "calls": [
+            {
+              "to": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 45537,
+              "outputBytes": 32,
+              "calls": [
+                {
+                  "to": "MigrationValidator",
+                  "type": "CALL",
+                  "selector": "0x97003203",
+                  "gasUsed": 31995,
+                  "outputBytes": 32,
+                  "calls": [
+                    {
+                      "to": "0x0000000000000000000000000000000000000001",
+                      "type": "STATICCALL",
+                      "selector": "0xd87dcdd7",
+                      "gasUsed": 3000,
+                      "outputBytes": 32,
+                      "calls": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "validateUserOpReturnBytes": 32,
+        "outerCalldata": {
+          "bytes": 1092,
+          "zeroBytes": 916,
+          "nonzeroBytes": 176
+        },
+        "storage": {
+          "byOwner": {
+            "EntryPoint": {
+              "fresh": 0,
+              "warmWrite": 2,
+              "cleared": 0
+            },
+            "MigrationValidator": {
+              "fresh": 1,
+              "warmWrite": 1,
+              "cleared": 0
+            }
+          },
+          "freshSlots": [
+            {
+              "owner": "MigrationValidator",
+              "slot": "0x99b842b99afb5feeed90eaf597579720321bb1f4f710f33d923dc2c0452bc2fb",
+              "meaning": "MigrationValidator._usedSigners[next][account]",
+              "after": "0x0000000000000000000000000000000000000000000000000000000000000001"
+            }
+          ]
+        },
+        "stateGas": {
+          "sstoreCount": 5,
+          "reservoirStateGas": 97920,
+          "sstores": [
+            {
+              "depth": 4,
+              "gasDelta": 10100,
+              "reservoirDelta": 97920
+            },
+            {
+              "depth": 4,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "depth": 2,
+              "gasDelta": 100,
+              "reservoirDelta": 0
+            }
+          ]
+        }
+      },
+      {
+        "config": "a_stock",
+        "variant": "2slot_slot0Signs",
+        "fork": "amsterdam",
+        "tx": "0x515c9da33ce01d8a101b23a6a089b6a9de2dbd304050e2f8c3ed75aae0c15247",
+        "receiptGasUsed": 219551,
+        "eventActualGasUsed": 127271,
+        "eventActualGasCost": 127271000000000,
+        "payerDepositDelta": 127271000000000,
+        "validationGasFromTrace": 29301,
+        "validationFrame": {
+          "to": "Account",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 29301,
+          "outputBytes": 32,
+          "calls": [
+            {
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 23900,
+              "outputBytes": 32,
+              "calls": [
+                {
+                  "to": "0x0000000000000000000000000000000000000001",
+                  "type": "STATICCALL",
+                  "selector": "0x983a535e",
+                  "gasUsed": 3000,
+                  "outputBytes": 32,
+                  "calls": []
+                }
+              ]
+            }
+          ]
+        },
+        "validateUserOpReturnBytes": 32,
+        "outerCalldata": {
+          "bytes": 1092,
+          "zeroBytes": 896,
+          "nonzeroBytes": 196
+        },
+        "storage": {
+          "byOwner": {
+            "EntryPoint": {
+              "fresh": 1,
+              "warmWrite": 1,
+              "cleared": 0
+            },
+            "Account": {
+              "fresh": 0,
+              "warmWrite": 1,
+              "cleared": 0
+            }
+          },
+          "freshSlots": [
+            {
+              "owner": "EntryPoint",
+              "slot": "0xfb58e38d131005ca6a91e520e506fc3fe739886231f2b929f1f880d8133fa63d",
+              "meaning": "EntryPoint.nonceSequenceNumber[account][0x79a41dd7c6a298ca9ffcf310fbc1cb977aa37f7f]",
+              "after": "0x0000000000000000000000000000000000000000000000000000000000000001"
+            }
+          ]
+        },
+        "stateGas": {
+          "sstoreCount": 4,
+          "reservoirStateGas": 97920,
+          "sstores": [
+            {
+              "depth": 3,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 97920
+            },
+            {
+              "depth": 2,
+              "gasDelta": 100,
+              "reservoirDelta": 0
+            }
+          ]
+        }
+      },
+      {
+        "config": "b_nextLaneControl",
+        "variant": "2slot_slot0Signs",
+        "fork": "amsterdam",
+        "tx": "0x515c9da33ce01d8a101b23a6a089b6a9de2dbd304050e2f8c3ed75aae0c15247",
+        "receiptGasUsed": 223943,
+        "eventActualGasUsed": 131663,
+        "eventActualGasCost": 131663000000000,
+        "payerDepositDelta": 131663000000000,
+        "validationGasFromTrace": 33693,
+        "validationFrame": {
+          "to": "Account",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 33693,
+          "outputBytes": 32,
+          "calls": [
+            {
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 28292,
+              "outputBytes": 32,
+              "calls": [
+                {
+                  "to": "0x0000000000000000000000000000000000000001",
+                  "type": "STATICCALL",
+                  "selector": "0x983a535e",
+                  "gasUsed": 3000,
+                  "outputBytes": 32,
+                  "calls": []
+                },
+                {
+                  "to": "EntryPoint",
+                  "type": "STATICCALL",
+                  "selector": "0x35567e1a",
+                  "gasUsed": 2846,
+                  "outputBytes": 32,
+                  "calls": []
+                }
+              ]
+            }
+          ]
+        },
+        "validateUserOpReturnBytes": 32,
+        "outerCalldata": {
+          "bytes": 1092,
+          "zeroBytes": 896,
+          "nonzeroBytes": 196
+        },
+        "storage": {
+          "byOwner": {
+            "EntryPoint": {
+              "fresh": 1,
+              "warmWrite": 1,
+              "cleared": 0
+            },
+            "Account": {
+              "fresh": 0,
+              "warmWrite": 1,
+              "cleared": 0
+            }
+          },
+          "freshSlots": [
+            {
+              "owner": "EntryPoint",
+              "slot": "0xfb58e38d131005ca6a91e520e506fc3fe739886231f2b929f1f880d8133fa63d",
+              "meaning": "EntryPoint.nonceSequenceNumber[account][0x79a41dd7c6a298ca9ffcf310fbc1cb977aa37f7f]",
+              "after": "0x0000000000000000000000000000000000000000000000000000000000000001"
+            }
+          ]
+        },
+        "stateGas": {
+          "sstoreCount": 4,
+          "reservoirStateGas": 97920,
+          "sstores": [
+            {
+              "depth": 3,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 97920
+            },
+            {
+              "depth": 2,
+              "gasDelta": 100,
+              "reservoirDelta": 0
+            }
+          ]
+        }
+      },
+      {
+        "config": "c_patchB",
+        "variant": "2slot_slot0Signs",
+        "fork": "amsterdam",
+        "tx": "0x515c9da33ce01d8a101b23a6a089b6a9de2dbd304050e2f8c3ed75aae0c15247",
+        "receiptGasUsed": 223083,
+        "eventActualGasUsed": 130803,
+        "eventActualGasCost": 130803000000000,
+        "payerDepositDelta": 130803000000000,
+        "validationGasFromTrace": 30335,
+        "validationFrame": {
+          "to": "Account",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 30335,
+          "outputBytes": 64,
+          "calls": [
+            {
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 24931,
+              "outputBytes": 64,
+              "calls": [
+                {
+                  "to": "0x0000000000000000000000000000000000000001",
+                  "type": "STATICCALL",
+                  "selector": "0x983a535e",
+                  "gasUsed": 3000,
+                  "outputBytes": 32,
+                  "calls": []
+                }
+              ]
+            }
+          ]
+        },
+        "validateUserOpReturnBytes": 64,
+        "outerCalldata": {
+          "bytes": 1092,
+          "zeroBytes": 896,
+          "nonzeroBytes": 196
+        },
+        "storage": {
+          "byOwner": {
+            "EntryPoint": {
+              "fresh": 1,
+              "warmWrite": 1,
+              "cleared": 0
+            },
+            "Account": {
+              "fresh": 0,
+              "warmWrite": 1,
+              "cleared": 0
+            }
+          },
+          "freshSlots": [
+            {
+              "owner": "EntryPoint",
+              "slot": "0xfb58e38d131005ca6a91e520e506fc3fe739886231f2b929f1f880d8133fa63d",
+              "meaning": "EntryPoint.nonceSequenceNumber[account][0x79a41dd7c6a298ca9ffcf310fbc1cb977aa37f7f]",
+              "after": "0x0000000000000000000000000000000000000000000000000000000000000001"
+            }
+          ]
+        },
+        "stateGas": {
+          "sstoreCount": 4,
+          "reservoirStateGas": 97920,
+          "sstores": [
+            {
+              "depth": 3,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 97920
+            },
+            {
+              "depth": 2,
+              "gasDelta": 100,
+              "reservoirDelta": 0
+            }
+          ]
+        }
+      },
+      {
+        "config": "d_portableKernel",
+        "variant": "2slot_slot0Signs",
+        "fork": "amsterdam",
+        "tx": "0x5b30e8a24bd7ddcdf50fa6960eec67dd7a61e59522128ce4bd61ceae1c38a66c",
+        "receiptGasUsed": 242117,
+        "eventActualGasUsed": 150077,
+        "eventActualGasCost": 150077000000000,
+        "payerDepositDelta": 150077000000000,
+        "validationGasFromTrace": 50938,
+        "validationFrame": {
+          "to": "Account",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 50938,
+          "outputBytes": 32,
+          "calls": [
+            {
+              "to": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 45537,
+              "outputBytes": 32,
+              "calls": [
+                {
+                  "to": "MigrationValidator",
+                  "type": "CALL",
+                  "selector": "0x97003203",
+                  "gasUsed": 31995,
+                  "outputBytes": 32,
+                  "calls": [
+                    {
+                      "to": "0x0000000000000000000000000000000000000001",
+                      "type": "STATICCALL",
+                      "selector": "0xd87dcdd7",
+                      "gasUsed": 3000,
+                      "outputBytes": 32,
+                      "calls": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "validateUserOpReturnBytes": 32,
+        "outerCalldata": {
+          "bytes": 1092,
+          "zeroBytes": 916,
+          "nonzeroBytes": 176
+        },
+        "storage": {
+          "byOwner": {
+            "EntryPoint": {
+              "fresh": 0,
+              "warmWrite": 2,
+              "cleared": 0
+            },
+            "MigrationValidator": {
+              "fresh": 1,
+              "warmWrite": 1,
+              "cleared": 0
+            }
+          },
+          "freshSlots": [
+            {
+              "owner": "MigrationValidator",
+              "slot": "0x99b842b99afb5feeed90eaf597579720321bb1f4f710f33d923dc2c0452bc2fb",
+              "meaning": "MigrationValidator._usedSigners[next][account]",
+              "after": "0x0000000000000000000000000000000000000000000000000000000000000001"
+            }
+          ]
+        },
+        "stateGas": {
+          "sstoreCount": 5,
+          "reservoirStateGas": 97920,
+          "sstores": [
+            {
+              "depth": 4,
+              "gasDelta": 10100,
+              "reservoirDelta": 97920
+            },
+            {
+              "depth": 4,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "depth": 2,
+              "gasDelta": 100,
+              "reservoirDelta": 0
+            }
+          ]
+        }
+      },
+      {
+        "config": "a_stock",
+        "variant": "2slot_slot1Signs",
+        "fork": "amsterdam",
+        "tx": "0xa06161a51b93478cd284f24cf7e3f582dba3dd18944aebc21b9b34bb78ae6c85",
+        "receiptGasUsed": 219610,
+        "eventActualGasUsed": 127330,
+        "eventActualGasCost": 127330000000000,
+        "payerDepositDelta": 127330000000000,
+        "validationGasFromTrace": 29360,
+        "validationFrame": {
+          "to": "Account",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 29360,
+          "outputBytes": 32,
+          "calls": [
+            {
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 23959,
+              "outputBytes": 32,
+              "calls": [
+                {
+                  "to": "0x0000000000000000000000000000000000000001",
+                  "type": "STATICCALL",
+                  "selector": "0x1f31e9c0",
+                  "gasUsed": 3000,
+                  "outputBytes": 32,
+                  "calls": []
+                }
+              ]
+            }
+          ]
+        },
+        "validateUserOpReturnBytes": 32,
+        "outerCalldata": {
+          "bytes": 1092,
+          "zeroBytes": 896,
+          "nonzeroBytes": 196
+        },
+        "storage": {
+          "byOwner": {
+            "EntryPoint": {
+              "fresh": 1,
+              "warmWrite": 1,
+              "cleared": 0
+            },
+            "Account": {
+              "fresh": 0,
+              "warmWrite": 1,
+              "cleared": 0
+            }
+          },
+          "freshSlots": [
+            {
+              "owner": "EntryPoint",
+              "slot": "0x4de67d3a19d26439c9a699f670d58b22d56bf984f1096185fdadc7169ad568d4",
+              "meaning": "EntryPoint.nonceSequenceNumber[account][0xe38b34aa45bcd0dc9bd2f94a519b1e0b6281ae79]",
+              "after": "0x0000000000000000000000000000000000000000000000000000000000000001"
+            }
+          ]
+        },
+        "stateGas": {
+          "sstoreCount": 4,
+          "reservoirStateGas": 97920,
+          "sstores": [
+            {
+              "depth": 3,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 97920
+            },
+            {
+              "depth": 2,
+              "gasDelta": 100,
+              "reservoirDelta": 0
+            }
+          ]
+        }
+      },
+      {
+        "config": "b_nextLaneControl",
+        "variant": "2slot_slot1Signs",
+        "fork": "amsterdam",
+        "tx": "0xa06161a51b93478cd284f24cf7e3f582dba3dd18944aebc21b9b34bb78ae6c85",
+        "receiptGasUsed": 224002,
+        "eventActualGasUsed": 131722,
+        "eventActualGasCost": 131722000000000,
+        "payerDepositDelta": 131722000000000,
+        "validationGasFromTrace": 33752,
+        "validationFrame": {
+          "to": "Account",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 33752,
+          "outputBytes": 32,
+          "calls": [
+            {
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 28351,
+              "outputBytes": 32,
+              "calls": [
+                {
+                  "to": "0x0000000000000000000000000000000000000001",
+                  "type": "STATICCALL",
+                  "selector": "0x1f31e9c0",
+                  "gasUsed": 3000,
+                  "outputBytes": 32,
+                  "calls": []
+                },
+                {
+                  "to": "EntryPoint",
+                  "type": "STATICCALL",
+                  "selector": "0x35567e1a",
+                  "gasUsed": 2846,
+                  "outputBytes": 32,
+                  "calls": []
+                }
+              ]
+            }
+          ]
+        },
+        "validateUserOpReturnBytes": 32,
+        "outerCalldata": {
+          "bytes": 1092,
+          "zeroBytes": 896,
+          "nonzeroBytes": 196
+        },
+        "storage": {
+          "byOwner": {
+            "EntryPoint": {
+              "fresh": 1,
+              "warmWrite": 1,
+              "cleared": 0
+            },
+            "Account": {
+              "fresh": 0,
+              "warmWrite": 1,
+              "cleared": 0
+            }
+          },
+          "freshSlots": [
+            {
+              "owner": "EntryPoint",
+              "slot": "0x4de67d3a19d26439c9a699f670d58b22d56bf984f1096185fdadc7169ad568d4",
+              "meaning": "EntryPoint.nonceSequenceNumber[account][0xe38b34aa45bcd0dc9bd2f94a519b1e0b6281ae79]",
+              "after": "0x0000000000000000000000000000000000000000000000000000000000000001"
+            }
+          ]
+        },
+        "stateGas": {
+          "sstoreCount": 4,
+          "reservoirStateGas": 97920,
+          "sstores": [
+            {
+              "depth": 3,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 97920
+            },
+            {
+              "depth": 2,
+              "gasDelta": 100,
+              "reservoirDelta": 0
+            }
+          ]
+        }
+      },
+      {
+        "config": "c_patchB",
+        "variant": "2slot_slot1Signs",
+        "fork": "amsterdam",
+        "tx": "0xa06161a51b93478cd284f24cf7e3f582dba3dd18944aebc21b9b34bb78ae6c85",
+        "receiptGasUsed": 223142,
+        "eventActualGasUsed": 130862,
+        "eventActualGasCost": 130862000000000,
+        "payerDepositDelta": 130862000000000,
+        "validationGasFromTrace": 30394,
+        "validationFrame": {
+          "to": "Account",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 30394,
+          "outputBytes": 64,
+          "calls": [
+            {
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 24990,
+              "outputBytes": 64,
+              "calls": [
+                {
+                  "to": "0x0000000000000000000000000000000000000001",
+                  "type": "STATICCALL",
+                  "selector": "0x1f31e9c0",
+                  "gasUsed": 3000,
+                  "outputBytes": 32,
+                  "calls": []
+                }
+              ]
+            }
+          ]
+        },
+        "validateUserOpReturnBytes": 64,
+        "outerCalldata": {
+          "bytes": 1092,
+          "zeroBytes": 896,
+          "nonzeroBytes": 196
+        },
+        "storage": {
+          "byOwner": {
+            "EntryPoint": {
+              "fresh": 1,
+              "warmWrite": 1,
+              "cleared": 0
+            },
+            "Account": {
+              "fresh": 0,
+              "warmWrite": 1,
+              "cleared": 0
+            }
+          },
+          "freshSlots": [
+            {
+              "owner": "EntryPoint",
+              "slot": "0x4de67d3a19d26439c9a699f670d58b22d56bf984f1096185fdadc7169ad568d4",
+              "meaning": "EntryPoint.nonceSequenceNumber[account][0xe38b34aa45bcd0dc9bd2f94a519b1e0b6281ae79]",
+              "after": "0x0000000000000000000000000000000000000000000000000000000000000001"
+            }
+          ]
+        },
+        "stateGas": {
+          "sstoreCount": 4,
+          "reservoirStateGas": 97920,
+          "sstores": [
+            {
+              "depth": 3,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 97920
+            },
+            {
+              "depth": 2,
+              "gasDelta": 100,
+              "reservoirDelta": 0
+            }
+          ]
+        }
+      },
+      {
+        "config": "d_portableKernel",
+        "variant": "2slot_slot1Signs",
+        "fork": "amsterdam",
+        "tx": "0xeb5fb0a1170c14f9109470695d7b56863e3d1f5ba067e559f8d0bc3c1c11a05e",
+        "receiptGasUsed": 244252,
+        "eventActualGasUsed": 152200,
+        "eventActualGasCost": 152200000000000,
+        "payerDepositDelta": 152200000000000,
+        "validationGasFromTrace": 53061,
+        "validationFrame": {
+          "to": "Account",
+          "type": "CALL",
+          "selector": "0x19822f7c",
+          "gasUsed": 53061,
+          "outputBytes": 32,
+          "calls": [
+            {
+              "to": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+              "type": "DELEGATECALL",
+              "selector": "0x19822f7c",
+              "gasUsed": 47660,
+              "outputBytes": 32,
+              "calls": [
+                {
+                  "to": "MigrationValidator",
+                  "type": "CALL",
+                  "selector": "0x97003203",
+                  "gasUsed": 34118,
+                  "outputBytes": 32,
+                  "calls": [
+                    {
+                      "to": "0x0000000000000000000000000000000000000001",
+                      "type": "STATICCALL",
+                      "selector": "0xd2af2635",
+                      "gasUsed": 3000,
+                      "outputBytes": 32,
+                      "calls": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "validateUserOpReturnBytes": 32,
+        "outerCalldata": {
+          "bytes": 1092,
+          "zeroBytes": 915,
+          "nonzeroBytes": 177
+        },
+        "storage": {
+          "byOwner": {
+            "EntryPoint": {
+              "fresh": 0,
+              "warmWrite": 2,
+              "cleared": 0
+            },
+            "MigrationValidator": {
+              "fresh": 1,
+              "warmWrite": 1,
+              "cleared": 0
+            }
+          },
+          "freshSlots": [
+            {
+              "owner": "MigrationValidator",
+              "slot": "0xa403ced50cb16bfadf8842dec746e72d5b6950cc29111ad4f02cc0081938cc29",
+              "meaning": "MigrationValidator._usedSigners[next][account]",
+              "after": "0x0000000000000000000000000000000000000000000000000000000000000001"
+            }
+          ]
+        },
+        "stateGas": {
+          "sstoreCount": 5,
+          "reservoirStateGas": 97920,
+          "sstores": [
+            {
+              "depth": 4,
+              "gasDelta": 10100,
+              "reservoirDelta": 97920
+            },
+            {
+              "depth": 4,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "depth": 1,
+              "gasDelta": 10100,
+              "reservoirDelta": 0
+            },
+            {
+              "depth": 2,
+              "gasDelta": 100,
+              "reservoirDelta": 0
+            }
+          ]
+        }
+      }
+    ],
+    "rejectedRotation": [
+      {
+        "config": "a_stock",
+        "activeSlots": 1,
+        "attempt": "K1 -> K0 (K0 spent by the warm-up op)",
+        "result": "ACCEPTED (no freshness check)",
+        "slotsAfter": [
+          "K0",
+          "-"
+        ],
+        "nextOpFromSlot0": "FailedOp(0, 'AA25 invalid account nonce')",
+        "wedged": true
+      },
+      {
+        "config": "a_stock",
+        "activeSlots": 2,
+        "attempt": "K1 -> K0 (K0 spent by the warm-up op)",
+        "result": "ACCEPTED (no freshness check)",
+        "slotsAfter": [
+          "K0",
+          "S"
+        ],
+        "nextOpFromSlot0": "FailedOp(0, 'AA25 invalid account nonce')",
+        "wedged": false
+      },
+      {
+        "config": "b_nextLaneControl",
+        "activeSlots": 1,
+        "attempt": "K1 -> K0 (K0 spent by the warm-up op)",
+        "result": "FailedOpWithRevert(0, 'AA23 reverted', InvalidNewSigner())",
+        "minedTxRevert": "FailedOpWithRevert(0, 'AA23 reverted', InvalidNewSigner())",
+        "slotsUnchanged": true,
+        "outgoingNonceUnchanged": true,
+        "outgoingNonceSeq": {
+          "before": 0,
+          "after": 0
+        },
+        "originalSignerRotatesToFreshKey": true,
+        "slotsAfterFreshRotation": [
+          "K3",
+          "-"
+        ]
+      },
+      {
+        "config": "b_nextLaneControl",
+        "activeSlots": 2,
+        "attempt": "K1 -> K0 (K0 spent by the warm-up op)",
+        "result": "FailedOpWithRevert(0, 'AA23 reverted', InvalidNewSigner())",
+        "minedTxRevert": "FailedOpWithRevert(0, 'AA23 reverted', InvalidNewSigner())",
+        "slotsUnchanged": true,
+        "outgoingNonceUnchanged": true,
+        "outgoingNonceSeq": {
+          "before": 0,
+          "after": 0
+        },
+        "originalSignerRotatesToFreshKey": true,
+        "slotsAfterFreshRotation": [
+          "K3",
+          "S"
+        ]
+      },
+      {
+        "config": "c_patchB",
+        "activeSlots": 1,
+        "attempt": "K1 -> K0 (K0 spent by the warm-up op)",
+        "result": "FailedOp(0, 'next nonce lane unavailable')",
+        "minedTxRevert": "FailedOp(0, 'next nonce lane unavailable')",
+        "slotsUnchanged": true,
+        "outgoingNonceUnchanged": true,
+        "outgoingNonceSeq": {
+          "before": 0,
+          "after": 0
+        },
+        "originalSignerRotatesToFreshKey": true,
+        "slotsAfterFreshRotation": [
+          "K3",
+          "-"
+        ]
+      },
+      {
+        "config": "c_patchB",
+        "activeSlots": 2,
+        "attempt": "K1 -> K0 (K0 spent by the warm-up op)",
+        "result": "FailedOp(0, 'next nonce lane unavailable')",
+        "minedTxRevert": "FailedOp(0, 'next nonce lane unavailable')",
+        "slotsUnchanged": true,
+        "outgoingNonceUnchanged": true,
+        "outgoingNonceSeq": {
+          "before": 0,
+          "after": 0
+        },
+        "originalSignerRotatesToFreshKey": true,
+        "slotsAfterFreshRotation": [
+          "K3",
+          "S"
+        ]
+      },
+      {
+        "config": "d_portableKernel",
+        "activeSlots": 1,
+        "attempt": "K1 -> K0 (K0 spent by the warm-up op)",
+        "result": "FailedOp(0, 'AA24 signature error')",
+        "minedTxRevert": "FailedOp(0, 'AA24 signature error')",
+        "innerValidatorRevert": "InvalidNewSigner()",
+        "slotsUnchanged": true,
+        "outgoingNonceUnchanged": true,
+        "outgoingNonceSeq": {
+          "before": 1,
+          "after": 1
+        },
+        "originalSignerRotatesToFreshKey": true,
+        "slotsAfterFreshRotation": [
+          "K3",
+          "-"
+        ]
+      },
+      {
+        "config": "d_portableKernel",
+        "activeSlots": 2,
+        "attempt": "K1 -> K0 (K0 spent by the warm-up op)",
+        "result": "FailedOp(0, 'AA24 signature error')",
+        "minedTxRevert": "FailedOp(0, 'AA24 signature error')",
+        "innerValidatorRevert": "InvalidNewSigner()",
+        "slotsUnchanged": true,
+        "outgoingNonceUnchanged": true,
+        "outgoingNonceSeq": {
+          "before": 1,
+          "after": 1
+        },
+        "originalSignerRotatesToFreshKey": true,
+        "slotsAfterFreshRotation": [
+          "K3",
+          "S"
+        ]
+      }
+    ],
+    "failClosedOnStockEntryPoint": {
+      "account": "BunkerAccountNonceFreshness",
+      "entryPoint": "stock v0.9",
+      "result": "FailedOpWithRevert(0, 'AA23 reverted', 64-byte validateUserOp return (validationData=0, nextKey=0x79a41dd7c6a298ca9ffcf310fbc1cb977aa37f7f))",
+      "revertPayload": "0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000079a41dd7c6a298ca9ffcf310fbc1cb977aa37f7f",
+      "stateUnchanged": true,
+      "explanation": "validateUserOp returns 64 bytes (validationData=0, nextKey=K1). Stock v0.9 treats any returndatasize != 32 as failure and reverts AA23 with that 64-byte word as payload. Ordinary rotations therefore fail closed.",
+      "terminalMigrationOnStock": {
+        "status": true,
+        "authModeAfter": 1,
+        "note": "The terminal Bunker->ERC-7913 op switches to ERC-7913 mode during validation, so the freshness hook is skipped and a 32-byte word is returned. It still works on stock v0.9 (no successor ECDSA lane exists)."
+      }
+    },
+    "scopeProbes": {
+      "crossAccount": {
+        "laneK0OnAccount1": 1,
+        "laneK0OnAccount2Before": 0,
+        "rotationIntoK0OnAccount2": "accepted",
+        "note": "Lanes are keyed by (sender, key). A key spent on one account is fresh on every other account."
+      },
+      "reorg": {
+        "laneK2InOrphanedBranch": 1,
+        "laneK2AfterReorg": 0,
+        "rotationIntoK2AfterReorg": "accepted",
+        "note": "Patch B reads canonical state at validation time. A key whose signature appeared in an orphaned block is fresh again, so the check accepts it."
+      },
+      "differentEntryPoint": {
+        "laneK0AtCanonicalEP": 1,
+        "laneK0AtOtherEP": 0,
+        "note": "A new EntryPoint (e.g. a v0.10 migration) starts with every lane at seq 0. Lanes consumed at the old EntryPoint are invisible to it. BunkerAccount also hard-codes ENTRYPOINT_V09, so an EntryPoint migration needs an account upgrade that rotates every slot to a key never used under any EntryPoint."
+      },
+      "crossChain": {
+        "sameAccountAddress": true,
+        "otherChainId": 31338,
+        "laneK1OnChain31337": 1,
+        "laneK1OnChain31338": 0,
+        "rotationIntoK1OnChain31338": "accepted",
+        "note": "Nonce state is per chain and userOpHash binds chainId. The same account address accepts a rotation into a key already consumed on another chain."
+      }
+    },
+    "guaranteeScope": {
+      "whatPatchBChecks": "In EntryPointNonceFreshness._callValidateUserOp, after validateUserOp returns 64 bytes: nextKey <= uint192.max AND nextKey != op.nonce>>64 AND nonceSequenceNumber[sender][nextKey] == 0, evaluated against canonical state at validation time. If any condition fails, the whole bundle reverts with FailedOp('next nonce lane unavailable'), including the account's provisional signer write.",
+      "accounts": "Per sender. The same ECDSA key is fresh on every other account (crossAccount probe). Wallets must derive disjoint key streams per account.",
+      "chains": "Per chain. nonceSequenceNumber is chain-local state and userOpHash binds chainId. A key consumed on chain X is fresh on chain Y (crossChain probe). Wallets must derive disjoint streams per chainId.",
+      "reorgs": "Canonical-state only. If the block that consumed a lane is orphaned, the lane is fresh again and Patch B admits the key, even though its signature was public (reorg probe; wallet scenario 4). The wallet must rebroadcast identical signed ops or burn every key exposed in orphaned blocks.",
+      "offChainExposure": "Invisible. A signed op that was broadcast but dropped or replaced never consumes the lane (wallet scenarios 2 and 3: readmission probes accepted). Only the wallet's exposure log prevents re-admission.",
+      "differentEntryPoint": "Per EntryPoint address. Lanes live in the EntryPoint's storage. A migration to another EntryPoint address (e.g. v0.10) starts every lane at 0 (differentEntryPoint probe). The Bunker accounts also hard-code ENTRYPOINT_V09 (setSigner's getNonce check and AccountBase auth), so moving EntryPoints requires an account upgrade plus a full rotation to keys never used under any EntryPoint, or carrying a used-signer set forward.",
+      "sameBundle": "Covered. Validation of op i sees lanes consumed by ops 0..i-1 of the same bundle (forge test test_patchSingle/test_patchSibling pairs a -> bad).",
+      "selfInflicted": "Not covered. The account's own execution can still call EntryPoint.incrementNonce(key) on a registered signer's lane after validation (owner-authorized self-wedge).",
+      "terminalMigration": "Not applicable. The Bunker -> ERC-7913 op returns 32 bytes (ERC-7913 mode is active by then), so it works on stock and patched EntryPoints alike.",
+      "stockFallback": "BunkerAccountNonceFreshness fails closed on stock v0.9 for every ordinary rotation (AA23 with the 64-byte return as payload); nothing is half-applied.",
+      "portableMigrationValidatorComparison": "MigrationValidator._usedSigners is keyed by (signer, account) inside one validator deployment, so it has the same per-account and per-chain scope. It survives EntryPoint migration, because it is validator storage, but not a switch to a different validator address. It is equally blind to off-chain and orphaned-block exposure. Unlike EntryPoint lanes, it records ADMITTED successors (rotation targets), not consumed lanes."
+    }
+  }
+}
