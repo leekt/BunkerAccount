@@ -58,9 +58,9 @@ rev = "c960b42d2ed4adb0d5328f6e762962debdf8e57a"
 
 [[dependencies]]
 name = "kernel-7579-plugins"
-version = "0.1.0-6d23a87"
+version = "0.1.0-be39208"
 git = "https://github.com/zerodevapp/kernel-7579-plugins.git"
-rev = "6d23a874e4b70f2215d9ad485ff0c31321bd1c59"
+rev = "be392089a7c99de3f28e5250c93024478c809048"
 
 [[dependencies]]
 name = "kernel-v1"

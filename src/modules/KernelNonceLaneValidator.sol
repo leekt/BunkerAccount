@@ -38,19 +38,22 @@ contract KernelNonceLaneValidator {
     }
 
     struct AccountState {
-        // Slot +0 (exact 256 bits: 160 + 8 + 8 + 40 + 40)
-        // `activeAddr` stores Bunker `signer0` in `AuthMode.Bunker` and ERC-7913 verifier in `AuthMode.ERC7913`.
+        // Slot +0 (exact 256 bits: 160 + 8 + 8 + 24 + 24 + 32):
+        // - `activeAddr` (bits 0..159): Bunker `signer0` in `AuthMode.Bunker`, or ERC-7913 verifier in `AuthMode.ERC7913`.
+        // - `mode` (bits 160..167): `AuthMode`.
+        // - `hasSigner1` (bits 168..175): true iff Slot +1 holds an active Bunker `signer1`.
+        // - `hashEpoch` (bits 176..199): monotonic uninstall epoch for ERC-1271 approved hashes.
+        // - `keyLen` (bits 200..223): ERC-7913 key length in bytes (up to 16.7 MB).
+        // - `keyTail` (bits 224..255): trailing 4 bytes (32..35) of 33..36-byte inline keys (e.g. 36-byte Ethereum
+        //   leanSPHINCS `P(18) || root(18)`), eliminating the cold SLOAD of Slot +1 on every ERC-7913 UserOp!
         address activeAddr;
         AuthMode mode;
         bool hasSigner1;
-        uint40 hashEpoch;
-        uint40 keyLen;
-        // Slot +1 (160 + 32 = 192 bits):
-        // - In `AuthMode.Bunker`: `signer1` is the optional second rotating Bunker ECDSA signer (`keyTail == 0`).
-        // - In `AuthMode.ERC7913`: `signer1 == address(0)` and `keyTail` stores bytes 32..35 for 33..36-byte inline
-        //   keys (e.g. 36-byte Ethereum leanSPHINCS `P(18) || root(18)`), staying in ERC-7562 associated Slot +0..+2.
-        address signer1;
+        uint24 hashEpoch;
+        uint24 keyLen;
         bytes4 keyTail;
+        // Slot +1 (160 bits): optional second rotating Bunker ECDSA signer (`address(0)` in `ERC7913` mode).
+        address signer1;
         // Slot +2 (inline key bytes 0..31 when `1 <= keyLen <= 36`; ERC-7562 associated offset +2)
         bytes32 keyInline;
         // Slot +3 (overflow key when `keyLen > 36`)
@@ -61,8 +64,8 @@ contract KernelNonceLaneValidator {
     bytes32 public constant BATCH_OPDATA_MODE = DEFAULT_BATCH_OPDATA_MODE;
     uint16 public constant BUNKER_LANE_TAG = KERNEL_BUNKER_LANE_TAG;
 
-    /// @dev Mask preserving `hashEpoch` (bits 176..215) in Slot +0 while clearing `activeAddr`, `mode`, `hasSigner1`, `keyLen`.
-    uint256 private constant _KEEP_EPOCH_MASK = 0x0000000000ffffffffff00000000000000000000000000000000000000000000;
+    /// @dev Mask preserving `hashEpoch` (bits 176..199) in Slot +0 while clearing `activeAddr`, `mode`, `hasSigner1`, `keyLen`, `keyTail`.
+    uint256 private constant _KEEP_EPOCH_MASK = uint256(0xffffff) << 176;
 
     /// @dev Optional reference to the portable `MigrationValidator` so on-chain `onInstall` refuses switching
     /// any account with prior portable Bunker history onto the EntryPoint nonce-lane policy.
@@ -142,12 +145,16 @@ contract KernelNonceLaneValidator {
                 revert InvalidNewSigner();
             }
 
-            $.activeAddr = initialSigner;
-            $.mode = AuthMode.Bunker;
-            $.hasSigner1 = false;
-            $.keyLen = 0;
-            if ($.signer1 != address(0)) $.signer1 = address(0);
-            if ($.keyTail != bytes4(0)) $.keyTail = bytes4(0);
+            uint256 state0;
+            assembly ("memory-safe") {
+                state0 := sload($.slot)
+            }
+            uint256 newState0 =
+                (state0 & _KEEP_EPOCH_MASK) | uint256(uint160(initialSigner)) | (uint256(AuthMode.Bunker) << 160);
+            assembly ("memory-safe") {
+                sstore($.slot, newState0)
+            }
+            if (((state0 >> 168) & 1) != 0 || $.signer1 != address(0)) $.signer1 = address(0);
             emit BunkerInstalled(msg.sender, initialSigner);
         } else {
             _setERC7913Credential($, data);
@@ -160,6 +167,7 @@ contract KernelNonceLaneValidator {
         AccountState storage $ = _accounts[msg.sender];
         if ($.mode == AuthMode.Uninitialized) revert NotInitialized();
 
+        bool hadSigner1 = $.hasSigner1;
         $.activeAddr = address(0);
         $.mode = AuthMode.Uninitialized;
         $.hasSigner1 = false;
@@ -167,8 +175,8 @@ contract KernelNonceLaneValidator {
             ++$.hashEpoch;
         }
         $.keyLen = 0;
-        if ($.signer1 != address(0)) $.signer1 = address(0);
-        if ($.keyTail != bytes4(0)) $.keyTail = bytes4(0);
+        $.keyTail = bytes4(0);
+        if (hadSigner1 || $.signer1 != address(0)) $.signer1 = address(0);
         if ($.keyInline != bytes32(0)) $.keyInline = bytes32(0);
         if ($.keyLong.length != 0) delete $.keyLong;
         emit Uninstalled(msg.sender);
@@ -253,30 +261,33 @@ contract KernelNonceLaneValidator {
                 if (callsCount != 0) revert InvalidMigrationCallData();
 
                 (bool ok, address verifier, uint256 keyLen) =
-                    ERC7913Lib.tryParseCalldataBounded(nextAuth, type(uint40).max);
+                    ERC7913Lib.tryParseCalldataBounded(nextAuth, type(uint24).max);
                 if (!ok) revert InvalidERC7913Credential();
 
                 if (ecdsaSig.length != 65 || ECDSALib.recoverCalldata(userOpHash, ecdsaSig) != signingAddr) {
                     return ERC4337Utils.SIG_VALIDATION_FAILED;
                 }
 
-                uint256 newState0 = (state0 & _KEEP_EPOCH_MASK) | uint256(uint160(verifier))
-                    | (uint256(AuthMode.ERC7913) << 160) | (keyLen << 216);
-                assembly ("memory-safe") {
-                    sstore($.slot, newState0)
-                }
                 if (keyLen <= ERC7913Lib.MAX_INLINE_KEY_BYTES) {
                     (bytes32 inlineKey, bytes4 keyTail) = ERC7913Lib.loadInlineKeyCalldata(nextAuth, keyLen);
-                    if (hasSigner1 || keyTail != bytes4(0)) {
-                        assembly ("memory-safe") {
-                            sstore(add($.slot, 1), shr(64, keyTail))
-                        }
-                    }
+                    uint256 newState0 = (state0 & _KEEP_EPOCH_MASK) | uint256(uint160(verifier))
+                        | (uint256(AuthMode.ERC7913) << 160) | (keyLen << 200) | uint256(bytes32(keyTail));
                     assembly ("memory-safe") {
+                        sstore($.slot, newState0)
                         sstore(add($.slot, 2), inlineKey)
+                    }
+                    if (hasSigner1) {
+                        assembly ("memory-safe") {
+                            sstore(add($.slot, 1), 0)
+                        }
                     }
                     if ($.keyLong.length != 0) delete $.keyLong;
                 } else {
+                    uint256 newState0 = (state0 & _KEEP_EPOCH_MASK) | uint256(uint160(verifier))
+                        | (uint256(AuthMode.ERC7913) << 160) | (keyLen << 200);
+                    assembly ("memory-safe") {
+                        sstore($.slot, newState0)
+                    }
                     if (hasSigner1) {
                         assembly ("memory-safe") {
                             sstore(add($.slot, 1), 0)
@@ -291,14 +302,17 @@ contract KernelNonceLaneValidator {
         }
 
         if (mode == uint256(AuthMode.ERC7913)) {
-            uint256 keyLen = state0 >> 216;
+            uint256 keyLen = (state0 >> 200) & 0xffffff;
             bool valid;
             if (keyLen <= ERC7913Lib.MAX_INLINE_KEY_BYTES) {
+                // Only 2 SLOADs total (`state0` already holds `verifier`, `keyLen`, and `keyTail`!).
                 bytes32 inlineKey;
                 assembly ("memory-safe") {
                     inlineKey := sload(add($.slot, 2))
                 }
-                bytes4 keyTail = keyLen > 32 ? $.keyTail : bytes4(0);
+                // casting to 'uint32' is safe because bits 224..255 hold `bytes4 keyTail`
+                // forge-lint: disable-next-line(unsafe-typecast)
+                bytes4 keyTail = bytes4(uint32(state0 >> 224));
                 valid = ERC7913Lib.verifyInline(activeAddr, keyLen, inlineKey, keyTail, userOpHash, userOp.signature);
             } else {
                 valid = ERC7913Lib.verifyLong(activeAddr, keyLen, $.keyLong, userOpHash, userOp.signature);
@@ -327,7 +341,7 @@ contract KernelNonceLaneValidator {
         uint256 mode = (state0 >> 160) & 0xff;
         if (mode == uint256(AuthMode.Uninitialized)) return ERC1271_INVALID;
 
-        uint256 epoch = (state0 >> 176) & 0xffffffffff;
+        uint256 epoch = (state0 >> 176) & 0xffffff;
         uint48 validUntil = _approvedHashes[_scopedHash(hash, epoch)][account];
         if (validUntil != 0 && validUntil >= block.timestamp) {
             return ERC1271_MAGIC_VALUE;
@@ -337,12 +351,20 @@ contract KernelNonceLaneValidator {
             // casting to 'uint160' is safe because low 160 bits hold `verifier`
             // forge-lint: disable-next-line(unsafe-typecast)
             address verifier = address(uint160(state0));
-            uint256 keyLen = state0 >> 216;
-            bool valid = keyLen <= ERC7913Lib.MAX_INLINE_KEY_BYTES
-                ? ERC7913Lib.verifyInline(
-                    verifier, keyLen, $.keyInline, keyLen > 32 ? $.keyTail : bytes4(0), hash, signature
-                )
-                : ERC7913Lib.verifyLong(verifier, keyLen, $.keyLong, hash, signature);
+            uint256 keyLen = (state0 >> 200) & 0xffffff;
+            bool valid;
+            if (keyLen <= ERC7913Lib.MAX_INLINE_KEY_BYTES) {
+                bytes32 inlineKey;
+                assembly ("memory-safe") {
+                    inlineKey := sload(add($.slot, 2))
+                }
+                // casting to 'uint32' is safe because bits 224..255 hold `bytes4 keyTail`
+                // forge-lint: disable-next-line(unsafe-typecast)
+                bytes4 keyTail = bytes4(uint32(state0 >> 224));
+                valid = ERC7913Lib.verifyInline(verifier, keyLen, inlineKey, keyTail, hash, signature);
+            } else {
+                valid = ERC7913Lib.verifyLong(verifier, keyLen, $.keyLong, hash, signature);
+            }
             if (valid) return ERC1271_MAGIC_VALUE;
         }
         return ERC1271_INVALID;
@@ -456,29 +478,49 @@ contract KernelNonceLaneValidator {
     // -------------------------------------------------------------------------
 
     function _setERC7913Credential(AccountState storage $, bytes calldata credential) internal {
-        (bool ok, address verifier, uint256 keyLen) = ERC7913Lib.tryParseCalldataBounded(credential, type(uint40).max);
+        (bool ok, address verifier, uint256 keyLen) = ERC7913Lib.tryParseCalldataBounded(credential, type(uint24).max);
         if (!ok) revert InvalidERC7913Credential();
 
-        $.activeAddr = verifier;
-        $.mode = AuthMode.ERC7913;
-        $.hasSigner1 = false;
-        // casting to 'uint40' is safe because `tryParseCalldataBounded` checked `keyLen <= type(uint40).max`
-        // forge-lint: disable-next-line(unsafe-typecast)
-        $.keyLen = uint40(keyLen);
-        if ($.signer1 != address(0)) $.signer1 = address(0);
+        uint256 state0;
+        assembly ("memory-safe") {
+            state0 := sload($.slot)
+        }
+        bool hadSigner1 = ((state0 >> 168) & 1) != 0;
         if (keyLen <= ERC7913Lib.MAX_INLINE_KEY_BYTES) {
             (bytes32 inlineKey, bytes4 keyTail) = ERC7913Lib.loadInlineKeyCalldata(credential, keyLen);
-            $.keyTail = keyTail;
-            $.keyInline = inlineKey;
+            uint256 newState0 = (state0 & _KEEP_EPOCH_MASK) | uint256(uint160(verifier))
+                | (uint256(AuthMode.ERC7913) << 160) | (keyLen << 200) | uint256(bytes32(keyTail));
+            assembly ("memory-safe") {
+                sstore($.slot, newState0)
+                sstore(add($.slot, 2), inlineKey)
+            }
+            if (hadSigner1) {
+                assembly ("memory-safe") {
+                    sstore(add($.slot, 1), 0)
+                }
+            }
             if ($.keyLong.length != 0) delete $.keyLong;
         } else {
-            if ($.keyTail != bytes4(0)) $.keyTail = bytes4(0);
+            uint256 newState0 = (state0 & _KEEP_EPOCH_MASK) | uint256(uint160(verifier))
+                | (uint256(AuthMode.ERC7913) << 160) | (keyLen << 200);
+            assembly ("memory-safe") {
+                sstore($.slot, newState0)
+            }
+            if (hadSigner1) {
+                assembly ("memory-safe") {
+                    sstore(add($.slot, 1), 0)
+                }
+            }
             if ($.keyInline != bytes32(0)) $.keyInline = bytes32(0);
             $.keyLong = credential[20:];
         }
     }
 
-    function _scopedHash(bytes32 hash, uint256 epoch) internal pure returns (bytes32) {
-        return keccak256(abi.encode(epoch, hash));
+    function _scopedHash(bytes32 hash, uint256 epoch) internal pure returns (bytes32 scoped) {
+        assembly ("memory-safe") {
+            mstore(0x00, epoch)
+            mstore(0x20, hash)
+            scoped := keccak256(0x00, 0x40)
+        }
     }
 }

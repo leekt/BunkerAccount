@@ -17,7 +17,7 @@ optimizer_runs = 1000000
 via_ir = true
 
 [[profile.default.compilation_restrictions]]
-paths = "{dependencies/lean-sphincs-0.1.0-164608f/evm/src/LeanSphincs.sol,dependencies/kernel-7579-plugins-0.1.0-6d23a87/src/utils/ERC7913LeanSphincsVerifier.sol}"
+paths = "{dependencies/lean-sphincs-0.1.0-164608f/evm/src/LeanSphincs.sol,dependencies/kernel-7579-plugins-0.1.0-be39208/src/utils/ERC7913LeanSphincsVerifier.sol}"
 optimizer_runs = 1000000
 
 [soldeer]
@@ -40,6 +40,6 @@ excessively-safe-call = { version = "1.0.0", git = "https://github.com/nomad-xyz
 erc7579-implementation = { version = "0.3.1-99cbd34", git = "https://github.com/erc7579/erc7579-implementation.git", rev = "99cbd34479b9d125651316ff2d92f38611ddf665" }
 sentinellist = { version = "1.0.0", git = "https://github.com/rhinestonewtf/sentinellist.git", tag = "v1.0.0" }
 lean-sphincs = { version = "0.1.0-164608f", git = "https://github.com/ethereum/lean-sphincs.git", rev = "164608fbb6652e77625b1d024ab85a8c738d808e" }
-kernel-7579-plugins = { version = "0.1.0-6d23a87", git = "https://github.com/zerodevapp/kernel-7579-plugins.git", rev = "6d23a874e4b70f2215d9ad485ff0c31321bd1c59" }
+kernel-7579-plugins = { version = "0.1.0-be39208", git = "https://github.com/zerodevapp/kernel-7579-plugins.git", rev = "be392089a7c99de3f28e5250c93024478c809048" }
 
 # See more config options https://github.com/foundry-rs/foundry/blob/master/crates/config/README.md#all-options

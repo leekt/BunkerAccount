@@ -147,7 +147,6 @@ contract LeanSphincsAccount is AccountBase {
             mstore(add(ptr, 0x16c4), 0)
             calldatacopy(add(ptr, 0xc4), signature.offset, 5646)
 
-            mstore(0x00, 0)
             let ok := staticcall(gas(), v, ptr, 0x16e4, 0x00, 0x20)
             valid := and(and(ok, iszero(lt(returndatasize(), 0x20))), eq(mload(0x00), 1))
         }

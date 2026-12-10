@@ -80,17 +80,19 @@ library ERC7913Lib {
 
     /// @dev Stores a pre-validated calldata ERC-7913 credential (inline when `keyLen <= 36`, overflow otherwise).
     function storeCalldata(Credential storage c, bytes calldata credential, address verifier, uint256 keyLen) internal {
-        c.verifier = verifier;
-        // casting to 'uint64' is safe because tryParseCalldata bounds keyLen <= type(uint64).max
-        // forge-lint: disable-next-line(unsafe-typecast)
-        c.keyLen = uint64(keyLen);
         if (keyLen <= MAX_INLINE_KEY_BYTES) {
             (bytes32 inlineKey, bytes4 keyTail) = loadInlineKeyCalldata(credential, keyLen);
-            c.keyTail = keyTail;
-            c.keyInline = inlineKey;
+            uint256 packedHeader = uint256(uint160(verifier)) | (keyLen << 160) | uint256(bytes32(keyTail));
+            assembly ("memory-safe") {
+                sstore(c.slot, packedHeader)
+                sstore(add(c.slot, 1), inlineKey)
+            }
             if (c.keyLong.length != 0) delete c.keyLong;
         } else {
-            if (c.keyTail != bytes4(0)) c.keyTail = bytes4(0);
+            uint256 packedHeader = uint256(uint160(verifier)) | (keyLen << 160);
+            assembly ("memory-safe") {
+                sstore(c.slot, packedHeader)
+            }
             if (c.keyInline != bytes32(0)) c.keyInline = bytes32(0);
             c.keyLong = credential[20:];
         }
@@ -240,7 +242,6 @@ library ERC7913Lib {
                 if sigRem { mstore(add(sigDst, sub(sigLen, sigRem)), 0) }
                 calldatacopy(sigDst, signature.offset, sigLen)
 
-                mstore(0x00, 0)
                 let ok := staticcall(gas(), verifier, ptr, add(0xc4, paddedSigLen), 0x00, 0x20)
                 valid := and(and(ok, iszero(lt(returndatasize(), 0x20))), eq(mload(0x00), selector))
             }
@@ -264,7 +265,6 @@ library ERC7913Lib {
                 if sigRem { mstore(add(sigDst, sub(sigLen, sigRem)), 0) }
                 calldatacopy(sigDst, signature.offset, sigLen)
 
-                mstore(0x00, 0)
                 let ok := staticcall(gas(), verifier, ptr, add(0xe4, paddedSigLen), 0x00, 0x20)
                 valid := and(and(ok, iszero(lt(returndatasize(), 0x20))), eq(mload(0x00), selector))
             }
@@ -305,7 +305,6 @@ library ERC7913Lib {
             if sigRem { mstore(add(sigDst, sub(sigLen, sigRem)), 0) }
             calldatacopy(sigDst, signature.offset, sigLen)
 
-            mstore(0x00, 0)
             let ok := staticcall(gas(), verifier, ptr, add(add(0xa4, paddedKeyLen), paddedSigLen), 0x00, 0x20)
             valid := and(and(ok, iszero(lt(returndatasize(), 0x20))), eq(mload(0x00), selector))
         }

@@ -77,8 +77,8 @@ Measured side-by-side on two identical `KernelUUPSWithValidationContext` account
 
 | Metric (Steady-State Kernel v4 Bunker Rotation) | Portable (`MigrationValidator`) | Kernel-Specific (`KernelNonceLaneValidator` + Scoped Context) | Delta |
 | --- | ---: | ---: | ---: |
-| `validateUserOp` gas | 85,180 | **65,901** | **-19,279** |
-| **Full `EntryPoint.handleOps` gas** | 141,280 | **139,088** | **-2,192 (-1.55%)** |
+| `validateUserOp` gas | 84,358 | **64,846** | **-19,512** |
+| **Full `EntryPoint.handleOps` gas** | 139,304 | **136,891** | **-2,413 (-1.73%)** |
 | Fresh validator storage slots / rotation | **1** (`_usedSigners[s2][acc]`) | **0** (warm `signer` update only) | -1 |
 | Fresh EntryPoint storage slots / rotation | **0** (warm `nonce[acc][0]: 1 -> 2`) | **1** (`nonce[acc][s1Lane]: 0 -> 1`) | +1 |
 | **Total fresh storage slots / rotation** | **1** | **1** | **0** |
@@ -87,7 +87,7 @@ Measured side-by-side on two identical `KernelUUPSWithValidationContext` account
 | Works identically on non-Kernel ERC-7579 hosts? | **Yes** (`MSAAdvanced`, Nexus proxy, etc.) | **No** (Kernel-only) | Portable wins |
 
 **Recommendation — Ship the portable signer-registry path (`MigrationValidator`) as the default on Kernel v4.**
-- The apparent `-19,279` gas saving inside `validateUserOp` does **not** reduce real state creation or significantly reduce total transaction gas: it moves the single fresh 20,000-gas `SSTORE` (`0 -> 1`) from `MigrationValidator._usedSigners` into EntryPoint v0.9's `NonceManager`. End-to-end `handleOps` gas differs by only **2,192 gas (1.55%)**, and both paths create **1 fresh storage slot per rotation** (identical under EIP-8037 state-creation gas).
+- The apparent `-19,512` gas saving inside `validateUserOp` does **not** reduce real state creation or significantly reduce total transaction gas: it moves the single fresh 20,000-gas `SSTORE` (`0 -> 1`) from `MigrationValidator._usedSigners` into EntryPoint v0.9's `NonceManager`. End-to-end `handleOps` gas differs by only **2,413 gas (1.73%)**, and both paths create **1 fresh storage slot per rotation** (identical under EIP-8037 state-creation gas).
 - Shipping `MigrationValidator` avoids a Kernel core patch, avoids requiring existing Kernel v4 users to UUPS-upgrade before migrating, avoids the active-Bunker policy-switch hazard, and keeps one uniform wallet/bundler/ERC-7562 stack across Kernel v4 and all portable ERC-7579 accounts.
 - Reserve the opt-in Kernel patch + `KernelNonceLaneValidator` only for specialized deployments with a hard `verificationGasLimit` ceiling that specifically need to push the fresh `SSTORE` out of `validateUserOp` (and only for fresh Legacy -> Bunker migrations).
 
@@ -176,7 +176,7 @@ bytes memory cutoverCallData = ERC7579MigrationAdapter.buildBunkerMigrationCallD
 
 ### ERC-7562 Validation Storage Audit
 In ERC-7562 (`[STO-021]` / `[STO-022]`), a storage slot in a non-account entity (`MigrationValidator`) is **associated with `sender` (`account`)** iff it is derived as `keccak256(account || x) + offset` (`0 <= offset <= 128`)—meaning `account` must be the **innermost** mapping key in Solidity:
-- `_accounts[account]` (Slot `0`): `keccak256(abi.encode(account, 0)) + 0..2` (Slot `+0`: `activeAddr`/`mode`/`bunkerEverUsed`/`hashEpoch`/`keyLen`; Slot `+1`: `signer1` in Bunker mode or `bytes4 keyTail` in ERC-7913 mode; Slot `+2`: `keyInline` bytes `0..31` for `<= 36B` keys such as Ethereum's 36-byte leanSPHINCS public keys).
+- `_accounts[account]` (Slot `0`): `keccak256(abi.encode(account, 0)) + 0..2` (Slot `+0`: `activeAddr`/`mode`/`flags` (`bunkerEverUsed`, `hasSigner1`)/`hashEpoch`/`keyLen`/`bytes4 keyTail`; Slot `+1`: optional `signer1` in Bunker mode; Slot `+2`: `keyInline` bytes `0..31` for `<= 36B` keys such as Ethereum's 36-byte leanSPHINCS public keys — requiring only **2 SLOADs** per leanSPHINCS UserOp!).
 - `_usedSigners[signer][account]` (Slot `1`): `keccak256(abi.encode(account, keccak256(abi.encode(signer, 1))))`.
 - Transient ERC-7913 auth slot (`TSTORE` in PQ mode): `keccak256(abi.encode(account, keccak256(abi.encode(ERC7913_AUTH_PREFIX, userOpHash))))`.
 - Verified empirically in [`test_erc7562StorageAssociationAndBenchmarks_msaAdvanced`](test/ERC7579PortableMigration.t.sol) via `vm.record()` / `vm.accesses()`: every `SLOAD` and `SSTORE` in `MigrationValidator` during both Bunker and 36-byte leanSPHINCS `validateUserOp` accesses **only** `account`-associated slots (`base + 0..2`), and `ERC7913LeanSphincsVerifier` / `LeanSphincs` perform **zero** storage reads or writes. *(Note: arbitrary ERC-7913 keys `> 36` bytes overflow into dynamic `bytes keyLong`, whose `keccak256(base + 3)` slot is not ERC-7562 associated; Ethereum's 36-byte leanSPHINCS keys stay strictly inline at `base + 1..2`.)*
@@ -206,31 +206,31 @@ In ERC-7562 (`[STO-021]` / `[STO-022]`), a storage slot in a non-account entity 
 ### Test Environment & Pinned Profile
 - **EntryPoint**: Real `account-abstraction v0.9.0` (`0x433709009B8330FDa32311DF1C2AFA402eD8D009`)
 - **Compiler**: `solc 0.8.34`, `evm_version = "cancun"`, `optimizer = true`, `optimizer_runs = 200` (`optimizer_runs = 1_000_000` for `LeanSphincs` and `ERC7913LeanSphincsVerifier`), `via_ir = true`
-- **PQ Profile**: Finalized Ethereum **leanSPHINCS** (`ethereum/lean-sphincs@164608f`, `leanSPHINCS:n18:h5.5.18:k16a10w16v36T340`: `36`-byte public key `P(18) || root(18)`, `5,646`-byte signature, 143-bit SUF-CMA in RPM) via `LeanSphincs` (`81,950` gas warm) and `ERC7913LeanSphincsVerifier` (`86,564` gas warm) imported via Soldeer from `zerodevapp/kernel-7579-plugins@3a05bb0`.
+- **PQ Profile**: Finalized Ethereum **leanSPHINCS** (`ethereum/lean-sphincs@164608f`, `leanSPHINCS:n18:h5.5.18:k16a10w16v36T340`: `36`-byte public key `P(18) || root(18)`, `5,646`-byte signature, 143-bit SUF-CMA in RPM) via Soldeer `lean-sphincs/LeanSphincs.sol` (`82,507` gas warm), `ERC7913LeanSphincsVerifier` (`84,527` gas warm), and `LeanSphincsVerifierHandrolled` v4 (`71,366` gas warm `ILeanSphincs` / `71,447` gas warm native `IERC7913`) imported via Soldeer from `zerodevapp/kernel-7579-plugins@be39208`.
 - **Workload**: Steady-state 1 wei ETH transfer to a warm recipient (`execute(BATCH_MODE, ...)`), excluding outer L1 tx intrinsic calldata gas.
 
 ### Measured Results (`forge test -vv`)
 
 | Host & Auth Mode | Packed UserOp Size | `validateUserOp` Gas | Full `handleOps` Gas | Fresh Slots / Op | ERC-7562 8,192B Cap |
 | --- | ---: | ---: | ---: | ---: | --- |
-| **Kernel v4 `KernelUUPS`** — Bunker rotation | **992 B** | **85,721** | **138,679** | **1** (validator `_usedSigners`) | Pass (992 <= 8,192) |
-| **Kernel v4 `KernelUUPS`** — Terminal `Bunker -> PQ` | 992 B | — | **155,299** | **2** (inline 36B key in `base+1..2`) | Pass |
-| **Kernel v4 `KernelUUPS`** — leanSPHINCS (`ERC7913LeanSphincsVerifier`) | **6,464 B** | 242,981 | 296,606 | **0** | **Pass (6,464 <= 8,192)** |
-| **Kernel v4 `KernelUUPS`** — leanSPHINCS (**`LeanSphincsVerifierHandrolled`**) | **6,464 B** | **228,823** | **282,629** | **0** | **Pass (6,464 <= 8,192)** |
-| **ERC-7579 `MSAAdvanced`** — Bunker rotation | **992 B** | **84,441** | **139,006** | **1** (validator `_usedSigners`) | Pass (992 <= 8,192) |
-| **ERC-7579 `MSAAdvanced`** — Terminal `Bunker -> PQ` | 992 B | — | **155,713** | **2** (inline 36B key in `base+1..2`) | Pass |
-| **ERC-7579 `MSAAdvanced`** — leanSPHINCS (`ERC7913LeanSphincsVerifier`) | **6,464 B** | 240,161 | 295,462 | **0** | **Pass (6,464 <= 8,192)** |
-| **ERC-7579 `MSAAdvanced`** — leanSPHINCS (**`LeanSphincsVerifierHandrolled`**) | **6,464 B** | **226,060** | **281,528** | **0** | **Pass (6,464 <= 8,192)** |
-| Standalone `BunkerAccount` — Bunker rotation (1 active signer) | 992 B | ~54,567 | **121,864** | 1 (EP 2D signer nonce) | Pass |
-| Standalone `BunkerAccount` — Bunker rotation (2 active signers) | 992 B | 54,567 | **125,521** | 1 (EP 2D signer nonce) | Pass |
-| Standalone `BunkerAccount` — Migrated leanSPHINCS (`ERC7913LeanSphincsVerifier`) | **6,464 B** | ~89k | 280,059 | **0** | **Pass (6,464 <= 8,192)** |
-| Standalone `BunkerAccount` — Migrated leanSPHINCS (**`LeanSphincsVerifierHandrolled`**) | **6,464 B** | **~75k** | **266,739** | **0** | **Pass (6,464 <= 8,192)** |
+| **Kernel v4 `KernelUUPS`** — Bunker rotation | **992 B** | **85,740** | **138,698** | **1** (validator `_usedSigners`) | Pass (992 <= 8,192) |
+| **Kernel v4 `KernelUUPS`** — Terminal `Bunker -> PQ` | 992 B | — | **133,099** | **1** (inline 36B key: `keyTail` in `base+0`, `keyInline` in `base+2`) | Pass |
+| **Kernel v4 `KernelUUPS`** — leanSPHINCS (`ERC7913LeanSphincsVerifier`) | **6,464 B** | 240,795 | 294,420 | **0** | **Pass (6,464 <= 8,192)** |
+| **Kernel v4 `KernelUUPS`** — leanSPHINCS (**`LeanSphincsVerifierHandrolled` v4**) | **6,464 B** | **225,011** | **278,817** | **0** | **Pass (6,464 <= 8,192)** |
+| **ERC-7579 `MSAAdvanced`** — Bunker rotation | **992 B** | **84,460** | **139,025** | **1** (validator `_usedSigners`) | Pass (992 <= 8,192) |
+| **ERC-7579 `MSAAdvanced`** — Terminal `Bunker -> PQ` | 992 B | — | **133,513** | **1** (inline 36B key: `keyTail` in `base+0`, `keyInline` in `base+2`) | Pass |
+| **ERC-7579 `MSAAdvanced`** — leanSPHINCS (`ERC7913LeanSphincsVerifier`) | **6,464 B** | 237,975 | 293,276 | **0** | **Pass (6,464 <= 8,192)** |
+| **ERC-7579 `MSAAdvanced`** — leanSPHINCS (**`LeanSphincsVerifierHandrolled` v4**) | **6,464 B** | **222,244** | **277,712** | **0** | **Pass (6,464 <= 8,192)** |
+| Standalone `BunkerAccount` — Bunker rotation (1 active signer) | 992 B | ~54,570 | **121,864** | 1 (EP 2D signer nonce) | Pass |
+| Standalone `BunkerAccount` — Bunker rotation (2 active signers) | 992 B | 54,570 | **125,521** | 1 (EP 2D signer nonce) | Pass |
+| Standalone `BunkerAccount` — Migrated leanSPHINCS (`ERC7913LeanSphincsVerifier`) | **6,464 B** | ~89k | 279,987 | **0** | **Pass (6,464 <= 8,192)** |
+| Standalone `BunkerAccount` — Migrated leanSPHINCS (**`LeanSphincsVerifierHandrolled` v4**) | **6,464 B** | **~73.4k** | **265,260** | **0** | **Pass (6,464 <= 8,192)** |
 | Standalone `MerkleBunkerAccount` (depth 10) | ~1,184 B | ~18,000 | **115,994** | **0** | Pass |
-| Standalone `LeanSphincsAccount` (direct `LeanSphincs.sol` `164608f`) | **6,464 B** | ~84.5k | 272,706 | **0** | **Pass (6,464 <= 8,192)** |
-| Standalone `LeanSphincsAccount` (direct **`LeanSphincsVerifierHandrolled`**) | **6,464 B** | **~75.0k** | **264,063** | **0** | **Pass (6,464 <= 8,192)** |
+| Standalone `LeanSphincsAccount` (direct `LeanSphincs.sol` `164608f`) | **6,464 B** | ~84.5k | 272,697 | **0** | **Pass (6,464 <= 8,192)** |
+| Standalone `LeanSphincsAccount` (direct **`LeanSphincsVerifierHandrolled` v4**) | **6,464 B** | **~73.3k** | **262,615** | **0** | **Pass (6,464 <= 8,192)** |
 
 ### Canonical ERC-7562 Public Mempool Fit (6,464 B <= 8,192 B Cap)
-With Ethereum's finalized 5,646-byte leanSPHINCS signature plus standard ERC-7579 `execute(BATCH_MODE, ...)` calldata and ABI framing, a packed leanSPHINCS UserOp is **6,464 bytes** (**1,728 bytes below** the canonical ERC-7562 `LIM-010` 8,192-byte limit), `validateUserOp` uses **226k–229k gas** (`LeanSphincsVerifierHandrolled`) / **240k–243k gas** (`ERC7913LeanSphincsVerifier`, well below `LIM-060` 500k), and all storage reads stay strictly within ERC-7562-associated slots (`base + 0..2`). For full real-chain Osaka (EIP-7623), Amsterdam (EIP-7976 + EIP-8037), Arbitrum Nitro `v3.12.2` + Stylus WASM (`40,406` gas warm), and `LeanSphincsAggregator` (`N=1..64`) receipts, see [`zerodevapp/kernel-7579-plugins#68`](https://github.com/zerodevapp/kernel-7579-plugins/pull/68). Wallets should still verify bundler support before executing the irreversible switch to PQ-only (or retain direct `EntryPoint.handleOps` self-submission as a fallback).
+With Ethereum's finalized 5,646-byte leanSPHINCS signature plus standard ERC-7579 `execute(BATCH_MODE, ...)` calldata and ABI framing, a packed leanSPHINCS UserOp is **6,464 bytes** (**1,728 bytes below** the canonical ERC-7562 `LIM-010` 8,192-byte limit), `validateUserOp` uses **222k–225k gas** (`LeanSphincsVerifierHandrolled` v4) / **238k–241k gas** (`ERC7913LeanSphincsVerifier`, well below `LIM-060` 500k), and all storage reads stay strictly within ERC-7562-associated slots (`base + 0` and `base + 2`). For full real-chain Osaka (EIP-7623), Amsterdam (EIP-7976 + EIP-8037), Arbitrum Nitro `v3.12.2` + Stylus WASM (`37,890–37,905` gas warm, 2.2 KB compressed), and `LeanSphincsAggregator` (`N=1..64`, `58.2k gas/op` at `N=64` Groth16) receipts, see [`zerodevapp/kernel-7579-plugins#68`](https://github.com/zerodevapp/kernel-7579-plugins/pull/68). Wallets should still verify bundler support before executing the irreversible switch to PQ-only (or retain direct `EntryPoint.handleOps` self-submission as a fallback).
 
 ---
 

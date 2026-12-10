@@ -57,34 +57,34 @@ Measured on real EntryPoint v0.9 (`solc 0.8.34`, `evm_version = "cancun"`, `opti
 
 | Host / Account | Mode / Verifier | Packed UserOp Size | `validateUserOp` Gas | Full `handleOps` Gas | Fresh Slots / Op (Mod + EP) |
 | --- | --- | ---: | ---: | ---: | ---: |
-| **Kernel v4 `KernelUUPS`** + `MigrationValidator` (Portable) | Bunker rotation | 992 B | 85,721 | **138,679** | **1** (`1 + 0`) |
-| **Kernel v4 `KernelUUPS`** + `KernelNonceLaneValidator` (Patched) | Bunker rotation | 992 B | **65,901** | **139,088** | **1** (`0 + 1`) |
-| **Kernel v4 `KernelUUPS`** + `MigrationValidator` | leanSPHINCS (`ERC7913LeanSphincsVerifier`) | **6,464 B** (PASS) | 242,981 | 296,606 | **0** (`0 + 0`) |
-| **Kernel v4 `KernelUUPS`** + `MigrationValidator` | leanSPHINCS (**`LeanSphincsVerifierHandrolled`**) | **6,464 B** (PASS) | **228,823** (-14,158) | **282,629** (-13,977) | **0** (`0 + 0`) |
-| **ERC-7579 `MSAAdvanced`** + `MigrationValidator` | Bunker rotation | 992 B | 84,441 | **139,006** | **1** (`1 + 0`) |
-| **ERC-7579 `MSAAdvanced`** + `MigrationValidator` | leanSPHINCS (`ERC7913LeanSphincsVerifier`) | **6,464 B** (PASS) | 240,161 | 295,462 | **0** (`0 + 0`) |
-| **ERC-7579 `MSAAdvanced`** + `MigrationValidator` | leanSPHINCS (**`LeanSphincsVerifierHandrolled`**) | **6,464 B** (PASS) | **226,060** (-14,101) | **281,528** (-13,934) | **0** (`0 + 0`) |
-| Standalone `BunkerAccount` (1 active signer) | Bunker rotation (EP 2D signer nonce) | 992 B | ~54,567 | **121,864** | **1** (`0 + 1`) |
-| Standalone `BunkerAccount` (2 active signers) | Bunker rotation (EP 2D signer nonce) | 992 B | 54,567 | **125,521** | **1** (`0 + 1`) |
-| Standalone `BunkerAccount` | Migrated leanSPHINCS (`ERC7913LeanSphincsVerifier`) | **6,464 B** (PASS) | ~89k | 280,059 | **0** (`0 + 0`) |
-| Standalone `BunkerAccount` | Migrated leanSPHINCS (**`LeanSphincsVerifierHandrolled`**) | **6,464 B** (PASS) | **~75k** | **266,739** (-13,320) | **0** (`0 + 0`) |
+| **Kernel v4 `KernelUUPS`** + `MigrationValidator` (Portable) | Bunker rotation | 992 B | 85,740 | **138,698** | **1** (`1 + 0`) |
+| **Kernel v4 `KernelUUPS`** + `KernelNonceLaneValidator` (Patched) | Bunker rotation | 992 B | **64,846** | **136,891** | **1** (`0 + 1`) |
+| **Kernel v4 `KernelUUPS`** + `MigrationValidator` | leanSPHINCS (`ERC7913LeanSphincsVerifier`) | **6,464 B** (PASS) | 240,795 | 294,420 | **0** (`0 + 0`) |
+| **Kernel v4 `KernelUUPS`** + `MigrationValidator` | leanSPHINCS (**`LeanSphincsVerifierHandrolled` v4**) | **6,464 B** (PASS) | **225,011** (-15,784) | **278,817** (-15,603) | **0** (`0 + 0`) |
+| **ERC-7579 `MSAAdvanced`** + `MigrationValidator` | Bunker rotation | 992 B | 84,460 | **139,025** | **1** (`1 + 0`) |
+| **ERC-7579 `MSAAdvanced`** + `MigrationValidator` | leanSPHINCS (`ERC7913LeanSphincsVerifier`) | **6,464 B** (PASS) | 237,975 | 293,276 | **0** (`0 + 0`) |
+| **ERC-7579 `MSAAdvanced`** + `MigrationValidator` | leanSPHINCS (**`LeanSphincsVerifierHandrolled` v4**) | **6,464 B** (PASS) | **222,244** (-15,731) | **277,712** (-15,564) | **0** (`0 + 0`) |
+| Standalone `BunkerAccount` (1 active signer) | Bunker rotation (EP 2D signer nonce) | 992 B | ~54,570 | **121,864** | **1** (`0 + 1`) |
+| Standalone `BunkerAccount` (2 active signers) | Bunker rotation (EP 2D signer nonce) | 992 B | 54,570 | **125,521** | **1** (`0 + 1`) |
+| Standalone `BunkerAccount` | Migrated leanSPHINCS (`ERC7913LeanSphincsVerifier`) | **6,464 B** (PASS) | ~89k | 279,987 | **0** (`0 + 0`) |
+| Standalone `BunkerAccount` | Migrated leanSPHINCS (**`LeanSphincsVerifierHandrolled` v4**) | **6,464 B** (PASS) | **~73.4k** | **265,260** (-14,727) | **0** (`0 + 0`) |
 | Standalone `MerkleBunkerAccount` (depth 10) | Merkle Bunker (1,024 keys) | 1,184 B | ~18,000 | **115,994** | **0** (`0 + 0`) |
-| Standalone `LeanSphincsAccount` | Direct `LeanSphincs.sol` (`164608f`, 82.5k warm) | **6,464 B** (PASS) | ~84.5k | 272,706 | **0** (`0 + 0`) |
-| Standalone `LeanSphincsAccount` | Direct **`LeanSphincsVerifierHandrolled`** (73.0k warm) | **6,464 B** (PASS) | **~75.0k** | **264,063** (-8,643) | **0** (`0 + 0`) |
+| Standalone `LeanSphincsAccount` | Direct `LeanSphincs.sol` (`164608f`, 82.5k warm) | **6,464 B** (PASS) | ~84.5k | 272,697 | **0** (`0 + 0`) |
+| Standalone `LeanSphincsAccount` | Direct **`LeanSphincsVerifierHandrolled` v4** (71.4k warm) | **6,464 B** (PASS) | **~73.3k** | **262,615** (-10,082) | **0** (`0 + 0`) |
 
 ### 2. Verifier, Stylus WASM, & Aggregator Real-Chain Receipts (`kernel-7579-plugins#68`)
 
-Full real-chain receipts across **Anvil 1.9.0 Osaka (EIP-7623)**, **Anvil 1.9.0 Amsterdam (EIP-7976 + EIP-8037 + EIP-7825)**, and **Arbitrum Nitro `v3.12.2`** (pure L2 execution gas `gasUsed - gasUsedForL1`) are recorded in [`zerodevapp/kernel-7579-plugins#68`](https://github.com/zerodevapp/kernel-7579-plugins/pull/68) (`bench/results.json`):
+Full real-chain receipts across **Anvil 1.9.0 Osaka (EIP-7623)**, **Anvil 1.9.0 Amsterdam (EIP-7976 + EIP-8037 + EIP-7825)**, and **Arbitrum Nitro `v3.12.2`** (pure L2 execution gas `gasUsed - gasUsedForL1`) are recorded in [`zerodevapp/kernel-7579-plugins#68`](https://github.com/zerodevapp/kernel-7579-plugins/pull/68) (`be39208`, `bench/results.json`):
 
 | Verifier / Path (Finalized `164608f`, 5,646B sig) | Bare Warm Gas | Osaka `N=1` Warm | Osaka `N=64` (`gas/op`) | Amsterdam `N=1` Warm | Amsterdam `N=64` (`gas/op`) | Nitro `v3.12.2` `N=1` / `N=8` (`L2 gas/op`) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Upstream `LeanSphincs.sol` (direct `handleOps`) | 82,507 (11.6 KB) | 258,635 | 234,094/op | 420,760 | *Exceeds EIP-7825 16.77M cap* | 258,641 / 224,582/op |
-| **`LeanSphincsVerifierHandrolled`** (direct `handleOps`) | **73,028** (18.7 KB) | **256,570** (floor) | 234,099/op | 420,760 | *Exceeds EIP-7825 16.77M cap* | **249,280** / **215,102/op** |
-| **`Stylus WASM` (`native_keccak256`)** (direct `handleOps`) | **40,406** (3.9 KB) | — | — | — | — | **216,596** / **182,495/op** |
-| **`LeanSphincsAggregator`** (0-gas mock floor) | — | 101,899 | 59,605/op | 117,099 | 76,676/op | 101,887 / 61,524/op |
-| **`LeanSphincsAggregator`** (BN254 Groth16, 256B proof) | ~200k (`ecPairing`) | 294,179 (breaks even `N=2`) | **62,691/op** (3.73×) | **309,367** (breaks even `N=1`!) | **79,761/op** (5.01×) | 294,167 / **85,619/op** (`N=64`: **62,665/op**) |
+| Upstream `LeanSphincs.sol` (direct `handleOps`) | 82,507 (11.6 KB) | 258,224 | 234,094/op | 420,760 | *Exceeds EIP-7825 16.77M cap* | 258,378 / 224,136/op |
+| **`LeanSphincsVerifierHandrolled` (v4)** (direct `handleOps`) | **71,366** (23.2 KB) | **256,570** (exact floor) | 234,099/op | 420,760 | *Exceeds EIP-7825 16.77M cap* | **247,247** / **213,074/op** |
+| **`Stylus WASM` (`native_keccak256`)** (direct `handleOps`) | **37,905** (2.2 KB) | — | — | — | — | **213,631** / **179,594/op** |
+| **`LeanSphincsAggregator`** (0-gas mock floor) | — | 100,282 | 55,152/op | 115,482 | 72,222/op | 100,270 / 58,928/op |
+| **`LeanSphincsAggregator`** (BN254 Groth16, 256B proof) | ~195k (`ecPairing`) | 292,541 (breaks even `N=2`) | **58,208/op** (4.02×) | **307,729** (breaks even `N=1`!) | **75,278/op** (5.31×) | 292,529 / **82,983/op** (`N=64`: **58,161/op**) |
 
-> **Canonical ERC-7562 Mempool Compatibility**: With Ethereum's finalized 5,646-byte `lean-sphincs` signature (`ethereum/lean-sphincs@164608f`), a packed leanSPHINCS UserOp is **6,464 bytes** — **1,728 bytes under** the canonical ERC-7562 `LIM-010` cap (**8,192 bytes**), with `validateUserOp` at **226k–229k gas** (`LeanSphincsVerifierHandrolled`) / **240k–243k gas** (`ERC7913LeanSphincsVerifier`, well under `LIM-060` 500k) and 36-byte public keys stored strictly inline in ERC-7562-associated storage (`base + 0..2`, zero dynamic overflow slots).
+> **Canonical ERC-7562 Mempool Compatibility**: With Ethereum's finalized 5,646-byte `lean-sphincs` signature (`ethereum/lean-sphincs@164608f`), a packed leanSPHINCS UserOp is **6,464 bytes** — **1,728 bytes under** the canonical ERC-7562 `LIM-010` cap (**8,192 bytes**), with `validateUserOp` at **222k–225k gas** (`LeanSphincsVerifierHandrolled` v4) / **238k–241k gas** (`ERC7913LeanSphincsVerifier`, well under `LIM-060` 500k) and 36-byte public keys stored strictly inline in ERC-7562-associated storage (`base + 0` & `base + 2`, only 2 SLOADs per UserOp, zero dynamic overflow slots).
 
 ## Verification & Usage
 
