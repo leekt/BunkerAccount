@@ -2,15 +2,17 @@
 pragma solidity ^0.8.24;
 
 import {Test, console2} from "forge-std/Test.sol";
-import {LeanSphincs} from "kernel-7579-plugins/utils/LeanSphincs.sol";
+import {LeanSphincs} from "lean-sphincs/LeanSphincs.sol";
 import {ERC7913LeanSphincsVerifier} from "kernel-7579-plugins/utils/ERC7913LeanSphincsVerifier.sol";
+import {LeanSphincsVerifierHandrolled} from "kernel-7579-plugins/utils/LeanSphincsVerifierHandrolled.sol";
 import {ILeanSphincs} from "kernel-7579-plugins/interfaces/ILeanSphincs.sol";
 import {LEAN_SPHINCS_PUBLIC_KEY_BYTES, LEAN_SPHINCS_SIGNATURE_BYTES} from "../src/Constants.sol";
 import {IERC7913SignatureVerifier} from "@openzeppelin/contracts/interfaces/IERC7913.sol";
 
-/// @notice Verification tests for Ethereum's finalized leanSPHINCS verifier (`kernel-7579-plugins/utils/LeanSphincs.sol`,
-/// verbatim from `ethereum/lean-sphincs` commit `164608f`) and its ERC-7913 adapter
-/// (`kernel-7579-plugins/utils/ERC7913LeanSphincsVerifier.sol`).
+/// @notice Verification tests for Ethereum's finalized leanSPHINCS verifier (`lean-sphincs/LeanSphincs.sol`,
+/// imported via Soldeer from `ethereum/lean-sphincs` commit `164608f`), its ERC-7913 adapter
+/// (`kernel-7579-plugins/utils/ERC7913LeanSphincsVerifier.sol`), and the hand-rolled native ERC-7913
+/// EVM verifier (`kernel-7579-plugins/utils/LeanSphincsVerifierHandrolled.sol`).
 contract LeanSphincsVerifierTest is Test {
     string private constant UPSTREAM_VEC = "test/fixtures/lean_sphincs_upstream_key0_0.hex";
     string private constant KAT_VEC = "test/fixtures/lean_sphincs_known_answer.hex";
@@ -146,5 +148,44 @@ contract LeanSphincsVerifierTest is Test {
         bytes memory badSig = bytes.concat(sig);
         badSig[123] ^= bytes1(0x01);
         assertEq(erc7913.verify(pk, KAT_MESSAGE, badSig), bytes4(0xffffffff));
+    }
+
+    function test_handrolledNativeERC7913AndGasComparison() public {
+        address handrolled = address(new LeanSphincsVerifierHandrolled());
+
+        // 1. ILeanSphincs.verify differential parity & gas vs upstream Soldeer LeanSphincs.sol
+        (bytes32 P, bytes32 root, bytes32 m0, bytes32 m1, bytes memory sigUp) = _upstreamVec();
+        assertTrue(ILeanSphincs(handrolled).verify(P, root, m0, m1, sigUp));
+        bytes memory cdUp = abi.encodeCall(ILeanSphincs.verify, (P, root, m0, m1, sigUp));
+        uint256 g0 = gasleft();
+        bool okUp;
+        assembly ("memory-safe") {
+            let s := staticcall(gas(), handrolled, add(cdUp, 32), mload(cdUp), 0, 32)
+            okUp := and(s, mload(0))
+        }
+        uint256 hrDirectGas = g0 - gasleft();
+        assertTrue(okUp);
+        console2.log("LeanSphincsVerifierHandrolled ILeanSphincs.verify gas:    ", hrDirectGas);
+
+        // 2. Native IERC7913SignatureVerifier.verify parity, 0 storage accesses, & gas vs adapter
+        (bytes memory pk, bytes memory sigKat) = _katVec();
+        assertEq(
+            IERC7913SignatureVerifier(handrolled).verify(pk, KAT_MESSAGE, sigKat),
+            IERC7913SignatureVerifier.verify.selector
+        );
+        bytes memory cd7913 = abi.encodeCall(IERC7913SignatureVerifier.verify, (pk, KAT_MESSAGE, sigKat));
+        vm.record();
+        uint256 g1 = gasleft();
+        bytes4 magic;
+        assembly ("memory-safe") {
+            let s := staticcall(gas(), handrolled, add(cd7913, 32), mload(cd7913), 0, 32)
+            if s { magic := mload(0) }
+        }
+        uint256 hr7913Gas = g1 - gasleft();
+        assertEq(magic, IERC7913SignatureVerifier.verify.selector);
+        (bytes32[] memory r, bytes32[] memory w) = vm.accesses(handrolled);
+        assertEq(r.length, 0);
+        assertEq(w.length, 0);
+        console2.log("LeanSphincsVerifierHandrolled native ERC-7913 verify gas: ", hr7913Gas);
     }
 }

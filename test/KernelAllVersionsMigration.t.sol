@@ -30,7 +30,7 @@ import {KernelV4MigrationAdapter} from "../src/adapters/KernelV4MigrationAdapter
 import {KernelLegacyUpgradeMigrator, KernelLegacyUpgradeAdapter} from "../src/adapters/KernelLegacyUpgradeAdapter.sol";
 import {LEAN_SPHINCS_SIGNATURE_BYTES} from "../src/Constants.sol";
 import {ILeanSphincs} from "kernel-7579-plugins/interfaces/ILeanSphincs.sol";
-import {LeanSphincs} from "kernel-7579-plugins/utils/LeanSphincs.sol";
+import {LeanSphincs} from "lean-sphincs/LeanSphincs.sol";
 import {ERC7913LeanSphincsVerifier} from "kernel-7579-plugins/utils/ERC7913LeanSphincsVerifier.sol";
 import {LegacyECDSAValidator, LegacyExecutor, LegacyFallback} from "./helpers/MigrationTestHelpers.sol";
 import {KernelV1Deployer} from "./helpers/DeployKernelV1.sol";

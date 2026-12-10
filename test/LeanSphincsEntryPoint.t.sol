@@ -7,8 +7,9 @@ import {BunkerAccount} from "../src/BunkerAccount.sol";
 import {LeanSphincsAccount} from "../src/LeanSphincsAccount.sol";
 import {LEAN_SPHINCS_SIGNATURE_BYTES} from "../src/Constants.sol";
 import {ILeanSphincs} from "kernel-7579-plugins/interfaces/ILeanSphincs.sol";
-import {LeanSphincs} from "kernel-7579-plugins/utils/LeanSphincs.sol";
+import {LeanSphincs} from "lean-sphincs/LeanSphincs.sol";
 import {ERC7913LeanSphincsVerifier} from "kernel-7579-plugins/utils/ERC7913LeanSphincsVerifier.sol";
+import {LeanSphincsVerifierHandrolled} from "kernel-7579-plugins/utils/LeanSphincsVerifierHandrolled.sol";
 import {EntryPoint} from "account-abstraction-0.9.0/contracts/core/EntryPoint.sol";
 import {IEntryPoint} from "account-abstraction-0.9.0/contracts/interfaces/IEntryPoint.sol";
 import {PackedUserOperation as EPUserOp} from "account-abstraction-0.9.0/contracts/interfaces/PackedUserOperation.sol";
@@ -331,5 +332,35 @@ contract LeanSphincsEntryPointTest is Test {
         uint256 migratedBunkerGas = _handleSingle(op5);
         console2.log("handleOps gas - BunkerAccount migrated (ERC7913):         ", migratedBunkerGas);
         console2.log("packed UserOp bytes - BunkerAccount migrated (ERC7913):   ", abi.encode(op5).length);
+    }
+
+    function test_gasBenchmark_handrolledLeanSphincsStandaloneAndMigrated() public {
+        address handrolled = address(new LeanSphincsVerifierHandrolled());
+        // Etch handrolled runtime at verifier addresses so fixture UserOp hashes stay identical
+        vm.etch(address(sphincsVerifier), handrolled.code);
+        vm.etch(address(erc7913Verifier), handrolled.code);
+
+        (EPUserOp memory op0, EPUserOp memory op1,,, EPUserOp memory op4, EPUserOp memory op5) = _allOps();
+
+        // 1. Plain LeanSphincsAccount backed by LeanSphincsVerifierHandrolled
+        op0.signature = _sig(0);
+        _handleSingle(op0);
+        op1.signature = _sig(1);
+        uint256 plainHandrolledGas = _handleSingle(op1);
+        console2.log("handleOps gas - LeanSphincsAccount (Handrolled):          ", plainHandrolledGas);
+
+        // 2. BunkerAccount migrated to native ERC-7913 LeanSphincsVerifierHandrolled
+        {
+            bytes memory cred = abi.encodePacked(address(erc7913Verifier), PK1);
+            EPUserOp memory migOp =
+                _buildOp(address(bunkerAcc), bunkerAcc.encodeSignerNonce(vm.addr(ecdsaKey0)), _migrationCallData(cred));
+            migOp.signature = _signRaw(ecdsaKey0, entryPoint.getUserOpHash(migOp));
+            _handleSingle(migOp);
+        }
+        op4.signature = _sig(4);
+        _handleSingle(op4);
+        op5.signature = _sig(5);
+        uint256 migratedHandrolledGas = _handleSingle(op5);
+        console2.log("handleOps gas - BunkerAccount migrated (Handrolled 7913): ", migratedHandrolledGas);
     }
 }

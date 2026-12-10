@@ -25,8 +25,9 @@ import {MigrationValidator} from "../src/modules/MigrationValidator.sol";
 import {ERC7579MigrationAdapter} from "../src/adapters/ERC7579MigrationAdapter.sol";
 import {LEAN_SPHINCS_SIGNATURE_BYTES} from "../src/Constants.sol";
 import {ILeanSphincs} from "kernel-7579-plugins/interfaces/ILeanSphincs.sol";
-import {LeanSphincs} from "kernel-7579-plugins/utils/LeanSphincs.sol";
+import {LeanSphincs} from "lean-sphincs/LeanSphincs.sol";
 import {ERC7913LeanSphincsVerifier} from "kernel-7579-plugins/utils/ERC7913LeanSphincsVerifier.sol";
+import {LeanSphincsVerifierHandrolled} from "kernel-7579-plugins/utils/LeanSphincsVerifierHandrolled.sol";
 import {
     LegacyECDSAValidator,
     LegacyExecutor,
@@ -760,6 +761,19 @@ contract ERC7579PortableMigrationTest is Test {
         assertEq(adpWrites.length, 0, "ERC7913LeanSphincs should perform zero SSTOREs");
         assertLe(pqPackedBytes, 8192, "packed UserOp fits inside canonical ERC-7562 LIM-010 (8,192B)");
 
+        // Also measure with LeanSphincsVerifierHandrolled (native ERC-7913) at the exact same address
+        uint256 snapHr = vm.snapshotState();
+        address handrolled = address(new LeanSphincsVerifierHandrolled());
+        vm.etch(address(erc7913Sphincs), handrolled.code);
+        uint256 snapHrVal = vm.snapshotState();
+        vm.prank(address(entryPoint));
+        uint256 gHr0 = gasleft();
+        assertEq(msaBunker.validateUserOp(pq1, pq1Hash, 0), 0);
+        uint256 pqHrValidateGas = gHr0 - gasleft();
+        vm.revertToState(snapHrVal);
+        uint256 pqHrHandleOpsGas = _handleSingle(pq1);
+        vm.revertToState(snapHr);
+
         uint256 pqHandleOpsGas = _handleSingle(pq1);
 
         console2.log("=== Portable ERC-7579 (MSAAdvanced + MigrationValidator + EntryPoint v0.9) ===");
@@ -771,5 +785,7 @@ contract ERC7579PortableMigrationTest is Test {
         console2.log("leanSPHINCS packed UserOp bytes:        ", pqPackedBytes);
         console2.log("leanSPHINCS validateUserOp gas:         ", pqValidateGas);
         console2.log("leanSPHINCS full handleOps gas:         ", pqHandleOpsGas);
+        console2.log("leanSPHINCS (Handrolled) validate gas:  ", pqHrValidateGas);
+        console2.log("leanSPHINCS (Handrolled) handleOps gas: ", pqHrHandleOpsGas);
     }
 }

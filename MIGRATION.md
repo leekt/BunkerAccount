@@ -213,20 +213,24 @@ In ERC-7562 (`[STO-021]` / `[STO-022]`), a storage slot in a non-account entity 
 
 | Host & Auth Mode | Packed UserOp Size | `validateUserOp` Gas | Full `handleOps` Gas | Fresh Slots / Op | ERC-7562 8,192B Cap |
 | --- | ---: | ---: | ---: | ---: | --- |
-| **Kernel v4 `KernelUUPS`** — Bunker rotation | **992 B** | **85,712** | **138,679** | **1** (validator `_usedSigners`) | Pass (992 <= 8,192) |
+| **Kernel v4 `KernelUUPS`** — Bunker rotation | **992 B** | **85,721** | **138,679** | **1** (validator `_usedSigners`) | Pass (992 <= 8,192) |
 | **Kernel v4 `KernelUUPS`** — Terminal `Bunker -> PQ` | 992 B | — | **155,299** | **2** (inline 36B key in `base+1..2`) | Pass |
-| **Kernel v4 `KernelUUPS`** — leanSPHINCS (`ERC7913LeanSphincsVerifier`) | **6,464 B** | **242,972** | **297,200** | **0** | **Pass (6,464 <= 8,192)** |
-| **ERC-7579 `MSAAdvanced`** — Bunker rotation | **992 B** | **84,430** | **139,006** | **1** (validator `_usedSigners`) | Pass (992 <= 8,192) |
-| **ERC-7579 `MSAAdvanced`** — Terminal `Bunker -> PQ` | 992 B | — | **155,712** | **2** (inline 36B key in `base+1..2`) | Pass |
-| **ERC-7579 `MSAAdvanced`** — leanSPHINCS (`ERC7913LeanSphincsVerifier`) | **6,464 B** | **240,157** | **298,184** | **0** | **Pass (6,464 <= 8,192)** |
+| **Kernel v4 `KernelUUPS`** — leanSPHINCS (`ERC7913LeanSphincsVerifier`) | **6,464 B** | 242,981 | 296,606 | **0** | **Pass (6,464 <= 8,192)** |
+| **Kernel v4 `KernelUUPS`** — leanSPHINCS (**`LeanSphincsVerifierHandrolled`**) | **6,464 B** | **228,823** | **282,629** | **0** | **Pass (6,464 <= 8,192)** |
+| **ERC-7579 `MSAAdvanced`** — Bunker rotation | **992 B** | **84,441** | **139,006** | **1** (validator `_usedSigners`) | Pass (992 <= 8,192) |
+| **ERC-7579 `MSAAdvanced`** — Terminal `Bunker -> PQ` | 992 B | — | **155,713** | **2** (inline 36B key in `base+1..2`) | Pass |
+| **ERC-7579 `MSAAdvanced`** — leanSPHINCS (`ERC7913LeanSphincsVerifier`) | **6,464 B** | 240,161 | 295,462 | **0** | **Pass (6,464 <= 8,192)** |
+| **ERC-7579 `MSAAdvanced`** — leanSPHINCS (**`LeanSphincsVerifierHandrolled`**) | **6,464 B** | **226,060** | **281,528** | **0** | **Pass (6,464 <= 8,192)** |
 | Standalone `BunkerAccount` — Bunker rotation (1 active signer) | 992 B | ~54,567 | **121,864** | 1 (EP 2D signer nonce) | Pass |
 | Standalone `BunkerAccount` — Bunker rotation (2 active signers) | 992 B | 54,567 | **125,521** | 1 (EP 2D signer nonce) | Pass |
-| Standalone `BunkerAccount` — Migrated leanSPHINCS (`ERC7913LeanSphincsVerifier`) | **6,464 B** | ~90,000 | **280,059** | **0** | **Pass (6,464 <= 8,192)** |
+| Standalone `BunkerAccount` — Migrated leanSPHINCS (`ERC7913LeanSphincsVerifier`) | **6,464 B** | ~89k | 280,059 | **0** | **Pass (6,464 <= 8,192)** |
+| Standalone `BunkerAccount` — Migrated leanSPHINCS (**`LeanSphincsVerifierHandrolled`**) | **6,464 B** | **~75k** | **266,739** | **0** | **Pass (6,464 <= 8,192)** |
 | Standalone `MerkleBunkerAccount` (depth 10) | ~1,184 B | ~18,000 | **115,994** | **0** | Pass |
-| Standalone `LeanSphincsAccount` (direct `LeanSphincs`) | **6,464 B** | ~85,000 | **272,706** | **0** | **Pass (6,464 <= 8,192)** |
+| Standalone `LeanSphincsAccount` (direct `LeanSphincs.sol` `164608f`) | **6,464 B** | ~84.5k | 272,706 | **0** | **Pass (6,464 <= 8,192)** |
+| Standalone `LeanSphincsAccount` (direct **`LeanSphincsVerifierHandrolled`**) | **6,464 B** | **~75.0k** | **264,063** | **0** | **Pass (6,464 <= 8,192)** |
 
 ### Canonical ERC-7562 Public Mempool Fit (6,464 B <= 8,192 B Cap)
-With Ethereum's finalized 5,646-byte leanSPHINCS signature plus standard ERC-7579 `execute(BATCH_MODE, ...)` calldata and ABI framing, a packed leanSPHINCS UserOp is **6,464 bytes** (**1,728 bytes below** the canonical ERC-7562 `LIM-010` 8,192-byte limit), `validateUserOp` uses **240k–243k gas** (well below `LIM-060` 500k), and all storage reads stay strictly within ERC-7562-associated slots (`base + 0..2`). Wallets should still verify bundler support before executing the irreversible switch to PQ-only (or retain direct `EntryPoint.handleOps` self-submission as a fallback).
+With Ethereum's finalized 5,646-byte leanSPHINCS signature plus standard ERC-7579 `execute(BATCH_MODE, ...)` calldata and ABI framing, a packed leanSPHINCS UserOp is **6,464 bytes** (**1,728 bytes below** the canonical ERC-7562 `LIM-010` 8,192-byte limit), `validateUserOp` uses **226k–229k gas** (`LeanSphincsVerifierHandrolled`) / **240k–243k gas** (`ERC7913LeanSphincsVerifier`, well below `LIM-060` 500k), and all storage reads stay strictly within ERC-7562-associated slots (`base + 0..2`). For full real-chain Osaka (EIP-7623), Amsterdam (EIP-7976 + EIP-8037), Arbitrum Nitro `v3.12.2` + Stylus WASM (`40,406` gas warm), and `LeanSphincsAggregator` (`N=1..64`) receipts, see [`zerodevapp/kernel-7579-plugins#68`](https://github.com/zerodevapp/kernel-7579-plugins/pull/68). Wallets should still verify bundler support before executing the irreversible switch to PQ-only (or retain direct `EntryPoint.handleOps` self-submission as a fallback).
 
 ---
 
