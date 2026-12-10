@@ -1,0 +1,61 @@
+--- a/src/Kernel.sol
++++ b/src/Kernel.sol
+@@ -73,12 +73,34 @@
+ abstract contract Kernel is ModuleManager, ExecutionManager, IERC7579Account {
+     IEntryPoint immutable ENTRYPOINT;
+ 
++    /// @dev EIP-1153 transient slot (`keccak256("kernel.v4.transient.rootValidationContext")`) storing
++    ///      `keccak256(abi.encode(rootValidator, userOpHash, nonce))` strictly during standard root dispatch.
++    bytes32 private constant _ROOT_VALIDATION_CONTEXT_SLOT = 0x11b4279fb8070f7f79fb951825395fef01f772f76dde4cf7d2eb02a0228c95e2;
++
+     function _onlyEntryPointOrSelf() internal view {
+         require(msg.sender == address(ENTRYPOINT) || msg.sender == address(this), Unauthorized());
+     }
+ 
+     function _onlyEntryPoint() internal view {
+         require(msg.sender == address(ENTRYPOINT), Unauthorized());
++    }
++
++    /// @notice Atomically verifies and consumes the active scoped root validation context.
++    /// @dev Active strictly during `EntryPoint -> Kernel.validateUserOp` standard root dispatch for the
++    ///      selected root validator, exact chain-bound `userOpHash`, and full 256-bit `nonce`.
++    ///      Clears the transient slot on consumption so nested calls, execution, or later ops cannot reuse it.
++    function consumeRootValidationContext(bytes32 userOpHash, uint256 nonce) external returns (bool) {
++        bytes32 stored;
++        assembly {
++            stored := tload(_ROOT_VALIDATION_CONTEXT_SLOT)
++        }
++        if (stored == bytes32(0) || stored != keccak256(abi.encode(msg.sender, userOpHash, nonce))) {
++            return false;
++        }
++        assembly {
++            tstore(_ROOT_VALIDATION_CONTEXT_SLOT, 0)
++        }
++        return true;
+     }
+ 
+     constructor(IEntryPoint _entrypoint) {
+@@ -211,8 +233,21 @@
+         }
+         (vId, validateUserOpFn) = _checkValidation(vType, vId);
+         bytes32 opHash = isReplayable(vMode) ? Lib4337.chainAgnosticUserOpHash(msg.sender, userOp) : userOpHash;
+-        validationData =
+-            Lib4337.intersectValidationData(validationData, validateUserOpFn(vId, opHash, userOp, signature));
++        bool scopedRootContext = ValidationMode.unwrap(vMode) == bytes1(0x00) && vType == VALIDATION_TYPE_ROOT
++            && getType(vId) == VALIDATION_TYPE_VALIDATOR;
++        if (scopedRootContext) {
++            bytes32 ctx = keccak256(abi.encode(address(getValidator(vId)), userOpHash, userOp.nonce));
++            assembly {
++                tstore(_ROOT_VALIDATION_CONTEXT_SLOT, ctx)
++            }
++        }
++        uint256 validatorResult = validateUserOpFn(vId, opHash, userOp, signature);
++        if (scopedRootContext) {
++            assembly {
++                tstore(_ROOT_VALIDATION_CONTEXT_SLOT, 0)
++            }
++        }
++        validationData = Lib4337.intersectValidationData(validationData, validatorResult);
+     }
+ 
+     /// @notice Executes a user operation with validation-hook context.

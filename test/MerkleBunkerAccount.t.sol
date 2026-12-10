@@ -36,7 +36,10 @@ contract MerkleBunkerAccountTest is Test {
     address emergency0 = makeAddr("emergency0");
 
     function setUp() public {
-        deployCodeTo("EntryPoint.sol:EntryPoint", address(ERC4337Utils.ENTRYPOINT_V09));
+        deployCodeTo(
+            "dependencies/account-abstraction-0.9.0/contracts/core/EntryPoint.sol:EntryPoint",
+            address(ERC4337Utils.ENTRYPOINT_V09)
+        );
         entryPoint = EntryPoint(payable(address(ERC4337Utils.ENTRYPOINT_V09)));
         impl = new MerkleBunkerAccount();
     }

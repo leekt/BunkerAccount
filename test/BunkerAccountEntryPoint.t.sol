@@ -4,6 +4,7 @@ pragma solidity ^0.8.24;
 import {Test, console2} from "forge-std/Test.sol";
 import {AccountBase} from "../src/AccountBase.sol";
 import {BunkerAccount} from "../src/BunkerAccount.sol";
+import {BatchExecutionLib} from "../src/lib/BatchExecutionLib.sol";
 import {EntryPoint} from "account-abstraction-0.9.0/contracts/core/EntryPoint.sol";
 import {IEntryPoint} from "account-abstraction-0.9.0/contracts/interfaces/IEntryPoint.sol";
 import {PackedUserOperation as EPUserOp} from "account-abstraction-0.9.0/contracts/interfaces/PackedUserOperation.sol";
@@ -14,9 +15,7 @@ import {IERC1271} from "@openzeppelin/contracts/interfaces/IERC1271.sol";
 import {Execution} from "@openzeppelin/contracts/interfaces/draft-IERC7579.sol";
 import {ERC4337Utils} from "@openzeppelin/contracts/account/utils/ERC4337Utils.sol";
 import {ERC7821} from "@openzeppelin/contracts/account/extensions/draft-ERC7821.sol";
-import {ERC7579Utils} from "@openzeppelin/contracts/account/utils/draft-ERC7579Utils.sol";
 import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
-import {Address} from "@openzeppelin/contracts/utils/Address.sol";
 import {Initializable} from "@openzeppelin/contracts/proxy/utils/Initializable.sol";
 import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 
@@ -61,19 +60,15 @@ contract RevertingApp {
     }
 }
 
-/// @dev Like-for-like benchmark baseline: identical canonical userOpHash + ERC-7821 opData envelope,
-/// but tracks retired ECDSA signers in a local account mapping and uses sequential EntryPoint nonce key 0.
+/// @dev Like-for-like benchmark baseline: identical pure 65-byte ECDSA signature over `userOpHash`,
+/// carrying `nextSigner` in `BATCH_OPDATA_MODE` `opData`, tracking retired ECDSA signers in a local account mapping
+/// with sequential EntryPoint nonce key 0.
 contract LocalMappingBunkerAccount is OZAccount, ERC7821, Initializable {
-    using ERC7579Utils for bytes;
-
-    bytes32 public constant BATCH_OPDATA_MODE = 0x0100000000007821000100000000000000000000000000000000000000000000;
-
     address public signer;
     mapping(address => bool) public usedSigners;
 
     error InvalidNewSigner();
     error InvalidNextAuth();
-    error InvalidExecutionData();
 
     event SignerUpdated(address indexed newSigner);
 
@@ -88,45 +83,20 @@ contract LocalMappingBunkerAccount is OZAccount, ERC7821, Initializable {
         emit SignerUpdated(_signer);
     }
 
-    function execute(bytes32 mode, bytes calldata executionData) public payable override {
-        if (msg.sender != address(entryPoint()) && msg.sender != address(this)) revert AccountUnauthorized(msg.sender);
-        require(mode == BATCH_OPDATA_MODE, UnsupportedExecutionMode());
-        (Execution[] memory calls, bytes memory opData) = abi.decode(executionData, (Execution[], bytes));
-        require(keccak256(abi.encode(calls, opData)) == keccak256(executionData), InvalidExecutionData());
-        require(opData.length == 20, InvalidNextAuth());
-        for (uint256 i; i < calls.length; ++i) {
-            address target = calls[i].target == address(0) ? address(this) : calls[i].target;
-            (bool ok, bytes memory ret) = target.call{value: calls[i].value}(calls[i].callData);
-            Address.verifyCallResult(ok, ret);
-        }
-    }
-
     function _validateUserOp(OZUserOp calldata userOp, bytes32 userOpHash, bytes calldata signature)
         internal
         override
         returns (uint256)
     {
-        bytes calldata cd = userOp.callData;
-        require(cd.length >= 100 && bytes4(cd[0:4]) == this.execute.selector, InvalidNextAuth());
-        require(bytes32(cd[4:36]) == BATCH_OPDATA_MODE && uint256(bytes32(cd[36:68])) == 0x40, InvalidNextAuth());
-        uint256 execLen = uint256(bytes32(cd[68:100]));
-        uint256 paddedLen = (execLen + 31) & ~uint256(31);
-        require(execLen <= cd.length - 100 && cd.length == 100 + paddedLen, InvalidNextAuth());
-        for (uint256 i = 100 + execLen; i < cd.length; ++i) {
-            require(cd[i] == 0, InvalidNextAuth());
-        }
-        (Execution[] memory calls, bytes memory opData) = abi.decode(cd[100:100 + execLen], (Execution[], bytes));
-        require(keccak256(abi.encode(calls, opData)) == keccak256(cd[100:100 + execLen]), InvalidExecutionData());
-        require(opData.length == 20, InvalidNextAuth());
-
-        address nextSigner;
-        assembly ("memory-safe") {
-            nextSigner := shr(96, mload(add(opData, 32)))
-        }
+        (bool ok,, bytes calldata nextAuth) = BatchExecutionLib.parseBatchOpData(userOp.callData);
+        require(ok && nextAuth.length == 20, InvalidNextAuth());
+        address nextSigner = address(bytes20(nextAuth));
         require(nextSigner != address(0) && !usedSigners[nextSigner], InvalidNewSigner());
 
         (address recovered, ECDSA.RecoverError err,) = ECDSA.tryRecoverCalldata(userOpHash, signature);
-        if (err != ECDSA.RecoverError.NoError || recovered != signer) return ERC4337Utils.SIG_VALIDATION_FAILED;
+        if (signature.length != 65 || err != ECDSA.RecoverError.NoError || recovered != signer) {
+            return ERC4337Utils.SIG_VALIDATION_FAILED;
+        }
 
         usedSigners[nextSigner] = true;
         signer = nextSigner;
@@ -134,14 +104,32 @@ contract LocalMappingBunkerAccount is OZAccount, ERC7821, Initializable {
         return ERC4337Utils.SIG_VALIDATION_SUCCESS;
     }
 
+    function execute(bytes32 mode, bytes calldata executionData) public payable override {
+        if (msg.sender != address(entryPoint()) && msg.sender != address(this)) revert AccountUnauthorized(msg.sender);
+        if (mode == 0x0100000000007821000200000000000000000000000000000000000000000000) {
+            BatchExecutionLib.executeBatchOpDataCalldata(executionData);
+        } else {
+            super.execute(mode, executionData);
+        }
+    }
+
     function _rawSignatureValidation(bytes32, bytes calldata) internal pure override returns (bool) {
         return false;
+    }
+
+    function _erc7821AuthorizedExecutor(address caller, bytes32 mode, bytes calldata executionData)
+        internal
+        view
+        override
+        returns (bool)
+    {
+        return caller == address(entryPoint()) || super._erc7821AuthorizedExecutor(caller, mode, executionData);
     }
 }
 
 contract BunkerAccountEntryPointTest is Test {
     bytes32 constant BATCH_MODE = 0x0100000000000000000000000000000000000000000000000000000000000000;
-    bytes32 constant BATCH_OPDATA_MODE = 0x0100000000007821000100000000000000000000000000000000000000000000;
+    bytes32 constant BATCH_OPDATA_MODE = 0x0100000000007821000200000000000000000000000000000000000000000000;
 
     EntryPoint entryPoint;
     BunkerAccount account;
@@ -153,16 +141,21 @@ contract BunkerAccountEntryPointTest is Test {
     uint256 key1 = 0xB0B01;
     uint256 key2 = 0xB0B02;
     uint256 key3 = 0xB0B03;
-    address emergency0 = makeAddr("emergency0");
+    uint256 backupKey0 = 0xE0001;
+    uint256 backupKey1 = 0xE0002;
+    uint256 backupKey2 = 0xE0003;
 
     function setUp() public {
-        deployCodeTo("EntryPoint.sol:EntryPoint", address(ERC4337Utils.ENTRYPOINT_V09));
+        deployCodeTo(
+            "dependencies/account-abstraction-0.9.0/contracts/core/EntryPoint.sol:EntryPoint",
+            address(ERC4337Utils.ENTRYPOINT_V09)
+        );
         entryPoint = EntryPoint(payable(address(ERC4337Utils.ENTRYPOINT_V09)));
 
         BunkerAccount impl = new BunkerAccount();
         account = BunkerAccount(
             payable(new ERC1967Proxy(
-                    address(impl), abi.encodeCall(BunkerAccount.initialize, (vm.addr(key0), emergency0))
+                    address(impl), abi.encodeCall(BunkerAccount.initialize, (vm.addr(key0), vm.addr(backupKey0)))
                 ))
         );
         vm.deal(address(account), 5 ether);
@@ -191,16 +184,24 @@ contract BunkerAccountEntryPointTest is Test {
         return abi.encodeCall(ERC7821.execute, (BATCH_MODE, abi.encode(calls)));
     }
 
+    function _batchOpDataCallData(Execution[] memory calls, bytes memory opData) internal pure returns (bytes memory) {
+        return abi.encodeCall(ERC7821.execute, (BATCH_OPDATA_MODE, abi.encode(calls, opData)));
+    }
+
     function _rotateCallData(Execution[] memory calls, address nextSigner) internal pure returns (bytes memory) {
-        return abi.encodeCall(ERC7821.execute, (BATCH_OPDATA_MODE, abi.encode(calls, abi.encodePacked(nextSigner))));
+        return _batchOpDataCallData(calls, abi.encodePacked(nextSigner));
     }
 
-    function _migrateCallData(Execution[] memory calls, bytes memory erc7913Cred) internal pure returns (bytes memory) {
-        return abi.encodeCall(ERC7821.execute, (BATCH_OPDATA_MODE, abi.encode(calls, erc7913Cred)));
+    function _migrationCallData(bytes memory erc7913Cred) internal pure returns (bytes memory) {
+        return _batchOpDataCallData(new Execution[](0), erc7913Cred);
     }
 
-    function _rotateNonce(address nextSigner, uint64 seq) internal pure returns (uint256) {
-        return (uint256(uint160(nextSigner)) << 64) | uint256(seq);
+    function _emptyBatchCallData() internal pure returns (bytes memory) {
+        return _batchCallData(new Execution[](0));
+    }
+
+    function _signerNonce(address signingAddr, uint64 seq) internal pure returns (uint256) {
+        return (uint256(uint160(signingAddr)) << 64) | uint256(seq);
     }
 
     function _buildOp(address sender, uint256 nonce, bytes memory callData) internal pure returns (EPUserOp memory op) {
@@ -217,16 +218,16 @@ contract BunkerAccountEntryPointTest is Test {
         view
         returns (EPUserOp memory op)
     {
-        op = _buildOp(address(account), _rotateNonce(nextSigner, 0), _rotateCallData(calls, nextSigner));
+        op = _buildOp(address(account), _signerNonce(vm.addr(signingKey), 0), _rotateCallData(calls, nextSigner));
         op.signature = _signRaw(signingKey, entryPoint.getUserOpHash(op));
     }
 
-    function _buildSignedMigrateOp(uint256 signingKey, bytes memory erc7913Cred, Execution[] memory calls)
+    function _buildSignedMigrateOp(uint256 signingKey, bytes memory erc7913Cred)
         internal
         view
         returns (EPUserOp memory op)
     {
-        op = _buildOp(address(account), account.MIGRATION_NONCE(), _migrateCallData(calls, erc7913Cred));
+        op = _buildOp(address(account), _signerNonce(vm.addr(signingKey), 0), _migrationCallData(erc7913Cred));
         op.signature = _signRaw(signingKey, entryPoint.getUserOpHash(op));
     }
 
@@ -245,76 +246,37 @@ contract BunkerAccountEntryPointTest is Test {
         entryPoint.handleOps(ops, beneficiary);
     }
 
-    // 1. Rotation consumes incoming signer's seq 0; re-admission, bootstrap, mismatched key, and nonzero seq fail.
-    function test_rotationConsumesIncomingNonceAndBlocksReuse() public {
+    // 1. Rotation consumes signing address's seq 0; spent pubKey can never sign twice (even if re-installed!),
+    //    unregistered signer, dirty high bits, plain BATCH_MODE, and nonzero seq all fail.
+    function test_rotationConsumesSigningNonceAndBlocksPubKeyReuse() public {
         address s0 = vm.addr(key0);
         address s1 = vm.addr(key1);
         address s2 = vm.addr(key2);
         address s3 = vm.addr(key3);
         address recipient = makeAddr("recipient");
 
-        assertEq(uint64(entryPoint.getNonce(address(account), uint192(uint160(s1)))), 0);
+        assertEq(uint64(entryPoint.getNonce(address(account), uint192(uint160(s0)))), 0);
         _handleSingle(_buildSignedRotateOp(key0, s1, _singleCall(recipient, 0.1 ether, "")));
 
-        assertEq(account.signer(), s1);
+        assertEq(account.signer0(), s1);
+        assertEq(account.signer1(), vm.addr(backupKey0));
         assertEq(recipient.balance, 0.1 ether);
+        assertEq(uint64(entryPoint.getNonce(address(account), uint192(uint160(s0)))), 1);
+
+        // Spent key0 trying to sign again -> EntryPoint immediately rejects AA25 (nonce seq 0 already consumed!)
+        EPUserOp memory replayS0 = _buildSignedRotateOp(key0, s2, new Execution[](0));
+        vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA25 invalid account nonce"));
+        _handleSingle(replayS0);
+
+        // Rotate s1 -> s2 (consumes s1's seq 0)
+        _handleSingle(_buildSignedRotateOp(key1, s2, new Execution[](0)));
+        assertEq(account.signer0(), s2);
         assertEq(uint64(entryPoint.getNonce(address(account), uint192(uint160(s1)))), 1);
 
-        _handleSingle(_buildSignedRotateOp(key1, s2, new Execution[](0)));
-        assertEq(account.signer(), s2);
-        assertEq(uint64(entryPoint.getNonce(address(account), uint192(uint160(s2)))), 1);
-
-        // Re-admitting previously admitted s1 (seq 0) -> EntryPoint AA25 and signer rollback
-        EPUserOp memory replayS1 = _buildSignedRotateOp(key2, s1, new Execution[](0));
-        vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA25 invalid account nonce"));
-        _handleSingle(replayS1);
-        assertEq(account.signer(), s2);
-
-        // Re-admitting s1 with seq 1 -> InvalidNonce
-        EPUserOp memory replayS1Seq1 =
-            _buildOp(address(account), _rotateNonce(s1, 1), _rotateCallData(new Execution[](0), s1));
-        replayS1Seq1.signature = _signRaw(key2, entryPoint.getUserOpHash(replayS1Seq1));
-        vm.expectRevert(
-            abi.encodeWithSelector(
-                IEntryPoint.FailedOpWithRevert.selector,
-                0,
-                "AA23 reverted",
-                abi.encodeWithSelector(BunkerAccount.InvalidNonce.selector)
-            )
-        );
-        _handleSingle(replayS1Seq1);
-        assertEq(account.signer(), s2);
-
-        // Re-admitting bootstrap signer s0 -> InvalidNewSigner
-        EPUserOp memory replayBootstrap = _buildSignedRotateOp(key2, s0, new Execution[](0));
-        vm.expectRevert(
-            abi.encodeWithSelector(
-                IEntryPoint.FailedOpWithRevert.selector,
-                0,
-                "AA23 reverted",
-                abi.encodeWithSelector(BunkerAccount.InvalidNewSigner.selector)
-            )
-        );
-        _handleSingle(replayBootstrap);
-        assertEq(account.signer(), s2);
-
-        // Mismatched nonce key -> InvalidNonce
-        EPUserOp memory mismatched =
-            _buildOp(address(account), _rotateNonce(s3, 0), _rotateCallData(new Execution[](0), vm.addr(99)));
-        mismatched.signature = _signRaw(key2, entryPoint.getUserOpHash(mismatched));
-        vm.expectRevert(
-            abi.encodeWithSelector(
-                IEntryPoint.FailedOpWithRevert.selector,
-                0,
-                "AA23 reverted",
-                abi.encodeWithSelector(BunkerAccount.InvalidNonce.selector)
-            )
-        );
-        _handleSingle(mismatched);
-
-        // Nonzero sequence for fresh signer s3 -> InvalidNonce
+        // Even if a buggy wallet rotates s2 -> s0 (previously spent key0), key0 can NEVER authorize a second UserOp!
+        // First verify dirty nonce / seq 1 / plain BATCH_MODE rejections while s2 is active:
         EPUserOp memory nonzeroSeq =
-            _buildOp(address(account), _rotateNonce(s3, 1), _rotateCallData(new Execution[](0), s3));
+            _buildOp(address(account), _signerNonce(s2, 1), _rotateCallData(new Execution[](0), s3));
         nonzeroSeq.signature = _signRaw(key2, entryPoint.getUserOpHash(nonzeroSeq));
         vm.expectRevert(
             abi.encodeWithSelector(
@@ -325,7 +287,54 @@ contract BunkerAccountEntryPointTest is Test {
             )
         );
         _handleSingle(nonzeroSeq);
-        assertEq(account.signer(), s2);
+
+        uint256 dirtyNonce = (uint256(1) << 224) | _signerNonce(s2, 0);
+        EPUserOp memory dirtyOp = _buildOp(address(account), dirtyNonce, _rotateCallData(new Execution[](0), s3));
+        dirtyOp.signature = _signRaw(key2, entryPoint.getUserOpHash(dirtyOp));
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                IEntryPoint.FailedOpWithRevert.selector,
+                0,
+                "AA23 reverted",
+                abi.encodeWithSelector(BunkerAccount.InvalidNonce.selector)
+            )
+        );
+        _handleSingle(dirtyOp);
+
+        // Plain BATCH_MODE (no opData) rejected with InvalidNextAuth
+        EPUserOp memory noOpData = _buildOp(address(account), _signerNonce(s2, 0), _emptyBatchCallData());
+        noOpData.signature = _signRaw(key2, entryPoint.getUserOpHash(noOpData));
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                IEntryPoint.FailedOpWithRevert.selector,
+                0,
+                "AA23 reverted",
+                abi.encodeWithSelector(BunkerAccount.InvalidNextAuth.selector)
+            )
+        );
+        _handleSingle(noOpData);
+
+        // Now even if slot 0 is rotated to already-spent s0, attempting to sign with s0 fails EntryPoint AA25!
+        _handleSingle(_buildSignedRotateOp(key2, s0, new Execution[](0)));
+        assertEq(account.signer0(), s0);
+        EPUserOp memory spentS0Again = _buildSignedRotateOp(key0, s3, new Execution[](0));
+        vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA25 invalid account nonce"));
+        _handleSingle(spentS0Again);
+        assertEq(account.signer0(), s0);
+
+        // And with seq 1 for spent s0, account rejects InvalidNonce!
+        EPUserOp memory spentS0Seq1 =
+            _buildOp(address(account), _signerNonce(s0, 1), _rotateCallData(new Execution[](0), s3));
+        spentS0Seq1.signature = _signRaw(key0, entryPoint.getUserOpHash(spentS0Seq1));
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                IEntryPoint.FailedOpWithRevert.selector,
+                0,
+                "AA23 reverted",
+                abi.encodeWithSelector(BunkerAccount.InvalidNonce.selector)
+            )
+        );
+        _handleSingle(spentS0Seq1);
     }
 
     // 2. Execution revert keeps rotation & nonce consumption; validation or full bundle revert rolls back both.
@@ -335,22 +344,22 @@ contract BunkerAccountEntryPointTest is Test {
         address s2 = vm.addr(key2);
 
         EPUserOp memory badSigOp =
-            _buildOp(address(account), _rotateNonce(s1, 0), _rotateCallData(new Execution[](0), s1));
+            _buildOp(address(account), _signerNonce(s0, 0), _rotateCallData(new Execution[](0), s1));
         badSigOp.signature = _signRaw(key1, entryPoint.getUserOpHash(badSigOp));
         vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA24 signature error"));
         _handleSingle(badSigOp);
-        assertEq(account.signer(), s0);
-        assertEq(uint64(entryPoint.getNonce(address(account), uint192(uint160(s1)))), 0);
+        assertEq(account.signer0(), s0);
+        assertEq(uint64(entryPoint.getNonce(address(account), uint192(uint160(s0)))), 0);
 
         // Two-op bundle where op1 fails validation -> entire bundle reverts, rolling back op0
         EPUserOp memory goodOp0 = _buildSignedRotateOp(key0, s1, new Execution[](0));
         EPUserOp memory badOp1 =
-            _buildOp(address(account), _rotateNonce(s2, 0), _rotateCallData(new Execution[](0), s2));
+            _buildOp(address(account), _signerNonce(s1, 0), _rotateCallData(new Execution[](0), s2));
         badOp1.signature = _signRaw(key0, entryPoint.getUserOpHash(badOp1));
         vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 1, "AA24 signature error"));
         _handleTwo(goodOp0, badOp1);
-        assertEq(account.signer(), s0);
-        assertEq(uint64(entryPoint.getNonce(address(account), uint192(uint160(s1)))), 0);
+        assertEq(account.signer0(), s0);
+        assertEq(uint64(entryPoint.getNonce(address(account), uint192(uint160(s0)))), 0);
 
         // Application execution reverts, bundle settles -> rotation and nonce consumption remain committed
         RevertingApp app = new RevertingApp();
@@ -364,34 +373,43 @@ contract BunkerAccountEntryPointTest is Test {
         );
         _handleSingle(revertingExecOp);
 
-        assertEq(account.signer(), s1);
-        assertEq(uint64(entryPoint.getNonce(address(account), uint192(uint160(s1)))), 1);
+        assertEq(account.signer0(), s1);
+        assertEq(uint64(entryPoint.getNonce(address(account), uint192(uint160(s0)))), 1);
 
-        // key0 is burned
+        // key0 is burned (EntryPoint nonce seq 0 already consumed -> AA25)
         EPUserOp memory staleKey0 = _buildSignedRotateOp(key0, s2, new Execution[](0));
-        vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA24 signature error"));
+        vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA25 invalid account nonce"));
         _handleSingle(staleKey0);
     }
 
-    // 3. Modifying opData (successor, verifier, key) or execution intent invalidates the signature.
-    function test_modifiedOpDataOrCallDataInvalidatesSignature() public {
+    // 3. Modifying successor (opData), migration credential (opData), or execution intent invalidates the signature.
+    function test_modifiedNextAuthOrCallDataInvalidatesSignature() public {
         address recipientA = makeAddr("recipientA");
         address recipientB = makeAddr("recipientB");
 
         {
+            address s0 = vm.addr(key0);
             address s1 = vm.addr(key1);
             address s2 = vm.addr(key2);
             EPUserOp memory rotOp = _buildSignedRotateOp(key0, s1, _singleCall(recipientA, 0.1 ether, ""));
 
+            // Tampering successor in opData (s1 -> s2) invalidates canonical userOpHash signature
             EPUserOp memory swapSuccessor = _buildOp(
-                address(account), _rotateNonce(s2, 0), _rotateCallData(_singleCall(recipientA, 0.1 ether, ""), s2)
+                address(account), _signerNonce(s0, 0), _rotateCallData(_singleCall(recipientA, 0.1 ether, ""), s2)
             );
             swapSuccessor.signature = rotOp.signature;
             vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA24 signature error"));
             _handleSingle(swapSuccessor);
 
+            // Appending trailing bytes to pure 65-byte signature is rejected
+            EPUserOp memory trailingSig = _buildSignedRotateOp(key0, s1, _singleCall(recipientA, 0.1 ether, ""));
+            trailingSig.signature = abi.encodePacked(trailingSig.signature, s1);
+            vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA24 signature error"));
+            _handleSingle(trailingSig);
+
+            // Tampering execution intent invalidates signature
             EPUserOp memory swapExec = _buildOp(
-                address(account), _rotateNonce(s1, 0), _rotateCallData(_singleCall(recipientB, 0.1 ether, ""), s1)
+                address(account), _signerNonce(s0, 0), _rotateCallData(_singleCall(recipientB, 0.1 ether, ""), s1)
             );
             swapExec.signature = rotOp.signature;
             vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA24 signature error"));
@@ -399,44 +417,32 @@ contract BunkerAccountEntryPointTest is Test {
         }
 
         {
+            address s0 = vm.addr(key0);
             Mock7913Verifier v1 = new Mock7913Verifier();
             Mock7913Verifier v2 = new Mock7913Verifier();
             bytes memory keyA = hex"01020304";
             bytes memory keyB = hex"05060708";
-            EPUserOp memory migOp = _buildSignedMigrateOp(
-                key0, abi.encodePacked(address(v1), keyA), _singleCall(recipientA, 0.1 ether, "")
-            );
+            EPUserOp memory migOp = _buildSignedMigrateOp(key0, abi.encodePacked(address(v1), keyA));
 
+            // Tampering verifier in migration opData invalidates canonical userOpHash signature
             EPUserOp memory tamperVerifier = _buildOp(
-                address(account),
-                account.MIGRATION_NONCE(),
-                _migrateCallData(_singleCall(recipientA, 0.1 ether, ""), abi.encodePacked(address(v2), keyA))
+                address(account), _signerNonce(s0, 0), _migrationCallData(abi.encodePacked(address(v2), keyA))
             );
             tamperVerifier.signature = migOp.signature;
             vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA24 signature error"));
             _handleSingle(tamperVerifier);
 
+            // Tampering key in migration opData invalidates canonical userOpHash signature
             EPUserOp memory tamperKey = _buildOp(
-                address(account),
-                account.MIGRATION_NONCE(),
-                _migrateCallData(_singleCall(recipientA, 0.1 ether, ""), abi.encodePacked(address(v1), keyB))
+                address(account), _signerNonce(s0, 0), _migrationCallData(abi.encodePacked(address(v1), keyB))
             );
             tamperKey.signature = migOp.signature;
             vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA24 signature error"));
             _handleSingle(tamperKey);
-
-            EPUserOp memory tamperMigExec = _buildOp(
-                address(account),
-                account.MIGRATION_NONCE(),
-                _migrateCallData(_singleCall(recipientB, 0.1 ether, ""), abi.encodePacked(address(v1), keyA))
-            );
-            tamperMigExec.signature = migOp.signature;
-            vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA24 signature error"));
-            _handleSingle(tamperMigExec);
         }
     }
 
-    // 4. Post-Bunker ERC-7913 migration, empty-key rejections, old ECDSA rejection, and upgrade-free updates.
+    // 4. Dedicated post-Bunker ERC-7913 migration, coupled-call rejection, clearing both signers, and updates.
     function test_postBunkerERC7913MigrationAndUpdates() public {
         address accountAddrBefore = address(account);
         Mock7913Verifier v1 = new Mock7913Verifier();
@@ -449,35 +455,46 @@ contract BunkerAccountEntryPointTest is Test {
         bytes memory cred2 = abi.encodePacked(address(v2), keyB);
         address recipient = makeAddr("postBunkerRecipient");
 
-        // Reject 20-byte empty-key credential on migration lane
+        // Reject coupling terminal migration with an application action
         {
-            EPUserOp memory emptyKeyMig = _buildSignedMigrateOp(key0, abi.encodePacked(address(v1)), new Execution[](0));
+            EPUserOp memory coupledMig = _buildOp(
+                address(account),
+                _signerNonce(vm.addr(key0), 0),
+                _batchOpDataCallData(_singleCall(recipient, 0.2 ether, ""), cred1)
+            );
+            coupledMig.signature = _signRaw(key0, entryPoint.getUserOpHash(coupledMig));
             vm.expectRevert(
                 abi.encodeWithSelector(
                     IEntryPoint.FailedOpWithRevert.selector,
                     0,
                     "AA23 reverted",
-                    abi.encodeWithSelector(BunkerAccount.InvalidNonce.selector)
+                    abi.encodeWithSelector(BunkerAccount.InvalidMigrationCallData.selector)
                 )
             );
-            _handleSingle(emptyKeyMig);
+            _handleSingle(coupledMig);
         }
 
-        // Migrate s0 -> ERC-7913 (v1 || keyA) while transferring 0.2 ETH
-        _handleSingle(_buildSignedMigrateOp(key0, cred1, _singleCall(recipient, 0.2 ether, "")));
+        // Dedicated terminal migration s0 -> ERC-7913 (v1 || keyA) using s0's own signer nonce (no mode bit!)
+        _handleSingle(_buildSignedMigrateOp(key0, cred1));
 
         assertEq(address(account), accountAddrBefore);
-        assertEq(account.signer(), address(0));
+        assertEq(account.signer0(), address(0));
+        assertEq(account.signer1(), address(0));
         assertEq(account.postBunkerSigner(), cred1);
         assertEq(uint8(account.authMode()), uint8(AccountBase.AuthMode.ERC7913));
-        assertEq(recipient.balance, 0.2 ether);
-        assertEq(uint64(entryPoint.getNonce(address(account), account.MIGRATION_NONCE_KEY())), 1);
+        assertEq(uint64(entryPoint.getNonce(address(account), uint192(uint160(vm.addr(key0))))), 1);
 
-        // Old ECDSA key cannot authorize any new op (no ECDSA fallback)
+        // Neither old Bunker signer (slot 0 or slot 1) can authorize any new op (no ECDSA fallback)
         {
-            EPUserOp memory ecdsaAttempt = _buildSignedRotateOp(key0, vm.addr(key1), new Execution[](0));
+            // key0's EntryPoint seq 0 was consumed by the migration -> AA25
+            EPUserOp memory ecdsaAttempt0 = _buildSignedRotateOp(key0, vm.addr(key1), new Execution[](0));
+            vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA25 invalid account nonce"));
+            _handleSingle(ecdsaAttempt0);
+
+            // unspent backupKey0 reaches validateUserOp in ERC7913 mode -> AA24
+            EPUserOp memory ecdsaAttempt1 = _buildSignedRotateOp(backupKey0, vm.addr(backupKey1), new Execution[](0));
             vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA24 signature error"));
-            _handleSingle(ecdsaAttempt);
+            _handleSingle(ecdsaAttempt1);
         }
 
         // Registered ERC-7913 credential authorizes plain ERC-7821 BATCH_MODE UserOp on standard nonce key 0
@@ -489,7 +506,7 @@ contract BunkerAccountEntryPointTest is Test {
             );
             pbOp.signature = abi.encode(keyA, entryPoint.getUserOpHash(pbOp));
             _handleSingle(pbOp);
-            assertEq(recipient.balance, 0.5 ether);
+            assertEq(recipient.balance, 0.3 ether);
         }
 
         // Direct non-execute callData is rejected during validation even in post-Bunker mode
@@ -554,9 +571,8 @@ contract BunkerAccountEntryPointTest is Test {
 
         // Old credential keyA no longer validates; new (v2 || keyB) validates
         {
-            EPUserOp memory nextOp = _buildOp(
-                address(account), entryPoint.getNonce(address(account), 0), _batchCallData(new Execution[](0))
-            );
+            EPUserOp memory nextOp =
+                _buildOp(address(account), entryPoint.getNonce(address(account), 0), _emptyBatchCallData());
             nextOp.signature = abi.encode(keyA, entryPoint.getUserOpHash(nextOp));
             vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA24 signature error"));
             _handleSingle(nextOp);
@@ -566,26 +582,24 @@ contract BunkerAccountEntryPointTest is Test {
         }
     }
 
-    // 5. ERC-7913 migration still commits even when application execution reverts.
-    function test_migrationRetainsCredentialWhenExecutionReverts() public {
+    // 5. Full bundle rollback undoes terminal migration if a later op in the bundle fails validation.
+    function test_bundleRollbackUndoesTerminalMigration() public {
         Mock7913Verifier v = new Mock7913Verifier();
-        RevertingApp app = new RevertingApp();
         bytes memory key = hex"deadbeef";
         bytes memory cred = abi.encodePacked(address(v), key);
 
-        EPUserOp memory migOp =
-            _buildSignedMigrateOp(key0, cred, _singleCall(address(app), 0, abi.encodeCall(RevertingApp.boom, ())));
-        bytes32 opHash = entryPoint.getUserOpHash(migOp);
+        EPUserOp memory migOp = _buildSignedMigrateOp(key0, cred);
+        EPUserOp memory badPostOp =
+            _buildOp(address(account), entryPoint.getNonce(address(account), 0), _emptyBatchCallData());
+        badPostOp.signature = hex"dead";
 
-        vm.expectEmit(true, true, false, true, address(entryPoint));
-        emit IEntryPoint.UserOperationRevertReason(
-            opHash, address(account), migOp.nonce, abi.encodeWithSelector(RevertingApp.AppReverted.selector)
-        );
-        _handleSingle(migOp);
+        vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 1, "AA24 signature error"));
+        _handleTwo(migOp, badPostOp);
 
-        assertEq(account.postBunkerSigner(), cred);
-        assertEq(account.signer(), address(0));
-        assertEq(uint64(entryPoint.getNonce(address(account), account.MIGRATION_NONCE_KEY())), 1);
+        assertEq(account.signer0(), vm.addr(key0));
+        assertEq(account.signer1(), vm.addr(backupKey0));
+        assertEq(account.postBunkerSigner().length, 0);
+        assertEq(uint64(entryPoint.getNonce(address(account), uint192(uint160(vm.addr(key0))))), 0);
     }
 
     // 6. ERC-7913 bad-verifier behaviors via real EntryPoint v0.9 (wrong magic, revert, malformed return -> AA24).
@@ -607,13 +621,11 @@ contract BunkerAccountEntryPointTest is Test {
             entryPoint.depositTo{value: 1 ether}(address(acc));
 
             bytes memory cred = abi.encodePacked(badVerifiers[i], hex"1234");
-            EPUserOp memory migOp =
-                _buildOp(address(acc), acc.MIGRATION_NONCE(), _migrateCallData(new Execution[](0), cred));
+            EPUserOp memory migOp = _buildOp(address(acc), _signerNonce(vm.addr(key0), 0), _migrationCallData(cred));
             migOp.signature = _signRaw(key0, entryPoint.getUserOpHash(migOp));
             _handleSingle(migOp);
 
-            EPUserOp memory nextOp =
-                _buildOp(address(acc), entryPoint.getNonce(address(acc), 0), _batchCallData(new Execution[](0)));
+            EPUserOp memory nextOp = _buildOp(address(acc), entryPoint.getNonce(address(acc), 0), _emptyBatchCallData());
             nextOp.signature = hex"c0ffee";
             vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA24 signature error"));
             _handleSingle(nextOp);
@@ -632,7 +644,7 @@ contract BunkerAccountEntryPointTest is Test {
         EPUserOp memory op0 = _buildSignedRotateOp(
             key0, s1, _singleCall(address(account), 0, abi.encodeCall(account.updatePostBunkerSigner, (evilCred)))
         );
-        EPUserOp memory op1 = _buildSignedMigrateOp(key1, cred1, new Execution[](0));
+        EPUserOp memory op1 = _buildSignedMigrateOp(key1, cred1);
 
         bytes32 op0Hash = entryPoint.getUserOpHash(op0);
         vm.expectEmit(true, true, false, true, address(entryPoint));
@@ -645,23 +657,19 @@ contract BunkerAccountEntryPointTest is Test {
         _handleTwo(op0, op1);
 
         assertEq(account.postBunkerSigner(), cred1);
-        assertEq(account.signer(), address(0));
+        assertEq(account.signer0(), address(0));
+        assertEq(account.signer1(), address(0));
     }
 
-    // 7b. Migration op itself cannot invoke updatePostBunkerSigner(), while a subsequent post-Bunker op
-    //     in the same bundle (authenticated by legitV1) CAN invoke updatePostBunkerSigner().
-    function test_updatePostBunkerSignerBlockedInMigrationOp_allowedInSubsequentPostBunkerOp() public {
+    // 7b. A subsequent post-Bunker op in the same bundle after dedicated migration CAN invoke updatePostBunkerSigner().
+    function test_postBunkerUpdateAllowedInSubsequentOpAfterDedicatedMigration() public {
         Mock7913Verifier legitV1 = new Mock7913Verifier();
         Mock7913Verifier legitV2 = new Mock7913Verifier();
-        Mock7913Verifier evilV = new Mock7913Verifier();
         bytes memory keyA = hex"1111";
         bytes memory cred1 = abi.encodePacked(address(legitV1), keyA);
         bytes memory cred2 = abi.encodePacked(address(legitV2), hex"2222");
-        bytes memory evilCred = abi.encodePacked(address(evilV), hex"6666");
 
-        EPUserOp memory migOp = _buildSignedMigrateOp(
-            key0, cred1, _singleCall(address(account), 0, abi.encodeCall(account.updatePostBunkerSigner, (evilCred)))
-        );
+        EPUserOp memory migOp = _buildSignedMigrateOp(key0, cred1);
 
         EPUserOp memory pbUpdateOp = _buildOp(
             address(account),
@@ -670,18 +678,11 @@ contract BunkerAccountEntryPointTest is Test {
         );
         pbUpdateOp.signature = abi.encode(keyA, entryPoint.getUserOpHash(pbUpdateOp));
 
-        bytes32 migOpHash = entryPoint.getUserOpHash(migOp);
-        vm.expectEmit(true, true, false, true, address(entryPoint));
-        emit IEntryPoint.UserOperationRevertReason(
-            migOpHash,
-            address(account),
-            migOp.nonce,
-            abi.encodeWithSelector(AccountBase.PostBunkerUpdateNotAuthorized.selector)
-        );
         _handleTwo(migOp, pbUpdateOp);
 
         assertEq(account.postBunkerSigner(), cred2);
-        assertEq(account.signer(), address(0));
+        assertEq(account.signer0(), address(0));
+        assertEq(account.signer1(), address(0));
     }
 
     // 8. ERC-1271 end-to-end: Bunker hash-only, expiry, revocation, survival across migration, and post-Bunker ERC-7913 sigs.
@@ -719,7 +720,7 @@ contract BunkerAccountEntryPointTest is Test {
         bytes memory key = hex"aabbcc";
         {
             Mock7913Verifier v1 = new Mock7913Verifier();
-            _handleSingle(_buildSignedMigrateOp(key2, abi.encodePacked(address(v1), key), new Execution[](0)));
+            _handleSingle(_buildSignedMigrateOp(key2, abi.encodePacked(address(v1), key)));
         }
 
         assertEq(account.isValidSignature(hSurvive, ""), account.isValidSignature.selector);
@@ -765,7 +766,7 @@ contract BunkerAccountEntryPointTest is Test {
             EPUserOp memory op = _buildOp(
                 address(localAcc),
                 entryPoint.getNonce(address(localAcc), 0),
-                _rotateCallData(_singleCall(recipient, 1 wei, ""), vm.addr(key1))
+                _batchOpDataCallData(_singleCall(recipient, 1 wei, ""), abi.encodePacked(vm.addr(key1)))
             );
             op.signature = _signRaw(key0, entryPoint.getUserOpHash(op));
             _handleSingle(op);
@@ -784,7 +785,7 @@ contract BunkerAccountEntryPointTest is Test {
         EPUserOp memory localOp2 = _buildOp(
             address(localAcc),
             entryPoint.getNonce(address(localAcc), 0),
-            _rotateCallData(_singleCall(recipient, 1 wei, ""), vm.addr(key2))
+            _batchOpDataCallData(_singleCall(recipient, 1 wei, ""), abi.encodePacked(vm.addr(key2)))
         );
         localOp2.signature = _signRaw(key1, entryPoint.getUserOpHash(localOp2));
         EPUserOp[] memory localOps = new EPUserOp[](1);
@@ -796,123 +797,110 @@ contract BunkerAccountEntryPointTest is Test {
 
         console2.log("Steady-state rotation handleOps gas (EntryPoint 2D nonce key):", bunkerGas);
         console2.log("Steady-state rotation handleOps gas (Local mapping + EP seq): ", localGas);
-        assertEq(account.signer(), vm.addr(key2));
+        assertEq(account.signer0(), vm.addr(key2));
         assertEq(localAcc.signer(), vm.addr(key2));
     }
 
-    // 10. Ordinary UserOp replacement (same successor and nonce, bumped fees).
-    function test_userOpReplacementKeepsSameSuccessorAndNonce() public {
+    // 10. Ordinary UserOp replacement (same signing key & nonce, bumped fees).
+    function test_userOpReplacementKeepsSameSigningNonce() public {
+        address s0 = vm.addr(key0);
         address s1 = vm.addr(key1);
         address recipient = makeAddr("replaceRecipient");
 
         EPUserOp memory originalOp = _buildSignedRotateOp(key0, s1, _singleCall(recipient, 0.05 ether, ""));
         EPUserOp memory replacementOp = _buildOp(
-            address(account), _rotateNonce(s1, 0), _rotateCallData(_singleCall(recipient, 0.05 ether, ""), s1)
+            address(account), _signerNonce(s0, 0), _rotateCallData(_singleCall(recipient, 0.05 ether, ""), s1)
         );
         replacementOp.gasFees = _packGas(2 gwei, 4 gwei);
         replacementOp.signature = _signRaw(key0, entryPoint.getUserOpHash(replacementOp));
 
         _handleSingle(replacementOp);
-        assertEq(account.signer(), s1);
+        assertEq(account.signer0(), s1);
         assertEq(recipient.balance, 0.05 ether);
 
-        vm.expectRevert(
-            abi.encodeWithSelector(
-                IEntryPoint.FailedOpWithRevert.selector,
-                0,
-                "AA23 reverted",
-                abi.encodeWithSelector(BunkerAccount.InvalidNewSigner.selector)
-            )
-        );
+        // Original op is permanently rejected (EntryPoint seq 0 for key0 already consumed -> AA25)
+        vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA25 invalid account nonce"));
         _handleSingle(originalOp);
     }
 
-    // 11. Bundler-free cold emergency recovery (`recover`, `recoverToERC7913`, `setEmergencySigner`) preserves
-    //     one-time key admission via EntryPoint nonces and is permanently disabled after ERC-7913 migration.
-    function test_emergencyRecoveryAndNonceRetirementViaEntryPoint() public {
+    // 11. Two independent rotating Bunker signers (`signer0` & `signer1`):
+    //     - Either signer can operate independently and rotate itself while leaving the other slot untouched.
+    //     - Concurrent ops from both slots in the same bundle succeed cleanly.
+    //     - `signer1` can recover a lost `signer0` via `setSigner(0, freshSigner)` while rotating itself!
+    //     - `signer1` can execute dedicated terminal migration to ERC-7913, clearing both slots.
+    function test_twoIndependentRotatingSignersAndSlotReplacement() public {
         address s0 = vm.addr(key0);
         address s1 = vm.addr(key1);
         address s2 = vm.addr(key2);
         address s3 = vm.addr(key3);
-        address emergency1 = makeAddr("emergency1");
-        address emergency2 = makeAddr("emergency2");
-        address attacker = makeAddr("attacker");
+        address b0 = vm.addr(backupKey0);
+        address b1 = vm.addr(backupKey1);
+        address b2 = vm.addr(backupKey2);
+        address recipient = makeAddr("dualRecipient");
 
-        // Rotate s0 -> s1 first so s1's EntryPoint nonce seq 0 is consumed
-        _handleSingle(_buildSignedRotateOp(key0, s1, new Execution[](0)));
+        // Concurrent bundle: op0 signed by slot 0 (s0 -> s1) AND op1 signed by slot 1 (b0 -> b1)!
+        EPUserOp memory slot0Op = _buildSignedRotateOp(key0, s1, _singleCall(recipient, 0.1 ether, ""));
+        EPUserOp memory slot1Op = _buildSignedRotateOp(backupKey0, b1, _singleCall(recipient, 0.2 ether, ""));
+        _handleTwo(slot0Op, slot1Op);
 
-        // Non-emergency caller cannot call recover or recoverToERC7913
-        vm.prank(attacker);
-        vm.expectRevert(abi.encodeWithSelector(OZAccount.AccountUnauthorized.selector, attacker));
-        account.recover(s2, emergency1);
+        assertEq(account.signer0(), s1);
+        assertEq(account.signer1(), b1);
+        assertEq(recipient.balance, 0.3 ether);
+        assertEq(uint64(entryPoint.getNonce(address(account), uint192(uint160(s0)))), 1);
+        assertEq(uint64(entryPoint.getNonce(address(account), uint192(uint160(b0)))), 1);
 
-        // Cannot recover to bootstrap s0, current s1, or old emergency0
-        vm.startPrank(emergency0);
-        vm.expectRevert(BunkerAccount.InvalidNewSigner.selector);
-        account.recover(s0, emergency1);
-        vm.expectRevert(BunkerAccount.InvalidNewSigner.selector);
-        account.recover(s1, emergency1);
-        vm.expectRevert(BunkerAccount.InvalidNewSigner.selector);
-        account.recover(emergency0, emergency1);
-        vm.expectRevert(BunkerAccount.InvalidNewSigner.selector);
-        account.recover(s2, s1);
+        // Suppose slot 0 (`s1`) is lost! Slot 1 (`b1`) rotates itself (`b1 -> b2`) AND replaces slot 0 (`s1 -> s2`)!
+        // First verify setSigner rejects already-spent key `s0`:
+        EPUserOp memory badReplace = _buildSignedRotateOp(
+            backupKey1, b2, _singleCall(address(account), 0, abi.encodeCall(account.setSigner, (0, s0)))
+        );
+        bytes32 badReplaceHash = entryPoint.getUserOpHash(badReplace);
+        vm.expectEmit(true, true, false, true, address(entryPoint));
+        emit IEntryPoint.UserOperationRevertReason(
+            badReplaceHash,
+            address(account),
+            badReplace.nonce,
+            abi.encodeWithSelector(BunkerAccount.InvalidNewSigner.selector)
+        );
+        _handleSingle(badReplace);
+        // Even though setSigner(0, s0) reverted, b1 -> b2 rotation committed!
+        assertEq(account.signer1(), b2);
+        assertEq(account.signer0(), s1);
 
-        // Valid bundler-free L1 recovery: installs s2 + rotates emergency0 -> emergency1
-        account.recover(s2, emergency1);
-        vm.stopPrank();
-
-        assertEq(account.signer(), s2);
-        assertEq(account.emergencySigner(), emergency1);
-        assertEq(uint64(entryPoint.getNonce(address(account), uint192(uint160(emergency0)))), 1);
-        assertEq(uint64(entryPoint.getNonce(address(account), uint192(uint160(s2)))), 1);
-
-        // Burned emergency0 cannot recover again and cannot be admitted via rotation or setEmergencySigner
-        vm.prank(emergency0);
-        vm.expectRevert(abi.encodeWithSelector(OZAccount.AccountUnauthorized.selector, emergency0));
-        account.recover(s3, address(0));
-
-        EPUserOp memory admitBurnedEmergency = _buildSignedRotateOp(key2, emergency0, new Execution[](0));
-        vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA25 invalid account nonce"));
-        _handleSingle(admitBurnedEmergency);
-
-        // Rotate s2 -> s3 while replacing emergency1 -> emergency2 via setEmergencySigner
+        // Now `b2` rotates itself (`b2 -> b3`) and replaces lost slot 0 with fresh `s2`!
+        address b3 = makeAddr("backup3");
         _handleSingle(
             _buildSignedRotateOp(
-                key2, s3, _singleCall(address(account), 0, abi.encodeCall(account.setEmergencySigner, (emergency2)))
+                backupKey2, b3, _singleCall(address(account), 0, abi.encodeCall(account.setSigner, (0, s2)))
             )
         );
-        assertEq(account.signer(), s3);
-        assertEq(account.emergencySigner(), emergency2);
+        assertEq(account.signer0(), s2);
+        assertEq(account.signer1(), b3);
 
-        // Re-admitting recovered s2 fails AA25 because recover() consumed s2's EntryPoint nonce seq 0
-        EPUserOp memory replayRecoveredS2 = _buildSignedRotateOp(key3, s2, new Execution[](0));
-        vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA25 invalid account nonce"));
-        _handleSingle(replayRecoveredS2);
+        // Fresh slot 0 (`s2`) works immediately and can also clear slot 1 to single-signer mode (`setSigner(1, 0)`)
+        _handleSingle(
+            _buildSignedRotateOp(
+                key2, s3, _singleCall(address(account), 0, abi.encodeCall(account.setSigner, (1, address(0))))
+            )
+        );
+        assertEq(account.signer0(), s3);
+        assertEq(account.signer1(), address(0));
 
-        // Emergency recovery directly to ERC-7913 retires both ECDSA keys permanently
-        Mock7913Verifier v = new Mock7913Verifier();
-        bytes memory key = hex"cafebabe";
-        bytes memory cred = abi.encodePacked(address(v), key);
-
-        vm.prank(emergency2);
-        account.recoverToERC7913(cred);
-
-        assertEq(account.signer(), address(0));
-        assertEq(account.emergencySigner(), address(0));
-        assertEq(account.postBunkerSigner(), cred);
-        assertEq(uint8(account.authMode()), uint8(AccountBase.AuthMode.ERC7913));
-        assertEq(uint64(entryPoint.getNonce(address(account), uint192(uint160(emergency2)))), 1);
-
-        // Emergency recovery and setEmergencySigner are permanently disabled after migration
-        vm.prank(emergency2);
-        vm.expectRevert(AccountBase.AlreadyMigrated.selector);
-        account.recover(vm.addr(999), address(0));
-
-        // Registered ERC-7913 credential immediately authorizes post-Bunker UserOps
-        EPUserOp memory pbOp =
-            _buildOp(address(account), entryPoint.getNonce(address(account), 0), _batchCallData(new Execution[](0)));
-        pbOp.signature = abi.encode(key, entryPoint.getUserOpHash(pbOp));
-        _handleSingle(pbOp);
+        // Cannot clear the last remaining active signer (slot 0) when slot 1 is already 0!
+        EPUserOp memory clearLast = _buildSignedRotateOp(
+            key3, makeAddr("s4"), _singleCall(address(account), 0, abi.encodeCall(account.setSigner, (0, address(0))))
+        );
+        bytes32 clearLastHash = entryPoint.getUserOpHash(clearLast);
+        vm.expectEmit(true, true, false, true, address(entryPoint));
+        emit IEntryPoint.UserOperationRevertReason(
+            clearLastHash,
+            address(account),
+            clearLast.nonce,
+            abi.encodeWithSelector(BunkerAccount.InvalidNewSigner.selector)
+        );
+        _handleSingle(clearLast);
+        assertEq(account.signer0(), makeAddr("s4"));
+        assertEq(account.signer1(), address(0));
     }
 
     // 12. Measure dummy-sig vs real-sig validateUserOp gas delta (documents wallet SDK verificationGasLimit buffer).
@@ -939,7 +927,7 @@ contract BunkerAccountEntryPointTest is Test {
         uint256 dummyRes = account.validateUserOp(ozRot, rotHash, 0);
         uint256 dummyRotGas = g0 - gasleft();
         assertEq(dummyRes, ERC4337Utils.SIG_VALIDATION_FAILED);
-        assertEq(account.signer(), vm.addr(key0));
+        assertEq(account.signer0(), vm.addr(key0));
         vm.revertToState(snap);
 
         ozRot.signature = rotOp.signature;
@@ -953,7 +941,7 @@ contract BunkerAccountEntryPointTest is Test {
 
         Mock7913Verifier v = new Mock7913Verifier();
         bytes memory cred52 = abi.encodePacked(address(v), bytes32(uint256(0x1234)));
-        EPUserOp memory migOp = _buildSignedMigrateOp(key0, cred52, new Execution[](0));
+        EPUserOp memory migOp = _buildSignedMigrateOp(key0, cred52);
         bytes32 migHash = entryPoint.getUserOpHash(migOp);
         OZUserOp memory ozMig = OZUserOp({
             sender: migOp.sender,

@@ -1,0 +1,3400 @@
+{
+  "nitroRealStylus": {
+    "chain": {
+      "clientVersion": "nitro/v3.12.2+5f02f3f-20261014T220458Z/linux-arm64/go1.25.12",
+      "chainId": 412346,
+      "isNitro": true
+    },
+    "contracts": {
+      "stockEntryPoint": "0x1503FD003368445dF312491fc535f1e54907488E",
+      "claimEntryPoint": "0x5275DE89a69751c93EDF2aeA0cD03Afe22A15Fe7",
+      "directVerifier": "0x29a4EAe2EE6F0A992069608a507f5cAF267AF067",
+      "aggregateVerifier": "0x9587471AFf4a1b7941d19Bfdc46851704DA82cF1",
+      "stockAggregator": "0x2c628e7C70aD60D938de614D88d57BafDe055304",
+      "claimAggregator": "0xf45d8FcC1Afc3F9989aa143b280e591CF2391A92"
+    },
+    "inlineProofLimitCheck": {
+      "attemptedCalldataBytes": 310276,
+      "accepted": true
+    },
+    "byBatchSize": {
+      "1": {
+        "N": 1,
+        "pathA_direct": {
+          "txCount": 1,
+          "signingSeconds": 0.159,
+          "totalGasUsed": 292932,
+          "gasPerOp": 292932.0,
+          "totalCalldataBytes": 8516,
+          "calldataBytesPerOp": 8516.0,
+          "receipts": [
+            {
+              "txHash": "0x5510631c8f5e7af061e2bf945587f69ffd15e9b7b973e2b160c104b7b969eb40",
+              "gasUsed": 292932,
+              "calldataBytes": 8516,
+              "calldataZeroBytes": 703,
+              "calldataNonzeroBytes": 7813,
+              "seconds": 0.016,
+              "contractAddress": null,
+              "gasUsedForL1": 0
+            }
+          ]
+        },
+        "pathB_stockAgg": {
+          "signingSeconds": 0.164,
+          "proof": {
+            "logInvRate": 1,
+            "nativeProofBytes": 201688,
+            "augmentedProofBytes": 309584,
+            "guestOpeningBytes": 107896,
+            "provingSeconds": 0.823,
+            "proverReportedProveMs": 59.1,
+            "augmentingSeconds": 1.251
+          },
+          "staging": {
+            "chunks": 13,
+            "seconds": 3.062,
+            "totalGasUsed": 67342495,
+            "totalCalldataBytes": 309831,
+            "locatorBytes": 300,
+            "receipts": [
+              {
+                "txHash": "0x256379e1fa30ddefd391af57eebfb5b89fa172aae0689b28bab89c03e20cb9ea",
+                "gasUsed": 5358724,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 858,
+                "calldataNonzeroBytes": 23736,
+                "seconds": 0.019,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xb1fc3b871378a33d90e9f111b2da2c87662cf88c426ef41d432db756e63c7ec8",
+                "gasUsed": 5267956,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 8422,
+                "calldataNonzeroBytes": 16172,
+                "seconds": 0.251,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x8a02a11096f5d2d57454dbe00791813d11aa827a96b5b76f6f761c9396e97d17",
+                "gasUsed": 5305480,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 5295,
+                "calldataNonzeroBytes": 19299,
+                "seconds": 0.23,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xecd3bd0b913b1cbe9048bf01547391dd667edcd7b70c09584d37ad34d7b359ed",
+                "gasUsed": 5367916,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 92,
+                "calldataNonzeroBytes": 24502,
+                "seconds": 0.244,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xc0d84dc50bab80cb7df8901a0337b90e7a9a15b9ddc28eb24ef53e56c5371f1a",
+                "gasUsed": 5367580,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 120,
+                "calldataNonzeroBytes": 24474,
+                "seconds": 0.217,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xf3d6eee469d45f4d829f668217c3094f12e77d7842c33bd62c50c369c697d3a7",
+                "gasUsed": 5366164,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 238,
+                "calldataNonzeroBytes": 24356,
+                "seconds": 0.233,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x96bd5e5419e79bceb2f0c9884647f0ecd29690d44a1ba70172fce18b9bd54697",
+                "gasUsed": 5367772,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 104,
+                "calldataNonzeroBytes": 24490,
+                "seconds": 0.22,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xcbe2723557c92c5f848a9705761dd35528a67c68edcbdba84c334c40fed0e85c",
+                "gasUsed": 5365960,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 255,
+                "calldataNonzeroBytes": 24339,
+                "seconds": 0.23,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x4f7d190b994d701f5a8d1ef18e65c8f6da9024771a891dbf8d10da251b85bf04",
+                "gasUsed": 5293408,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 6301,
+                "calldataNonzeroBytes": 18293,
+                "seconds": 0.229,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xfb2e50b57f27487442b1ae18c06ad43c2b7910739bcd5049b5fadf3b127cd591",
+                "gasUsed": 5319016,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 4167,
+                "calldataNonzeroBytes": 20427,
+                "seconds": 0.226,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x89c284a2f6cdf358f383d5898b323206ab2fd63319e72a079454bebe3c6bb579",
+                "gasUsed": 5367184,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 153,
+                "calldataNonzeroBytes": 24441,
+                "seconds": 0.228,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xe51edd2297d59b5a1ce626087876405b1b20b827cc8b7cf9b069ceaa9514350f",
+                "gasUsed": 5367364,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 138,
+                "calldataNonzeroBytes": 24456,
+                "seconds": 0.227,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xf4c61eb9f702f624cf8a1a544e70774b1f278b1cc98a17f07179582e7ff84648",
+                "gasUsed": 3227971,
+                "calldataBytes": 14703,
+                "calldataZeroBytes": 115,
+                "calldataNonzeroBytes": 14588,
+                "seconds": 0.232,
+                "gasUsedForL1": 0
+              }
+            ]
+          },
+          "finalReceipt": {
+            "txHash": "0xdc7b21ffa695837613304a050da5b783f7b2009992c4d77b0a35b7f7211a18bf",
+            "gasUsed": 6728884,
+            "calldataBytes": 1316,
+            "calldataZeroBytes": 873,
+            "calldataNonzeroBytes": 443,
+            "seconds": 0.055,
+            "contractAddress": null,
+            "gasUsedForL1": 0
+          },
+          "totalGasUsed": 74071379,
+          "gasPerOpTotal": 74071379.0,
+          "gasPerOpFinalOnly": 6728884.0,
+          "totalCalldataBytes": 311147,
+          "finalCalldataBytes": 1316
+        },
+        "pathC_patchedClaimAgg": {
+          "signingSeconds": 0.18,
+          "proof": {
+            "logInvRate": 1,
+            "nativeProofBytes": 201816,
+            "augmentedProofBytes": 309328,
+            "guestOpeningBytes": 107512,
+            "provingSeconds": 0.814,
+            "proverReportedProveMs": 55.8,
+            "augmentingSeconds": 1.254
+          },
+          "staging": {
+            "chunks": 13,
+            "seconds": 3.061,
+            "totalGasUsed": 67276441,
+            "totalCalldataBytes": 309575,
+            "locatorBytes": 300,
+            "receipts": [
+              {
+                "txHash": "0xaf2a02e4679b64cb7ac84a9a32c9f63049c644aa3db5c0f9f6b24f9189f8a30d",
+                "gasUsed": 5358508,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 876,
+                "calldataNonzeroBytes": 23718,
+                "seconds": 0.016,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xc32c5f880cf0cff415753d6f21aede56fed964dcf3b3226381360562645725f9",
+                "gasUsed": 5265136,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 8657,
+                "calldataNonzeroBytes": 15937,
+                "seconds": 0.254,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x10b5e8ad61b8c55afb08383fa8aff55f428a3d45afb7a57dfa92d1c4ec54f9ef",
+                "gasUsed": 5296720,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 6025,
+                "calldataNonzeroBytes": 18569,
+                "seconds": 0.229,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x2f7e13877f87b96856db98052a91db00f70ff61069947e0af34c519bd11169ac",
+                "gasUsed": 5367532,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 124,
+                "calldataNonzeroBytes": 24470,
+                "seconds": 0.217,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x661638b8f0939e6bd589207f37af7d46788773311a7fd55678b80c7453a11661",
+                "gasUsed": 5367544,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 123,
+                "calldataNonzeroBytes": 24471,
+                "seconds": 0.222,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x3dfb92b5bb513674062236773dd228965993407090a43d1603b5a895936bb662",
+                "gasUsed": 5366452,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 214,
+                "calldataNonzeroBytes": 24380,
+                "seconds": 0.222,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xb3ee5dccc60c9f5f4cbb828bf29791ace3c15f81f455370146b56159ec733059",
+                "gasUsed": 5367748,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 106,
+                "calldataNonzeroBytes": 24488,
+                "seconds": 0.226,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x7eb17ddca8dd8391ca86f980ae8278d616d52c5bd9ccd9c85e32fe030100790b",
+                "gasUsed": 5366200,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 235,
+                "calldataNonzeroBytes": 24359,
+                "seconds": 0.23,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x177c2fae77aa9c48c1cb0c9c90f1504e7d5087d61d8d910a54176f7aac3297f7",
+                "gasUsed": 5295388,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 6136,
+                "calldataNonzeroBytes": 18458,
+                "seconds": 0.237,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x07df64b806e828cce8ebcc10c86e6fd39082732d662d6340e873927bb4e70003",
+                "gasUsed": 5318080,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 4245,
+                "calldataNonzeroBytes": 20349,
+                "seconds": 0.217,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x3bfaa3b82317030a9840401ffd512d776e76a08e50c5251a013c3d261e0f6336",
+                "gasUsed": 5367100,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 160,
+                "calldataNonzeroBytes": 24434,
+                "seconds": 0.232,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x991b8e37a1976051a44a5f78a307fb28912e23d10905052ba79acf0e1df7903f",
+                "gasUsed": 5367304,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 143,
+                "calldataNonzeroBytes": 24451,
+                "seconds": 0.223,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xa0349c21e86a6f71e18b2b4c828a6ce6743d85e6b01b73d67319931037991299",
+                "gasUsed": 3172729,
+                "calldataBytes": 14447,
+                "calldataZeroBytes": 104,
+                "calldataNonzeroBytes": 14343,
+                "seconds": 0.221,
+                "gasUsedForL1": 0
+              }
+            ]
+          },
+          "finalReceipt": {
+            "txHash": "0x668aad60e51901f50d529147e10e300193a979614bbcd9381b0df1bd47f9275c",
+            "gasUsed": 6725408,
+            "calldataBytes": 1252,
+            "calldataZeroBytes": 850,
+            "calldataNonzeroBytes": 402,
+            "seconds": 0.055,
+            "contractAddress": null,
+            "gasUsedForL1": 0
+          },
+          "totalGasUsed": 74001849,
+          "gasPerOpTotal": 74001849.0,
+          "gasPerOpFinalOnly": 6725408.0,
+          "totalCalldataBytes": 310827,
+          "finalCalldataBytes": 1252
+        },
+        "deltas": {
+          "B_minus_A_totalGas": 73778447,
+          "B_minus_A_totalGasPerOp": 73778447.0,
+          "B_minus_A_finalOnlyGas": 6435952,
+          "B_minus_A_finalOnlyGasPerOp": 6435952.0,
+          "B_minus_A_finalCalldataBytes": -7200,
+          "C_minus_B_totalGas": -69530,
+          "C_minus_B_totalGasPerOp": -69530.0,
+          "C_minus_B_finalOnlyGas": -3476,
+          "C_minus_B_finalOnlyGasPerOp": -3476.0,
+          "C_minus_B_finalCalldataBytes": -64,
+          "C_minus_B_finalCalldataBytesPerOp": -64.0,
+          "breakevenProofDeliveryBudget_B_vs_A_total": -6435952,
+          "breakevenProofDeliveryBudget_C_vs_A_total": -6432476,
+          "breakevenProofDeliveryBudget_C_vs_A_perOp": -6432476.0
+        }
+      },
+      "8": {
+        "N": 8,
+        "pathA_direct": {
+          "txCount": 1,
+          "signingSeconds": 0.208,
+          "totalGasUsed": 2051293,
+          "gasPerOp": 256411.6,
+          "totalCalldataBytes": 67428,
+          "calldataBytesPerOp": 8428.5,
+          "receipts": [
+            {
+              "txHash": "0xc58c057c8602bf2ea23f140067fde10d3cad32beef7d33b8a23f884b8d2e3361",
+              "gasUsed": 2051293,
+              "calldataBytes": 67428,
+              "calldataZeroBytes": 5044,
+              "calldataNonzeroBytes": 62384,
+              "seconds": 0.017,
+              "contractAddress": null,
+              "gasUsedForL1": 0
+            }
+          ]
+        },
+        "pathB_stockAgg": {
+          "signingSeconds": 0.188,
+          "proof": {
+            "logInvRate": 1,
+            "nativeProofBytes": 223108,
+            "augmentedProofBytes": 330172,
+            "guestOpeningBytes": 107064,
+            "provingSeconds": 0.874,
+            "proverReportedProveMs": 113.3,
+            "augmentingSeconds": 1.243
+          },
+          "staging": {
+            "chunks": 14,
+            "seconds": 3.307,
+            "totalGasUsed": 71916097,
+            "totalCalldataBytes": 330438,
+            "locatorBytes": 320,
+            "receipts": [
+              {
+                "txHash": "0x4f9fc46cf802887f3655056b705a59c3253149d084a1fbc12107d14eac5c6fdd",
+                "gasUsed": 5359540,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 790,
+                "calldataNonzeroBytes": 23804,
+                "seconds": 0.016,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xb587cc61aba2669b66824ebcadc1bf88020f4f70a31bb0d5a7ce89717ef5b429",
+                "gasUsed": 5320780,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 4020,
+                "calldataNonzeroBytes": 20574,
+                "seconds": 0.254,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xd925508913c123cf3ec4ce5f60cc1210652cd2e82e29079bbd9a5403e1c53da4",
+                "gasUsed": 5320564,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 4038,
+                "calldataNonzeroBytes": 20556,
+                "seconds": 0.232,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x0feba9750cc1c39cdaa32793fab2f744bffff46e8067c99af94cfbac6c2231f0",
+                "gasUsed": 5367760,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 105,
+                "calldataNonzeroBytes": 24489,
+                "seconds": 0.214,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xf467490153379eb91034d88836e46c6d41c1fc6ac3acfeacd92c11907776d403",
+                "gasUsed": 5367904,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 93,
+                "calldataNonzeroBytes": 24501,
+                "seconds": 0.225,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xd9fe5982728c9398d9262e6f7edcf5d43533d68c0b619e43aff7cf3609ae6d8f",
+                "gasUsed": 5367868,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 96,
+                "calldataNonzeroBytes": 24498,
+                "seconds": 0.22,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x3386b9b931d37ee1180db0d8087c2de5f0cffd25e8dd4b6603a2af892258bbc8",
+                "gasUsed": 5366320,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 225,
+                "calldataNonzeroBytes": 24369,
+                "seconds": 0.233,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xcb21ced04eecf8d3bbe5f39295550e31228cdce02ca8e1e9b5eb9503cc531c60",
+                "gasUsed": 5366704,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 193,
+                "calldataNonzeroBytes": 24401,
+                "seconds": 0.22,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xaade54928f181debc1f6f44acd5cd05a91418868e06a9a5495212f4bb53d3c5a",
+                "gasUsed": 5367136,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 157,
+                "calldataNonzeroBytes": 24437,
+                "seconds": 0.215,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xe9082a4bd62093370a2d3b9c222cc4d930648e7b234751b24e6941841bae7b55",
+                "gasUsed": 5279104,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 7493,
+                "calldataNonzeroBytes": 17101,
+                "seconds": 0.242,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xb381405d724f3260ca28bc7507caa6defce51788edcc513af4509bb25a208314",
+                "gasUsed": 5332240,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 3065,
+                "calldataNonzeroBytes": 21529,
+                "seconds": 0.227,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x21452eab132da13e93afdbc64efe7eeae3845f8055c17e4d2b0c96021d4d6911",
+                "gasUsed": 5366968,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 171,
+                "calldataNonzeroBytes": 24423,
+                "seconds": 0.228,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xf4c4f7c744e1913fdeed7268f076ad70528b065f26b5372aac815b46e9ff8bb6",
+                "gasUsed": 5366800,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 185,
+                "calldataNonzeroBytes": 24409,
+                "seconds": 0.221,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x50c02d417df8766af51bb7fd7f110be5eeb0702832e8816c28f66c96ddaf2998",
+                "gasUsed": 2366409,
+                "calldataBytes": 10716,
+                "calldataZeroBytes": 47,
+                "calldataNonzeroBytes": 10669,
+                "seconds": 0.226,
+                "gasUsedForL1": 0
+              }
+            ]
+          },
+          "finalReceipt": {
+            "txHash": "0xb39d376f340c5207f96fd88f2cf6d5d3bfaea9b7df012718416bd1c77868f2b9",
+            "gasUsed": 8352171,
+            "calldataBytes": 6244,
+            "calldataZeroBytes": 5134,
+            "calldataNonzeroBytes": 1110,
+            "seconds": 0.13,
+            "contractAddress": null,
+            "gasUsedForL1": 0
+          },
+          "totalGasUsed": 80268268,
+          "gasPerOpTotal": 10033533.5,
+          "gasPerOpFinalOnly": 1044021.4,
+          "totalCalldataBytes": 336682,
+          "finalCalldataBytes": 6244
+        },
+        "pathC_patchedClaimAgg": {
+          "signingSeconds": 0.207,
+          "proof": {
+            "logInvRate": 1,
+            "nativeProofBytes": 222292,
+            "augmentedProofBytes": 329772,
+            "guestOpeningBytes": 107480,
+            "provingSeconds": 0.869,
+            "proverReportedProveMs": 109.2,
+            "augmentingSeconds": 1.237
+          },
+          "staging": {
+            "chunks": 14,
+            "seconds": 3.311,
+            "totalGasUsed": 71847962,
+            "totalCalldataBytes": 330038,
+            "locatorBytes": 320,
+            "receipts": [
+              {
+                "txHash": "0xd7183e8c0a5f93db4baab2405173695b38e04eb772a8854290662c20d6cd981f",
+                "gasUsed": 5359552,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 789,
+                "calldataNonzeroBytes": 23805,
+                "seconds": 0.006,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x55b095bdbf819f6da80c61d9dbe0e5705faaf95795c5e3889efae31e27374aa5",
+                "gasUsed": 5322712,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 3859,
+                "calldataNonzeroBytes": 20735,
+                "seconds": 0.252,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xea9a6571c2c9e62926cb46247c92100bc9869f13989196349a451ce332a017ce",
+                "gasUsed": 5335456,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 2797,
+                "calldataNonzeroBytes": 21797,
+                "seconds": 0.241,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x04b1018eeeef78f29ce20ee57ec387c589bed1fd3c6564c0ee106024b420af58",
+                "gasUsed": 5367424,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 133,
+                "calldataNonzeroBytes": 24461,
+                "seconds": 0.225,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x24a1bc0482582348f06f91653560c7780304e29aeb9cf4d4b974166b8c3f3bcf",
+                "gasUsed": 5367844,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 98,
+                "calldataNonzeroBytes": 24496,
+                "seconds": 0.221,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xb3d3d155d221fea28b89278652e9cba3551f71732e0a05a824efbb675b722551",
+                "gasUsed": 5367820,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 100,
+                "calldataNonzeroBytes": 24494,
+                "seconds": 0.226,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xbb0b0dcdd5aa495c2dccc6964720a886a55649f67037ccfc8fe8f22224d73ca5",
+                "gasUsed": 5366356,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 222,
+                "calldataNonzeroBytes": 24372,
+                "seconds": 0.228,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x6341021f959ace4e0090c4654898a9b27f079cb7cc1afe829c9a85343f442c1d",
+                "gasUsed": 5366992,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 169,
+                "calldataNonzeroBytes": 24425,
+                "seconds": 0.224,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xb65dc3b967db9ad0d45a90de9fe881c0bd9ca192bde9b935cea3b9b092b13504",
+                "gasUsed": 5367052,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 164,
+                "calldataNonzeroBytes": 24430,
+                "seconds": 0.218,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xaada927f82ca2eb43146bc41206618466e98820a64b0b066578f5507f8b24eeb",
+                "gasUsed": 5277772,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 7604,
+                "calldataNonzeroBytes": 16990,
+                "seconds": 0.224,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x700f4843fb107989875d852317ea66332d0fb2fb61b6da6081e9329bb805971d",
+                "gasUsed": 5335204,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 2818,
+                "calldataNonzeroBytes": 21776,
+                "seconds": 0.236,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x79045d5043aaf0fc1ef282fe3b55064105d1300795e4ed71f34fc5b2d9f10ce1",
+                "gasUsed": 5367028,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 166,
+                "calldataNonzeroBytes": 24428,
+                "seconds": 0.226,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xa9e6829df3ab4399b2a422a1f94ba3346d8620baa721f4d26e4788e6f125fcfb",
+                "gasUsed": 5366980,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 170,
+                "calldataNonzeroBytes": 24424,
+                "seconds": 0.216,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x3b3db25ea7bef89affa62ae99ba550792065eb7a9fcaa36bf48734aa50c6c8d6",
+                "gasUsed": 2279770,
+                "calldataBytes": 10316,
+                "calldataZeroBytes": 57,
+                "calldataNonzeroBytes": 10259,
+                "seconds": 0.231,
+                "gasUsedForL1": 0
+              }
+            ]
+          },
+          "finalReceipt": {
+            "txHash": "0x16124a33dcb657a7ebc40dbffea0757b8b532f0ed1940a773d98b56f84fde7f3",
+            "gasUsed": 8319912,
+            "calldataBytes": 5732,
+            "calldataZeroBytes": 4915,
+            "calldataNonzeroBytes": 817,
+            "seconds": 0.134,
+            "contractAddress": null,
+            "gasUsedForL1": 0
+          },
+          "totalGasUsed": 80167874,
+          "gasPerOpTotal": 10020984.2,
+          "gasPerOpFinalOnly": 1039989.0,
+          "totalCalldataBytes": 335770,
+          "finalCalldataBytes": 5732
+        },
+        "deltas": {
+          "B_minus_A_totalGas": 78216975,
+          "B_minus_A_totalGasPerOp": 9777121.9,
+          "B_minus_A_finalOnlyGas": 6300878,
+          "B_minus_A_finalOnlyGasPerOp": 787609.8,
+          "B_minus_A_finalCalldataBytes": -61184,
+          "C_minus_B_totalGas": -100394,
+          "C_minus_B_totalGasPerOp": -12549.2,
+          "C_minus_B_finalOnlyGas": -32259,
+          "C_minus_B_finalOnlyGasPerOp": -4032.4,
+          "C_minus_B_finalCalldataBytes": -512,
+          "C_minus_B_finalCalldataBytesPerOp": -64.0,
+          "breakevenProofDeliveryBudget_B_vs_A_total": -6300878,
+          "breakevenProofDeliveryBudget_C_vs_A_total": -6268619,
+          "breakevenProofDeliveryBudget_C_vs_A_perOp": -783577.4
+        }
+      },
+      "32": {
+        "N": 32,
+        "pathA_direct": {
+          "txCount": 4,
+          "signingSeconds": 0.713,
+          "totalGasUsed": 8205687,
+          "gasPerOp": 256427.7,
+          "totalCalldataBytes": 269712,
+          "calldataBytesPerOp": 8428.5,
+          "receipts": [
+            {
+              "txHash": "0x3e18f137d2ecadf259af23d6e15ce2efe638fc6fc39afa9d2e28fb104848ee83",
+              "gasUsed": 2553479,
+              "calldataBytes": 84260,
+              "calldataZeroBytes": 6300,
+              "calldataNonzeroBytes": 77960,
+              "seconds": 0.02,
+              "contractAddress": null,
+              "gasUsedForL1": 0
+            },
+            {
+              "txHash": "0xd5cbec92c40bf21c2e003ced64c5b0c64ef3d27cfcb100a9b1c275332e3040aa",
+              "gasUsed": 2554055,
+              "calldataBytes": 84260,
+              "calldataZeroBytes": 6273,
+              "calldataNonzeroBytes": 77987,
+              "seconds": 0.186,
+              "contractAddress": null,
+              "gasUsedForL1": 0
+            },
+            {
+              "txHash": "0x7ec2f6f5dd75318900ff68344162c6881ad299908a35a4c1baa700d6d4aadbda",
+              "gasUsed": 2553908,
+              "calldataBytes": 84260,
+              "calldataZeroBytes": 6278,
+              "calldataNonzeroBytes": 77982,
+              "seconds": 0.149,
+              "contractAddress": null,
+              "gasUsedForL1": 0
+            },
+            {
+              "txHash": "0xa36895862e7833246e0b4d9f170ce55f56e0a9142c003776d33f2338d8dfc8a1",
+              "gasUsed": 544245,
+              "calldataBytes": 16932,
+              "calldataZeroBytes": 1314,
+              "calldataNonzeroBytes": 15618,
+              "seconds": 0.23,
+              "contractAddress": null,
+              "gasUsedForL1": 0
+            }
+          ]
+        },
+        "pathB_stockAgg": {
+          "signingSeconds": 0.737,
+          "proof": {
+            "logInvRate": 1,
+            "nativeProofBytes": 261856,
+            "augmentedProofBytes": 368600,
+            "guestOpeningBytes": 106744,
+            "provingSeconds": 1.012,
+            "proverReportedProveMs": 237.7,
+            "augmentingSeconds": 1.248
+          },
+          "staging": {
+            "chunks": 15,
+            "seconds": 3.553,
+            "totalGasUsed": 80317738,
+            "totalCalldataBytes": 368885,
+            "locatorBytes": 340,
+            "receipts": [
+              {
+                "txHash": "0xaee4a14c2346585b50d8546a57f9ecae81d9fda48f6e8862e0fcbe28b2fc8055",
+                "gasUsed": 5359252,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 814,
+                "calldataNonzeroBytes": 23780,
+                "seconds": 0.007,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x8701d7afcf10c6d57ae4e9de6733e06d55c939ccd2c6d03f14971edadb9a1f45",
+                "gasUsed": 5345704,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 1943,
+                "calldataNonzeroBytes": 22651,
+                "seconds": 0.258,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xbe22ec042f4748ca19760d6921433ec10814b4c9221fd61e3e84aa713ae7eb80",
+                "gasUsed": 5340304,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 2393,
+                "calldataNonzeroBytes": 22201,
+                "seconds": 0.223,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xcec42473617d587155501a5f152eee3d2909c4bfa9d710c380f26277f0bacfe2",
+                "gasUsed": 5358316,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 892,
+                "calldataNonzeroBytes": 23702,
+                "seconds": 0.218,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xb45aaeb334696da1cb26b385fe26e2734d106614b98532d36c4f25a676e63153",
+                "gasUsed": 5367832,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 99,
+                "calldataNonzeroBytes": 24495,
+                "seconds": 0.245,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xce932634f54356c10c14a71b23ec16fea64cf85b0073ee12eaeff7e7fe6503ec",
+                "gasUsed": 5367844,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 98,
+                "calldataNonzeroBytes": 24496,
+                "seconds": 0.234,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xf77320b778f1fa10bc06af8e960acf460def622dcfc275d39cf6c36f1b01df78",
+                "gasUsed": 5367628,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 116,
+                "calldataNonzeroBytes": 24478,
+                "seconds": 0.224,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xa4c09ae25783776f1400054c293eb8bac034bc16c9a548c0a2a92a7975039d89",
+                "gasUsed": 5367928,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 91,
+                "calldataNonzeroBytes": 24503,
+                "seconds": 0.222,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x5453269280ea62cd32946aec42a743f3d4e80376592a1bf310942a0e48547798",
+                "gasUsed": 5366728,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 191,
+                "calldataNonzeroBytes": 24403,
+                "seconds": 0.222,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x82659eefcdffd52c66cb3a5fe23e07e41f0686f3895d805f5d45a1366e7e9144",
+                "gasUsed": 5366836,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 182,
+                "calldataNonzeroBytes": 24412,
+                "seconds": 0.223,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x69bb62a63aa229d5dcec525d4d9f21c63b295cae809dc7fc61c6e658188ff9dd",
+                "gasUsed": 5339860,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 2430,
+                "calldataNonzeroBytes": 22164,
+                "seconds": 0.227,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x455860d47359b7f0ecb1be380e7eee82b9de2277ff5e7503c6dd5eb50400335d",
+                "gasUsed": 5272924,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 8008,
+                "calldataNonzeroBytes": 16586,
+                "seconds": 0.218,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x0cb99dc57c828f2b485d2869f4158f2605e0302886706a3550784664df046c56",
+                "gasUsed": 5367172,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 154,
+                "calldataNonzeroBytes": 24440,
+                "seconds": 0.233,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x973e6a8c336be9f50eca63b4d7d83be651bf4797154e7fbc6ecaf9679014a347",
+                "gasUsed": 5367292,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 144,
+                "calldataNonzeroBytes": 24450,
+                "seconds": 0.226,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x43a8c7a0021ae3fde4af599057af36f49634c8ca25548bd10c3df2ce2a9d4705",
+                "gasUsed": 5362118,
+                "calldataBytes": 24569,
+                "calldataZeroBytes": 125,
+                "calldataNonzeroBytes": 24444,
+                "seconds": 0.233,
+                "gasUsedForL1": 0
+              }
+            ]
+          },
+          "finalReceipt": {
+            "txHash": "0x7ea418fd301c05d46fb6470a6572c8149bbdbe30b85e302069a51ee2335274d3",
+            "gasUsed": 11107250,
+            "calldataBytes": 23172,
+            "calldataZeroBytes": 19819,
+            "calldataNonzeroBytes": 3353,
+            "seconds": 0.107,
+            "contractAddress": null,
+            "gasUsedForL1": 0
+          },
+          "totalGasUsed": 91424988,
+          "gasPerOpTotal": 2857030.9,
+          "gasPerOpFinalOnly": 347101.6,
+          "totalCalldataBytes": 392057,
+          "finalCalldataBytes": 23172
+        },
+        "pathC_patchedClaimAgg": {
+          "signingSeconds": 0.715,
+          "proof": {
+            "logInvRate": 1,
+            "nativeProofBytes": 260736,
+            "augmentedProofBytes": 368760,
+            "guestOpeningBytes": 108024,
+            "provingSeconds": 1.049,
+            "proverReportedProveMs": 276.8,
+            "augmentingSeconds": 1.247
+          },
+          "staging": {
+            "chunks": 16,
+            "seconds": 3.813,
+            "totalGasUsed": 80394798,
+            "totalCalldataBytes": 369064,
+            "locatorBytes": 360,
+            "receipts": [
+              {
+                "txHash": "0x3bc6c423159dc172a637e68355762de4773427f46d64b143df381cf3308c84ce",
+                "gasUsed": 5359312,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 809,
+                "calldataNonzeroBytes": 23785,
+                "seconds": 0.014,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x06de0cce4cfcb5deb77ae8baa9cee79c0abbc4b3dd4695a987b14e5135f8b9e7",
+                "gasUsed": 5340664,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 2363,
+                "calldataNonzeroBytes": 22231,
+                "seconds": 0.256,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x3077b1d470af378ac58920e7c8537355cd890e7bf5e72c555c4e306c6004f1d8",
+                "gasUsed": 5341768,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 2271,
+                "calldataNonzeroBytes": 22323,
+                "seconds": 0.232,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x179242356639db628eac1ee2afebc01424c80522c2a7833ceb7e52697842ae94",
+                "gasUsed": 5352988,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 1336,
+                "calldataNonzeroBytes": 23258,
+                "seconds": 0.217,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xc0b904e03ab78dc532e9927fe3ff0544c1f5869417e4e15c09d3fdb29e1a0648",
+                "gasUsed": 5367700,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 110,
+                "calldataNonzeroBytes": 24484,
+                "seconds": 0.217,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xfeb057b034598b843fb11241e2321f50b6c9e4169c03616f48b59e24af2537c9",
+                "gasUsed": 5367640,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 115,
+                "calldataNonzeroBytes": 24479,
+                "seconds": 0.218,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xc2b68410b1a0fa4a65d926bd37e0ee8d3d159f132402a81939c326f4622735f0",
+                "gasUsed": 5367724,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 108,
+                "calldataNonzeroBytes": 24486,
+                "seconds": 0.221,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xe6e7cadedc0e9cf75ec4fc89d4028773d539dffcee5cdb7364145df024da84db",
+                "gasUsed": 5366572,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 204,
+                "calldataNonzeroBytes": 24390,
+                "seconds": 0.224,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xa0518f481f736e968e3accd81f6423a272673cb4aa408de3459a3b87df9981f8",
+                "gasUsed": 5367844,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 98,
+                "calldataNonzeroBytes": 24496,
+                "seconds": 0.222,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x72a3f1e90c4582fcca1b0ff6ce4fdeca1140d3f6da293a4910a87a8efb33650a",
+                "gasUsed": 5366740,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 190,
+                "calldataNonzeroBytes": 24404,
+                "seconds": 0.223,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x64d692dd66723530be8bd78a34533fbc928de73fe05746437474fd44d1acdf3b",
+                "gasUsed": 5333536,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 2957,
+                "calldataNonzeroBytes": 21637,
+                "seconds": 0.236,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x3d6dce0a02c6af6b4017cd17c01ef517e8ad42812c564e6bf2d04680cb2f5194",
+                "gasUsed": 5277832,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 7599,
+                "calldataNonzeroBytes": 16995,
+                "seconds": 0.228,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xf211be2314504876e16d43034ca9787171aa16c73a3320d8b8fe2c579836822b",
+                "gasUsed": 5367088,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 161,
+                "calldataNonzeroBytes": 24433,
+                "seconds": 0.219,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xfe30086095614509b2e251fc69bfdcbb4196770702b83ad69160378fc7f52024",
+                "gasUsed": 5367364,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 138,
+                "calldataNonzeroBytes": 24456,
+                "seconds": 0.248,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xafd159b76fffe3e8ce5d69045ecf4679f67726abb53c0ced17e7efb831f3c488",
+                "gasUsed": 5367412,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 134,
+                "calldataNonzeroBytes": 24460,
+                "seconds": 0.228,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xfc6c8a0d3c164c7ae85fec14f0e12b9f63642e7256f18400c48d72a5fdcb678c",
+                "gasUsed": 82614,
+                "calldataBytes": 154,
+                "calldataZeroBytes": 9,
+                "calldataNonzeroBytes": 145,
+                "seconds": 0.226,
+                "gasUsedForL1": 0
+              }
+            ]
+          },
+          "finalReceipt": {
+            "txHash": "0xbe29e556bd824daa86bea191384894ebacc5194f3b6bfc5afc438db604163827",
+            "gasUsed": 10985233,
+            "calldataBytes": 21156,
+            "calldataZeroBytes": 18961,
+            "calldataNonzeroBytes": 2195,
+            "seconds": 0.109,
+            "contractAddress": null,
+            "gasUsedForL1": 0
+          },
+          "totalGasUsed": 91380031,
+          "gasPerOpTotal": 2855626.0,
+          "gasPerOpFinalOnly": 343288.5,
+          "totalCalldataBytes": 390220,
+          "finalCalldataBytes": 21156
+        },
+        "deltas": {
+          "B_minus_A_totalGas": 83219301,
+          "B_minus_A_totalGasPerOp": 2600603.2,
+          "B_minus_A_finalOnlyGas": 2901563,
+          "B_minus_A_finalOnlyGasPerOp": 90673.8,
+          "B_minus_A_finalCalldataBytes": -246540,
+          "C_minus_B_totalGas": -44957,
+          "C_minus_B_totalGasPerOp": -1404.9,
+          "C_minus_B_finalOnlyGas": -122017,
+          "C_minus_B_finalOnlyGasPerOp": -3813.0,
+          "C_minus_B_finalCalldataBytes": -2016,
+          "C_minus_B_finalCalldataBytesPerOp": -63.0,
+          "breakevenProofDeliveryBudget_B_vs_A_total": -2901563,
+          "breakevenProofDeliveryBudget_C_vs_A_total": -2779546,
+          "breakevenProofDeliveryBudget_C_vs_A_perOp": -86860.8
+        }
+      },
+      "64": {
+        "N": 64,
+        "pathA_direct": {
+          "txCount": 7,
+          "signingSeconds": 1.392,
+          "totalGasUsed": 16370910,
+          "gasPerOp": 255795.5,
+          "totalCalldataBytes": 539324,
+          "calldataBytesPerOp": 8426.9,
+          "receipts": [
+            {
+              "txHash": "0x3535cce13ea33403b7fe033bf8981cf7e19766e4f19dce7c71e2d36c2fd8ad12",
+              "gasUsed": 2554059,
+              "calldataBytes": 84260,
+              "calldataZeroBytes": 6261,
+              "calldataNonzeroBytes": 77999,
+              "seconds": 0.026,
+              "contractAddress": null,
+              "gasUsedForL1": 0
+            },
+            {
+              "txHash": "0xd38f485b9ee17ea48deca009e3bed115eb91ef8111ed384b5cb707e2a1147160",
+              "gasUsed": 2554294,
+              "calldataBytes": 84260,
+              "calldataZeroBytes": 6239,
+              "calldataNonzeroBytes": 78021,
+              "seconds": 0.18,
+              "contractAddress": null,
+              "gasUsedForL1": 0
+            },
+            {
+              "txHash": "0x70907790bf8475b70d505485ba0e77539551a8fb6f576562b2c0bc550ad74171",
+              "gasUsed": 2554114,
+              "calldataBytes": 84260,
+              "calldataZeroBytes": 6265,
+              "calldataNonzeroBytes": 77995,
+              "seconds": 0.144,
+              "contractAddress": null,
+              "gasUsedForL1": 0
+            },
+            {
+              "txHash": "0x10b5be7ceb04f8092f30a0af859aa8f3e6f405455172ee33227c050be0adadf2",
+              "gasUsed": 2554147,
+              "calldataBytes": 84260,
+              "calldataZeroBytes": 6250,
+              "calldataNonzeroBytes": 78010,
+              "seconds": 0.15,
+              "contractAddress": null,
+              "gasUsedForL1": 0
+            },
+            {
+              "txHash": "0xaa75dd64f919e1a7f6b0bcfa63eb94ad0963812780d7e6bf4300047beb1f0473",
+              "gasUsed": 2553950,
+              "calldataBytes": 84260,
+              "calldataZeroBytes": 6270,
+              "calldataNonzeroBytes": 77990,
+              "seconds": 0.148,
+              "contractAddress": null,
+              "gasUsedForL1": 0
+            },
+            {
+              "txHash": "0x4006747d7c7575193eefdb5358a1cbab2781f817ad1e89f6f0f1715dc27c6be4",
+              "gasUsed": 2553698,
+              "calldataBytes": 84260,
+              "calldataZeroBytes": 6295,
+              "calldataNonzeroBytes": 77965,
+              "seconds": 0.138,
+              "contractAddress": null,
+              "gasUsedForL1": 0
+            },
+            {
+              "txHash": "0x22fdf72e6be75dcf74ef2735eadb9ecfe8d3b8d7af00e4622909b4b17c396323",
+              "gasUsed": 1046648,
+              "calldataBytes": 33764,
+              "calldataZeroBytes": 2558,
+              "calldataNonzeroBytes": 31206,
+              "seconds": 0.201,
+              "contractAddress": null,
+              "gasUsedForL1": 0
+            }
+          ]
+        },
+        "pathB_stockAgg": {
+          "signingSeconds": 1.322,
+          "proof": {
+            "logInvRate": 1,
+            "nativeProofBytes": 280416,
+            "augmentedProofBytes": 388472,
+            "guestOpeningBytes": 108056,
+            "provingSeconds": 1.24,
+            "proverReportedProveMs": 453.2,
+            "augmentingSeconds": 1.247
+          },
+          "staging": {
+            "chunks": 16,
+            "seconds": 3.816,
+            "totalGasUsed": 84680339,
+            "totalCalldataBytes": 388776,
+            "locatorBytes": 360,
+            "receipts": [
+              {
+                "txHash": "0xf622f60249b673abb61df25b0d08d788a94561ed1d8c24db4b22ad3c457bcf6e",
+                "gasUsed": 5360044,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 748,
+                "calldataNonzeroBytes": 23846,
+                "seconds": 0.009,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x687daa48ed0e08b459c56d339cdd87bd6f376c84fcddf2e7a1b0ecb86e980ad9",
+                "gasUsed": 5349952,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 1589,
+                "calldataNonzeroBytes": 23005,
+                "seconds": 0.257,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x929220f7540c0b56f1296ca2f58e1f16c62c3482dad3eebef802e6b27a5b42bb",
+                "gasUsed": 5347516,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 1792,
+                "calldataNonzeroBytes": 22802,
+                "seconds": 0.22,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x9088b39e0ceaa8650693dd691a8f8b86e22242d0a4023efbf925ecd127d2efab",
+                "gasUsed": 5357980,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 920,
+                "calldataNonzeroBytes": 23674,
+                "seconds": 0.25,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x74481105a0b1091381e2066cab3735d400dc5a62acbd333543e2e2a36ab34547",
+                "gasUsed": 5367712,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 109,
+                "calldataNonzeroBytes": 24485,
+                "seconds": 0.229,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x140595bf4b3fad8d27ff50a8e9fa02d11171f39d2d52054b2e16a4f1c66851ad",
+                "gasUsed": 5367832,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 99,
+                "calldataNonzeroBytes": 24495,
+                "seconds": 0.228,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xb3edcebec4b84fbd1974d390518a8381ea81834e4fddd4876536d7edfab7e222",
+                "gasUsed": 5367832,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 99,
+                "calldataNonzeroBytes": 24495,
+                "seconds": 0.226,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xd02948a01b331df4cf1d712c53cca58e317070800bd32d1366a7926790d02f20",
+                "gasUsed": 5367940,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 90,
+                "calldataNonzeroBytes": 24504,
+                "seconds": 0.226,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xd731799b5ec33d275b3ddc23f5a6ab0cff8bd1b92c793998cc9157f04805d8a2",
+                "gasUsed": 5366896,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 177,
+                "calldataNonzeroBytes": 24417,
+                "seconds": 0.231,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xb4d12f4fdd03170d5439b6e1dd1f62096ec44b8b1c85d826bf76360c8c689eb4",
+                "gasUsed": 5367220,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 150,
+                "calldataNonzeroBytes": 24444,
+                "seconds": 0.231,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x355da1db9ee6b2fc848a8abd5e662c896157a87bae670c4ea89e7d434f6a88d7",
+                "gasUsed": 5366476,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 212,
+                "calldataNonzeroBytes": 24382,
+                "seconds": 0.22,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x73583a16b51872a12a0ab82d924c59904b1596b3ff373107734b1cd2e2de58c5",
+                "gasUsed": 5315548,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 4456,
+                "calldataNonzeroBytes": 20138,
+                "seconds": 0.221,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xcb074dc407fd42de25142a1a375df2c10c0ad2137fc849d34789dbb211f42620",
+                "gasUsed": 5298280,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 5895,
+                "calldataNonzeroBytes": 18699,
+                "seconds": 0.22,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x2774758b6062d4c266397dc656f74e8f1ee543c7ff4400582e3636be924b40a6",
+                "gasUsed": 5367196,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 152,
+                "calldataNonzeroBytes": 24442,
+                "seconds": 0.231,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x5272f29ebf4bc5f9f5d152398b867316ef1ad2dc5dc9cbaf1f5567a1c7e98606",
+                "gasUsed": 5367292,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 144,
+                "calldataNonzeroBytes": 24450,
+                "seconds": 0.223,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xaf27ba60d95131c7338e13826ea8f35bbacc5f9654aa3949ac9dd7e4627db62d",
+                "gasUsed": 4344623,
+                "calldataBytes": 19866,
+                "calldataZeroBytes": 131,
+                "calldataNonzeroBytes": 19735,
+                "seconds": 0.231,
+                "gasUsedForL1": 0
+              }
+            ]
+          },
+          "finalReceipt": {
+            "txHash": "0x6cfff6f4980e7c5a4ed0abe50996ca09750bf56672227aec5cf01a6cfd6bf014",
+            "gasUsed": 15456528,
+            "calldataBytes": 45732,
+            "calldataZeroBytes": 39395,
+            "calldataNonzeroBytes": 6337,
+            "seconds": 0.083,
+            "contractAddress": null,
+            "gasUsedForL1": 0
+          },
+          "totalGasUsed": 100136867,
+          "gasPerOpTotal": 1564638.5,
+          "gasPerOpFinalOnly": 241508.2,
+          "totalCalldataBytes": 434508,
+          "finalCalldataBytes": 45732
+        },
+        "pathC_patchedClaimAgg": {
+          "signingSeconds": 1.397,
+          "proof": {
+            "logInvRate": 1,
+            "nativeProofBytes": 281152,
+            "augmentedProofBytes": 388376,
+            "guestOpeningBytes": 107224,
+            "provingSeconds": 1.232,
+            "proverReportedProveMs": 443.2,
+            "augmentingSeconds": 1.247
+          },
+          "staging": {
+            "chunks": 16,
+            "seconds": 3.836,
+            "totalGasUsed": 84652155,
+            "totalCalldataBytes": 388680,
+            "locatorBytes": 360,
+            "receipts": [
+              {
+                "txHash": "0xc1661f279bfb1f3b0a7498e1dd950f3dd4375d74a6abd0ad650722ee4de0738a",
+                "gasUsed": 5360140,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 740,
+                "calldataNonzeroBytes": 23854,
+                "seconds": 0.018,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xeacbcd013e2453fab5afc458e9a180c51ca0394d6a3626aa91e1cb29cc888f50",
+                "gasUsed": 5349772,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 1604,
+                "calldataNonzeroBytes": 22990,
+                "seconds": 0.259,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x1e9463ac19a4c47fc118cef5adaf4fb882943a3b175f2dd650494613f873bd0f",
+                "gasUsed": 5344708,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 2026,
+                "calldataNonzeroBytes": 22568,
+                "seconds": 0.221,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xf0fb4c1fa463491b14d29fb13173bd1c8a2b3f82204b61e247f672c25c3be93d",
+                "gasUsed": 5354824,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 1183,
+                "calldataNonzeroBytes": 23411,
+                "seconds": 0.226,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x34023c816a7aafe1cea1203540c6429e160e506f083d0de65528456910d4f10d",
+                "gasUsed": 5367688,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 111,
+                "calldataNonzeroBytes": 24483,
+                "seconds": 0.216,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x3996d66db7829ddafa0a915fbfc1fd521150a3d0517b38eaf424315610fa5468",
+                "gasUsed": 5367940,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 90,
+                "calldataNonzeroBytes": 24504,
+                "seconds": 0.218,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x27549a35b72789862d1749ac2dc0e0c461bc053aa12990aad61ae81d40c4e431",
+                "gasUsed": 5367928,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 91,
+                "calldataNonzeroBytes": 24503,
+                "seconds": 0.248,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xe29c6a0d1a76de0ef25c65bfab14a05864ee3d5e124b70d6efdfe1c8e227ad15",
+                "gasUsed": 5367856,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 97,
+                "calldataNonzeroBytes": 24497,
+                "seconds": 0.232,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xdb81830a9f339bbe93b2c937105f93e89da7f74eb1ba1819f000c3bb33a241d6",
+                "gasUsed": 5366908,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 176,
+                "calldataNonzeroBytes": 24418,
+                "seconds": 0.224,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xc3eab418a061e8e4f2c6c547fdb695766367e0a4447b1a15f87defd094551e12",
+                "gasUsed": 5367124,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 158,
+                "calldataNonzeroBytes": 24436,
+                "seconds": 0.219,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x60fdeb6ceb40baae33139d279ad79697c9324554348953ccb0cb03d7efd471b9",
+                "gasUsed": 5366644,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 198,
+                "calldataNonzeroBytes": 24396,
+                "seconds": 0.229,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xddefd2cefe11a5a559ba614009f9de825117a00c64692932b2a1a2004620f736",
+                "gasUsed": 5316928,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 4341,
+                "calldataNonzeroBytes": 20253,
+                "seconds": 0.247,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x695e8cc6d40cd691b2d6dbf64aff1b3d015f8f097b4193cccec25e043b8591b2",
+                "gasUsed": 5294980,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 6170,
+                "calldataNonzeroBytes": 18424,
+                "seconds": 0.224,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x4929346a0b1f4a2ab7c9d5e7ee5fa2a94c778959a3b03905484bf129dc71eac7",
+                "gasUsed": 5367256,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 147,
+                "calldataNonzeroBytes": 24447,
+                "seconds": 0.225,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0x90f7e1e207b920a4dc68cd26f46b4eb85d98f06bf6f3474e2d8496c83040ec10",
+                "gasUsed": 5367496,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 127,
+                "calldataNonzeroBytes": 24467,
+                "seconds": 0.221,
+                "gasUsedForL1": 0
+              },
+              {
+                "txHash": "0xb6964f937795e38cbf2f42b8d830ff4da1bf392e17ac6422accc5b0d2826e0dc",
+                "gasUsed": 4323963,
+                "calldataBytes": 19770,
+                "calldataZeroBytes": 122,
+                "calldataNonzeroBytes": 19648,
+                "seconds": 0.231,
+                "gasUsedForL1": 0
+              }
+            ]
+          },
+          "finalReceipt": {
+            "txHash": "0xc645f80ad190d7fe946b6f00e56b4be7b2008d432115250d70bf17fe6096afec",
+            "gasUsed": 15207030,
+            "calldataBytes": 41636,
+            "calldataZeroBytes": 37654,
+            "calldataNonzeroBytes": 3982,
+            "seconds": 0.086,
+            "contractAddress": null,
+            "gasUsedForL1": 0
+          },
+          "totalGasUsed": 99859185,
+          "gasPerOpTotal": 1560299.8,
+          "gasPerOpFinalOnly": 237609.8,
+          "totalCalldataBytes": 430316,
+          "finalCalldataBytes": 41636
+        },
+        "deltas": {
+          "B_minus_A_totalGas": 83765957,
+          "B_minus_A_totalGasPerOp": 1308843.1,
+          "B_minus_A_finalOnlyGas": -914382,
+          "B_minus_A_finalOnlyGasPerOp": -14287.2,
+          "B_minus_A_finalCalldataBytes": -493592,
+          "C_minus_B_totalGas": -277682,
+          "C_minus_B_totalGasPerOp": -4338.8,
+          "C_minus_B_finalOnlyGas": -249498,
+          "C_minus_B_finalOnlyGasPerOp": -3898.4,
+          "C_minus_B_finalCalldataBytes": -4096,
+          "C_minus_B_finalCalldataBytesPerOp": -64.0,
+          "breakevenProofDeliveryBudget_B_vs_A_total": 914382,
+          "breakevenProofDeliveryBudget_C_vs_A_total": 1163880,
+          "breakevenProofDeliveryBudget_C_vs_A_perOp": 18185.6
+        }
+      }
+    },
+    "rate4At64": {
+      "pathB_rate4": {
+        "proof": {
+          "logInvRate": 4,
+          "nativeProofBytes": 153544,
+          "augmentedProofBytes": 260704,
+          "guestOpeningBytes": 107160,
+          "provingSeconds": 1.906,
+          "proverReportedProveMs": 1087.6,
+          "augmentingSeconds": 1.247
+        },
+        "stagingTotalGas": 56822617,
+        "stagingChunks": 11,
+        "finalGasUsed": 10111423,
+        "totalGasUsed": 66934040,
+        "breakevenBudgetVsA": 6259487
+      },
+      "pathC_rate4": {
+        "proof": {
+          "logInvRate": 4,
+          "nativeProofBytes": 153576,
+          "augmentedProofBytes": 261600,
+          "guestOpeningBytes": 108024,
+          "provingSeconds": 1.904,
+          "proverReportedProveMs": 1094.2,
+          "augmentingSeconds": 1.248
+        },
+        "stagingTotalGas": 57015494,
+        "stagingChunks": 11,
+        "finalGasUsed": 9874590,
+        "totalGasUsed": 66890084,
+        "breakevenBudgetVsA": 6496320,
+        "C_minus_B_finalOnlyGas": -236833
+      }
+    }
+  },
+  "anvilOsakaTransportOnly": {
+    "chain": {
+      "clientVersion": "anvil/v1.9.0",
+      "chainId": 31337,
+      "isNitro": false
+    },
+    "contracts": {
+      "stockEntryPoint": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+      "claimEntryPoint": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+      "directVerifier": "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9",
+      "aggregateVerifier": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+      "stockAggregator": "0x5FC8d32690cc91D4c39d9d3abcBD16989F875707",
+      "claimAggregator": "0x2279B7A0a67DB372996a5FaB50D91eAA73d2eBe6"
+    },
+    "inlineProofLimitCheck": {},
+    "byBatchSize": {
+      "1": {
+        "N": 1,
+        "pathA_direct": {
+          "txCount": 1,
+          "signingSeconds": 0.145,
+          "totalGasUsed": 340730,
+          "gasPerOp": 340730.0,
+          "totalCalldataBytes": 8516,
+          "calldataBytesPerOp": 8516.0,
+          "receipts": [
+            {
+              "txHash": "0x2be31ce4d3484e557ecd85d57180cb40fd794c32573e9508eba9ab089624e1f8",
+              "gasUsed": 340730,
+              "calldataBytes": 8516,
+              "calldataZeroBytes": 697,
+              "calldataNonzeroBytes": 7819,
+              "seconds": 0.001,
+              "contractAddress": null,
+              "eip7623Floor": 340730,
+              "eip7976Floor": 566024
+            }
+          ]
+        },
+        "pathB_stockAgg": {
+          "signingSeconds": 0.167,
+          "proof": {
+            "logInvRate": 1,
+            "nativeProofBytes": 201880,
+            "augmentedProofBytes": 309136,
+            "guestOpeningBytes": 107256,
+            "provingSeconds": 0.825,
+            "proverReportedProveMs": 56.2,
+            "augmentingSeconds": 1.255
+          },
+          "staging": {
+            "chunks": 13,
+            "seconds": 0.138,
+            "totalGasUsed": 67243490,
+            "totalCalldataBytes": 309383,
+            "locatorBytes": 300,
+            "receipts": [
+              {
+                "txHash": "0x79034494d3a89e3732d5ad4a54888225138a962552ba6995ff8e4cdbb71c5b47",
+                "gasUsed": 5358808,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 851,
+                "calldataNonzeroBytes": 23743,
+                "seconds": 0.002,
+                "eip7623Floor": 979230,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x060b7be20822b6fa9d48753487236774fe90a7f24c1f928f6f8f88d5b9fa06f6",
+                "gasUsed": 5267548,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 8456,
+                "calldataNonzeroBytes": 16138,
+                "seconds": 0.002,
+                "eip7623Floor": 751080,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x45fcf929825b069876e56dfa151bccb1ca262801f357882d2f5be89502050584",
+                "gasUsed": 5301676,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 5612,
+                "calldataNonzeroBytes": 18982,
+                "seconds": 0.002,
+                "eip7623Floor": 836400,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xed7bf29fce8668cc4305b4d11914905b4245828f16854e50cc8122e82e6ace9d",
+                "gasUsed": 5368072,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 79,
+                "calldataNonzeroBytes": 24515,
+                "seconds": 0.002,
+                "eip7623Floor": 1002390,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x60e6331c42854ccbeec97b61caa5997f18f8ec893e212fc22eb7f117aecee7bc",
+                "gasUsed": 5367904,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 93,
+                "calldataNonzeroBytes": 24501,
+                "seconds": 0.002,
+                "eip7623Floor": 1001970,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x9e28d6890d82bce64168d4d30b87c60daf92f6188b8e17bbe8bdc4b2662a3257",
+                "gasUsed": 5366248,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 231,
+                "calldataNonzeroBytes": 24363,
+                "seconds": 0.001,
+                "eip7623Floor": 997830,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xd2420b1a1eaedf796a1a9e031ec928962b95327064e949eaefb099232cb505bc",
+                "gasUsed": 5367880,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 95,
+                "calldataNonzeroBytes": 24499,
+                "seconds": 0.001,
+                "eip7623Floor": 1001910,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xee683e6bae6442745836b62d3fe245711fc58d8f102dc4116e07ea285fd902c5",
+                "gasUsed": 5366152,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 239,
+                "calldataNonzeroBytes": 24355,
+                "seconds": 0.001,
+                "eip7623Floor": 997590,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x50d32e82600675be38dc8e80f3b516b697e8a759505ddf289d25cbe6fd0c9898",
+                "gasUsed": 5295232,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 6149,
+                "calldataNonzeroBytes": 18445,
+                "seconds": 0.002,
+                "eip7623Floor": 820290,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xc6a834f60514126563bb3121edde04dbca704e38e376bdc67943dbc26b0eb098",
+                "gasUsed": 5318212,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 4234,
+                "calldataNonzeroBytes": 20360,
+                "seconds": 0.001,
+                "eip7623Floor": 877740,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xd01f6f15da96e85225a13317f980e065b63101cbc4e182ecd6cb907eafeadad2",
+                "gasUsed": 5367172,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 154,
+                "calldataNonzeroBytes": 24440,
+                "seconds": 0.001,
+                "eip7623Floor": 1000140,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x1e25d2221667ba69ec700cccdedaf24e5ab13f6b33020dea53bf13e79ab83b65",
+                "gasUsed": 5367328,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 141,
+                "calldataNonzeroBytes": 24453,
+                "seconds": 0.001,
+                "eip7623Floor": 1000530,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x587877726a3c47b0437201047a36ed26f0d488f855a4ed0cf1cbf84fef756db0",
+                "gasUsed": 3131258,
+                "calldataBytes": 14255,
+                "calldataZeroBytes": 99,
+                "calldataNonzeroBytes": 14156,
+                "seconds": 0.001,
+                "eip7623Floor": 588230,
+                "eip7976Floor": 933320
+              }
+            ]
+          },
+          "finalReceipt": {
+            "txHash": "0x316ed49b57d5d97578268985faaa9608fb107652fb2cd5921e45ce73c6138e1d",
+            "gasUsed": 128831,
+            "calldataBytes": 1316,
+            "calldataZeroBytes": 873,
+            "calldataNonzeroBytes": 443,
+            "seconds": 0.001,
+            "contractAddress": null,
+            "eip7623Floor": 47450,
+            "eip7976Floor": 105224
+          },
+          "totalGasUsed": 67372321,
+          "gasPerOpTotal": 67372321.0,
+          "gasPerOpFinalOnly": 128831.0,
+          "totalCalldataBytes": 310699,
+          "finalCalldataBytes": 1316
+        },
+        "pathC_patchedClaimAgg": {
+          "signingSeconds": 0.161,
+          "proof": {
+            "logInvRate": 1,
+            "nativeProofBytes": 202584,
+            "augmentedProofBytes": 310480,
+            "guestOpeningBytes": 107896,
+            "provingSeconds": 0.819,
+            "proverReportedProveMs": 55.3,
+            "augmentingSeconds": 1.251
+          },
+          "staging": {
+            "chunks": 13,
+            "seconds": 0.136,
+            "totalGasUsed": 67524583,
+            "totalCalldataBytes": 310727,
+            "locatorBytes": 300,
+            "receipts": [
+              {
+                "txHash": "0x86b7922fe688bb304934c68c7cae3bb39872e845b6d7ba91c2707a0dae50d6fa",
+                "gasUsed": 5358676,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 862,
+                "calldataNonzeroBytes": 23732,
+                "seconds": 0.002,
+                "eip7623Floor": 978900,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x4e77826fa8682dafbae8d863d61e8e6fbc4beb672d26443240289566b2a40de8",
+                "gasUsed": 5268064,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 8413,
+                "calldataNonzeroBytes": 16181,
+                "seconds": 0.001,
+                "eip7623Floor": 752370,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x3d41c215b6a835c7843eef30a65ac1900b18bfcc2f8f60c4cb63eb92256c865a",
+                "gasUsed": 5293024,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 6333,
+                "calldataNonzeroBytes": 18261,
+                "seconds": 0.002,
+                "eip7623Floor": 814770,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x68a33cfc08050a7ea9203a18c76b3f8f03af73bef341db47713ee78fa19ba394",
+                "gasUsed": 5367484,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 128,
+                "calldataNonzeroBytes": 24466,
+                "seconds": 0.002,
+                "eip7623Floor": 1000920,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x208157107053a388b80d0c215e4eb43f137538b8c43d2acb5497ff7852bce9e7",
+                "gasUsed": 5367736,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 107,
+                "calldataNonzeroBytes": 24487,
+                "seconds": 0.001,
+                "eip7623Floor": 1001550,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xb1031940eb2b463c7e23538b99b8aceef6465003b7c83640f38d0e31e437bd48",
+                "gasUsed": 5366428,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 216,
+                "calldataNonzeroBytes": 24378,
+                "seconds": 0.001,
+                "eip7623Floor": 998280,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x1b5f6d2b23c5a9ccc40a6804ed0527b44d66716e54056f1c0c71195170fe5fb4",
+                "gasUsed": 5367808,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 101,
+                "calldataNonzeroBytes": 24493,
+                "seconds": 0.001,
+                "eip7623Floor": 1001730,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xf83b09d59c6790884f362dea5552ec11ca7ad521141fbb53265836924e08e5f3",
+                "gasUsed": 5366068,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 246,
+                "calldataNonzeroBytes": 24348,
+                "seconds": 0.001,
+                "eip7623Floor": 997380,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xa0cc4fa3a5a69562c0515cb206623af7c9dbb3abfd0296f8eefebb4accecce7c",
+                "gasUsed": 5297428,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 5966,
+                "calldataNonzeroBytes": 18628,
+                "seconds": 0.001,
+                "eip7623Floor": 825780,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x055e352ff75f76cdbbcb04768f7d75c2d3ee840c6d042cda5a9183a53631d56e",
+                "gasUsed": 5315416,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 4467,
+                "calldataNonzeroBytes": 20127,
+                "seconds": 0.001,
+                "eip7623Floor": 870750,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x22e1e4f8b4a47e0e42d279022195bd7af251b372aee0f36ff8506e2c1c3a9ee3",
+                "gasUsed": 5367172,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 154,
+                "calldataNonzeroBytes": 24440,
+                "seconds": 0.001,
+                "eip7623Floor": 1000140,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x323f566ef411e49e7d793c3b3feffa0a948ffa9240ac6dc58b38483d7b59f19c",
+                "gasUsed": 5367280,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 145,
+                "calldataNonzeroBytes": 24449,
+                "seconds": 0.001,
+                "eip7623Floor": 1000410,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xdf9307c4652d803deba9f11a17a90db611b46dad8647a11ba477764026b14dee",
+                "gasUsed": 3421999,
+                "calldataBytes": 15599,
+                "calldataZeroBytes": 97,
+                "calldataNonzeroBytes": 15502,
+                "seconds": 0.001,
+                "eip7623Floor": 642050,
+                "eip7976Floor": 1019336
+              }
+            ]
+          },
+          "finalReceipt": {
+            "txHash": "0xc99fb1af53727becb235b10ab05893d28718f34e843fc72d72c50e782f1da5a4",
+            "gasUsed": 126284,
+            "calldataBytes": 1252,
+            "calldataZeroBytes": 847,
+            "calldataNonzeroBytes": 405,
+            "seconds": 0.001,
+            "contractAddress": null,
+            "eip7623Floor": 45670,
+            "eip7976Floor": 101128
+          },
+          "totalGasUsed": 67650867,
+          "gasPerOpTotal": 67650867.0,
+          "gasPerOpFinalOnly": 126284.0,
+          "totalCalldataBytes": 311979,
+          "finalCalldataBytes": 1252
+        },
+        "deltas": {
+          "B_minus_A_totalGas": 67031591,
+          "B_minus_A_totalGasPerOp": 67031591.0,
+          "B_minus_A_finalOnlyGas": -211899,
+          "B_minus_A_finalOnlyGasPerOp": -211899.0,
+          "B_minus_A_finalCalldataBytes": -7200,
+          "C_minus_B_totalGas": 278546,
+          "C_minus_B_totalGasPerOp": 278546.0,
+          "C_minus_B_finalOnlyGas": -2547,
+          "C_minus_B_finalOnlyGasPerOp": -2547.0,
+          "C_minus_B_finalCalldataBytes": -64,
+          "C_minus_B_finalCalldataBytesPerOp": -64.0,
+          "breakevenProofDeliveryBudget_B_vs_A_total": 211899,
+          "breakevenProofDeliveryBudget_C_vs_A_total": 214446,
+          "breakevenProofDeliveryBudget_C_vs_A_perOp": 214446.0
+        }
+      },
+      "8": {
+        "N": 8,
+        "pathA_direct": {
+          "txCount": 1,
+          "signingSeconds": 0.183,
+          "totalGasUsed": 2567130,
+          "gasPerOp": 320891.2,
+          "totalCalldataBytes": 67428,
+          "calldataBytesPerOp": 8428.5,
+          "receipts": [
+            {
+              "txHash": "0x6c2fd55aedcc3b437c6f68900cd155c4aad06f4cda17d9b9a3c6ee84a73a5b4d",
+              "gasUsed": 2567130,
+              "calldataBytes": 67428,
+              "calldataZeroBytes": 5033,
+              "calldataNonzeroBytes": 62395,
+              "seconds": 0.063,
+              "contractAddress": null,
+              "eip7623Floor": 2567130,
+              "eip7976Floor": 4336392
+            }
+          ]
+        },
+        "pathB_stockAgg": {
+          "signingSeconds": 0.188,
+          "proof": {
+            "logInvRate": 1,
+            "nativeProofBytes": 223252,
+            "augmentedProofBytes": 330572,
+            "guestOpeningBytes": 107320,
+            "provingSeconds": 0.892,
+            "proverReportedProveMs": 116.3,
+            "augmentingSeconds": 1.265
+          },
+          "staging": {
+            "chunks": 14,
+            "seconds": 0.146,
+            "totalGasUsed": 72010771,
+            "totalCalldataBytes": 330838,
+            "locatorBytes": 320,
+            "receipts": [
+              {
+                "txHash": "0xaf36456d12e81b093c5bf0a48a4502cdd342e374a861c51395a20f1d53407b4b",
+                "gasUsed": 5359756,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 772,
+                "calldataNonzeroBytes": 23822,
+                "seconds": 0.002,
+                "eip7623Floor": 981600,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x018fd803d755c7041a119c52436df3ad3edb937a80eea066067835fabe150afa",
+                "gasUsed": 5321836,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 3932,
+                "calldataNonzeroBytes": 20662,
+                "seconds": 0.001,
+                "eip7623Floor": 886800,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x7f0c650bd2a2400eb8e405fabcc9ea32b9476fbb1b7f9c9c0a142e6cc34dc4c3",
+                "gasUsed": 5325112,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 3659,
+                "calldataNonzeroBytes": 20935,
+                "seconds": 0.001,
+                "eip7623Floor": 894990,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x1140a67a3f3aae84801f05b7514733c3cf13f4dbd8ed978bf9a5c28d9e17355c",
+                "gasUsed": 5367520,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 125,
+                "calldataNonzeroBytes": 24469,
+                "seconds": 0.001,
+                "eip7623Floor": 1001010,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x2c71376c966e0eef823b12b9df89d85a5ac6de80d75ba4e317bab11c57f92f39",
+                "gasUsed": 5367748,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 106,
+                "calldataNonzeroBytes": 24488,
+                "seconds": 0.002,
+                "eip7623Floor": 1001580,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x6fa08d7cb3ac23aaff1c306cb0f1d145adefcbcce8b681f418ea699ea55ab4c0",
+                "gasUsed": 5367940,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 90,
+                "calldataNonzeroBytes": 24504,
+                "seconds": 0.001,
+                "eip7623Floor": 1002060,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x857dcfea33b4e8ba102b8f5833f8c866e6b52a2b1f9167ab3981e03fcae4544a",
+                "gasUsed": 5366584,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 203,
+                "calldataNonzeroBytes": 24391,
+                "seconds": 0.001,
+                "eip7623Floor": 998670,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xda54e89ac21440f942604ccf337a140f4dd73f129e6d8aecad81723497a2ec53",
+                "gasUsed": 5366908,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 176,
+                "calldataNonzeroBytes": 24418,
+                "seconds": 0.001,
+                "eip7623Floor": 999480,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x22154331b0cff5e7051a7852ddbe3107fd22e2164cc68fdb2bb9e6df5e52a77f",
+                "gasUsed": 5367028,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 166,
+                "calldataNonzeroBytes": 24428,
+                "seconds": 0.001,
+                "eip7623Floor": 999780,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x2b6c912ce7fbc950496f6e84ee0c1dec39a4c334e9f55b29333f4bfab673f22b",
+                "gasUsed": 5281636,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 7282,
+                "calldataNonzeroBytes": 17312,
+                "seconds": 0.001,
+                "eip7623Floor": 786300,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x48c2cb8ceb1cf9242b42d2d8e4a4895e349f5b759ca571069231ffc8e0967c84",
+                "gasUsed": 5331604,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 3118,
+                "calldataNonzeroBytes": 21476,
+                "seconds": 0.001,
+                "eip7623Floor": 911220,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x72b3396596c52f9f2a6091110c6024af7e6b51e456a1ee2b69574079d7a6b959",
+                "gasUsed": 5367160,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 155,
+                "calldataNonzeroBytes": 24439,
+                "seconds": 0.001,
+                "eip7623Floor": 1000110,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x517ffa6001a4d8eece156b43217322af5d5ac3f3f0033481f3b52f3afe3fa9dd",
+                "gasUsed": 5367016,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 167,
+                "calldataNonzeroBytes": 24427,
+                "seconds": 0.001,
+                "eip7623Floor": 999750,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x56a589bbcd6b9909cf506eb625f7e1e56ca6299fdd64d0bfd862482c041173f4",
+                "gasUsed": 2452923,
+                "calldataBytes": 11116,
+                "calldataZeroBytes": 47,
+                "calldataNonzeroBytes": 11069,
+                "seconds": 0.001,
+                "eip7623Floor": 464230,
+                "eip7976Floor": 732424
+              }
+            ]
+          },
+          "finalReceipt": {
+            "txHash": "0xd69e915f835ec60ced618e9d83dc33ca76e5f07d0f65b562ad4e802cee9cd613",
+            "gasUsed": 620735,
+            "calldataBytes": 6244,
+            "calldataZeroBytes": 5134,
+            "calldataNonzeroBytes": 1110,
+            "seconds": 0.053,
+            "contractAddress": null,
+            "eip7623Floor": 116740,
+            "eip7976Floor": 420616
+          },
+          "totalGasUsed": 72631506,
+          "gasPerOpTotal": 9078938.2,
+          "gasPerOpFinalOnly": 77591.9,
+          "totalCalldataBytes": 337082,
+          "finalCalldataBytes": 6244
+        },
+        "pathC_patchedClaimAgg": {
+          "signingSeconds": 0.189,
+          "proof": {
+            "logInvRate": 1,
+            "nativeProofBytes": 222340,
+            "augmentedProofBytes": 328412,
+            "guestOpeningBytes": 106072,
+            "provingSeconds": 0.883,
+            "proverReportedProveMs": 114.4,
+            "augmentingSeconds": 1.239
+          },
+          "staging": {
+            "chunks": 14,
+            "seconds": 0.147,
+            "totalGasUsed": 71535359,
+            "totalCalldataBytes": 328678,
+            "locatorBytes": 320,
+            "receipts": [
+              {
+                "txHash": "0x76cbf3ae9ee55b834cf66099814ad7d9bef78d81b68678f993ffd43ed7ebaea7",
+                "gasUsed": 5359288,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 811,
+                "calldataNonzeroBytes": 23783,
+                "seconds": 0.002,
+                "eip7623Floor": 980430,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x758ee957a34376287c79e7e65cbdefb3c9e0820b6d9b7a98dbed2f0034e05196",
+                "gasUsed": 5320036,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 4082,
+                "calldataNonzeroBytes": 20512,
+                "seconds": 0.002,
+                "eip7623Floor": 882300,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x57d80b0f8eee36eb19994b234953ff3f12c1ac16e686ed7d2e14de0240dabcc6",
+                "gasUsed": 5320312,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 4059,
+                "calldataNonzeroBytes": 20535,
+                "seconds": 0.001,
+                "eip7623Floor": 882990,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x57722251fe55c0a6d0045b51c125cd495677704926c8a6f9774b06076231f205",
+                "gasUsed": 5367760,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 105,
+                "calldataNonzeroBytes": 24489,
+                "seconds": 0.001,
+                "eip7623Floor": 1001610,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x9b66357dab65dccd8504dd8966934b8d6d70c89ebea65dac753540555af79be8",
+                "gasUsed": 5367712,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 109,
+                "calldataNonzeroBytes": 24485,
+                "seconds": 0.001,
+                "eip7623Floor": 1001490,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x5323f47a58fb55f3fd778cc7a76cfb82a672afd0ca617a9c49c238c6253e4932",
+                "gasUsed": 5367844,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 98,
+                "calldataNonzeroBytes": 24496,
+                "seconds": 0.002,
+                "eip7623Floor": 1001820,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x8d9a312db407f37e4d2feee80da45a62bebd3c71e6821ce12609cb6699355bce",
+                "gasUsed": 5366248,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 231,
+                "calldataNonzeroBytes": 24363,
+                "seconds": 0.001,
+                "eip7623Floor": 997830,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xf7d1244ac19315100851360ef90c9e09f1c6b690fc8abefd9356d68e7b38e3c5",
+                "gasUsed": 5366884,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 178,
+                "calldataNonzeroBytes": 24416,
+                "seconds": 0.001,
+                "eip7623Floor": 999420,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xe0bb4781dcc22fe9b16215c855bdc543d8d3d79a2b300dfab824d42629301ae4",
+                "gasUsed": 5366944,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 173,
+                "calldataNonzeroBytes": 24421,
+                "seconds": 0.001,
+                "eip7623Floor": 999570,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x15a1ab99224bc1187870c20c9db6dd31a193be79e1862aa88659206dc8a90ae6",
+                "gasUsed": 5277568,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 7621,
+                "calldataNonzeroBytes": 16973,
+                "seconds": 0.001,
+                "eip7623Floor": 776130,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x6068c75b70cf51b6d1b09b91373927d25cb5cf57e42c694af9d764dca392d9b9",
+                "gasUsed": 5334940,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 2840,
+                "calldataNonzeroBytes": 21754,
+                "seconds": 0.001,
+                "eip7623Floor": 919560,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x1e2b9f750d96ff5bc0468ffa8df1a523fe5e57312a59acd4cb5bc0b4b5f5c20c",
+                "gasUsed": 5367280,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 145,
+                "calldataNonzeroBytes": 24449,
+                "seconds": 0.002,
+                "eip7623Floor": 1000410,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x81746c73ba8bfe6268f426b16eaf6cb8faeb62fb96f5429259def471bdce11fb",
+                "gasUsed": 5366740,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 190,
+                "calldataNonzeroBytes": 24404,
+                "seconds": 0.001,
+                "eip7623Floor": 999060,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xc9913719eb66efb00ecff2c001ec531164d52798ac5035260afbba2650310218",
+                "gasUsed": 1985803,
+                "calldataBytes": 8956,
+                "calldataZeroBytes": 42,
+                "calldataNonzeroBytes": 8914,
+                "seconds": 0.001,
+                "eip7623Floor": 377980,
+                "eip7976Floor": 594184
+              }
+            ]
+          },
+          "finalReceipt": {
+            "txHash": "0xa7a5d8465cb5ba1341179747c88d956d2d484ad1abacf85bed49824a2369043d",
+            "gasUsed": 589794,
+            "calldataBytes": 5732,
+            "calldataZeroBytes": 4913,
+            "calldataNonzeroBytes": 819,
+            "seconds": 0.06,
+            "contractAddress": null,
+            "eip7623Floor": 102890,
+            "eip7976Floor": 387848
+          },
+          "totalGasUsed": 72125153,
+          "gasPerOpTotal": 9015644.1,
+          "gasPerOpFinalOnly": 73724.2,
+          "totalCalldataBytes": 334410,
+          "finalCalldataBytes": 5732
+        },
+        "deltas": {
+          "B_minus_A_totalGas": 70064376,
+          "B_minus_A_totalGasPerOp": 8758047.0,
+          "B_minus_A_finalOnlyGas": -1946395,
+          "B_minus_A_finalOnlyGasPerOp": -243299.4,
+          "B_minus_A_finalCalldataBytes": -61184,
+          "C_minus_B_totalGas": -506353,
+          "C_minus_B_totalGasPerOp": -63294.1,
+          "C_minus_B_finalOnlyGas": -30941,
+          "C_minus_B_finalOnlyGasPerOp": -3867.6,
+          "C_minus_B_finalCalldataBytes": -512,
+          "C_minus_B_finalCalldataBytesPerOp": -64.0,
+          "breakevenProofDeliveryBudget_B_vs_A_total": 1946395,
+          "breakevenProofDeliveryBudget_C_vs_A_total": 1977336,
+          "breakevenProofDeliveryBudget_C_vs_A_perOp": 247167.0
+        }
+      },
+      "32": {
+        "N": 32,
+        "pathA_direct": {
+          "txCount": 4,
+          "signingSeconds": 0.678,
+          "totalGasUsed": 10269480,
+          "gasPerOp": 320921.2,
+          "totalCalldataBytes": 269712,
+          "calldataBytesPerOp": 8428.5,
+          "receipts": [
+            {
+              "txHash": "0xa69ca6079ecb5c1885910484ae4ede4739ea40b67f5f52c20738ff59fc2d6409",
+              "gasUsed": 3203240,
+              "calldataBytes": 84260,
+              "calldataZeroBytes": 6272,
+              "calldataNonzeroBytes": 77988,
+              "seconds": 0.059,
+              "contractAddress": null,
+              "eip7623Floor": 3203240,
+              "eip7976Floor": 5413640
+            },
+            {
+              "txHash": "0xaa87f789ea643a79b72c60582574a68a020a0af22b41a35063230d31fbb3313f",
+              "gasUsed": 3204050,
+              "calldataBytes": 84260,
+              "calldataZeroBytes": 6245,
+              "calldataNonzeroBytes": 78015,
+              "seconds": 0.054,
+              "contractAddress": null,
+              "eip7623Floor": 3204050,
+              "eip7976Floor": 5413640
+            },
+            {
+              "txHash": "0xc5ee8bfe4950d5dab49e82163afc72b28396374941a70e6ece5543e5eb96e18a",
+              "gasUsed": 3203360,
+              "calldataBytes": 84260,
+              "calldataZeroBytes": 6268,
+              "calldataNonzeroBytes": 77992,
+              "seconds": 0.063,
+              "contractAddress": null,
+              "eip7623Floor": 3203360,
+              "eip7976Floor": 5413640
+            },
+            {
+              "txHash": "0x0c457c78c303aaa028d5ec30d91c272ce9b7823150d8b4600e6c61953e12bd45",
+              "gasUsed": 658830,
+              "calldataBytes": 16932,
+              "calldataZeroBytes": 1315,
+              "calldataNonzeroBytes": 15617,
+              "seconds": 0.063,
+              "contractAddress": null,
+              "eip7623Floor": 658830,
+              "eip7976Floor": 1104648
+            }
+          ]
+        },
+        "pathB_stockAgg": {
+          "signingSeconds": 0.681,
+          "proof": {
+            "logInvRate": 1,
+            "nativeProofBytes": 261664,
+            "augmentedProofBytes": 368920,
+            "guestOpeningBytes": 107256,
+            "provingSeconds": 1.016,
+            "proverReportedProveMs": 231.9,
+            "augmentingSeconds": 1.246
+          },
+          "staging": {
+            "chunks": 16,
+            "seconds": 0.166,
+            "totalGasUsed": 80439226,
+            "totalCalldataBytes": 369224,
+            "locatorBytes": 360,
+            "receipts": [
+              {
+                "txHash": "0x92f22c017ac932ef882d9fc7e60fd06ffbf20fffae8d951c3606ca7e376af23b",
+                "gasUsed": 5359228,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 816,
+                "calldataNonzeroBytes": 23778,
+                "seconds": 0.002,
+                "eip7623Floor": 980280,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xb0282d52ffaeb6a188bea1690b0745722791badab34365af76436b571fde17fa",
+                "gasUsed": 5344612,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 2034,
+                "calldataNonzeroBytes": 22560,
+                "seconds": 0.001,
+                "eip7623Floor": 943740,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xc73578e094f7b5eaa7fb6200b05fa437937f28c0d72100090be20cb36b5e1504",
+                "gasUsed": 5340040,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 2415,
+                "calldataNonzeroBytes": 22179,
+                "seconds": 0.001,
+                "eip7623Floor": 932310,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xc6de3e446b6ea436d9959a88fccbf79dc1246fe694be29f0e57689584a6fc86d",
+                "gasUsed": 5360908,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 676,
+                "calldataNonzeroBytes": 23918,
+                "seconds": 0.002,
+                "eip7623Floor": 984480,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x7844aea43e91f4962b8cf9c4b6e8ac87bf73aade05f73ff651d158d18221778d",
+                "gasUsed": 5367556,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 122,
+                "calldataNonzeroBytes": 24472,
+                "seconds": 0.001,
+                "eip7623Floor": 1001100,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x4becbdbf9f0b434b6543ac77840cd334dec5ac88720885d111d07ec294da0b6c",
+                "gasUsed": 5367616,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 117,
+                "calldataNonzeroBytes": 24477,
+                "seconds": 0.001,
+                "eip7623Floor": 1001250,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x1cbc135ad1cd4d475a1cd49d4aeb09765e77f5e9919676145fa4bde57d54f3cd",
+                "gasUsed": 5367676,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 112,
+                "calldataNonzeroBytes": 24482,
+                "seconds": 0.001,
+                "eip7623Floor": 1001400,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xa1b024336a3dd98e9c6f834302c9801de89338fbd9ae416c64b93885948b758a",
+                "gasUsed": 5367700,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 110,
+                "calldataNonzeroBytes": 24484,
+                "seconds": 0.001,
+                "eip7623Floor": 1001460,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x6438acd6c4ec2b692f22c730234f83fa53b6eec30acb471462a0f54396033acb",
+                "gasUsed": 5366620,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 200,
+                "calldataNonzeroBytes": 24394,
+                "seconds": 0.001,
+                "eip7623Floor": 998760,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x7e7d3037631f615d0520adb20609ef83e3df065accfe1e49c48cece26bb03102",
+                "gasUsed": 5366812,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 184,
+                "calldataNonzeroBytes": 24410,
+                "seconds": 0.001,
+                "eip7623Floor": 999240,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x624f2e3797c0512cf53b2700ee4446874c74e8df54fffd753423151658b7876d",
+                "gasUsed": 5337664,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 2613,
+                "calldataNonzeroBytes": 21981,
+                "seconds": 0.001,
+                "eip7623Floor": 926370,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xb5359d1b3b1fd664544db5cfe61c1157d8cd2f4fafd0c37876b1844feec00fe7",
+                "gasUsed": 5273740,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 7940,
+                "calldataNonzeroBytes": 16654,
+                "seconds": 0.001,
+                "eip7623Floor": 766560,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xab49b5b0faa728cf6ff503813f7a82d573bed4774268111abb9367d217a78c97",
+                "gasUsed": 5367172,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 154,
+                "calldataNonzeroBytes": 24440,
+                "seconds": 0.001,
+                "eip7623Floor": 1000140,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xcd8661bb71cb68b69b616124d68f16bcea782c4298474853e1882636bfca3192",
+                "gasUsed": 5367292,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 144,
+                "calldataNonzeroBytes": 24450,
+                "seconds": 0.001,
+                "eip7623Floor": 1000440,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xd074889d0d95a441d9354359138ca50def25ad0a365812cb9fcca00c88730dd5",
+                "gasUsed": 5367364,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 138,
+                "calldataNonzeroBytes": 24456,
+                "seconds": 0.001,
+                "eip7623Floor": 1000620,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x0853ca7e5df53cb29e7c8b87a2521879aa995c3b3f2bb41048d7bbe45d9c3a46",
+                "gasUsed": 117226,
+                "calldataBytes": 314,
+                "calldataZeroBytes": 8,
+                "calldataNonzeroBytes": 306,
+                "seconds": 0.001,
+                "eip7623Floor": 33320,
+                "eip7976Floor": 41096
+              }
+            ]
+          },
+          "finalReceipt": {
+            "txHash": "0x54931f4ee004b9327c659bca072b3a8a6a9bc82f5483135b89aac66e669113c9",
+            "gasUsed": 2358121,
+            "calldataBytes": 23204,
+            "calldataZeroBytes": 19832,
+            "calldataNonzeroBytes": 3372,
+            "seconds": 0.063,
+            "contractAddress": null,
+            "eip7623Floor": 354200,
+            "eip7976Floor": 1506056
+          },
+          "totalGasUsed": 82797347,
+          "gasPerOpTotal": 2587417.1,
+          "gasPerOpFinalOnly": 73691.3,
+          "totalCalldataBytes": 392428,
+          "finalCalldataBytes": 23204
+        },
+        "pathC_patchedClaimAgg": {
+          "signingSeconds": 0.697,
+          "proof": {
+            "logInvRate": 1,
+            "nativeProofBytes": 261664,
+            "augmentedProofBytes": 368696,
+            "guestOpeningBytes": 107032,
+            "provingSeconds": 1.037,
+            "proverReportedProveMs": 249.7,
+            "augmentingSeconds": 1.256
+          },
+          "staging": {
+            "chunks": 16,
+            "seconds": 0.17,
+            "totalGasUsed": 80380634,
+            "totalCalldataBytes": 369000,
+            "locatorBytes": 360,
+            "receipts": [
+              {
+                "txHash": "0xf054796e3d671d7ecc7b83686f791c7217243547b28bd9c474a013c87083846d",
+                "gasUsed": 5359444,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 798,
+                "calldataNonzeroBytes": 23796,
+                "seconds": 0.002,
+                "eip7623Floor": 980820,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x8ce7c9d8b4be67c6982325b572be20087c891d06c900491aee7aea00ec1b975e",
+                "gasUsed": 5343700,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 2110,
+                "calldataNonzeroBytes": 22484,
+                "seconds": 0.002,
+                "eip7623Floor": 941460,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x1e55df93216c92cb39e981d62d14a424f53710c7fb265fa22129bca2a0248c56",
+                "gasUsed": 5341264,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 2313,
+                "calldataNonzeroBytes": 22281,
+                "seconds": 0.002,
+                "eip7623Floor": 935370,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xd722946567169a130b1aa6b2b5d7e50be75b2e9f22744a623b768e9c1cbfaebc",
+                "gasUsed": 5349724,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 1608,
+                "calldataNonzeroBytes": 22986,
+                "seconds": 0.002,
+                "eip7623Floor": 956520,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x9fe32bb0efcfcd20b433c606df574ac44584673269a31945b197c2be4aead7d5",
+                "gasUsed": 5367808,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 101,
+                "calldataNonzeroBytes": 24493,
+                "seconds": 0.001,
+                "eip7623Floor": 1001730,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xab897a825e539f61c2313e1439d5edf1bab6ee4bb63c5640d9c81d0b83a094fd",
+                "gasUsed": 5367688,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 111,
+                "calldataNonzeroBytes": 24483,
+                "seconds": 0.001,
+                "eip7623Floor": 1001430,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x5a9fe3eef27e8597d92e3e2fa9926bf3e2ff4de217379f95dfd9fdfecf164622",
+                "gasUsed": 5367628,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 116,
+                "calldataNonzeroBytes": 24478,
+                "seconds": 0.001,
+                "eip7623Floor": 1001280,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x7a13c1e4d7e464fffc90977dcacb22364c73192994206d81bcc1af77727c767b",
+                "gasUsed": 5367700,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 110,
+                "calldataNonzeroBytes": 24484,
+                "seconds": 0.001,
+                "eip7623Floor": 1001460,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x2d9d5824e85de735acf6a1b7f6adc26e2342a8996cfb1d666629f379e3977868",
+                "gasUsed": 5366584,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 203,
+                "calldataNonzeroBytes": 24391,
+                "seconds": 0.001,
+                "eip7623Floor": 998670,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xe64bd1cea179dd9bcf15329d068ed093270357226d9f4cd8fdb52b912563f374",
+                "gasUsed": 5366740,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 190,
+                "calldataNonzeroBytes": 24404,
+                "seconds": 0.001,
+                "eip7623Floor": 999060,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x030c6f78ba400cc521e4658081df7ad67c9b73722d3019c24da39dc802f1f5e9",
+                "gasUsed": 5337736,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 2607,
+                "calldataNonzeroBytes": 21987,
+                "seconds": 0.001,
+                "eip7623Floor": 926550,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xe740eff43c61f998da0eabd1355d227a5cbe97e1d6f47f56b948b83d414eac76",
+                "gasUsed": 5273824,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 7933,
+                "calldataNonzeroBytes": 16661,
+                "seconds": 0.001,
+                "eip7623Floor": 766770,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xc43d1613e4902435932cb02735e412f52012474453bd941ef3b3d4c5ebcfc8ab",
+                "gasUsed": 5367124,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 158,
+                "calldataNonzeroBytes": 24436,
+                "seconds": 0.001,
+                "eip7623Floor": 1000020,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xecae1e871ef44dc7f368545dcc5964fe79e4ab67ebaed358658eae9671032856",
+                "gasUsed": 5367460,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 130,
+                "calldataNonzeroBytes": 24464,
+                "seconds": 0.002,
+                "eip7623Floor": 1000860,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x4c40feee4202e24aed29126439e2cf0c4304aa5d4df33f6323a677cd44989392",
+                "gasUsed": 5367436,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 132,
+                "calldataNonzeroBytes": 24462,
+                "seconds": 0.002,
+                "eip7623Floor": 1000800,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x603f20a44b01f907419baeffa7531357850392ee6c28594e32d16f8d1cc06088",
+                "gasUsed": 68774,
+                "calldataBytes": 90,
+                "calldataZeroBytes": 9,
+                "calldataNonzeroBytes": 81,
+                "seconds": 0.002,
+                "eip7623Floor": 24330,
+                "eip7976Floor": 26760
+              }
+            ]
+          },
+          "finalReceipt": {
+            "txHash": "0x897c40bda2f739b40d9e096189de0e5e768d3540230f5c8211f5091d4eff0d5c",
+            "gasUsed": 2232656,
+            "calldataBytes": 21156,
+            "calldataZeroBytes": 18958,
+            "calldataNonzeroBytes": 2198,
+            "seconds": 0.063,
+            "contractAddress": null,
+            "eip7623Floor": 298500,
+            "eip7976Floor": 1374984
+          },
+          "totalGasUsed": 82613290,
+          "gasPerOpTotal": 2581665.3,
+          "gasPerOpFinalOnly": 69770.5,
+          "totalCalldataBytes": 390156,
+          "finalCalldataBytes": 21156
+        },
+        "deltas": {
+          "B_minus_A_totalGas": 72527867,
+          "B_minus_A_totalGasPerOp": 2266495.8,
+          "B_minus_A_finalOnlyGas": -7911359,
+          "B_minus_A_finalOnlyGasPerOp": -247230.0,
+          "B_minus_A_finalCalldataBytes": -246508,
+          "C_minus_B_totalGas": -184057,
+          "C_minus_B_totalGasPerOp": -5751.8,
+          "C_minus_B_finalOnlyGas": -125465,
+          "C_minus_B_finalOnlyGasPerOp": -3920.8,
+          "C_minus_B_finalCalldataBytes": -2048,
+          "C_minus_B_finalCalldataBytesPerOp": -64.0,
+          "breakevenProofDeliveryBudget_B_vs_A_total": 7911359,
+          "breakevenProofDeliveryBudget_C_vs_A_total": 8036824,
+          "breakevenProofDeliveryBudget_C_vs_A_perOp": 251150.8
+        }
+      },
+      "64": {
+        "N": 64,
+        "pathA_direct": {
+          "txCount": 7,
+          "signingSeconds": 1.318,
+          "totalGasUsed": 20512460,
+          "gasPerOp": 320507.2,
+          "totalCalldataBytes": 539324,
+          "calldataBytesPerOp": 8426.9,
+          "receipts": [
+            {
+              "txHash": "0x0b82ea397f7a9ae33f3fc44bfb2806d374f866332b7eac75623c690f1c3885b3",
+              "gasUsed": 3202640,
+              "calldataBytes": 84260,
+              "calldataZeroBytes": 6292,
+              "calldataNonzeroBytes": 77968,
+              "seconds": 0.055,
+              "contractAddress": null,
+              "eip7623Floor": 3202640,
+              "eip7976Floor": 5413640
+            },
+            {
+              "txHash": "0x1124e7f7b6ec94346265f844d4d81e0f538b2ad109e0464ea2c1d05efd07cc20",
+              "gasUsed": 3202490,
+              "calldataBytes": 84260,
+              "calldataZeroBytes": 6297,
+              "calldataNonzeroBytes": 77963,
+              "seconds": 0.063,
+              "contractAddress": null,
+              "eip7623Floor": 3202490,
+              "eip7976Floor": 5413640
+            },
+            {
+              "txHash": "0x053b6ca3ecd56a494025da66f31040963933fcc437a14c121bf39ea006c5e8bf",
+              "gasUsed": 3202880,
+              "calldataBytes": 84260,
+              "calldataZeroBytes": 6284,
+              "calldataNonzeroBytes": 77976,
+              "seconds": 0.063,
+              "contractAddress": null,
+              "eip7623Floor": 3202880,
+              "eip7976Floor": 5413640
+            },
+            {
+              "txHash": "0x8935a30b72f614205c0044287118ce94055af5f352bdf1b95903eeaca64e6761",
+              "gasUsed": 3203240,
+              "calldataBytes": 84260,
+              "calldataZeroBytes": 6272,
+              "calldataNonzeroBytes": 77988,
+              "seconds": 0.063,
+              "contractAddress": null,
+              "eip7623Floor": 3203240,
+              "eip7976Floor": 5413640
+            },
+            {
+              "txHash": "0x3d08e45cdb2e4a6591c7532f54b964028b9a2314bc7385cb8f55217967d23362",
+              "gasUsed": 3202670,
+              "calldataBytes": 84260,
+              "calldataZeroBytes": 6291,
+              "calldataNonzeroBytes": 77969,
+              "seconds": 0.063,
+              "contractAddress": null,
+              "eip7623Floor": 3202670,
+              "eip7976Floor": 5413640
+            },
+            {
+              "txHash": "0x5176bb2dfa7fb79774467c6a1810360cc3bf7841d220031242727131188e2e93",
+              "gasUsed": 3203270,
+              "calldataBytes": 84260,
+              "calldataZeroBytes": 6271,
+              "calldataNonzeroBytes": 77989,
+              "seconds": 0.063,
+              "contractAddress": null,
+              "eip7623Floor": 3203270,
+              "eip7976Floor": 5413640
+            },
+            {
+              "txHash": "0x781e398324224758d424522167e6679705478e3854e6f7ea19aa44c7f8c283b1",
+              "gasUsed": 1295270,
+              "calldataBytes": 33764,
+              "calldataZeroBytes": 2543,
+              "calldataNonzeroBytes": 31221,
+              "seconds": 0.053,
+              "contractAddress": null,
+              "eip7623Floor": 1295270,
+              "eip7976Floor": 2181896
+            }
+          ]
+        },
+        "pathB_stockAgg": {
+          "signingSeconds": 1.315,
+          "proof": {
+            "logInvRate": 1,
+            "nativeProofBytes": 280992,
+            "augmentedProofBytes": 387800,
+            "guestOpeningBytes": 106808,
+            "provingSeconds": 1.259,
+            "proverReportedProveMs": 455.0,
+            "augmentingSeconds": 1.258
+          },
+          "staging": {
+            "chunks": 16,
+            "seconds": 0.17,
+            "totalGasUsed": 84537681,
+            "totalCalldataBytes": 388104,
+            "locatorBytes": 360,
+            "receipts": [
+              {
+                "txHash": "0x96b9ed07c36559e7fda08a0d0b0860461b65e68a12d8476ba07ea4d21464a3c5",
+                "gasUsed": 5360176,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 737,
+                "calldataNonzeroBytes": 23857,
+                "seconds": 0.002,
+                "eip7623Floor": 982650,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xb5d0b5e396ef48b6f25b3e921c71d5e680845b119c3fd56420521e74d5933083",
+                "gasUsed": 5350588,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 1536,
+                "calldataNonzeroBytes": 23058,
+                "seconds": 0.001,
+                "eip7623Floor": 958680,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xc56fd2894cb12941097c306f2e50301d973b92c326e02e876bca847d33236db8",
+                "gasUsed": 5345416,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 1967,
+                "calldataNonzeroBytes": 22627,
+                "seconds": 0.001,
+                "eip7623Floor": 945750,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xfd753a6f474878f94830c7c29f8c6ab940e2d985227a2176d49f36c94bbfa2ba",
+                "gasUsed": 5363920,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 425,
+                "calldataNonzeroBytes": 24169,
+                "seconds": 0.001,
+                "eip7623Floor": 992010,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x408aa161eaa9ec865b5283e052bebc738c047a5e879bbc5839e0cd6af6c22a27",
+                "gasUsed": 5367640,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 115,
+                "calldataNonzeroBytes": 24479,
+                "seconds": 0.001,
+                "eip7623Floor": 1001310,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xa403fce7cc4206fcec298e4135dcde5db35facbc9a2a5ffcfbf5758c8a68c021",
+                "gasUsed": 5367736,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 107,
+                "calldataNonzeroBytes": 24487,
+                "seconds": 0.001,
+                "eip7623Floor": 1001550,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xd70776699df632218afdad9238e74299f24e4dfb527a1bd10b9dbb0f41076e86",
+                "gasUsed": 5367664,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 113,
+                "calldataNonzeroBytes": 24481,
+                "seconds": 0.002,
+                "eip7623Floor": 1001370,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xe038e2d074f0386498508cf42b5c3d6fa30b3182d29c25bdfb3bce8832d97199",
+                "gasUsed": 5367856,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 97,
+                "calldataNonzeroBytes": 24497,
+                "seconds": 0.001,
+                "eip7623Floor": 1001850,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x8d3e0715203ab4af108013e0307f7b9139b107994439d10f6a9fb861581a5a1f",
+                "gasUsed": 5366776,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 187,
+                "calldataNonzeroBytes": 24407,
+                "seconds": 0.001,
+                "eip7623Floor": 999150,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xf62dcc0e348ff2944ad5c7936c055d4e7acff4f78242a7200c35c067642945db",
+                "gasUsed": 5366812,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 184,
+                "calldataNonzeroBytes": 24410,
+                "seconds": 0.001,
+                "eip7623Floor": 999240,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xce552de5f07a4c10c31710c5c87db5ab70a57ddf92ede57ae798ee39d9a6fe4a",
+                "gasUsed": 5366440,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 215,
+                "calldataNonzeroBytes": 24379,
+                "seconds": 0.001,
+                "eip7623Floor": 998310,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x88cd615689ee9b0f71b044d22435db45e4d25fb85c91e7ac64c691da51a28aef",
+                "gasUsed": 5317420,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 4300,
+                "calldataNonzeroBytes": 20294,
+                "seconds": 0.001,
+                "eip7623Floor": 875760,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xabf9e64d71e7bb8af6615fdc1030bfcd055f9ac0e25e53882489fc1efa5e1132",
+                "gasUsed": 5295496,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 6127,
+                "calldataNonzeroBytes": 18467,
+                "seconds": 0.001,
+                "eip7623Floor": 820950,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xca10a25afc317558e9517344aac7cc96ae155986b93bf31cd156639411981b50",
+                "gasUsed": 5367184,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 153,
+                "calldataNonzeroBytes": 24441,
+                "seconds": 0.001,
+                "eip7623Floor": 1000170,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xf66b2523843db1f28743ce13ccf6225364ea57c68d40dd783a93f1649c40e4b5",
+                "gasUsed": 5367220,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 150,
+                "calldataNonzeroBytes": 24444,
+                "seconds": 0.001,
+                "eip7623Floor": 1000260,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x3abd6d12352b92110c8b993f383c1dd39581a72b832384cbcea9aae7d8574a1e",
+                "gasUsed": 4199337,
+                "calldataBytes": 19194,
+                "calldataZeroBytes": 124,
+                "calldataNonzeroBytes": 19070,
+                "seconds": 0.001,
+                "eip7623Floor": 785040,
+                "eip7976Floor": 1249416
+              }
+            ]
+          },
+          "finalReceipt": {
+            "txHash": "0xa113be74cf3ec6a9cb22cb3c6d3a01e2646e60cb138fbf5e809b97a6782fcaf8",
+            "gasUsed": 4717858,
+            "calldataBytes": 45732,
+            "calldataZeroBytes": 39394,
+            "calldataNonzeroBytes": 6338,
+            "seconds": 0.063,
+            "contractAddress": null,
+            "eip7623Floor": 668460,
+            "eip7976Floor": 2947848
+          },
+          "totalGasUsed": 89255539,
+          "gasPerOpTotal": 1394617.8,
+          "gasPerOpFinalOnly": 73716.5,
+          "totalCalldataBytes": 433836,
+          "finalCalldataBytes": 45732
+        },
+        "pathC_patchedClaimAgg": {
+          "signingSeconds": 1.339,
+          "proof": {
+            "logInvRate": 1,
+            "nativeProofBytes": 279712,
+            "augmentedProofBytes": 386872,
+            "guestOpeningBytes": 107160,
+            "provingSeconds": 1.253,
+            "proverReportedProveMs": 452.4,
+            "augmentingSeconds": 1.27
+          },
+          "staging": {
+            "chunks": 16,
+            "seconds": 0.171,
+            "totalGasUsed": 84322630,
+            "totalCalldataBytes": 387176,
+            "locatorBytes": 360,
+            "receipts": [
+              {
+                "txHash": "0x739f1a4783c9f9fab0186e93288b04411c8cd20c491feb14981c34d88e44e5e0",
+                "gasUsed": 5360092,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 744,
+                "calldataNonzeroBytes": 23850,
+                "seconds": 0.002,
+                "eip7623Floor": 982440,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x41aab081eae80b45a8807fbfcaeccc253773de57ca7da62d017d398c63cec350",
+                "gasUsed": 5344744,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 2023,
+                "calldataNonzeroBytes": 22571,
+                "seconds": 0.001,
+                "eip7623Floor": 944070,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x26f7beaa2e7a07832ced436a0bedc5e00cac91d4ece0a82de8f6f8220846dbc5",
+                "gasUsed": 5346412,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 1884,
+                "calldataNonzeroBytes": 22710,
+                "seconds": 0.001,
+                "eip7623Floor": 948240,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xc4d7321c103bf45bb865b7f0517df1fbc421a46cd576213976a7547cf9a0222e",
+                "gasUsed": 5355928,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 1091,
+                "calldataNonzeroBytes": 23503,
+                "seconds": 0.001,
+                "eip7623Floor": 972030,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x4d736ffb7725002c3dd08d4ae3e080d61badbaa57150695e674f7483b656087c",
+                "gasUsed": 5367808,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 101,
+                "calldataNonzeroBytes": 24493,
+                "seconds": 0.001,
+                "eip7623Floor": 1001730,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x270ac950578f6d22b9b483085d0bf9e9fad66553cbf07178154b6dadeae73afd",
+                "gasUsed": 5367736,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 107,
+                "calldataNonzeroBytes": 24487,
+                "seconds": 0.001,
+                "eip7623Floor": 1001550,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xc0a9bb5f973ac49ccb0827c527eb79c91f3d80627b7d134331458b8de3470651",
+                "gasUsed": 5367796,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 102,
+                "calldataNonzeroBytes": 24492,
+                "seconds": 0.001,
+                "eip7623Floor": 1001700,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xb140ac8de05f82b30ab5db172a544e40a44ce7994749ea775ee253c9075c9c1e",
+                "gasUsed": 5367868,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 96,
+                "calldataNonzeroBytes": 24498,
+                "seconds": 0.001,
+                "eip7623Floor": 1001880,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xf964b24e68b3facbdb3d4998210ea6918105abba7cf79eb77ffaf12e404a8abb",
+                "gasUsed": 5366836,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 182,
+                "calldataNonzeroBytes": 24412,
+                "seconds": 0.001,
+                "eip7623Floor": 999300,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x80e2c848cd29972fffe5e866a9852f191badc61a63e1b82aa964ed32080760a5",
+                "gasUsed": 5367028,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 166,
+                "calldataNonzeroBytes": 24428,
+                "seconds": 0.001,
+                "eip7623Floor": 999780,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x415fb62635b5fef52080c69ac8de10333f2a1a018442b07d78cc745423939899",
+                "gasUsed": 5366200,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 235,
+                "calldataNonzeroBytes": 24359,
+                "seconds": 0.001,
+                "eip7623Floor": 997710,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x4f473270c3a0b2bf00299db27e66511d614937a687a792b7bba172b09aeb6993",
+                "gasUsed": 5310364,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 4888,
+                "calldataNonzeroBytes": 19706,
+                "seconds": 0.001,
+                "eip7623Floor": 858120,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0xe91f745a976673b0395e26bf7e245a9ac976afd6c613f7eef5d9ff8b91cfb672",
+                "gasUsed": 5300860,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 5680,
+                "calldataNonzeroBytes": 18914,
+                "seconds": 0.001,
+                "eip7623Floor": 834360,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x15b7fb85ed57c92c95ae80ebea4749fce0cf45f206b530fc826ad1e901240f46",
+                "gasUsed": 5366980,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 170,
+                "calldataNonzeroBytes": 24424,
+                "seconds": 0.001,
+                "eip7623Floor": 999660,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x5c93584145864bdf473d76a6579b2824c6e4eb7b84818d6cf12018edc3914e94",
+                "gasUsed": 5367124,
+                "calldataBytes": 24594,
+                "calldataZeroBytes": 158,
+                "calldataNonzeroBytes": 24436,
+                "seconds": 0.001,
+                "eip7623Floor": 1000020,
+                "eip7976Floor": 1595016
+              },
+              {
+                "txHash": "0x237f8af7a9760862ce8db27ed339c639564125c3e0a05f8ba76807f975650c51",
+                "gasUsed": 3998854,
+                "calldataBytes": 18266,
+                "calldataZeroBytes": 102,
+                "calldataNonzeroBytes": 18164,
+                "seconds": 0.001,
+                "eip7623Floor": 748580,
+                "eip7976Floor": 1190024
+              }
+            ]
+          },
+          "finalReceipt": {
+            "txHash": "0xbc07ba0130080a3f52d8339a7d0000f851ee1a35ab1c881ea8365b244fa401fe",
+            "gasUsed": 4468189,
+            "calldataBytes": 41636,
+            "calldataZeroBytes": 37651,
+            "calldataNonzeroBytes": 3985,
+            "seconds": 0.063,
+            "contractAddress": null,
+            "eip7623Floor": 556910,
+            "eip7976Floor": 2685704
+          },
+          "totalGasUsed": 88790819,
+          "gasPerOpTotal": 1387356.5,
+          "gasPerOpFinalOnly": 69815.5,
+          "totalCalldataBytes": 428812,
+          "finalCalldataBytes": 41636
+        },
+        "deltas": {
+          "B_minus_A_totalGas": 68743079,
+          "B_minus_A_totalGasPerOp": 1074110.6,
+          "B_minus_A_finalOnlyGas": -15794602,
+          "B_minus_A_finalOnlyGasPerOp": -246790.7,
+          "B_minus_A_finalCalldataBytes": -493592,
+          "C_minus_B_totalGas": -464720,
+          "C_minus_B_totalGasPerOp": -7261.2,
+          "C_minus_B_finalOnlyGas": -249669,
+          "C_minus_B_finalOnlyGasPerOp": -3901.1,
+          "C_minus_B_finalCalldataBytes": -4096,
+          "C_minus_B_finalCalldataBytesPerOp": -64.0,
+          "breakevenProofDeliveryBudget_B_vs_A_total": 15794602,
+          "breakevenProofDeliveryBudget_C_vs_A_total": 16044271,
+          "breakevenProofDeliveryBudget_C_vs_A_perOp": 250691.7
+        }
+      }
+    },
+    "rate4At64": {},
+    "note": "L1 Osaka transport/EntryPoint overhead only: no EVM leanVM aggregate verifier exists; proofs are real and verified off-chain via `sphincs verify-proof`, while on-chain `verifyAggregate` runs StatementBoundAggregateVerifier (statement-hash check only)."
+  }
+}

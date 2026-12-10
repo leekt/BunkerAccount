@@ -1,0 +1,151 @@
+--- a/contracts/core/EntryPoint.sol
++++ b/contracts/core/EntryPoint.sol
+@@ -9,6 +9,21 @@
+ import "../interfaces/IAccountExecute.sol";
+ import "../interfaces/IEntryPoint.sol";
+ import "../interfaces/IPaymaster.sol";
++
++struct AuthenticatedClaim {
++    bytes32 credential;
++    bytes32 userOpHash;
++}
++
++struct ClaimAggregatedOps {
++    PackedUserOperation[] userOps;
++    IClaimAggregator aggregator;
++    bytes proof;
++}
++
++interface IClaimAggregator {
++    function validateClaims(AuthenticatedClaim[] calldata claims, bytes calldata proof) external view;
++}
+ 
+ import "./UserOperationLib.sol";
+ import "./StakeManager.sol";
+@@ -59,6 +74,14 @@
+     string constant internal DOMAIN_VERSION = "1";
+ 
+     bytes32 transient private currentUserOpHash;
++    bool transient private _inClaimAggregation;
++    address transient private _claimValidatingSender;
++    bytes32 transient private _registeredClaim;
++    bool transient private _claimRegistered;
++
++    error ClaimNotRegistered(uint256 opIndex);
++    error ClaimAlreadyRegistered();
++    error ClaimRegistrationInactive();
+ 
+     error Reentrancy();
+ 
+@@ -152,6 +175,88 @@
+                 }
+             }
+ 
++            _compensate(beneficiary, collected);
++        }
++    }
++
++    /// @notice Opt-in hook for participating accounts/validators to register their active credential
++    /// during the currently executing `_callValidateUserOp` frame.
++    function registerAggregationClaim(address expectedAccount, bytes32 credential) external {
++        if (expectedAccount == address(0) || expectedAccount != _claimValidatingSender) {
++            revert ClaimRegistrationInactive();
++        }
++        if (_claimRegistered) revert ClaimAlreadyRegistered();
++        _registeredClaim = credential;
++        _claimRegistered = true;
++    }
++
++    /// @notice Opt-in claim-based aggregation path: reuses `opInfo.userOpHash` computed during validation,
++    /// collects account-authenticated credentials, verifies every group proof BEFORE executing any op,
++    /// and avoids forwarding/rehashing full `PackedUserOperation` structs.
++    function handleClaimAggregatedOps(
++        ClaimAggregatedOps[] calldata groups,
++        address payable beneficiary
++    ) external virtual nonReentrant {
++        unchecked {
++            uint256 groupsLen = groups.length;
++            uint256 totalOps = 0;
++            for (uint256 g = 0; g < groupsLen; ++g) {
++                address agg = address(groups[g].aggregator);
++                require(agg != address(1), SignatureValidationFailed(agg));
++                totalOps += groups[g].userOps.length;
++            }
++            UserOpInfo[] memory opInfos = new UserOpInfo[](totalOps);
++            AuthenticatedClaim[][] memory groupClaims = new AuthenticatedClaim[][](groupsLen);
++
++            _inClaimAggregation = true;
++            uint256 opIndex = 0;
++            for (uint256 g = 0; g < groupsLen; ++g) {
++                ClaimAggregatedOps calldata grp = groups[g];
++                PackedUserOperation[] calldata ops = grp.userOps;
++                address agg = address(grp.aggregator);
++                uint256 opsLen = ops.length;
++                AuthenticatedClaim[] memory claims;
++                if (agg != address(0)) {
++                    claims = new AuthenticatedClaim[](opsLen);
++                }
++                for (uint256 i = 0; i < opsLen; ++i) {
++                    UserOpInfo memory opInfo = opInfos[opIndex];
++                    (uint256 validationData, uint256 pmValidationData) = _validatePrepayment(opIndex, ops[i], opInfo);
++                    _validateAccountAndPaymasterValidationData(opIndex, validationData, pmValidationData, agg);
++                    if (agg != address(0)) {
++                        if (!_claimRegistered) revert ClaimNotRegistered(opIndex);
++                        claims[i] = AuthenticatedClaim({credential: _registeredClaim, userOpHash: opInfo.userOpHash});
++                        _claimRegistered = false;
++                        _registeredClaim = bytes32(0);
++                    }
++                    ++opIndex;
++                }
++                groupClaims[g] = claims;
++            }
++            _inClaimAggregation = false;
++
++            for (uint256 g = 0; g < groupsLen; ++g) {
++                IClaimAggregator agg = groups[g].aggregator;
++                if (address(agg) != address(0)) {
++                    try agg.validateClaims(groupClaims[g], groups[g].proof) {} catch {
++                        revert SignatureValidationFailed(address(agg));
++                    }
++                }
++            }
++
++            emit BeforeExecution();
++            uint256 collected = 0;
++            opIndex = 0;
++            for (uint256 g = 0; g < groupsLen; ++g) {
++                ClaimAggregatedOps calldata grp = groups[g];
++                emit SignatureAggregatorChanged(address(grp.aggregator));
++                PackedUserOperation[] calldata ops = grp.userOps;
++                uint256 opsLen = ops.length;
++                for (uint256 i = 0; i < opsLen; ++i) {
++                    collected += _executeUserOp(opIndex, ops[i], opInfos[opIndex]);
++                    ++opIndex;
++                }
++            }
+             _compensate(beneficiary, collected);
+         }
+     }
+@@ -613,6 +718,12 @@
+     internal virtual returns (uint256 validationData) {
+         uint256 gasLimit = opInfo.mUserOp.verificationGasLimit;
+         address sender = opInfo.mUserOp.sender;
++        bool inClaimAgg = _inClaimAggregation;
++        if (inClaimAgg) {
++            _claimRegistered = false;
++            _registeredClaim = bytes32(0);
++            _claimValidatingSender = sender;
++        }
+         bool success;
+         {
+             uint256 saveFreePtr = _getFreePtr();
+@@ -626,6 +737,9 @@
+                 }
+             }
+             _restoreFreePtr(saveFreePtr);
++        }
++        if (inClaimAgg) {
++            _claimValidatingSender = address(0);
+         }
+         if (!success) {
+             if (sender.code.length == 0) {

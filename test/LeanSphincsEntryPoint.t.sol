@@ -5,9 +5,9 @@ import {Test, console2} from "forge-std/Test.sol";
 import {AccountBase} from "../src/AccountBase.sol";
 import {BunkerAccount} from "../src/BunkerAccount.sol";
 import {LeanSphincsAccount} from "../src/LeanSphincsAccount.sol";
-import {LeanSphincsVerifierEVM} from "../src/verifiers/LeanSphincsVerifierEVM.sol";
-import {LeanSphincsVerifierUnrolled} from "../src/verifiers/LeanSphincsVerifierUnrolled.sol";
-import {ERC7913LeanSphincsVerifier} from "../src/verifiers/ERC7913LeanSphincsVerifier.sol";
+import {LeanSphincsVerifierEVM} from "kernel-7579-plugins/utils/LeanSphincsVerifierEVM.sol";
+import {LeanSphincsVerifierUnrolled} from "kernel-7579-plugins/utils/LeanSphincsVerifierUnrolled.sol";
+import {ERC7913LeanSphincsVerifier} from "kernel-7579-plugins/utils/ERC7913LeanSphincsVerifier.sol";
 import {EntryPoint} from "account-abstraction-0.9.0/contracts/core/EntryPoint.sol";
 import {IEntryPoint} from "account-abstraction-0.9.0/contracts/interfaces/IEntryPoint.sol";
 import {PackedUserOperation as EPUserOp} from "account-abstraction-0.9.0/contracts/interfaces/PackedUserOperation.sol";
@@ -26,7 +26,6 @@ contract LeanSphincsEntryPointTest is Test {
     uint256 private constant SIG_SIZE = 7740;
 
     bytes32 private constant BATCH_MODE = 0x0100000000000000000000000000000000000000000000000000000000000000;
-    bytes32 private constant BATCH_OPDATA_MODE = 0x0100000000007821000100000000000000000000000000000000000000000000;
 
     // Public keys from deterministic test seeds in test/fixtures/lean_sphincs_entrypoint_ops.bin:
     // pk1 = seed(0x11..11, 0x22..22), pk2 = seed(0x33..33, 0x44..44)
@@ -51,7 +50,10 @@ contract LeanSphincsEntryPointTest is Test {
     uint256 ecdsaKey2 = 0xB0B02;
 
     function setUp() public {
-        deployCodeTo("EntryPoint.sol:EntryPoint", address(ERC4337Utils.ENTRYPOINT_V09));
+        deployCodeTo(
+            "dependencies/account-abstraction-0.9.0/contracts/core/EntryPoint.sol:EntryPoint",
+            address(ERC4337Utils.ENTRYPOINT_V09)
+        );
         entryPoint = EntryPoint(payable(address(ERC4337Utils.ENTRYPOINT_V09)));
 
         unrolled = new LeanSphincsVerifierUnrolled();
@@ -113,6 +115,16 @@ contract LeanSphincsEntryPointTest is Test {
         return abi.encodeCall(ERC7821.execute, (BATCH_MODE, abi.encode(calls)));
     }
 
+    function _rotateCallData(Execution[] memory calls, address nextSigner) internal view returns (bytes memory) {
+        return abi.encodeCall(
+            ERC7821.execute, (bunkerAcc.BATCH_OPDATA_MODE(), abi.encode(calls, abi.encodePacked(nextSigner)))
+        );
+    }
+
+    function _migrationCallData(bytes memory cred) internal view returns (bytes memory) {
+        return abi.encodeCall(ERC7821.execute, (bunkerAcc.BATCH_OPDATA_MODE(), abi.encode(new Execution[](0), cred)));
+    }
+
     function _buildOp(address sender, uint256 nonce, bytes memory callData) internal pure returns (EPUserOp memory op) {
         op.sender = sender;
         op.nonce = nonce;
@@ -122,12 +134,8 @@ contract LeanSphincsEntryPointTest is Test {
         op.gasFees = _packGas(1 gwei, 2 gwei);
     }
 
-    function _opDataCallData(Execution[] memory calls, bytes memory opData) internal pure returns (bytes memory) {
-        return abi.encodeCall(ERC7821.execute, (BATCH_OPDATA_MODE, abi.encode(calls, opData)));
-    }
-
-    function _signRaw(uint256 signingKey, bytes32 hash) internal pure returns (bytes memory) {
-        (uint8 v, bytes32 r, bytes32 s) = vm.sign(signingKey, hash);
+    function _signRaw(uint256 signingKey, bytes32 opHash) internal pure returns (bytes memory) {
+        (uint8 v, bytes32 r, bytes32 s) = vm.sign(signingKey, opHash);
         return abi.encodePacked(r, s, v);
     }
 
@@ -237,25 +245,33 @@ contract LeanSphincsEntryPointTest is Test {
     function test_bunkerAccount_migrateToRealLeanSphincsAndExecute() public {
         (,,,,,, EPUserOp memory op6, EPUserOp memory op7) = _allOps();
 
-        // Migrate BunkerAccount from ECDSA key0 -> ERC7913LeanSphincsVerifier(LeanSphincsVerifierUnrolled) || PK1
-        bytes memory cred = abi.encodePacked(address(erc7913Verifier), PK1);
+        // Migrate BunkerAccount from ECDSA key0 -> native ERC-7913 LeanSphincsVerifierUnrolled || PK1
+        bytes memory cred = abi.encodePacked(address(unrolled), PK1);
         EPUserOp memory migOp =
-            _buildOp(address(bunkerAcc), bunkerAcc.MIGRATION_NONCE(), _opDataCallData(new Execution[](0), cred));
+            _buildOp(address(bunkerAcc), bunkerAcc.encodeSignerNonce(vm.addr(ecdsaKey0)), _migrationCallData(cred));
         migOp.signature = _signRaw(ecdsaKey0, entryPoint.getUserOpHash(migOp));
         _handleSingle(migOp);
 
-        assertEq(bunkerAcc.signer(), address(0));
+        assertEq(bunkerAcc.signer0(), address(0));
+        assertEq(bunkerAcc.signer1(), address(0));
         assertEq(bunkerAcc.postBunkerSigner(), cred);
 
-        // Old ECDSA key fails AA24
+        // Old ECDSA key fails (EntryPoint seq 0 consumed on key0 -> AA25; fresh nonce key fails ERC-7913 -> AA24)
         EPUserOp memory oldEcdsa = _buildOp(
             address(bunkerAcc),
-            uint256(uint160(vm.addr(ecdsaKey1))) << 64,
-            _opDataCallData(new Execution[](0), abi.encodePacked(vm.addr(ecdsaKey1)))
+            bunkerAcc.encodeSignerNonce(vm.addr(ecdsaKey0)),
+            _rotateCallData(new Execution[](0), vm.addr(ecdsaKey1))
         );
         oldEcdsa.signature = _signRaw(ecdsaKey0, entryPoint.getUserOpHash(oldEcdsa));
-        vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA24 signature error"));
+        vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA25 invalid account nonce"));
         _handleSingle(oldEcdsa);
+
+        EPUserOp memory oldEcdsaFreshNonce = _buildOp(
+            address(bunkerAcc), entryPoint.getNonce(address(bunkerAcc), 0), _batchCallData(new Execution[](0))
+        );
+        oldEcdsaFreshNonce.signature = _signRaw(ecdsaKey0, entryPoint.getUserOpHash(oldEcdsaFreshNonce));
+        vm.expectRevert(abi.encodeWithSelector(IEntryPoint.FailedOp.selector, 0, "AA24 signature error"));
+        _handleSingle(oldEcdsaFreshNonce);
 
         // Real 7,740-byte leanSPHINCS UserOps execute through ERC7913LeanSphincsVerifier
         op6.signature = _sig(6);
@@ -283,18 +299,22 @@ contract LeanSphincsEntryPointTest is Test {
         ) = _allOps();
 
         // 1. BunkerAccount ECDSA rotation (warm-up #1, measure #2)
-        Execution[] memory xferCalls = _singleCall(recipient, 1 wei, "");
         {
+            address s0 = vm.addr(ecdsaKey0);
             address s1 = vm.addr(ecdsaKey1);
             EPUserOp memory rot1 = _buildOp(
-                address(bunkerAcc), uint256(uint160(s1)) << 64, _opDataCallData(xferCalls, abi.encodePacked(s1))
+                address(bunkerAcc),
+                bunkerAcc.encodeSignerNonce(s0),
+                _rotateCallData(_singleCall(recipient, 1 wei, ""), s1)
             );
             rot1.signature = _signRaw(ecdsaKey0, entryPoint.getUserOpHash(rot1));
             _handleSingle(rot1);
 
             address s2 = vm.addr(ecdsaKey2);
             EPUserOp memory rot2 = _buildOp(
-                address(bunkerAcc), uint256(uint160(s2)) << 64, _opDataCallData(xferCalls, abi.encodePacked(s2))
+                address(bunkerAcc),
+                bunkerAcc.encodeSignerNonce(s1),
+                _rotateCallData(_singleCall(recipient, 1 wei, ""), s2)
             );
             rot2.signature = _signRaw(ecdsaKey1, entryPoint.getUserOpHash(rot2));
             uint256 bunkerEcdsaGas = _handleSingle(rot2);
@@ -315,11 +335,11 @@ contract LeanSphincsEntryPointTest is Test {
         uint256 plainEvmGas = _handleSingle(op5);
         console2.log("handleOps gas - LeanSphincsAccount (EVM loop verifier):   ", plainEvmGas);
 
-        // 4. BunkerAccount migrated to ERC7913LeanSphincsVerifier(unrolled): migrate, warm-up #6, measure #7
+        // 4. BunkerAccount migrated to native ERC-7913 LeanSphincsVerifierUnrolled: migrate, warm-up #6, measure #7
         {
-            bytes memory cred = abi.encodePacked(address(erc7913Verifier), PK1);
+            bytes memory cred = abi.encodePacked(address(unrolled), PK1);
             EPUserOp memory migOp =
-                _buildOp(address(bunkerAcc), bunkerAcc.MIGRATION_NONCE(), _opDataCallData(new Execution[](0), cred));
+                _buildOp(address(bunkerAcc), bunkerAcc.encodeSignerNonce(vm.addr(ecdsaKey2)), _migrationCallData(cred));
             migOp.signature = _signRaw(ecdsaKey2, entryPoint.getUserOpHash(migOp));
             _handleSingle(migOp);
         }

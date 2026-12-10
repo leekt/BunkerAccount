@@ -5,6 +5,7 @@ libs = ["dependencies"]
 evm_version = "cancun"
 optimizer = true
 optimizer_runs = 200
+via_ir = true
 ast = true
 dynamic_test_linking = false
 fs_permissions = [{ access = "read", path = "./test/fixtures" }]
@@ -15,7 +16,19 @@ recursive_deps = false
 
 [dependencies]
 "@openzeppelin-contracts" = "5.7.0"
+"@openzeppelin-contracts-4" = { version = "4.9.6", git = "https://github.com/OpenZeppelin/openzeppelin-contracts.git", tag = "v4.9.6" }
 forge-std = "1.17.0"
+solady = "0.1.26"
 account-abstraction = { version = "0.9.0", git = "https://github.com/eth-infinitism/account-abstraction.git", tag = "v0.9.0" }
+account-abstraction-06 = { version = "0.6.0", git = "https://github.com/eth-infinitism/account-abstraction.git", tag = "v0.6.0" }
+account-abstraction-07 = { version = "0.7.0", git = "https://github.com/eth-infinitism/account-abstraction.git", tag = "v0.7.0" }
+kernel = { version = "4.0.0-c960b42", git = "https://github.com/zerodevapp/kernel.git", rev = "c960b42d2ed4adb0d5328f6e762962debdf8e57a" }
+kernel-v3 = { version = "3.3.0", git = "https://github.com/zerodevapp/kernel.git", tag = "v3.3" }
+kernel-v2 = { version = "2.4.0", git = "https://github.com/zerodevapp/kernel.git", tag = "v2.4" }
+kernel-v1 = { version = "1.0.1", git = "https://github.com/zerodevapp/kernel.git", tag = "v1.0.1" }
+excessively-safe-call = { version = "1.0.0", git = "https://github.com/nomad-xyz/ExcessivelySafeCall.git", rev = "81cd99ce3e69117d665d7601c330ea03b97acce0" }
+erc7579-implementation = { version = "0.3.1-99cbd34", git = "https://github.com/erc7579/erc7579-implementation.git", rev = "99cbd34479b9d125651316ff2d92f38611ddf665" }
+sentinellist = { version = "1.0.0", git = "https://github.com/rhinestonewtf/sentinellist.git", tag = "v1.0.0" }
+kernel-7579-plugins = { version = "0.1.0-06aad95", git = "https://github.com/zerodevapp/kernel-7579-plugins.git", rev = "06aad95d825b527df63db369b78368ce7a652028" }
 
 # See more config options https://github.com/foundry-rs/foundry/blob/master/crates/config/README.md#all-options

@@ -8,10 +8,40 @@ checksum = "fe08a24bc34334b2976c6ad69a0d74bdfa63de8a5c8528579060f25a11fb5cd5"
 integrity = "3e13bc4d96bdef6e35f6b1e0dc0e455843a958edc597750dff20ca50295b767d"
 
 [[dependencies]]
+name = "@openzeppelin-contracts-4"
+version = "4.9.6"
+git = "https://github.com/OpenZeppelin/openzeppelin-contracts.git"
+rev = "dc44c9f1a4c3b10af99492eed84f83ed244203f6"
+
+[[dependencies]]
 name = "account-abstraction"
 version = "0.9.0"
 git = "https://github.com/eth-infinitism/account-abstraction.git"
 rev = "b36a1ed52ae00da6f8a4c8d50181e2877e4fa410"
+
+[[dependencies]]
+name = "account-abstraction-06"
+version = "0.6.0"
+git = "https://github.com/eth-infinitism/account-abstraction.git"
+rev = "abff2aca61a8f0934e533d0d352978055fddbd96"
+
+[[dependencies]]
+name = "account-abstraction-07"
+version = "0.7.0"
+git = "https://github.com/eth-infinitism/account-abstraction.git"
+rev = "7af70c8993a6f42973f520ae0752386a5032abe7"
+
+[[dependencies]]
+name = "erc7579-implementation"
+version = "0.3.1-99cbd34"
+git = "https://github.com/erc7579/erc7579-implementation.git"
+rev = "99cbd34479b9d125651316ff2d92f38611ddf665"
+
+[[dependencies]]
+name = "excessively-safe-call"
+version = "1.0.0"
+git = "https://github.com/nomad-xyz/ExcessivelySafeCall.git"
+rev = "81cd99ce3e69117d665d7601c330ea03b97acce0"
 
 [[dependencies]]
 name = "forge-std"
@@ -19,3 +49,46 @@ version = "1.17.0"
 url = "https://soldeer-revisions.s3.amazonaws.com/forge-std/1_17_0_01-10-2026_10:59:49_forge-std-1.17.zip"
 checksum = "a77ad38d5fbef0ec10d1f4d191698e5fbaa2bffbee5d1aced91a39da5e9b908c"
 integrity = "fa706c8a7caf3426c90f75e6aafa3224b0a6c899b490800cf6944e4ec42f9344"
+
+[[dependencies]]
+name = "kernel"
+version = "4.0.0-c960b42"
+git = "https://github.com/zerodevapp/kernel.git"
+rev = "c960b42d2ed4adb0d5328f6e762962debdf8e57a"
+
+[[dependencies]]
+name = "kernel-7579-plugins"
+version = "0.1.0-06aad95"
+git = "https://github.com/zerodevapp/kernel-7579-plugins.git"
+rev = "06aad95d825b527df63db369b78368ce7a652028"
+
+[[dependencies]]
+name = "kernel-v1"
+version = "1.0.1"
+git = "https://github.com/zerodevapp/kernel.git"
+rev = "e2041f376c970fd451a8ad8177268f106a7faca2"
+
+[[dependencies]]
+name = "kernel-v2"
+version = "2.4.0"
+git = "https://github.com/zerodevapp/kernel.git"
+rev = "e00c66aa82f6d04809c908d2df27d0bac64785ff"
+
+[[dependencies]]
+name = "kernel-v3"
+version = "3.3.0"
+git = "https://github.com/zerodevapp/kernel.git"
+rev = "cd697c7e21715d015e0643af22310a99aa17433b"
+
+[[dependencies]]
+name = "sentinellist"
+version = "1.0.0"
+git = "https://github.com/rhinestonewtf/sentinellist.git"
+rev = "v1.0.0"
+
+[[dependencies]]
+name = "solady"
+version = "0.1.26"
+url = "https://soldeer-revisions.s3.amazonaws.com/solady/0_1_26_25-08-2025_15:30:06_solady.zip"
+checksum = "9872ac7cfd32c1eba32800508a1325c49f4a4aa8c6f670454db91971a583e26b"
+integrity = "5da4b5ca9cbad98812a4b75ad528ff34c72a0b84433204be6d1420c81de1d6ff"

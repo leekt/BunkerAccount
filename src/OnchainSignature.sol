@@ -3,9 +3,7 @@ pragma solidity ^0.8.24;
 
 import {Account} from "@openzeppelin/contracts/account/Account.sol";
 import {IERC1271} from "@openzeppelin/contracts/interfaces/IERC1271.sol";
-
-/// @dev ERC-7201 slot: keccak256(abi.encode(uint256(keccak256("bunker.storage.OnchainSig")) - 1)) & ~bytes32(uint256(0xff))
-bytes32 constant ONCHAIN_SIG_STORAGE_SLOT = 0x5b8066e29a201fd410a0e485b955c252a822e92d492337d3a6e4953224d1d500;
+import {ONCHAIN_SIG_STORAGE_SLOT, ERC1271_INVALID} from "./Constants.sol";
 
 /// @dev ERC-1271 for a bunker account: off-chain ECDSA signatures would expose the signer's pubkey outside a userOp,
 /// so Bunker Mode accepts only hashes approved on-chain (via a userOp) with an expiry timestamp.
@@ -64,6 +62,6 @@ abstract contract OnchainSignature is Account, IERC1271 {
         if (_signature.length > 0 && _rawSignatureValidation(_hash, _signature)) {
             return this.isValidSignature.selector;
         }
-        return bytes4(0xffffffff);
+        return ERC1271_INVALID;
     }
 }

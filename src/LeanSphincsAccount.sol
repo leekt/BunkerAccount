@@ -2,10 +2,8 @@
 pragma solidity ^0.8.24;
 
 import {AccountBase} from "./AccountBase.sol";
-import {ILeanSphincsVerifier} from "./interfaces/ILeanSphincsVerifier.sol";
-
-/// @dev ERC-7201 slot: keccak256(abi.encode(uint256(keccak256("bunker.storage.LeanSphincsAccount")) - 1)) & ~bytes32(uint256(0xff))
-bytes32 constant LEAN_SPHINCS_ACCOUNT_STORAGE_SLOT = 0x5c154150bdc851f1e8ca7c1dc5f340d0968b5acc2ed84b1317c8b76b9f372c00;
+import {LEAN_SPHINCS_ACCOUNT_STORAGE_SLOT} from "./Constants.sol";
+import {ILeanSphincsVerifier} from "kernel-7579-plugins/interfaces/ILeanSphincsVerifier.sol";
 
 /// @notice Standalone ERC-4337 v0.9 + ERC-7821 + ERC-1271 leanSPHINCS smart account built on `AccountBase`.
 /// @dev In `AuthMode.Primary`, signs canonical EntryPoint `userOpHash` and ERC-1271 message hashes directly with
