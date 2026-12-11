@@ -3,6 +3,7 @@ pragma solidity ^0.8.24;
 
 import {Test, console2} from "forge-std/Test.sol";
 import {LeanSphincsAccount} from "../src/LeanSphincsAccount.sol";
+import {LeanSphincsAccountInlined} from "../src/experimental/LeanSphincsAccountInlined.sol";
 import {LEAN_SPHINCS_SIGNATURE_BYTES} from "../src/Constants.sol";
 import {ILeanSphincs} from "kernel-7579-plugins/interfaces/ILeanSphincs.sol";
 import {LeanSphincs} from "lean-sphincs/LeanSphincs.sol";
@@ -42,10 +43,10 @@ contract LeanSphincsAutoBench is Test {
         LeanSphincs sphincsVerifier = new LeanSphincs();
         new ERC7913LeanSphincsVerifier(ILeanSphincs(address(sphincsVerifier)));
 
-        LeanSphincsAccount sphincsImpl = new LeanSphincsAccount();
+        address sphincsImpl = address(new LeanSphincsAccountInlined());
         sphincsAcc = LeanSphincsAccount(
             payable(new ERC1967Proxy(
-                    address(sphincsImpl), abi.encodeCall(LeanSphincsAccount.initialize, (PK1, address(sphincsVerifier)))
+                    sphincsImpl, abi.encodeCall(LeanSphincsAccount.initialize, (PK1, address(sphincsVerifier)))
                 ))
         );
         verifier = address(sphincsVerifier);
