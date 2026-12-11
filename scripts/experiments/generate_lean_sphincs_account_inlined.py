@@ -282,8 +282,8 @@ def build_core_verify(base_pc: int) -> bytes:
     a.op("SWAP1")
     # Stack: [d0, leaf, lay, tree, tail, p_sig]
 
-    # Looped FORS: 16 iterations of 1 tree (smallest bytecode, ~600B)
-    # Use memory 0x340 for tree_idx (0..15), 0x360 for out_off (0x88, 0x9a, ...), 0x380 for p_cur (p_sig + 18)
+    # 4x-unrolled Looped FORS: 4 iterations of 4 trees
+    # Memory: 0x340 = tree_base (0,4,8,12), 0x360 = out_base (0x88, 0xd0, ...), 0x380 = p_cur (p_sig + 18, + 792, ...)
     a.push(0)
     a.push(0x340)
     a.op("MSTORE")
@@ -295,58 +295,76 @@ def build_core_verify(base_pc: int) -> bytes:
     a.op("ADD")
     a.push(0x380)
     a.op("MSTORE")
-    # Stack: [d0_cur, leaf, lay, tree, tail, p_sig]
+    # Stack: [d0_cur, p_sig, leaf, lay, tree, tail]
 
     a.jumpdest("fors_loop")
-    a.op("DUP1")
-    a.push(246)
-    a.op("SHR")
-    a.push(0x340)
-    a.op("MLOAD")
-    a.push(10)
-    a.op("SHL")
-    a.op("OR")  # [t, d0_cur, leaf, lay, tree, tail, p_sig]
+    for k in range(4):
+        a.op("DUP1")
+        a.push(246 - 10 * k)
+        a.op("SHR")
+        if k != 0:
+            a.push(0x3FF)
+            a.op("AND")
+        a.push(0x340)
+        a.op("MLOAD")
+        if k != 0:
+            a.push(k)
+            a.op("ADD")
+        a.push(10)
+        a.op("SHL")
+        a.op("OR")  # [t, d0_cur, ...]
 
-    a.op("DUP1")
-    a.push(192)
-    a.op("SHL")
-    a.push(0x20)
-    a.op("MSTORE")
+        a.op("DUP1")
+        a.push(192)
+        a.op("SHL")
+        a.push(0x20)
+        a.op("MSTORE")
+        a.push(0x380)
+        a.op("MLOAD")  # [p_cur, t, d0_cur, ...]
+        a.op("DUP1")
+        if k != 0:
+            a.push(198 * k)
+            a.op("ADD")
+        a.op("CALLDATALOAD")
+        a.push(0x28)
+        a.op("MSTORE")
+        a.push(0x3A)
+        a.push(0)
+        a.op("KECCAK256")
+        # Stack: [h, p_cur, t, d0_cur, ...]
+        a.op("SWAP1")
+        a.op("SWAP2")
+        a.op("SWAP1")  # [h, t, p_cur, d0_cur, ...]
+        emit_merkle_levels(a, f"fl{k}", "DUP3", 10, 18 + 198 * k, const_top_idx=None)
+        # Stack: [h_root, p_cur, d0_cur, ...]
+        a.push(0x360)
+        a.op("MLOAD")
+        if k != 0:
+            a.push(18 * k)
+            a.op("ADD")
+        a.op("MSTORE")  # mstore(out_base + 18*k, h_root)
+        a.op("POP")     # drop p_cur
+
+    # Update p_cur += 792, out_base += 72, d0_cur <<= 40, tree_base += 4
     a.push(0x380)
-    a.op("MLOAD")  # [p_cur, t, d0_cur, ...]
-    a.op("DUP1")
-    a.op("CALLDATALOAD")
-    a.push(0x28)
+    a.op("MLOAD")
+    a.push(792)
+    a.op("ADD")
+    a.push(0x380)
     a.op("MSTORE")
-    a.push(0x3A)
-    a.push(0)
-    a.op("KECCAK256")
-    # Stack: [h, p_cur, t, d0_cur, ...]
-    a.op("SWAP1")
-    a.op("SWAP2")
-    # Stack: [t, h, p_cur, d0_cur, ...] -- wait: emit_merkle_levels expects [h, t, p_cur] with p_dup="DUP3"!
-    # Let's check: in emit_merkle_levels, top is h, 2nd is e (t), 3rd is p_cur!
-    a.op("SWAP1")  # [h, t, p_cur, d0_cur, ...]
-    emit_merkle_levels(a, "fl", "DUP3", 10, 18, const_top_idx=None)
-    # Stack after emit_merkle_levels: [h_root, p_cur, d0_cur, leaf, lay, tree, tail, p_sig]
+
     a.push(0x360)
     a.op("MLOAD")
-    a.op("DUP1")
-    a.push(18)
+    a.push(72)
     a.op("ADD")
     a.push(0x360)
     a.op("MSTORE")
-    a.op("MSTORE")  # mstore(out_off, h_root)
-    # Stack: [p_cur, d0_cur, leaf, lay, tree, tail, p_sig]
-    a.push(198)
-    a.op("ADD")
-    a.push(0x380)
-    a.op("MSTORE")
-    a.push(10)
-    a.op("SHL")  # d0_cur <<= 10
+
+    a.push(40)
+    a.op("SHL")  # d0_cur <<= 40
     a.push(0x340)
     a.op("MLOAD")
-    a.push(1)
+    a.push(4)
     a.op("ADD")
     a.op("DUP1")
     a.push(0x340)
