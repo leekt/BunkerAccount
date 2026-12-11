@@ -3,7 +3,6 @@ pragma solidity ^0.8.24;
 
 import {AccountBase} from "./AccountBase.sol";
 import {
-    ACCOUNT_BASE_STORAGE_SLOT,
     LEAN_SPHINCS_ACCOUNT_STORAGE_SLOT,
     LEAN_SPHINCS_PUBLIC_KEY_BYTES,
     LEAN_SPHINCS_SIGNATURE_BYTES
@@ -53,11 +52,11 @@ contract LeanSphincsAccount is AccountBase {
         if (msg.sender != address(ERC4337Utils.ENTRYPOINT_V09)) {
             revert AccountUnauthorized(msg.sender);
         }
-        uint256 packedHeader;
+        uint256 slot1;
         assembly ("memory-safe") {
-            packedHeader := sload(ACCOUNT_BASE_STORAGE_SLOT)
+            slot1 := sload(add(LEAN_SPHINCS_ACCOUNT_STORAGE_SLOT, 1))
         }
-        if (address(uint160(packedHeader)) != address(0)) {
+        if (address(uint160(slot1)) == address(0)) {
             return super.validateUserOp(userOp, userOpHash, missingAccountFunds);
         }
 
@@ -84,12 +83,7 @@ contract LeanSphincsAccount is AccountBase {
             }
 
             let w0 := sload(LEAN_SPHINCS_ACCOUNT_STORAGE_SLOT)
-            let slot1 := sload(add(LEAN_SPHINCS_ACCOUNT_STORAGE_SLOT, 1))
             let v := and(slot1, 0xffffffffffffffffffffffffffffffffffffffff)
-            if iszero(v) {
-                mstore(0x00, 1)
-                return(0x00, 32)
-            }
 
             let mask18 := 0xffffffffffffffffffffffffffffffffffff0000000000000000000000000000
             let pWord := and(w0, mask18)
