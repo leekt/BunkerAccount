@@ -155,23 +155,11 @@ def build_core_verify(base_pc: int) -> bytes:
     # Entry from LeanSphincsAccount.validateUserOp at PC=4714:
     # Entry from LeanSphincsAccount.validateUserOp at PC=4714:
     a.jumpdest("entry_inlined_verify")
-    slot = 0x5c154150bdc851f1e8ca7c1dc5f340d0968b5acc2ed84b1317c8b76b9f372c00
-    a.push(slot)
-    a.op("SLOAD")  # [w0]
-    a.op("DUP1")
-    a.push(MASK18)
-    a.op("AND")    # [pWord, w0]
-    a.op("SWAP1")
-    a.push(144)
-    a.op("SHL")    # [w0<<144, pWord]
-    a.push(slot + 1)
-    a.op("SLOAD")
-    a.push(48)
-    a.op("SHR")
-    a.push(0x0000000000000000000000000000ffffffff0000000000000000000000000000)
-    a.op("AND")
-    a.op("OR")     # [rootWord, pWord]
-    a.op("SWAP1")  # [pWord, rootWord]
+    # Post-JUMPI stack at the patched site: [S4, S1, S2, pWord, rootWord, ...]
+    # pWord is DUP4; after that push, rootWord is DUP6. Avoids a second pair of SLOADs.
+    a.op("DUP4")
+    a.op("DUP6")
+    a.op("SWAP1")  # [pWord, rootWord, ...]
 
     # Compute p_sig = add(add(opBase, calldataload(add(opBase, 0x100))), 32)
     a.push(4)
