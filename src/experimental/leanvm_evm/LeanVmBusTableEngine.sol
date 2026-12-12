@@ -90,7 +90,7 @@ abstract contract LeanVmBusTableShared is LeanVmComputeBase {
             uint256 nStacked = 0;
             uint256 kecBase = LeanVmTypes.globalColumnBase(5);
             for (uint256 c; c < nCols; ++c) {
-                (bool isQk, ) = LeanVmTypes.qkeccakSlot(c);
+                (bool isQk,) = LeanVmTypes.qkeccakSlot(c);
                 bool isOutOrInw = (c >= kecBase + LeanVmTypes.KECCAK_OUT && c < kecBase + LeanVmTypes.KECCAK_CNT);
                 if (!isQk && !isOutOrInw) {
                     stackedCols[nStacked++] = c;
@@ -134,7 +134,7 @@ abstract contract LeanVmBusTableShared is LeanVmComputeBase {
             }
 
             // Compute pushDepth = stack_offsets([0, logMemory, logBytecode, ...52 push blocks]).1
-            (, , , uint8 pushDepth) = _computeBusLayout(logMemory, ly.logBytecode, ly.tableLogHeights, 0);
+            (,,, uint8 pushDepth) = _computeBusLayout(logMemory, ly.logBytecode, ly.tableLogHeights, 0);
             if (pushDepth >= 64) return (false, ly, allVars, allIndices, allPresent);
             ly.pushDepth = pushDepth;
             return (true, ly, allVars, allIndices, allPresent);
@@ -235,13 +235,11 @@ abstract contract LeanVmBusTableShared is LeanVmComputeBase {
 
     /// @notice Evaluates the 52 push/pull block fingerprints of all 6 tables at a single row `ev`
     /// for table `t`, returning the exact array of `block_form(ev)` (of length `_tableFlushCount(t)`).
-    function _evalTableFlushes(
-        uint256 t,
-        bool isPush,
-        uint256[] memory w,
-        uint256 beta,
-        uint256[] memory ev
-    ) internal pure returns (uint256[] memory vals) {
+    function _evalTableFlushes(uint256 t, bool isPush, uint256[] memory w, uint256 beta, uint256[] memory ev)
+        internal
+        pure
+        returns (uint256[] memory vals)
+    {
         unchecked {
             uint256 n = _tableFlushCount(t);
             vals = new uint256[](n);
@@ -263,9 +261,12 @@ abstract contract LeanVmBusTableShared is LeanVmComputeBase {
                 vals[1] = beta ^ _eMul(w0, 4) ^ _eMul(w1, pc) ^ _eMul(w2, cBc) ^ _eMul(w3, _gpow(uint64(t)))
                     ^ _eMul(w4, ev[2]) ^ _eMul(w[5], ev[3]) ^ _eMul(w[6], ev[4]);
                 // 2: mem a
-                vals[2] = _memFp(beta, w0, w1, w2, w3, w4, _eMul(fp, ev[2]), isPush ? _eMul(g, ev[9]) : ev[9], ev[5], ev[6]);
+                vals[2] =
+                    _memFp(beta, w0, w1, w2, w3, w4, _eMul(fp, ev[2]), isPush ? _eMul(g, ev[9]) : ev[9], ev[5], ev[6]);
                 // 3: mem b
-                vals[3] = _memFp(beta, w0, w1, w2, w3, w4, _eMul(fp, ev[3]), isPush ? _eMul(g, ev[10]) : ev[10], ev[7], ev[8]);
+                vals[3] = _memFp(
+                    beta, w0, w1, w2, w3, w4, _eMul(fp, ev[3]), isPush ? _eMul(g, ev[10]) : ev[10], ev[7], ev[8]
+                );
                 // 4: mem c
                 uint256 r0;
                 uint256 r1;
@@ -286,9 +287,10 @@ abstract contract LeanVmBusTableShared is LeanVmComputeBase {
                 uint256 fp = ev[1];
                 vals[0] = beta ^ w0 ^ _eMul(w1, isPush ? _eMul(g, pc) : pc) ^ _eMul(w2, fp);
                 uint256 cBc = isPush ? _eMul(g, ev[6]) : ev[6];
-                vals[1] = beta ^ _eMul(w0, 4) ^ _eMul(w1, pc) ^ _eMul(w2, cBc) ^ _eMul(w3, 4)
-                    ^ _eMul(w4, ev[2]) ^ _eMul(w[5], ev[3]) ^ _eMul(w[6], ev[4]);
-                vals[2] = _memFp(beta, w0, w1, w2, w3, w4, _eMul(fp, ev[2]), isPush ? _eMul(g, ev[5]) : ev[5], ev[3], ev[4]);
+                vals[1] = beta ^ _eMul(w0, 4) ^ _eMul(w1, pc) ^ _eMul(w2, cBc) ^ _eMul(w3, 4) ^ _eMul(w4, ev[2])
+                    ^ _eMul(w[5], ev[3]) ^ _eMul(w[6], ev[4]);
+                vals[2] =
+                    _memFp(beta, w0, w1, w2, w3, w4, _eMul(fp, ev[2]), isPush ? _eMul(g, ev[5]) : ev[5], ev[3], ev[4]);
                 return vals;
             }
 
@@ -298,15 +300,18 @@ abstract contract LeanVmBusTableShared is LeanVmComputeBase {
                 uint256 fp = ev[1];
                 vals[0] = beta ^ w0 ^ _eMul(w1, isPush ? _eMul(g, pc) : pc) ^ _eMul(w2, fp);
                 uint256 cBc = isPush ? _eMul(g, ev[13]) : ev[13];
-                vals[1] = beta ^ _eMul(w0, 4) ^ _eMul(w1, pc) ^ _eMul(w2, cBc) ^ _eMul(w3, 8)
-                    ^ _eMul(w4, ev[2]) ^ _eMul(w[5], ev[3]) ^ _eMul(w[6], ev[4])
-                    ^ _eMul(w[7], ev[5]) ^ _eMul(w[8], ev[6]);
-                vals[2] = _memFp(beta, w0, w1, w2, w3, w4, _eMul(fp, ev[2]), isPush ? _eMul(g, ev[10]) : ev[10], ev[7], 0);
+                vals[1] = beta ^ _eMul(w0, 4) ^ _eMul(w1, pc) ^ _eMul(w2, cBc) ^ _eMul(w3, 8) ^ _eMul(w4, ev[2])
+                    ^ _eMul(w[5], ev[3]) ^ _eMul(w[6], ev[4]) ^ _eMul(w[7], ev[5]) ^ _eMul(w[8], ev[6]);
+                vals[2] =
+                    _memFp(beta, w0, w1, w2, w3, w4, _eMul(fp, ev[2]), isPush ? _eMul(g, ev[10]) : ev[10], ev[7], 0);
                 uint256 gate = 1 ^ ev[5] ^ ev[6];
                 uint256 s0 = _eMul(gate, ev[8]) ^ _eMul(ev[5], _eMul(4, pc)) ^ _eMul(ev[6], fp);
                 uint256 s1 = _eMul(gate, ev[9]);
-                vals[3] = _memFp(beta, w0, w1, w2, w3, w4, _eMul(ev[7], ev[3]), isPush ? _eMul(g, ev[11]) : ev[11], s0, s1);
-                vals[4] = _memFp(beta, w0, w1, w2, w3, w4, _eMul(fp, ev[4]), isPush ? _eMul(g, ev[12]) : ev[12], ev[8], ev[9]);
+                vals[3] =
+                    _memFp(beta, w0, w1, w2, w3, w4, _eMul(ev[7], ev[3]), isPush ? _eMul(g, ev[11]) : ev[11], s0, s1);
+                vals[4] = _memFp(
+                    beta, w0, w1, w2, w3, w4, _eMul(fp, ev[4]), isPush ? _eMul(g, ev[12]) : ev[12], ev[8], ev[9]
+                );
                 return vals;
             }
 
@@ -319,11 +324,12 @@ abstract contract LeanVmBusTableShared is LeanVmComputeBase {
                 uint256 nfp = isPush ? (_eMul(b, ev[7]) ^ _eMul(1 ^ b, fp)) : fp;
                 vals[0] = beta ^ w0 ^ _eMul(w1, npc) ^ _eMul(w2, nfp);
                 uint256 cBc = isPush ? _eMul(g, ev[11]) : ev[11];
-                vals[1] = beta ^ _eMul(w0, 4) ^ _eMul(w1, pc) ^ _eMul(w2, cBc) ^ _eMul(w3, 16)
-                    ^ _eMul(w4, ev[2]) ^ _eMul(w[5], ev[3]) ^ _eMul(w[6], ev[4]);
+                vals[1] = beta ^ _eMul(w0, 4) ^ _eMul(w1, pc) ^ _eMul(w2, cBc) ^ _eMul(w3, 16) ^ _eMul(w4, ev[2])
+                    ^ _eMul(w[5], ev[3]) ^ _eMul(w[6], ev[4]);
                 vals[2] = _memFp(beta, w0, w1, w2, w3, w4, _eMul(fp, ev[2]), isPush ? _eMul(g, ev[8]) : ev[8], ev[5], 0);
                 vals[3] = _memFp(beta, w0, w1, w2, w3, w4, _eMul(fp, ev[3]), isPush ? _eMul(g, ev[9]) : ev[9], ev[6], 0);
-                vals[4] = _memFp(beta, w0, w1, w2, w3, w4, _eMul(fp, ev[4]), isPush ? _eMul(g, ev[10]) : ev[10], ev[7], 0);
+                vals[4] =
+                    _memFp(beta, w0, w1, w2, w3, w4, _eMul(fp, ev[4]), isPush ? _eMul(g, ev[10]) : ev[10], ev[7], 0);
                 return vals;
             }
 
@@ -366,7 +372,8 @@ abstract contract LeanVmBusTableShared is LeanVmComputeBase {
             vals[0] = beta ^ w0 ^ _eMul(w1, isPush ? _eMul(2, pc) : pc) ^ _eMul(w2, fp);
 
             // 1: bytecode: offsets ev[4..14], F=ev[2], cnt_bc=ev[127], opcode=5 (g^5 = 32)
-            uint256 bc = beta ^ _eMul(w0, 4) ^ _eMul(w1, pc) ^ _eMul(w2, isPush ? _eMul(2, ev[127]) : ev[127]) ^ _eMul(w3, 32);
+            uint256 bc =
+                beta ^ _eMul(w0, 4) ^ _eMul(w1, pc) ^ _eMul(w2, isPush ? _eMul(2, ev[127]) : ev[127]) ^ _eMul(w3, 32);
             for (uint256 i; i < 11; ++i) {
                 bc ^= _eMul(w[4 + i], ev[4 + i]);
             }
@@ -425,14 +432,11 @@ abstract contract LeanVmBusTableShared is LeanVmComputeBase {
         }
     }
 
-    function _keccakReadLimb(
-        uint256 cell,
-        bool high,
-        uint256 inOdd,
-        uint256 fill,
-        uint256 beFlag,
-        uint256[] memory ev
-    ) private pure returns (uint256 val) {
+    function _keccakReadLimb(uint256 cell, bool high, uint256 inOdd, uint256 fill, uint256 beFlag, uint256[] memory ev)
+        private
+        pure
+        returns (uint256 val)
+    {
         unchecked {
             (bool he, uint256 le) = _keccakCellLane(false, cell, high);
             (bool ho, uint256 lo) = _keccakCellLane(true, cell, high);
@@ -563,7 +567,7 @@ abstract contract LeanVmBusTableShared is LeanVmComputeBase {
         uint256[6] memory padWeights
     ) private pure returns (uint256) {
         unchecked {
-            (uint8[] memory fwVars, uint64[] memory fwOffs, uint64[] memory tbOffs, ) =
+            (uint8[] memory fwVars, uint64[] memory fwOffs, uint64[] memory tbOffs,) =
                 _computeBusLayout(logMemory, logBc, th, side);
             uint256 known = 0;
             uint256 ones = 1;
@@ -625,14 +629,16 @@ abstract contract LeanVmBusTableShared is LeanVmComputeBase {
                 if (side == 0) {
                     fps = [
                         weights[0] ^ weights[1] ^ weights[2],
-                        _eMul(weights[0], 2) ^ _eMul(weights[1], memIdx) ^ weights[2] ^ _eMul(weights[3], mem0) ^ _eMul(weights[4], mem1),
+                        _eMul(weights[0], 2) ^ _eMul(weights[1], memIdx) ^ weights[2] ^ _eMul(weights[3], mem0)
+                            ^ _eMul(weights[4], mem1),
                         _eMul(weights[0], 4) ^ _eMul(weights[1], bcIdx) ^ weights[2] ^ bcShare
                     ];
                 } else {
                     uint256 finalPc = _ePow(2, uint64((uint256(1) << logBc) - 1));
                     fps = [
                         weights[0] ^ _eMul(weights[1], finalPc) ^ weights[2],
-                        _eMul(weights[0], 2) ^ _eMul(weights[1], memIdx) ^ _eMul(weights[2], memFin) ^ _eMul(weights[3], mem0) ^ _eMul(weights[4], mem1),
+                        _eMul(weights[0], 2) ^ _eMul(weights[1], memIdx) ^ _eMul(weights[2], memFin)
+                            ^ _eMul(weights[3], mem0) ^ _eMul(weights[4], mem1),
                         _eMul(weights[0], 4) ^ _eMul(weights[1], bcIdx) ^ _eMul(weights[2], bcFin) ^ bcShare
                     ];
                 }
@@ -656,7 +662,7 @@ abstract contract LeanVmBusTableShared is LeanVmComputeBase {
     ) internal pure returns (uint256[6] memory fSide) {
         unchecked {
             uint8 logBc = uint8(LeanVmTypes.LOG_GUEST_WORDS - LeanVmTypes.BUS_BITS);
-            (, , uint64[] memory tbOffs, ) = _computeBusLayout(logMemory, logBc, th, side);
+            (,, uint64[] memory tbOffs,) = _computeBusLayout(logMemory, logBc, th, side);
             uint256 bIdx = 0;
             uint256 evCursor = 0;
             for (uint256 t; t < 6; ++t) {
@@ -720,7 +726,6 @@ abstract contract LeanVmBusTableShared is LeanVmComputeBase {
             }
         }
     }
-
 }
 
 /// @notice Full LVO1/LVC1 Bus + Table Sumcheck Engine (< 24,576 B EIP-170).
@@ -774,7 +779,8 @@ abstract contract LeanVmBusTableFullBase is LeanVmComputeBase {
             uint256[] memory weights = _spongeSamples(tr.sponge, 16);
             uint256 beta = _spongeSample(tr.sponge);
 
-            (bool gkrOk, uint256[] memory gkrPt, uint256[3] memory gkrVals) = _verifyGkrGrandProducts(res.layout.pushDepth, tr);
+            (bool gkrOk, uint256[] memory gkrPt, uint256[3] memory gkrVals) =
+                _verifyGkrGrandProducts(res.layout.pushDepth, tr);
             if (!gkrOk) return res;
             res.gkrPoint = gkrPt;
 
@@ -815,8 +821,19 @@ abstract contract LeanVmBusTableFullBase is LeanVmComputeBase {
             uint256[3] memory totals;
             for (uint256 side; side < 3; ++side) {
                 totals[side] = BUS_STEP.evalBusTotalSide(
-                    res.layout.logMemory, tableRows, res.layout.tableLogHeights,
-                    gkrPt, gkrVals[side], weights, beta, mem[0], mem[1], memFin, bcFin, bcShare, side
+                    res.layout.logMemory,
+                    tableRows,
+                    res.layout.tableLogHeights,
+                    gkrPt,
+                    gkrVals[side],
+                    weights,
+                    beta,
+                    mem[0],
+                    mem[1],
+                    memFin,
+                    bcFin,
+                    bcShare,
+                    side
                 );
             }
 
@@ -841,9 +858,15 @@ abstract contract LeanVmBusTableFullBase is LeanVmComputeBase {
             (ok, allEvalsFlat) = _trNextScalars(tr, 189);
             if (!ok) return res;
 
-            uint256[6] memory f0 = BUS_STEP.evalTableFormSide(res.layout.logMemory, res.layout.tableLogHeights, gkrPt, weights, beta, allEvalsFlat, 0);
-            uint256[6] memory f1 = BUS_STEP.evalTableFormSide(res.layout.logMemory, res.layout.tableLogHeights, gkrPt, weights, beta, allEvalsFlat, 1);
-            uint256[6] memory f2 = BUS_STEP.evalTableFormSide(res.layout.logMemory, res.layout.tableLogHeights, gkrPt, weights, beta, allEvalsFlat, 2);
+            uint256[6] memory f0 = BUS_STEP.evalTableFormSide(
+                res.layout.logMemory, res.layout.tableLogHeights, gkrPt, weights, beta, allEvalsFlat, 0
+            );
+            uint256[6] memory f1 = BUS_STEP.evalTableFormSide(
+                res.layout.logMemory, res.layout.tableLogHeights, gkrPt, weights, beta, allEvalsFlat, 1
+            );
+            uint256[6] memory f2 = BUS_STEP.evalTableFormSide(
+                res.layout.logMemory, res.layout.tableLogHeights, gkrPt, weights, beta, allEvalsFlat, 2
+            );
             uint256 term = BUS_STEP.evalTableTerminalFromSides(
                 res.layout.tableLogHeights, gkrPt, tsPt, xi, allEvalsFlat, f0, f1, f2
             );
@@ -870,10 +893,22 @@ abstract contract LeanVmBusTableFullBase is LeanVmComputeBase {
             res.claimVars = new uint8[](nCol);
             res.claimIndices = new uint64[](nCol);
 
-            res.claimValues[0] = mem[0]; res.claimKind[0] = 0; res.claimVars[0] = allVars[0]; res.claimIndices[0] = allIndices[0];
-            res.claimValues[1] = mem[1]; res.claimKind[1] = 0; res.claimVars[1] = allVars[1]; res.claimIndices[1] = allIndices[1];
-            res.claimValues[2] = memFin; res.claimKind[2] = 0; res.claimVars[2] = allVars[2]; res.claimIndices[2] = allIndices[2];
-            res.claimValues[3] = bcFin;  res.claimKind[3] = 0; res.claimVars[3] = allVars[3]; res.claimIndices[3] = allIndices[3];
+            res.claimValues[0] = mem[0];
+            res.claimKind[0] = 0;
+            res.claimVars[0] = allVars[0];
+            res.claimIndices[0] = allIndices[0];
+            res.claimValues[1] = mem[1];
+            res.claimKind[1] = 0;
+            res.claimVars[1] = allVars[1];
+            res.claimIndices[1] = allIndices[1];
+            res.claimValues[2] = memFin;
+            res.claimKind[2] = 0;
+            res.claimVars[2] = allVars[2];
+            res.claimIndices[2] = allIndices[2];
+            res.claimValues[3] = bcFin;
+            res.claimKind[3] = 0;
+            res.claimVars[3] = allVars[3];
+            res.claimIndices[3] = allIndices[3];
 
             uint256 cIdx = 4;
             uint256 evOff = 0;
@@ -892,8 +927,15 @@ abstract contract LeanVmBusTableFullBase is LeanVmComputeBase {
                 }
                 evOff += wLen;
             }
-            res.claimValues[cIdx] = pubVal0; res.claimKind[cIdx] = 2; res.claimVars[cIdx] = allVars[0]; res.claimIndices[cIdx] = allIndices[0]; ++cIdx;
-            res.claimValues[cIdx] = pubVal1; res.claimKind[cIdx] = 2; res.claimVars[cIdx] = allVars[1]; res.claimIndices[cIdx] = allIndices[1];
+            res.claimValues[cIdx] = pubVal0;
+            res.claimKind[cIdx] = 2;
+            res.claimVars[cIdx] = allVars[0];
+            res.claimIndices[cIdx] = allIndices[0];
+            ++cIdx;
+            res.claimValues[cIdx] = pubVal1;
+            res.claimKind[cIdx] = 2;
+            res.claimVars[cIdx] = allVars[1];
+            res.claimIndices[cIdx] = allIndices[1];
 
             res.frontAfter = tr.front;
             res.sponge = tr.sponge;
@@ -938,12 +980,17 @@ abstract contract LeanVmBusTableFullBase is LeanVmComputeBase {
                 uint256[] memory ch0;
                 uint256[] memory ch1;
                 uint256[] memory ch2;
-                (ok, ch0) = _trNextScalars(tr, nCh); if (!ok) return (false, point, values);
-                (ok, ch1) = _trNextScalars(tr, nCh); if (!ok) return (false, point, values);
-                (ok, ch2) = _trNextScalars(tr, nCh); if (!ok) return (false, point, values);
+                (ok, ch0) = _trNextScalars(tr, nCh);
+                if (!ok) return (false, point, values);
+                (ok, ch1) = _trNextScalars(tr, nCh);
+                if (!ok) return (false, point, values);
+                (ok, ch2) = _trNextScalars(tr, nCh);
+                if (!ok) return (false, point, values);
 
                 uint256[] memory prods = new uint256[](3);
-                prods[0] = 1; prods[1] = 1; prods[2] = 1;
+                prods[0] = 1;
+                prods[1] = 1;
+                prods[2] = 1;
                 for (uint256 i; i < nCh; ++i) {
                     prods[0] = _eMul(prods[0], ch0[i]);
                     prods[1] = _eMul(prods[1], ch1[i]);
@@ -952,7 +999,9 @@ abstract contract LeanVmBusTableFullBase is LeanVmComputeBase {
                 if (claim != _polyEval(prods, comb)) return (false, point, values);
 
                 bool isLast = layer == step;
-                if (!_trGrindCheck(tr, LeanVmTypes.grindingBits(step << (isLast ? 1 : 0)))) return (false, point, values);
+                if (!_trGrindCheck(tr, LeanVmTypes.grindingBits(step << (isLast ? 1 : 0)))) {
+                    return (false, point, values);
+                }
                 uint256[] memory y = _spongeSamples(tr.sponge, step);
                 values[0] = _multilinearEval(ch0, y);
                 values[1] = _multilinearEval(ch1, y);
@@ -967,7 +1016,6 @@ abstract contract LeanVmBusTableFullBase is LeanVmComputeBase {
             return (true, point, values);
         }
     }
-
 }
 
 /// @notice Stateless Resumable LVR1 Bus + Table Step Engine (< 24,576 B EIP-170).
@@ -1001,7 +1049,9 @@ abstract contract LeanVmBusTableStepBase is LeanVmBusTableShared {
         uint256 bcShare,
         uint256 side
     ) external pure returns (uint256) {
-        return _evalBusTotalsOneSide(logMemory, tableRows, th, gkrPoint, gkrValSide, weights, beta, mem0, mem1, memFin, bcFin, bcShare, side);
+        return _evalBusTotalsOneSide(
+            logMemory, tableRows, th, gkrPoint, gkrValSide, weights, beta, mem0, mem1, memFin, bcFin, bcShare, side
+        );
     }
 
     function evalTableFormSide(
@@ -1050,19 +1100,26 @@ abstract contract LeanVmBusTableStepBase is LeanVmBusTableShared {
         uint256[] memory ch0;
         uint256[] memory ch1;
         uint256[] memory ch2;
-        (ok, ch0) = _trNextScalars(tr, nCh); if (!ok) return (false, sp, y, nextVals);
-        (ok, ch1) = _trNextScalars(tr, nCh); if (!ok) return (false, sp, y, nextVals);
-        (ok, ch2) = _trNextScalars(tr, nCh); if (!ok) return (false, sp, y, nextVals);
+        (ok, ch0) = _trNextScalars(tr, nCh);
+        if (!ok) return (false, sp, y, nextVals);
+        (ok, ch1) = _trNextScalars(tr, nCh);
+        if (!ok) return (false, sp, y, nextVals);
+        (ok, ch2) = _trNextScalars(tr, nCh);
+        if (!ok) return (false, sp, y, nextVals);
         unchecked {
             uint256[] memory prods = new uint256[](3);
-            prods[0] = 1; prods[1] = 1; prods[2] = 1;
+            prods[0] = 1;
+            prods[1] = 1;
+            prods[2] = 1;
             for (uint256 i; i < nCh; ++i) {
                 prods[0] = _eMul(prods[0], ch0[i]);
                 prods[1] = _eMul(prods[1], ch1[i]);
                 prods[2] = _eMul(prods[2], ch2[i]);
             }
             if (claim != _polyEval(prods, comb)) return (false, sp, y, nextVals);
-            if (!_trGrindCheck(tr, LeanVmTypes.grindingBits(step << (isLast ? 1 : 0)))) return (false, sp, y, nextVals);
+            if (!_trGrindCheck(tr, LeanVmTypes.grindingBits(step << (isLast ? 1 : 0)))) {
+                return (false, sp, y, nextVals);
+            }
             if (tr.front != chunk.length) return (false, sp, y, nextVals);
             y = _spongeSamples(tr.sponge, step);
             nextVals[0] = _multilinearEval(ch0, y);
@@ -1082,7 +1139,9 @@ abstract contract LeanVmBusTableStepBase is LeanVmBusTableShared {
 
     function evalPoly3(uint256[3] calldata vals, uint256 x) external pure returns (uint256) {
         uint256[] memory a = new uint256[](3);
-        a[0] = vals[0]; a[1] = vals[1]; a[2] = vals[2];
+        a[0] = vals[0];
+        a[1] = vals[1];
+        a[2] = vals[2];
         return _polyEval(a, x);
     }
 

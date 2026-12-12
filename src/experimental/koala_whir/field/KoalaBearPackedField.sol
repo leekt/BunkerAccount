@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { KoalaBearExt5 } from "./KoalaBearExt5.sol";
+import {KoalaBearExt5} from "./KoalaBearExt5.sol";
 
 library KoalaBearPackedField {
     uint256 internal constant ONE = uint256(1) << 224;
@@ -72,10 +72,7 @@ library KoalaBearPackedField {
             let o2 := mod(sub(add(shl(1, m2), b), and(shr(160, ab), mask)), M)
             let o3 := mod(sub(add(shl(1, m3), b), and(shr(128, ab), mask)), M)
             let o4 := mod(sub(add(shl(1, m4), b), and(shr(96, ab), mask)), M)
-            out := or(
-                or(or(shl(224, o0), shl(192, o1)), or(shl(160, o2), shl(128, o3))),
-                shl(96, o4)
-            )
+            out := or(or(or(shl(224, o0), shl(192, o1)), or(shl(160, o2), shl(128, o3))), shl(96, o4))
         }
     }
 }

@@ -130,10 +130,8 @@ contract LeanSphincsValidatorFast {
 
             // Hash 36-byte public key from calldata directly into scratch [0x00..0x24]
             let pkW0 := calldataload(add(sigOff, 4))
-            let pkTail := and(
-                calldataload(add(sigOff, 36)),
-                0xffffffff00000000000000000000000000000000000000000000000000000000
-            )
+            let pkTail :=
+                and(calldataload(add(sigOff, 36)), 0xffffffff00000000000000000000000000000000000000000000000000000000)
             mstore(0x00, pkW0)
             mstore(0x20, pkTail)
             if iszero(eq(keccak256(0x00, 36), stored)) {

@@ -222,8 +222,7 @@ contract EntryPointClaimAggregationTest is Test {
     {
         AuthenticatedClaim[] memory claims = new AuthenticatedClaim[](ops.length);
         for (uint256 i; i < ops.length; ++i) {
-            claims[i] =
-                AuthenticatedClaim({pkWord0: pks[i], pkTail: tails[i], userOpHash: ep.getUserOpHash(ops[i])});
+            claims[i] = AuthenticatedClaim({pkWord0: pks[i], pkTail: tails[i], userOpHash: ep.getUserOpHash(ops[i])});
         }
         return claimAggregator.statementFor(claims);
     }
@@ -354,7 +353,8 @@ contract EntryPointClaimAggregationTest is Test {
             _singleCallCd(
                 address(claimValidator),
                 abi.encodeCall(
-                    LeanSphincsClaimValidator.replaceKey, (abi.encodePacked(PK1, PK1_TAIL), abi.encodePacked(PK3, PK3_TAIL))
+                    LeanSphincsClaimValidator.replaceKey,
+                    (abi.encodePacked(PK1, PK1_TAIL), abi.encodePacked(PK3, PK3_TAIL))
                 )
             ),
             ""

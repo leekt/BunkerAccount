@@ -645,7 +645,8 @@ pragma solidity ^0.8.24;
 
 contract LeanSphincsAccountInlined {{
     constructor() {{
-        bytes memory runtime = hex"{full_bc.hex()}";
+        bytes memory runtime =
+            hex"{full_bc.hex()}";
         assembly ("memory-safe") {{
             return(add(runtime, 32), mload(runtime))
         }}

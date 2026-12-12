@@ -65,11 +65,13 @@ abstract contract LeanVmWhirShared is LeanVmComputeBase {
         }
     }
 
-    function _ringWeight(uint256[] memory rsPoint, uint256[] memory rPrime, uint256[64] memory coeffs, uint256 kStart, uint256 kCount)
-        internal
-        pure
-        returns (uint256 total)
-    {
+    function _ringWeight(
+        uint256[] memory rsPoint,
+        uint256[] memory rPrime,
+        uint256[64] memory coeffs,
+        uint256 kStart,
+        uint256 kCount
+    ) internal pure returns (uint256 total) {
         unchecked {
             uint256 n = rsPoint.length;
             uint256[] memory frob = new uint256[](n);
@@ -98,7 +100,10 @@ abstract contract LeanVmWhirShared is LeanVmComputeBase {
         unchecked {
             uint256[] memory qkLow = new uint256[](execIn.qkVar);
             for (uint256 i; i < execIn.qkVar; ++i) qkLow[i] = rotPt[i];
-            uint256 rsW = _eMul(_eqAbove(execIn.qkVar, execIn.qkIndex, rotPt), _ringWeight(execIn.rsPoint, qkLow, execIn.rsCoeffs, 0, 64));
+            uint256 rsW = _eMul(
+                _eqAbove(execIn.qkVar, execIn.qkIndex, rotPt),
+                _ringWeight(execIn.rsPoint, qkLow, execIn.rsCoeffs, 0, 64)
+            );
             weight = _eMul(scales[0], rsW);
 
             uint256 gkrLen = execIn.gkrPoint.length;
@@ -179,7 +184,7 @@ abstract contract LeanVmWhirFullBase is LeanVmWhirShared {
         }
 
         uint256 lanes = 1 << LeanVmTypes.INITIAL_FOLDING_FACTOR; // 64
-        (ok, ) = _verifyWhirCore(
+        (ok,) = _verifyWhirCore(
             tr,
             LeanVmTypes.LOG_GUEST_WORDS,
             lanes,
@@ -224,7 +229,7 @@ abstract contract LeanVmWhirFullBase is LeanVmWhirShared {
         }
 
         uint256[] memory emptyArr;
-        (bool ok, ) = _verifyWhirCore(
+        (bool ok,) = _verifyWhirCore(
             tr,
             input.stackLog,
             input.stackLanes,
@@ -336,7 +341,8 @@ abstract contract LeanVmWhirFullBase is LeanVmWhirShared {
                     if (isFixed) {
                         weight = _eMul(scales[0], _eqEval(fixedBp, rotPt));
                         if (fixedHasDef) {
-                            weight ^= _eMul(scales[1], _eqEval(fixedDp, rotPt)) ^ _eMul(scales[2], _eqEval(topOodZ, rotPt));
+                            weight ^= _eMul(scales[1], _eqEval(fixedDp, rotPt))
+                            ^ _eMul(scales[2], _eqEval(topOodZ, rotPt));
                         } else {
                             weight ^= _eMul(scales[1], _eqEval(topOodZ, rotPt));
                         }
@@ -562,7 +568,8 @@ abstract contract LeanVmWhirStepBase is LeanVmWhirShared {
                 if (isFinal) {
                     for (uint256 q; q < qLen; ++q) {
                         uint64 x = queries[q];
-                        uint256[] memory laneVals = _extractLanes(tr.proof, rowOffs[qToU[q]], level, rowWords, leafWords);
+                        uint256[] memory laneVals =
+                            _extractLanes(tr.proof, rowOffs[qToU[q]], level, rowWords, leafWords);
                         uint256 val = _foldRow(laneVals, x, rAlphas, rBetas, fc);
                         if (val != _novelEval(highOrFolded, _subspaceAt(sub, x))) return (false, batchHashes, 0);
                     }
@@ -574,7 +581,8 @@ abstract contract LeanVmWhirStepBase is LeanVmWhirShared {
                         uint64 x = queries[q];
                         uint64[] memory what = _subspaceAt(sub, x);
                         uint256 corr = _eMulK(_novelEval(highOrFolded, what), what[mu]);
-                        uint256[] memory laneVals = _extractLanes(tr.proof, rowOffs[qToU[q]], level, rowWords, leafWords);
+                        uint256[] memory laneVals =
+                            _extractLanes(tr.proof, rowOffs[qToU[q]], level, rowWords, leafWords);
                         uint256 fv = _foldRow(laneVals, x, rAlphas, rBetas, fc);
                         acc ^= _eMul(qw, fv ^ corr);
                         if (q + 1 < qLen) qw = _eMul(qw, lam);

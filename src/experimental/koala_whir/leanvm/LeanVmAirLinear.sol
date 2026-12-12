@@ -16,13 +16,14 @@ library LeanVmAirLinear {
             let m32 := 0xffffffff
             for { let j := 0 } lt(j, 512) { j := add(j, 32) } {
                 let value := mload(add(input, j))
-                let packed40 := or(
-                    or(shr(224, value), shl(40, and(shr(192, value), m32))),
+                let packed40 :=
                     or(
-                        shl(80, and(shr(160, value), m32)),
-                        or(shl(120, and(shr(128, value), m32)), shl(160, and(shr(96, value), m32)))
+                        or(shr(224, value), shl(40, and(shr(192, value), m32))),
+                        or(
+                            shl(80, and(shr(160, value), m32)),
+                            or(shl(120, and(shr(128, value), m32)), shl(160, and(shr(96, value), m32)))
+                        )
                     )
-                )
                 mstore(add(scratch, j), packed40)
             }
             // Duplicated circulant first row in little-endian byte order:
@@ -61,16 +62,10 @@ library LeanVmAirLinear {
                     add(output, shl(5, i)),
                     or(
                         or(
-                            or(
-                                shl(224, mod(shr(216, shl(216, a)), p)),
-                                shl(192, mod(shr(216, shl(176, a)), p))
-                            ),
+                            or(shl(224, mod(shr(216, shl(216, a)), p)), shl(192, mod(shr(216, shl(176, a)), p))),
                             shl(160, mod(shr(216, shl(136, a)), p))
                         ),
-                        or(
-                            shl(128, mod(shr(216, shl(96, a)), p)),
-                            shl(96, mod(shr(160, a), p))
-                        )
+                        or(shl(128, mod(shr(216, shl(96, a)), p)), shl(96, mod(shr(160, a), p)))
                     )
                 )
             }
@@ -78,12 +73,10 @@ library LeanVmAirLinear {
     }
 
     /// @dev General 16x16 base-field matrix product over radix-80 quintic words.
-    function matrix16(
-        uint256[16] memory input,
-        bytes memory constants,
-        uint256 offset,
-        uint256[16] memory output
-    ) internal pure {
+    function matrix16(uint256[16] memory input, bytes memory constants, uint256 offset, uint256[16] memory output)
+        internal
+        pure
+    {
         if (offset > constants.length / 4 || 256 > constants.length / 4 - offset) {
             revert MatrixConstantsLength();
         }
@@ -95,15 +88,9 @@ library LeanVmAirLinear {
                 let dst := add(scratch, shl(6, j))
                 mstore(
                     dst,
-                    or(
-                        or(shr(224, value), shl(80, and(shr(192, value), m32))),
-                        shl(160, and(shr(160, value), m32))
-                    )
+                    or(or(shr(224, value), shl(80, and(shr(192, value), m32))), shl(160, and(shr(160, value), m32)))
                 )
-                mstore(
-                    add(dst, 32),
-                    or(and(shr(128, value), m32), shl(80, and(shr(96, value), m32)))
-                )
+                mstore(add(dst, 32), or(and(shr(128, value), m32), shl(80, and(shr(96, value), m32))))
             }
             let rowPtr := add(add(constants, 32), shl(2, offset))
             let mask80 := 0xffffffffffffffffffff
@@ -152,16 +139,10 @@ library LeanVmAirLinear {
                     add(output, shl(5, i)),
                     or(
                         or(
-                            or(
-                                shl(224, mod(and(a, mask80), p)),
-                                shl(192, mod(and(shr(80, a), mask80), p))
-                            ),
+                            or(shl(224, mod(and(a, mask80), p)), shl(192, mod(and(shr(80, a), mask80), p))),
                             shl(160, mod(shr(160, a), p))
                         ),
-                        or(
-                            shl(128, mod(and(b, mask80), p)),
-                            shl(96, mod(shr(80, b), p))
-                        )
+                        or(shl(128, mod(and(b, mask80), p)), shl(96, mod(shr(80, b), p)))
                     )
                 )
             }
@@ -184,10 +165,7 @@ library LeanVmAirLinear {
             let rowPtr := add(cBase, shl(2, rowOffset))
             let vPtr := add(cBase, shl(2, vOffset))
 
-            let fLo := or(
-                or(shr(224, old0), shl(80, and(shr(192, old0), m32))),
-                shl(160, and(shr(160, old0), m32))
-            )
+            let fLo := or(or(shr(224, old0), shl(80, and(shr(192, old0), m32))), shl(160, and(shr(160, old0), m32)))
             let fHi := or(and(shr(128, old0), m32), shl(80, and(shr(96, old0), m32)))
 
             // j = 0 term for dot16
@@ -198,10 +176,7 @@ library LeanVmAirLinear {
             for { let i := 1 } lt(i, 16) { i := add(i, 1) } {
                 let slot := add(state, shl(5, i))
                 let val := mload(slot)
-                let vLo := or(
-                    or(shr(224, val), shl(80, and(shr(192, val), m32))),
-                    shl(160, and(shr(160, val), m32))
-                )
+                let vLo := or(or(shr(224, val), shl(80, and(shr(192, val), m32))), shl(160, and(shr(160, val), m32)))
                 let vHi := or(and(shr(128, val), m32), shl(80, and(shr(96, val), m32)))
 
                 let rScalar := shr(224, mload(add(rowPtr, shl(2, i))))
@@ -215,16 +190,10 @@ library LeanVmAirLinear {
                     slot,
                     or(
                         or(
-                            or(
-                                shl(224, mod(shr(176, shl(176, nLo)), p)),
-                                shl(192, mod(shr(176, shl(96, nLo)), p))
-                            ),
+                            or(shl(224, mod(shr(176, shl(176, nLo)), p)), shl(192, mod(shr(176, shl(96, nLo)), p))),
                             shl(160, mod(shr(160, nLo), p))
                         ),
-                        or(
-                            shl(128, mod(shr(176, shl(176, nHi)), p)),
-                            shl(96, mod(shr(80, nHi), p))
-                        )
+                        or(shl(128, mod(shr(176, shl(176, nHi)), p)), shl(96, mod(shr(80, nHi), p)))
                     )
                 )
             }
@@ -232,16 +201,10 @@ library LeanVmAirLinear {
                 state,
                 or(
                     or(
-                        or(
-                            shl(224, mod(shr(176, shl(176, accA)), p)),
-                            shl(192, mod(shr(176, shl(96, accA)), p))
-                        ),
+                        or(shl(224, mod(shr(176, shl(176, accA)), p)), shl(192, mod(shr(176, shl(96, accA)), p))),
                         shl(160, mod(shr(160, accA), p))
                     ),
-                    or(
-                        shl(128, mod(shr(176, shl(176, accB)), p)),
-                        shl(96, mod(shr(80, accB), p))
-                    )
+                    or(shl(128, mod(shr(176, shl(176, accB)), p)), shl(96, mod(shr(80, accB), p)))
                 )
             )
         }

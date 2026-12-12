@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { LeanVmMerkle } from "./leanvm/LeanVmMerkle.sol";
+import {LeanVmMerkle} from "./leanvm/LeanVmMerkle.sol";
 
 interface IKoalaWhirMerkleEngine {
     function openThreeBatches(

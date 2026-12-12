@@ -95,7 +95,11 @@ abstract contract LeanVmComputeBase {
         return uint256(sp.state[0]) | (uint256(sp.state[1]) << 128);
     }
 
-    function _spongeSamples(LeanVmTypes.SpongeState memory sp, uint256 count) internal view returns (uint256[] memory out) {
+    function _spongeSamples(LeanVmTypes.SpongeState memory sp, uint256 count)
+        internal
+        view
+        returns (uint256[] memory out)
+    {
         out = new uint256[](count);
         unchecked {
             for (uint256 i; i < count; ++i) {
@@ -208,11 +212,14 @@ abstract contract LeanVmComputeBase {
         }
     }
 
-    function _trSumcheck(TranscriptMem memory tr, uint256 claim, uint256 count, uint256 nRounds, bool hasEq, uint256[] memory eqs)
-        internal
-        view
-        returns (bool ok, uint256[] memory point, uint256 finalClaim)
-    {
+    function _trSumcheck(
+        TranscriptMem memory tr,
+        uint256 claim,
+        uint256 count,
+        uint256 nRounds,
+        bool hasEq,
+        uint256[] memory eqs
+    ) internal view returns (bool ok, uint256[] memory point, uint256 finalClaim) {
         point = new uint256[](nRounds);
         finalClaim = claim;
         unchecked {
@@ -455,13 +462,11 @@ abstract contract LeanVmComputeBase {
         }
     }
 
-    function _foldRow(
-        uint256[] memory vals,
-        uint64 x,
-        uint256[] memory alphas,
-        uint256[] memory betas,
-        uint256 nRounds
-    ) internal pure returns (uint256) {
+    function _foldRow(uint256[] memory vals, uint64 x, uint256[] memory alphas, uint256[] memory betas, uint256 nRounds)
+        internal
+        pure
+        returns (uint256)
+    {
         unchecked {
             uint256 len = vals.length;
             for (uint256 r; r < nRounds; ++r) {

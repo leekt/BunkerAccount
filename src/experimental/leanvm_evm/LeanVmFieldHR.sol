@@ -130,9 +130,9 @@ library LeanVmFieldHR {
             let x := a
             x := and(or(x, shl(32, x)), 0x00000000ffffffff00000000ffffffff)
             x := and(or(x, shl(16, x)), 0x0000ffff0000ffff0000ffff0000ffff)
-            x := and(or(x, shl(8, x)),  0x00ff00ff00ff00ff00ff00ff00ff00ff)
-            x := and(or(x, shl(4, x)),  0x0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f)
-            x := and(or(x, shl(2, x)),  0x33333333333333333333333333333333)
+            x := and(or(x, shl(8, x)), 0x00ff00ff00ff00ff00ff00ff00ff00ff)
+            x := and(or(x, shl(4, x)), 0x0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f)
+            x := and(or(x, shl(2, x)), 0x33333333333333333333333333333333)
             let p := and(or(x, shl(1, x)), 0x55555555555555555555555555555555)
             let lo := and(p, MASK64)
             let hi := shr(64, p)
@@ -208,7 +208,10 @@ library LeanVmFieldHR {
                     z1 := xor(z1, mul(x2, y))
                     z2 := xor(z2, mul(x3, y))
                     z3 := xor(z3, mul(x4, y))
-                    p0_mid := or(or(or(and(z0, M256_0), and(z1, M256_1)), or(and(z2, M256_2), and(z3, M256_3))), and(z4, M256_4))
+                    p0_mid := or(
+                        or(or(and(z0, M256_0), and(z1, M256_1)), or(and(z2, M256_2), and(z3, M256_3))),
+                        and(z4, M256_4)
+                    )
                 }
 
                 // Pass 2: 4-class p1 = clmul(a1, b1) in 16 MULs (+ 4-bit fixup, <=10 stack slots!)
@@ -256,7 +259,8 @@ library LeanVmFieldHR {
                 let both := xor(p0_mid, or(p1, shl(129, p1)))
                 let lo := and(both, MASK64_BOTH)
                 let hi := and(shr(64, both), MASK64_BOTH)
-                let spill := xor(xor(and(shr(63, hi), ONE_BOTH), and(shr(61, hi), SEVEN_BOTH)), and(shr(60, hi), F_BOTH))
+                let spill :=
+                    xor(xor(and(shr(63, hi), ONE_BOTH), and(shr(61, hi), SEVEN_BOTH)), and(shr(60, hi), F_BOTH))
                 let v := xor(hi, spill)
                 r := and(xor(xor(xor(lo, v), xor(shl(1, v), shl(3, v))), shl(4, v)), MASK64_BOTH)
             }
@@ -314,7 +318,8 @@ library LeanVmFieldHR {
 
                 let lo := and(both, MASK64_BOTH)
                 let hi := and(shr(64, both), MASK64_BOTH)
-                let spill := xor(xor(and(shr(63, hi), ONE_BOTH), and(shr(61, hi), SEVEN_BOTH)), and(shr(60, hi), F_BOTH))
+                let spill :=
+                    xor(xor(and(shr(63, hi), ONE_BOTH), and(shr(61, hi), SEVEN_BOTH)), and(shr(60, hi), F_BOTH))
                 let v := xor(hi, spill)
                 r := and(xor(xor(xor(lo, v), xor(shl(1, v), shl(3, v))), shl(4, v)), MASK64_BOTH)
             }
@@ -327,9 +332,9 @@ library LeanVmFieldHR {
             let x := a
             x := and(or(x, shl(32, x)), 0x00000000ffffffff00000000ffffffff00000000ffffffff00000000ffffffff)
             x := and(or(x, shl(16, x)), 0x0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff)
-            x := and(or(x, shl(8, x)),  0x00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff)
-            x := and(or(x, shl(4, x)),  0x0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f)
-            x := and(or(x, shl(2, x)),  0x3333333333333333333333333333333333333333333333333333333333333333)
+            x := and(or(x, shl(8, x)), 0x00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff)
+            x := and(or(x, shl(4, x)), 0x0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f)
+            x := and(or(x, shl(2, x)), 0x3333333333333333333333333333333333333333333333333333333333333333)
             let s := and(or(x, shl(1, x)), 0x5555555555555555555555555555555555555555555555555555555555555555)
             let s1 := shr(128, s)
             let both := xor(and(s, MASK128), or(s1, shl(129, s1)))

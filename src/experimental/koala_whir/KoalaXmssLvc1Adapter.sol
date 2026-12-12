@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { ILeanSphincsAggregateVerifier } from
-    "kernel-7579-plugins/interfaces/ILeanSphincsAggregateVerifier.sol";
+import {ILeanSphincsAggregateVerifier} from "kernel-7579-plugins/interfaces/ILeanSphincsAggregateVerifier.sol";
 
 /// @notice Thin LVC1 code-storage adapter (< 2 KB runtime, EIP-170) for `KoalaXmssBatchVerifier`.
 /// @dev Enables chains with tight per-tx calldata caps (e.g. Arbitrum Nitro 95 KB) to deliver
@@ -22,12 +21,7 @@ contract KoalaXmssLvc1Adapter is ILeanSphincsAggregateVerifier {
         INNER = inner_;
     }
 
-    function verifyAggregate(bytes calldata statement, bytes calldata locator)
-        external
-        view
-        override
-        returns (bool)
-    {
+    function verifyAggregate(bytes calldata statement, bytes calldata locator) external view override returns (bool) {
         if (locator.length < 5) revert InvalidLocator();
         uint256 totalLen;
         uint256 count;

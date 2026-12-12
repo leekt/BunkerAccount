@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { KoalaBearExt5 as EF } from "../field/KoalaBearExt5.sol";
-import { LeanVmTranscript as Transcript } from "./LeanVmTranscript.sol";
-import { LeanVmPolynomial as Poly } from "./LeanVmPolynomial.sol";
-import { LeanVmPackedPolynomial as PackedPoly } from "./LeanVmPackedPolynomial.sol";
-import { LeanVmWhir as Whir } from "./LeanVmWhir.sol";
-import { LeanVmGroupedLogUp as Grouped } from "./LeanVmGroupedLogUp.sol";
-import { LeanVmTwoCommitmentExecution as Core } from "./LeanVmTwoCommitmentExecution.sol";
-import { IKoalaGroupedAirEngine } from "../KoalaGroupedAirEngine.sol";
-import { IKoalaWhirEngine } from "../KoalaWhirEngine.sol";
+import {KoalaBearExt5 as EF} from "../field/KoalaBearExt5.sol";
+import {LeanVmTranscript as Transcript} from "./LeanVmTranscript.sol";
+import {LeanVmPolynomial as Poly} from "./LeanVmPolynomial.sol";
+import {LeanVmPackedPolynomial as PackedPoly} from "./LeanVmPackedPolynomial.sol";
+import {LeanVmWhir as Whir} from "./LeanVmWhir.sol";
+import {LeanVmGroupedLogUp as Grouped} from "./LeanVmGroupedLogUp.sol";
+import {LeanVmTwoCommitmentExecution as Core} from "./LeanVmTwoCommitmentExecution.sol";
+import {IKoalaGroupedAirEngine} from "../KoalaGroupedAirEngine.sol";
+import {IKoalaWhirEngine} from "../KoalaWhirEngine.sol";
 
 /// @dev Experimental grouped LogUp execution mode. The mode observation binds the
 /// inverse group width, three commitments and four-bit batching work before challenges.
@@ -61,8 +61,7 @@ library LeanVmGroupedExecution {
                     selectors[2 * j] = j;
                     selectors[2 * j + 1] = 8 + j;
                 }
-                groups[0][at++] =
-                    Whir.Statement(n, point, selectors, Poly.slice(values, 0, 16), false);
+                groups[0][at++] = Whir.Statement(n, point, selectors, Poly.slice(values, 0, 16), false);
             } else if (kind == 1) {
                 uint256[] memory acc = new uint256[](8);
                 uint256[] memory instructions = new uint256[](8);
@@ -70,9 +69,7 @@ library LeanVmGroupedExecution {
                     instructions[j] = values[2 * j];
                     acc[j] = values[2 * j + 1];
                 }
-                groups[0][at++] = Whir.Statement(
-                    n, point, consecutive((uint256(2) << l.memoryLog) >> h, 8), acc, false
-                );
+                groups[0][at++] = Whir.Statement(n, point, consecutive((uint256(2) << l.memoryLog) >> h, 8), acc, false);
                 uint256[] memory fixedPoint = new uint256[](h + 4);
                 for (uint256 j; j < h; ++j) {
                     fixedPoint[j] = point[j];
@@ -89,9 +86,8 @@ library LeanVmGroupedExecution {
                     prefixSelector = (prefixSelector << 1) | (bit == ONE ? 1 : 0);
                 }
                 uint256 fixedOffset = prefixSelector << (l.bytecodeLog + 4);
-                groups[1][numSecondary] = Whir.Statement(
-                    n, fixedPoint, consecutive(fixedOffset >> (h + 4), 8), instructions, false
-                );
+                groups[1][numSecondary] =
+                    Whir.Statement(n, fixedPoint, consecutive(fixedOffset >> (h + 4), 8), instructions, false);
             }
             groups[2][i] = Whir.Statement(
                 n,
@@ -128,11 +124,7 @@ library LeanVmGroupedExecution {
                 );
             }
             groups[0][at++] = Whir.Statement(
-                n,
-                claims.points[kind],
-                consecutive(base, count),
-                Poly.slice(claims.values[kind], 0, count),
-                false
+                n, claims.points[kind], consecutive(base, count), Poly.slice(claims.values[kind], 0, count), false
             );
         }
         require(at == groups[0].length, "GROUPED_STATEMENTS");
@@ -141,10 +133,7 @@ library LeanVmGroupedExecution {
         } else if (numSecondary == 2) {
             uint256 sparkPrefixLength = fixedConfig.secondaryStatementPointPrefixLengths[0];
             uint256[] memory spark = Core.prefixedPoint(
-                fixedConfig.secondaryStatementPointPrefixes,
-                0,
-                sparkPrefixLength,
-                fixedClaims.sparkPoint
+                fixedConfig.secondaryStatementPointPrefixes, 0, sparkPrefixLength, fixedClaims.sparkPoint
             );
             groups[1][0] = Whir.dense(n, spark, fixedClaims.sparkValue);
             uint256[] memory lift = Core.prefixedPoint(
@@ -198,9 +187,7 @@ library LeanVmGroupedExecution {
         uint256 regionLog;
         if (hasPublicMemory) {
             regionLog = Poly.log2(publicMemory.length);
-            require(
-                (publicMemoryOffset & (publicMemory.length - 1)) == 0, "PUBLIC_MEMORY_ALIGNMENT"
-            );
+            require((publicMemoryOffset & (publicMemory.length - 1)) == 0, "PUBLIC_MEMORY_ALIGNMENT");
             uint256[8] memory header;
             header[0] = 0x50554d31;
             header[1] = publicMemoryOffset;
@@ -213,8 +200,8 @@ library LeanVmGroupedExecution {
             state.observe(Core.emptyStatementObservation());
         } else if (numSecondary == 1) {
             require(
-                publicMemory.length >= 5 && publicMemory[0] == 0 && publicMemory[1] == 0
-                    && publicMemory[2] == 0 && publicMemory[3] == 0 && publicMemory[4] == 0,
+                publicMemory.length >= 5 && publicMemory[0] == 0 && publicMemory[1] == 0 && publicMemory[2] == 0
+                    && publicMemory[3] == 0 && publicMemory[4] == 0,
                 "FIXED_PROGRAM_MEMORY"
             );
             state.observe(Core.singleZeroStatementObservation(config.whir.variables));
@@ -224,13 +211,11 @@ library LeanVmGroupedExecution {
 
         uint256[] memory dimensions = state.readBase(transcript, 5);
         require(dimensions[0] == config.rate, "EXECUTION_CONFIG");
-        Grouped.Layout memory l =
-            Grouped.layout(dimensions, config.bytecodeLog, config.whir.variables);
+        Grouped.Layout memory l = Grouped.layout(dimensions, config.bytecodeLog, config.whir.variables);
         if (hasPublicMemory) {
             uint256 memorySize = uint256(1) << l.memoryLog;
             require(
-                publicMemoryOffset <= memorySize
-                    && publicMemory.length <= memorySize - publicMemoryOffset,
+                publicMemoryOffset <= memorySize && publicMemory.length <= memorySize - publicMemoryOffset,
                 "PUBLIC_MEMORY_RANGE"
             );
         }
@@ -252,8 +237,7 @@ library LeanVmGroupedExecution {
         challenges.equality = state.sampleMany(l.maximum);
         challenges.alpha = state.sample();
         challenges.balance = state.sample();
-        (uint256[] memory point, uint256 value) =
-            Poly.sumcheck(state, transcript, 0, l.maximum, 11, 0);
+        (uint256[] memory point, uint256 value) = Poly.sumcheck(state, transcript, 0, l.maximum, 11, 0);
         Grouped.Claims memory claims;
         for (uint256 i; i < 5; ++i) {
             uint256 kind = l.order[i];
@@ -261,19 +245,15 @@ library LeanVmGroupedExecution {
             claims.values[kind] = state.readExtension(transcript, Grouped.claimCount(kind));
             claims.points[kind] = Poly.reverse(Poly.slice(point, point.length - h, h));
         }
-        require(
-            airEngine.evaluateGroupedAir(l, claims, challenges, point) == value,
-            "GROUPED_AIR_EVALUATION"
-        );
+        require(airEngine.evaluateGroupedAir(l, claims, challenges, point) == value, "GROUPED_AIR_EVALUATION");
         require(fixedBytecodeValue == claims.values[1][0], "GROUPED_BYTECODE_VALUE");
         uint256[] memory publicValues = new uint256[](8);
         for (uint256 i; i < 8; ++i) {
             publicValues[i] = publicInput[i];
         }
         uint256[] memory publicPoint = state.sampleMany(3);
-        Whir.Statement memory publicStatement = Whir.dense(
-            l.variables, publicPoint, PackedPoly.evaluateBaseHypercube(publicValues, publicPoint)
-        );
+        Whir.Statement memory publicStatement =
+            Whir.dense(l.variables, publicPoint, PackedPoly.evaluateBaseHypercube(publicValues, publicPoint));
         Whir.Statement memory regionStatement;
         if (hasPublicMemory) {
             uint256[] memory regionPoint = state.sampleMany(regionLog);
@@ -309,13 +289,7 @@ library LeanVmGroupedExecution {
         }
         require(
             whirEngine.verifyThreeCommitments(
-                state,
-                transcript[consumedTranscript:],
-                openings,
-                config.whir,
-                4,
-                commitments,
-                groups
+                state, transcript[consumedTranscript:], openings, config.whir, 4, commitments, groups
             ),
             "WHIR_VERIFY_FAILED"
         );

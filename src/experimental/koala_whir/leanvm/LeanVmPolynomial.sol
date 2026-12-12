@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { KoalaBearExt5 as EF } from "../field/KoalaBearExt5.sol";
-import { KoalaBearPackedField as Packed } from "../field/KoalaBearPackedField.sol";
-import { LeanVmTranscript as Transcript } from "./LeanVmTranscript.sol";
+import {KoalaBearExt5 as EF} from "../field/KoalaBearExt5.sol";
+import {KoalaBearPackedField as Packed} from "../field/KoalaBearPackedField.sol";
+import {LeanVmTranscript as Transcript} from "./LeanVmTranscript.sol";
 
 library LeanVmPolynomial {
     using Transcript for Transcript.State;
@@ -28,7 +28,7 @@ library LeanVmPolynomial {
             let src := add(add(values, 32), shl(5, n))
             let dst := add(out, 32)
             let dstEnd := add(dst, shl(5, n))
-            for { } lt(dst, dstEnd) { dst := add(dst, 32) } {
+            for {} lt(dst, dstEnd) { dst := add(dst, 32) } {
                 src := sub(src, 32)
                 mstore(dst, mload(src))
             }
@@ -58,11 +58,7 @@ library LeanVmPolynomial {
 
     /// @dev 2-word 64-bit SWAR Horner evaluation at a base-field point `value`.
     /// Even lanes hold (r0, r2, r4) at bits (128, 64, 0); odd lanes hold (r1, r3) at bits (64, 0).
-    function hornerBase(uint256[] memory coeffs, uint256 value)
-        internal
-        pure
-        returns (uint256 out)
-    {
+    function hornerBase(uint256[] memory coeffs, uint256 value) internal pure returns (uint256 out) {
         require(value < 2_130_706_433, "BASE_HORNER");
         uint256 n = coeffs.length;
         if (n == 0) return 0;
@@ -75,22 +71,16 @@ library LeanVmPolynomial {
             let c := mload(ptr)
             let even := and(shr(96, c), maskE)
             let odd := and(shr(128, c), maskO)
-            for { } gt(ptr, base) { } {
+            for {} gt(ptr, base) {} {
                 ptr := sub(ptr, 32)
                 c := mload(ptr)
                 even := add(mul(even, value), and(shr(96, c), maskE))
                 odd := add(mul(odd, value), and(shr(128, c), maskO))
                 even := or(
-                    or(
-                        shl(128, mod(shr(128, even), M)),
-                        shl(64, mod(shr(192, shl(128, even)), M))
-                    ),
+                    or(shl(128, mod(shr(128, even), M)), shl(64, mod(shr(192, shl(128, even)), M))),
                     mod(shr(192, shl(192, even)), M)
                 )
-                odd := or(
-                    shl(64, mod(shr(64, odd), M)),
-                    mod(shr(192, shl(192, odd)), M)
-                )
+                odd := or(shl(64, mod(shr(64, odd), M)), mod(shr(192, shl(192, odd)), M))
             }
             out := or(
                 or(
@@ -213,11 +203,7 @@ library LeanVmPolynomial {
         out = EF.add(out, product);
     }
 
-    function coefficients(uint256[] memory values, uint256[] memory point)
-        internal
-        pure
-        returns (uint256 out)
-    {
+    function coefficients(uint256[] memory values, uint256[] memory point) internal pure returns (uint256 out) {
         uint256 size = values.length;
         uint256 pLen = point.length;
         require(size == (uint256(1) << pLen), "COEFF_DIM");

@@ -34,7 +34,7 @@ contract LeanVmLvrWhirFacet is LeanVmVerifierStorage {
             require(ok, "code root");
             bytes32 root = LeanVmFieldSol.digestFromHalves(halves[0], halves[1]);
             require(root == LeanVmTypes.GUEST_WHIR_ROOT, "guest root mismatch");
-            (ok, sp, ) = we.stepGrindAndSamples(sp, chunk[32:48], LeanVmTypes.OOD_GRINDING_BITS, 0);
+            (ok, sp,) = we.stepGrindAndSamples(sp, chunk[32:48], LeanVmTypes.OOD_GRINDING_BITS, 0);
             require(ok, "code ood grind");
 
             _sponges[sid] = sp;
@@ -72,7 +72,7 @@ contract LeanVmLvrWhirFacet is LeanVmVerifierStorage {
             (ok, sp, oodArr) = we.stepObserveScalars(sp, chunk[0:16], 1);
             require(ok, "oodV");
             w.topOodV = oodArr[0];
-            (ok, sp, ) = we.stepGrindAndSamples(sp, chunk[16:32], LeanVmTypes.BATCH_GRINDING_BITS, 0);
+            (ok, sp,) = we.stepGrindAndSamples(sp, chunk[16:32], LeanVmTypes.BATCH_GRINDING_BITS, 0);
             require(ok, "batch grind");
             _sponges[sid] = sp;
             s.subCursor = 0;
@@ -140,8 +140,7 @@ contract LeanVmLvrWhirFacet is LeanVmVerifierStorage {
             uint256 total = (uint256(1) << w.mu) + cfg.folds[w.level];
             uint256 rem = total - s.subCursor;
             uint256 take = maxWork < rem ? maxWork : rem;
-            (bool ok, LeanVmTypes.SpongeState memory sp2, uint256[] memory out) =
-                we.stepObserveScalars(sp, chunk, take);
+            (bool ok, LeanVmTypes.SpongeState memory sp2, uint256[] memory out) = we.stepObserveScalars(sp, chunk, take);
             require(ok, "final folded");
             _sponges[sid] = sp2;
             for (uint256 i; i < take; ++i) w.highOrFolded.push(out[i]);
@@ -158,11 +157,11 @@ contract LeanVmLvrWhirFacet is LeanVmVerifierStorage {
             require(chunk.length == (3 + fc) * 16, "lvl meta len");
             bool ok;
             uint256[] memory arr;
-            (ok, sp, arr) = we.stepObserveScalars(sp, chunk[0 : (2 + fc) * 16], 2 + fc);
+            (ok, sp, arr) = we.stepObserveScalars(sp, chunk[0:(2 + fc) * 16], 2 + fc);
             require(ok, "lvl meta obs");
             bytes32 nextRoot = LeanVmFieldSol.digestFromHalves(arr[0], arr[1]);
             for (uint256 i; i < fc; ++i) w.highOrFolded.push(arr[2 + i]);
-            (ok, sp, ) = we.stepGrindAndSamples(sp, chunk[(2 + fc) * 16 :], LeanVmTypes.OOD_GRINDING_BITS, 0);
+            (ok, sp,) = we.stepGrindAndSamples(sp, chunk[(2 + fc) * 16:], LeanVmTypes.OOD_GRINDING_BITS, 0);
             require(ok, "lvl ood grind");
             _sponges[sid] = sp;
             w.pendingAcc2 = uint256(nextRoot);
@@ -222,8 +221,21 @@ contract LeanVmLvrWhirFacet is LeanVmVerifierStorage {
             bool doFoldAll = maxWork >= w.curQueries.length;
 
             (bool ok, bytes32[] memory bHashes, uint256 batchedOut) = we.stepWhirMerkle(
-                chunk, w.curRoot, height, w.curQueries, lvl, rowWords, leafWords,
-                maxWork, doFoldAll, w.mu, w.rAlphas, w.rBetas, w.highOrFolded, w.lam, isFinal
+                chunk,
+                w.curRoot,
+                height,
+                w.curQueries,
+                lvl,
+                rowWords,
+                leafWords,
+                maxWork,
+                doFoldAll,
+                w.mu,
+                w.rAlphas,
+                w.rBetas,
+                w.highOrFolded,
+                w.lam,
+                isFinal
             );
             require(ok, "whir merkle");
 
@@ -264,8 +276,20 @@ contract LeanVmLvrWhirFacet is LeanVmVerifierStorage {
             if (qCount > w.batchSize) qCount = w.batchSize;
 
             (bool ok, uint256 part) = we.stepWhirFoldBatch(
-                chunk, w.batchHashes[bIdx], w.curQueries, qStart, qCount,
-                lvl, rowWords, leafWords, w.mu, w.rAlphas, w.rBetas, w.highOrFolded, w.lam, isFinal
+                chunk,
+                w.batchHashes[bIdx],
+                w.curQueries,
+                qStart,
+                qCount,
+                lvl,
+                rowWords,
+                leafWords,
+                w.mu,
+                w.rAlphas,
+                w.rBetas,
+                w.highOrFolded,
+                w.lam,
+                isFinal
             );
             require(ok, "whir fold batch");
             if (!isFinal) w.pendingAcc ^= part;
@@ -353,7 +377,8 @@ contract LeanVmLvrWhirFacet is LeanVmVerifierStorage {
                 uint256 nCol = e.claimValues.length;
                 uint256 rem = nCol - s.subCursor;
                 uint256 take = maxWork < rem ? maxWork : rem;
-                (uint256 wtPart, uint256 qkEqAbove) = we.evalExecutionBasisNoRing(wIn, w.scales, rotPt, s.subCursor, take);
+                (uint256 wtPart, uint256 qkEqAbove) =
+                    we.evalExecutionBasisNoRing(wIn, w.scales, rotPt, s.subCursor, take);
                 if (s.subCursor == 0) {
                     w.pendingAcc = wtPart;
                     w.pendingAcc2 = qkEqAbove;
@@ -509,7 +534,7 @@ contract LeanVmLvrBusFacet is LeanVmVerifierStorage {
             uint64 lir = uint64(ann[7]);
             require(lir >= LeanVmTypes.MIN_LOG_INV_RATE && lir <= LeanVmTypes.MAX_LOG_INV_RATE && lm <= 30, "ann range");
 
-            (bool lOk, LeanVmBusTableShared.LayoutSummary memory ly, , , ) = be.computeLayout(uint8(lm), trs);
+            (bool lOk, LeanVmBusTableShared.LayoutSummary memory ly,,,) = be.computeLayout(uint8(lm), trs);
             require(lOk, "layout");
             e.logMemory = ly.logMemory;
             e.logInvRate = uint8(lir);
@@ -525,7 +550,7 @@ contract LeanVmLvrBusFacet is LeanVmVerifierStorage {
             (ok, sp, halves) = we.stepObserveScalars(sp, chunk[128:160], 2);
             require(ok, "exec root");
             e.execRoot = LeanVmFieldSol.digestFromHalves(halves[0], halves[1]);
-            (ok, sp, ) = we.stepGrindAndSamples(sp, chunk[160:176], LeanVmTypes.OOD_GRINDING_BITS, 0);
+            (ok, sp,) = we.stepGrindAndSamples(sp, chunk[160:176], LeanVmTypes.OOD_GRINDING_BITS, 0);
             require(ok, "exec ood grind");
             _sponges[sid] = sp;
             delete e.execOodZ;
@@ -560,7 +585,7 @@ contract LeanVmLvrBusFacet is LeanVmVerifierStorage {
             require(ok, "exec oodV");
             e.execOodV = oodArr[0];
             if (gBits > 0) {
-                (ok, sp, ) = we.stepGrindAndSamples(sp, chunk[16:32], gBits, 0);
+                (ok, sp,) = we.stepGrindAndSamples(sp, chunk[16:32], gBits, 0);
                 require(ok, "bus grind");
             }
             _sponges[sid] = sp;
@@ -658,7 +683,11 @@ contract LeanVmLvrBusFacet is LeanVmVerifierStorage {
             uint256[] memory fw;
             (ok, sp, fw) = we.stepObserveScalars(sp, chunk[0:80], 5);
             require(ok, "fw obs");
-            e.mem0 = fw[0]; e.mem1 = fw[1]; e.memFin = fw[2]; e.bcFin = fw[3]; e.bcShare = fw[4];
+            e.mem0 = fw[0];
+            e.mem1 = fw[1];
+            e.memFin = fw[2];
+            e.bcFin = fw[3];
+            e.bcShare = fw[4];
 
             uint256[] memory slotPt;
             uint256 scCl;
@@ -684,16 +713,38 @@ contract LeanVmLvrBusFacet is LeanVmVerifierStorage {
             if (maxWork >= 3 && s.subCursor == 0) {
                 for (uint256 side; side < 3; ++side) {
                     e.busTotals[side] = be.evalBusTotalSide(
-                        e.logMemory, e.tableRows, e.th, e.gkrPoint, e.gkrVals[side], e.weights, e.beta,
-                        e.mem0, e.mem1, e.memFin, e.bcFin, e.bcShare, side
+                        e.logMemory,
+                        e.tableRows,
+                        e.th,
+                        e.gkrPoint,
+                        e.gkrVals[side],
+                        e.weights,
+                        e.beta,
+                        e.mem0,
+                        e.mem1,
+                        e.memFin,
+                        e.bcFin,
+                        e.bcShare,
+                        side
                     );
                 }
                 s.subCursor = 3;
             } else {
                 uint256 side = s.subCursor;
                 e.busTotals[side] = be.evalBusTotalSide(
-                    e.logMemory, e.tableRows, e.th, e.gkrPoint, e.gkrVals[side], e.weights, e.beta,
-                    e.mem0, e.mem1, e.memFin, e.bcFin, e.bcShare, side
+                    e.logMemory,
+                    e.tableRows,
+                    e.th,
+                    e.gkrPoint,
+                    e.gkrVals[side],
+                    e.weights,
+                    e.beta,
+                    e.mem0,
+                    e.mem1,
+                    e.memFin,
+                    e.bcFin,
+                    e.bcShare,
+                    side
                 );
                 s.subCursor = uint16(side + 1);
             }
@@ -703,7 +754,9 @@ contract LeanVmLvrBusFacet is LeanVmVerifierStorage {
                 _sponges[sid] = sp;
                 e.xi = xiArr[0];
                 uint256[] memory v5 = new uint256[](5);
-                v5[2] = e.busTotals[0]; v5[3] = e.busTotals[1]; v5[4] = e.busTotals[2];
+                v5[2] = e.busTotals[0];
+                v5[3] = e.busTotals[1];
+                v5[4] = e.busTotals[2];
                 (, uint256 tsTarget) = we.evalPowersAndDot(e.xi, v5);
                 e.tsClaim = tsTarget;
                 delete e.tsChs;
@@ -739,8 +792,7 @@ contract LeanVmLvrBusFacet is LeanVmVerifierStorage {
         if (ph == PH_TABLE_EVALS) {
             uint256 rem = 189 - s.subCursor;
             uint256 take = maxWork < rem ? maxWork : rem;
-            (bool ok, LeanVmTypes.SpongeState memory sp2, uint256[] memory out) =
-                we.stepObserveScalars(sp, chunk, take);
+            (bool ok, LeanVmTypes.SpongeState memory sp2, uint256[] memory out) = we.stepObserveScalars(sp, chunk, take);
             require(ok, "table evals");
             _sponges[sid] = sp2;
             for (uint256 i; i < take; ++i) e.allEvals.push(out[i]);
@@ -758,9 +810,7 @@ contract LeanVmLvrBusFacet is LeanVmVerifierStorage {
             uint256[6] memory f0 = be.evalTableFormSide(e.logMemory, e.th, e.gkrPoint, e.weights, e.beta, e.allEvals, 0);
             uint256[6] memory f1 = be.evalTableFormSide(e.logMemory, e.th, e.gkrPoint, e.weights, e.beta, e.allEvals, 1);
             uint256[6] memory f2 = be.evalTableFormSide(e.logMemory, e.th, e.gkrPoint, e.weights, e.beta, e.allEvals, 2);
-            uint256 term = be.evalTableTerminalFromSides(
-                e.th, e.gkrPoint, e.tsPoint, e.xi, e.allEvals, f0, f1, f2
-            );
+            uint256 term = be.evalTableTerminalFromSides(e.th, e.gkrPoint, e.tsPoint, e.xi, e.allEvals, f0, f1, f2);
             require(term == e.tsClaim, "table terminal");
             uint256[] memory pubArr;
             (sp, pubArr) = we.stepSamples(sp, 1);
@@ -787,9 +837,8 @@ contract LeanVmLvrBusFacet is LeanVmVerifierStorage {
             s.subCursor = 3;
             return;
         }
-        uint256 termFin = be.evalTableTerminalFromSides(
-            e.th, e.gkrPoint, e.tsPoint, e.xi, e.allEvals, e.tblF0, e.tblF1, e.tblF2
-        );
+        uint256 termFin =
+            be.evalTableTerminalFromSides(e.th, e.gkrPoint, e.tsPoint, e.xi, e.allEvals, e.tblF0, e.tblF1, e.tblF2);
         require(termFin == e.tsClaim, "table terminal");
         uint256[] memory pubArr2;
         (sp, pubArr2) = we.stepSamples(sp, 1);
@@ -801,7 +850,7 @@ contract LeanVmLvrBusFacet is LeanVmVerifierStorage {
     }
 
     function _populateColumnClaims(SessionMeta storage s, ExecSession storage e, LeanVmBusTableStepBase be) internal {
-        (, , uint8[] memory allVars, uint64[] memory allIndices, bool[] memory allPresent) =
+        (,, uint8[] memory allVars, uint64[] memory allIndices, bool[] memory allPresent) =
             be.computeLayout(e.logMemory, e.tableRows);
         (uint256 pv0, uint256 pv1) = be.evalPubLine(s.execStmt, e.pubCh);
 
@@ -810,10 +859,22 @@ contract LeanVmLvrBusFacet is LeanVmVerifierStorage {
         delete e.claimVars;
         delete e.claimIndices;
 
-        e.claimValues.push(e.mem0); e.claimKind.push(0); e.claimVars.push(allVars[0]); e.claimIndices.push(allIndices[0]);
-        e.claimValues.push(e.mem1); e.claimKind.push(0); e.claimVars.push(allVars[1]); e.claimIndices.push(allIndices[1]);
-        e.claimValues.push(e.memFin); e.claimKind.push(0); e.claimVars.push(allVars[2]); e.claimIndices.push(allIndices[2]);
-        e.claimValues.push(e.bcFin); e.claimKind.push(0); e.claimVars.push(allVars[3]); e.claimIndices.push(allIndices[3]);
+        e.claimValues.push(e.mem0);
+        e.claimKind.push(0);
+        e.claimVars.push(allVars[0]);
+        e.claimIndices.push(allIndices[0]);
+        e.claimValues.push(e.mem1);
+        e.claimKind.push(0);
+        e.claimVars.push(allVars[1]);
+        e.claimIndices.push(allIndices[1]);
+        e.claimValues.push(e.memFin);
+        e.claimKind.push(0);
+        e.claimVars.push(allVars[2]);
+        e.claimIndices.push(allIndices[2]);
+        e.claimValues.push(e.bcFin);
+        e.claimKind.push(0);
+        e.claimVars.push(allVars[3]);
+        e.claimIndices.push(allIndices[3]);
 
         uint256 evOff = 0;
         for (uint256 t; t < 6; ++t) {
@@ -830,8 +891,14 @@ contract LeanVmLvrBusFacet is LeanVmVerifierStorage {
             }
             evOff += wLen;
         }
-        e.claimValues.push(pv0); e.claimKind.push(2); e.claimVars.push(allVars[0]); e.claimIndices.push(allIndices[0]);
-        e.claimValues.push(pv1); e.claimKind.push(2); e.claimVars.push(allVars[1]); e.claimIndices.push(allIndices[1]);
+        e.claimValues.push(pv0);
+        e.claimKind.push(2);
+        e.claimVars.push(allVars[0]);
+        e.claimIndices.push(allIndices[0]);
+        e.claimValues.push(pv1);
+        e.claimKind.push(2);
+        e.claimVars.push(allVars[1]);
+        e.claimIndices.push(allIndices[1]);
     }
 }
 
@@ -891,8 +958,7 @@ contract LeanVmLvrKeccakFacet is LeanVmVerifierStorage {
         if (ph == PH_KECCAK_PROD) {
             uint256 rem = 47 - s.subCursor;
             uint256 take = maxWork < rem ? maxWork : rem;
-            (bool ok, LeanVmTypes.SpongeState memory sp2, uint256[] memory out) =
-                we.stepObserveScalars(sp, chunk, take);
+            (bool ok, LeanVmTypes.SpongeState memory sp2, uint256[] memory out) = we.stepObserveScalars(sp, chunk, take);
             require(ok, "kec prod");
             _sponges[sid] = sp2;
             for (uint256 i; i < take; ++i) e.kecProd.push(out[i]);
@@ -908,8 +974,15 @@ contract LeanVmLvrKeccakFacet is LeanVmVerifierStorage {
             uint256 packBits = e.th[5] - 4;
             require(
                 ke.stepKeccakProductCheck(
-                    e.kecLayer, e.kecPt[packBits], e.kecClaimVal, e.kecMu, e.kecProd,
-                    e.kecLayer == 0, e.wCh7, e.kecPrevLocal, e.kecPrevBeta
+                    e.kecLayer,
+                    e.kecPt[packBits],
+                    e.kecClaimVal,
+                    e.kecMu,
+                    e.kecProd,
+                    e.kecLayer == 0,
+                    e.wCh7,
+                    e.kecPrevLocal,
+                    e.kecPrevBeta
                 ),
                 "kec product"
             );
@@ -1050,8 +1123,7 @@ contract LeanVmLvrKeccakFacet is LeanVmVerifierStorage {
         if (ph == PH_KECCAK_OPEN_SLICES) {
             uint256 rem = 64 - s.subCursor;
             uint256 take = maxWork < rem ? maxWork : rem;
-            (bool ok, LeanVmTypes.SpongeState memory sp2, uint256[] memory out) =
-                we.stepObserveScalars(sp, chunk, take);
+            (bool ok, LeanVmTypes.SpongeState memory sp2, uint256[] memory out) = we.stepObserveScalars(sp, chunk, take);
             require(ok, "kec slices");
             _sponges[sid] = sp2;
             for (uint256 i; i < take; ++i) e.kecSlices.push(out[i]);
@@ -1072,20 +1144,56 @@ contract LeanVmLvrKeccakFacet is LeanVmVerifierStorage {
 
             if (s.subCursor == 0 && maxWork >= 64) {
                 e.kecOpenDot ^= ke.stepKeccakOpeningBatch(
-                    logSteps, inst, e.firstSegCh, e.wCh7, e.kecMu, e.kecPt, e.kecPrevLocal, e.kecPrevBeta,
-                    e.kecAt, e.kecSlices, e.kecGamma, 0, 64, 3
+                    logSteps,
+                    inst,
+                    e.firstSegCh,
+                    e.wCh7,
+                    e.kecMu,
+                    e.kecPt,
+                    e.kecPrevLocal,
+                    e.kecPrevBeta,
+                    e.kecAt,
+                    e.kecSlices,
+                    e.kecGamma,
+                    0,
+                    64,
+                    3
                 );
                 s.subCursor = 66;
             } else if (s.subCursor == 0) {
                 e.kecOpenDot ^= ke.stepKeccakOpeningBatch(
-                    logSteps, inst, e.firstSegCh, e.wCh7, e.kecMu, e.kecPt, e.kecPrevLocal, e.kecPrevBeta,
-                    e.kecAt, e.kecSlices, e.kecGamma, 0, 0, 1
+                    logSteps,
+                    inst,
+                    e.firstSegCh,
+                    e.wCh7,
+                    e.kecMu,
+                    e.kecPt,
+                    e.kecPrevLocal,
+                    e.kecPrevBeta,
+                    e.kecAt,
+                    e.kecSlices,
+                    e.kecGamma,
+                    0,
+                    0,
+                    1
                 );
                 s.subCursor = 1;
             } else if (s.subCursor == 1) {
                 e.kecOpenDot ^= ke.stepKeccakOpeningBatch(
-                    logSteps, inst, e.firstSegCh, e.wCh7, e.kecMu, e.kecPt, e.kecPrevLocal, e.kecPrevBeta,
-                    e.kecAt, e.kecSlices, e.kecGamma, 0, 0, 2
+                    logSteps,
+                    inst,
+                    e.firstSegCh,
+                    e.wCh7,
+                    e.kecMu,
+                    e.kecPt,
+                    e.kecPrevLocal,
+                    e.kecPrevBeta,
+                    e.kecAt,
+                    e.kecSlices,
+                    e.kecGamma,
+                    0,
+                    0,
+                    2
                 );
                 s.subCursor = 2;
             } else {
@@ -1093,8 +1201,20 @@ contract LeanVmLvrKeccakFacet is LeanVmVerifierStorage {
                 uint256 rem = 64 - shStart;
                 uint256 take = maxWork < rem ? maxWork : rem;
                 e.kecOpenDot ^= ke.stepKeccakOpeningBatch(
-                    logSteps, inst, e.firstSegCh, e.wCh7, e.kecMu, e.kecPt, e.kecPrevLocal, e.kecPrevBeta,
-                    e.kecAt, e.kecSlices, e.kecGamma, shStart, take, 0
+                    logSteps,
+                    inst,
+                    e.firstSegCh,
+                    e.wCh7,
+                    e.kecMu,
+                    e.kecPt,
+                    e.kecPrevLocal,
+                    e.kecPrevBeta,
+                    e.kecAt,
+                    e.kecSlices,
+                    e.kecGamma,
+                    shStart,
+                    take,
+                    0
                 );
                 s.subCursor += uint16(take);
             }
@@ -1110,7 +1230,7 @@ contract LeanVmLvrKeccakFacet is LeanVmVerifierStorage {
         if (ph == PH_RING_SAMPLES) {
             if (s.subCursor == 0 && chunk.length == 16) {
                 bool ok;
-                (ok, sp, ) = we.stepGrindAndSamples(sp, chunk, LeanVmTypes.BATCH_GRINDING_BITS, 0);
+                (ok, sp,) = we.stepGrindAndSamples(sp, chunk, LeanVmTypes.BATCH_GRINDING_BITS, 0);
                 require(ok, "ring grind");
                 uint256 take = maxWork < 17 ? maxWork : 17;
                 uint256[] memory out;

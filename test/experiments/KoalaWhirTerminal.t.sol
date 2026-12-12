@@ -2,21 +2,21 @@
 pragma solidity ^0.8.24;
 
 import "forge-std/Test.sol";
-import { KoalaWhirMerkleEngine, IKoalaWhirMerkleEngine } from "src/experimental/koala_whir/KoalaWhirMerkleEngine.sol";
-import { KoalaGroupedAirEngine, IKoalaGroupedAirEngine } from "src/experimental/koala_whir/KoalaGroupedAirEngine.sol";
-import { KoalaWhirEngine, IKoalaWhirEngine } from "src/experimental/koala_whir/KoalaWhirEngine.sol";
-import { KoalaGroupedTerminalVerifier } from "src/experimental/koala_whir/KoalaGroupedTerminalVerifier.sol";
-import { KoalaGroupedTerminal_KeccakPow28T6 } from "src/experimental/koala_whir/KoalaGroupedTerminal_KeccakPow28T6.sol";
-import { LeanVmGroupedLogUp } from "src/experimental/koala_whir/leanvm/LeanVmGroupedLogUp.sol";
-import { LeanVmTranscript as Transcript } from "src/experimental/koala_whir/leanvm/LeanVmTranscript.sol";
-import { LeanVmWhir as Whir } from "src/experimental/koala_whir/leanvm/LeanVmWhir.sol";
-import { LeanVmTwoCommitmentExecution as Execution } from "src/experimental/koala_whir/leanvm/LeanVmTwoCommitmentExecution.sol";
+import {KoalaWhirMerkleEngine, IKoalaWhirMerkleEngine} from "src/experimental/koala_whir/KoalaWhirMerkleEngine.sol";
+import {KoalaGroupedAirEngine, IKoalaGroupedAirEngine} from "src/experimental/koala_whir/KoalaGroupedAirEngine.sol";
+import {KoalaWhirEngine, IKoalaWhirEngine} from "src/experimental/koala_whir/KoalaWhirEngine.sol";
+import {KoalaGroupedTerminalVerifier} from "src/experimental/koala_whir/KoalaGroupedTerminalVerifier.sol";
+import {KoalaGroupedTerminal_KeccakPow28T6} from "src/experimental/koala_whir/KoalaGroupedTerminal_KeccakPow28T6.sol";
+import {LeanVmGroupedLogUp} from "src/experimental/koala_whir/leanvm/LeanVmGroupedLogUp.sol";
+import {LeanVmTranscript as Transcript} from "src/experimental/koala_whir/leanvm/LeanVmTranscript.sol";
+import {LeanVmWhir as Whir} from "src/experimental/koala_whir/leanvm/LeanVmWhir.sol";
+import {
+    LeanVmTwoCommitmentExecution as Execution
+} from "src/experimental/koala_whir/leanvm/LeanVmTwoCommitmentExecution.sol";
 
 /// @dev Concrete single-program subclass for validating single-program config / observation paths.
 contract SingleProgramMockVerifier is KoalaGroupedTerminalVerifier {
-    constructor(address airEngine_, address whirEngine_)
-        KoalaGroupedTerminalVerifier(airEngine_, whirEngine_)
-    { }
+    constructor(address airEngine_, address whirEngine_) KoalaGroupedTerminalVerifier(airEngine_, whirEngine_) {}
 
     function rootConfig() internal pure override returns (Execution.Config memory config) {
         config.bytecodeLog = 17;
@@ -35,12 +35,7 @@ contract SingleProgramMockVerifier is KoalaGroupedTerminalVerifier {
         config.whir.openingsCodec = 1;
     }
 
-    function fixedProgramConfig()
-        internal
-        pure
-        override
-        returns (Execution.TwoCommitmentConfig memory config)
-    {
+    function fixedProgramConfig() internal pure override returns (Execution.TwoCommitmentConfig memory config) {
         config.modeTag = 0x32570001;
         config.batchingPowBits = 2;
         config.secondaryActualDataLength = 1 << 21;
@@ -104,11 +99,7 @@ contract KoalaWhirTerminalTest is Test {
         assertLt(type(KoalaWhirMerkleEngine).creationCode.length, EIP3860_LIMIT, "merkle initcode");
         assertLt(type(KoalaGroupedAirEngine).creationCode.length, EIP3860_LIMIT, "air initcode");
         assertLt(type(KoalaWhirEngine).creationCode.length, EIP3860_LIMIT, "whir initcode");
-        assertLt(
-            type(KoalaGroupedTerminal_KeccakPow28T6).creationCode.length,
-            EIP3860_LIMIT,
-            "verifier initcode"
-        );
+        assertLt(type(KoalaGroupedTerminal_KeccakPow28T6).creationCode.length, EIP3860_LIMIT, "verifier initcode");
     }
 
     function testSelectorParity() public pure {
@@ -133,8 +124,7 @@ contract KoalaWhirTerminalTest is Test {
     }
 
     function testVerifyGroupedLogupV1_ExactRawCalldata() public view {
-        bytes memory callData =
-            bytes.concat(KoalaGroupedTerminalVerifier.verifyGroupedLogupV1.selector, rawProofAbi);
+        bytes memory callData = bytes.concat(KoalaGroupedTerminalVerifier.verifyGroupedLogupV1.selector, rawProofAbi);
         uint256 g0 = gasleft();
         (bool success, bytes memory ret) = address(verifier).staticcall(callData);
         uint256 gasUsed = g0 - gasleft();

@@ -16,14 +16,10 @@ library LeanVmTypes {
     bytes4 internal constant ENVELOPE_LVC1 = 0x4c564331; // "LVC1"
     bytes4 internal constant ENVELOPE_LVR1 = 0x4c565231; // "LVR1"
 
-    bytes32 internal constant GUEST_IV =
-        0x0bf8f9853fea1691fbfa0625feeef17cdf9cdd8fcb9d71f3fea920c810f39a5c;
-    bytes32 internal constant GUEST_WHIR_ROOT =
-        0xcd5a4113d227970e941da2549ceee2e5bbdcfd11fb2f217f00aa466ef1ac26ad;
-    bytes32 internal constant EMPTY_KECCAK =
-        0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470;
-    bytes32 internal constant BYTECODE_OPENING_IV_HASH =
-        keccak256("bunker-account/leanvm-144b/bytecode-openings/v1");
+    bytes32 internal constant GUEST_IV = 0x0bf8f9853fea1691fbfa0625feeef17cdf9cdd8fcb9d71f3fea920c810f39a5c;
+    bytes32 internal constant GUEST_WHIR_ROOT = 0xcd5a4113d227970e941da2549ceee2e5bbdcfd11fb2f217f00aa466ef1ac26ad;
+    bytes32 internal constant EMPTY_KECCAK = 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470;
+    bytes32 internal constant BYTECODE_OPENING_IV_HASH = keccak256("bunker-account/leanvm-144b/bytecode-openings/v1");
 
     // FIPS 205 pure framing for finalized ethereum/lean-sphincs@164608f: 0x00 || 0x28 || CONTEXT(40)
     bytes internal constant FRAME = "\x00\x28leanSPHINCS:n18:h5.5.18:k16a10w16v36T340";
@@ -164,7 +160,10 @@ library LeanVmTypes {
 
     /// @notice Exact WHIR_QUERIES table from `crates/verifier/src/whir.rs`.
     function deriveWhirConfig(uint256 logN, uint256 logInvRate) internal pure returns (bool ok, WhirConfig memory cfg) {
-        if (logN < MIN_STACKED_LOG || logN > MAX_STACKED_LOG || logInvRate < MIN_LOG_INV_RATE || logInvRate > MAX_LOG_INV_RATE) {
+        if (
+            logN < MIN_STACKED_LOG || logN > MAX_STACKED_LOG || logInvRate < MIN_LOG_INV_RATE
+                || logInvRate > MAX_LOG_INV_RATE
+        ) {
             return (false, cfg);
         }
         unchecked {
@@ -208,9 +207,12 @@ library LeanVmTypes {
                 uint64(55) | (uint64(32) << 8) | (uint64(23) << 16) | (uint64(18) << 24) | (uint64(15) << 32),
                 uint64(55) | (uint64(32) << 8) | (uint64(23) << 16) | (uint64(18) << 24) | (uint64(15) << 32),
                 uint64(55) | (uint64(32) << 8) | (uint64(23) << 16) | (uint64(18) << 24) | (uint64(15) << 32),
-                uint64(55) | (uint64(32) << 8) | (uint64(23) << 16) | (uint64(18) << 24) | (uint64(15) << 32) | (uint64(14) << 40),
-                uint64(55) | (uint64(32) << 8) | (uint64(23) << 16) | (uint64(18) << 24) | (uint64(16) << 32) | (uint64(14) << 40),
-                uint64(55) | (uint64(32) << 8) | (uint64(23) << 16) | (uint64(18) << 24) | (uint64(16) << 32) | (uint64(14) << 40)
+                uint64(55) | (uint64(32) << 8) | (uint64(23) << 16) | (uint64(18) << 24) | (uint64(15) << 32)
+                    | (uint64(14) << 40),
+                uint64(55) | (uint64(32) << 8) | (uint64(23) << 16) | (uint64(18) << 24) | (uint64(16) << 32)
+                    | (uint64(14) << 40),
+                uint64(55) | (uint64(32) << 8) | (uint64(23) << 16) | (uint64(18) << 24) | (uint64(16) << 32)
+                    | (uint64(14) << 40)
             ];
             return r4[idx];
         } else if (rate == 3) {
@@ -227,9 +229,12 @@ library LeanVmTypes {
                 uint64(73) | (uint64(37) << 8) | (uint64(25) << 16) | (uint64(19) << 24) | (uint64(16) << 32),
                 uint64(73) | (uint64(37) << 8) | (uint64(25) << 16) | (uint64(19) << 24) | (uint64(16) << 32),
                 uint64(73) | (uint64(37) << 8) | (uint64(25) << 16) | (uint64(19) << 24) | (uint64(16) << 32),
-                uint64(73) | (uint64(37) << 8) | (uint64(25) << 16) | (uint64(19) << 24) | (uint64(16) << 32) | (uint64(15) << 40),
-                uint64(73) | (uint64(37) << 8) | (uint64(25) << 16) | (uint64(19) << 24) | (uint64(16) << 32) | (uint64(14) << 40),
-                uint64(73) | (uint64(37) << 8) | (uint64(25) << 16) | (uint64(19) << 24) | (uint64(16) << 32) | (uint64(15) << 40)
+                uint64(73) | (uint64(37) << 8) | (uint64(25) << 16) | (uint64(19) << 24) | (uint64(16) << 32)
+                    | (uint64(15) << 40),
+                uint64(73) | (uint64(37) << 8) | (uint64(25) << 16) | (uint64(19) << 24) | (uint64(16) << 32)
+                    | (uint64(14) << 40),
+                uint64(73) | (uint64(37) << 8) | (uint64(25) << 16) | (uint64(19) << 24) | (uint64(16) << 32)
+                    | (uint64(15) << 40)
             ];
             return r3[idx];
         } else if (rate == 2) {
@@ -246,9 +251,12 @@ library LeanVmTypes {
                 uint64(109) | (uint64(44) << 8) | (uint64(28) << 16) | (uint64(21) << 24) | (uint64(17) << 32),
                 uint64(109) | (uint64(44) << 8) | (uint64(28) << 16) | (uint64(21) << 24) | (uint64(17) << 32),
                 uint64(109) | (uint64(44) << 8) | (uint64(28) << 16) | (uint64(21) << 24) | (uint64(17) << 32),
-                uint64(109) | (uint64(44) << 8) | (uint64(28) << 16) | (uint64(21) << 24) | (uint64(17) << 32) | (uint64(15) << 40),
-                uint64(109) | (uint64(44) << 8) | (uint64(28) << 16) | (uint64(21) << 24) | (uint64(17) << 32) | (uint64(15) << 40),
-                uint64(109) | (uint64(44) << 8) | (uint64(28) << 16) | (uint64(21) << 24) | (uint64(17) << 32) | (uint64(15) << 40)
+                uint64(109) | (uint64(44) << 8) | (uint64(28) << 16) | (uint64(21) << 24) | (uint64(17) << 32)
+                    | (uint64(15) << 40),
+                uint64(109) | (uint64(44) << 8) | (uint64(28) << 16) | (uint64(21) << 24) | (uint64(17) << 32)
+                    | (uint64(15) << 40),
+                uint64(109) | (uint64(44) << 8) | (uint64(28) << 16) | (uint64(21) << 24) | (uint64(17) << 32)
+                    | (uint64(15) << 40)
             ];
             return r2[idx];
         } else {
@@ -265,9 +273,12 @@ library LeanVmTypes {
                 uint64(218) | (uint64(55) << 8) | (uint64(32) << 16) | (uint64(23) << 24) | (uint64(19) << 32),
                 uint64(218) | (uint64(55) << 8) | (uint64(32) << 16) | (uint64(23) << 24) | (uint64(18) << 32),
                 uint64(218) | (uint64(55) << 8) | (uint64(32) << 16) | (uint64(23) << 24) | (uint64(18) << 32),
-                uint64(218) | (uint64(55) << 8) | (uint64(32) << 16) | (uint64(23) << 24) | (uint64(18) << 32) | (uint64(16) << 40),
-                uint64(218) | (uint64(55) << 8) | (uint64(32) << 16) | (uint64(23) << 24) | (uint64(18) << 32) | (uint64(15) << 40),
-                uint64(218) | (uint64(55) << 8) | (uint64(32) << 16) | (uint64(23) << 24) | (uint64(18) << 32) | (uint64(15) << 40)
+                uint64(218) | (uint64(55) << 8) | (uint64(32) << 16) | (uint64(23) << 24) | (uint64(18) << 32)
+                    | (uint64(16) << 40),
+                uint64(218) | (uint64(55) << 8) | (uint64(32) << 16) | (uint64(23) << 24) | (uint64(18) << 32)
+                    | (uint64(15) << 40),
+                uint64(218) | (uint64(55) << 8) | (uint64(32) << 16) | (uint64(23) << 24) | (uint64(18) << 32)
+                    | (uint64(15) << 40)
             ];
             return r1[idx];
         }
@@ -419,10 +430,8 @@ library LeanVmTypes {
         unchecked {
             if (locator.length < 40) return (false, proof);
             if (bytes4(locator[0:4]) != ENVELOPE_LVC1) return (false, proof);
-            uint32 length = uint32(uint8(locator[4]))
-                | (uint32(uint8(locator[5])) << 8)
-                | (uint32(uint8(locator[6])) << 16)
-                | (uint32(uint8(locator[7])) << 24);
+            uint32 length = uint32(uint8(locator[4])) | (uint32(uint8(locator[5])) << 8)
+                | (uint32(uint8(locator[6])) << 16) | (uint32(uint8(locator[7])) << 24);
             if (length == 0 || length > MAX_PROOF_BYTES) return (false, proof);
             bytes32 expectedHash = bytes32(locator[8:40]);
             uint256 addrBytes = locator.length - 40;
@@ -433,7 +442,7 @@ library LeanVmTypes {
             uint256 written = 0;
             bytes memory headByte = new bytes(1);
             for (uint256 i; i < nChunks; ++i) {
-                address chunkAddr = address(bytes20(locator[40 + i * 20 : 40 + (i + 1) * 20]));
+                address chunkAddr = address(bytes20(locator[40 + i * 20:40 + (i + 1) * 20]));
                 uint256 remaining = uint256(length) - written;
                 uint256 payloadLen = remaining < LVC1_CHUNK_BYTES ? remaining : LVC1_CHUNK_BYTES;
                 uint256 expectedCodeSize = payloadLen + 1;

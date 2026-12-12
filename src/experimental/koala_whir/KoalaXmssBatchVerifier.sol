@@ -1,15 +1,13 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { ILeanSphincsAggregateVerifier } from
-    "kernel-7579-plugins/interfaces/ILeanSphincsAggregateVerifier.sol";
-import { KoalaBearExt5 as EF } from "./field/KoalaBearExt5.sol";
-import { LeanVmTwoCommitmentExecution as Execution } from
-    "./leanvm/LeanVmTwoCommitmentExecution.sol";
-import { LeanVmGroupedExecution as Grouped } from "./leanvm/LeanVmGroupedExecution.sol";
-import { LeanVmWhir as Whir } from "./leanvm/LeanVmWhir.sol";
-import { IKoalaGroupedAirEngine } from "./KoalaGroupedAirEngine.sol";
-import { IKoalaWhirEngine } from "./KoalaWhirEngine.sol";
+import {ILeanSphincsAggregateVerifier} from "kernel-7579-plugins/interfaces/ILeanSphincsAggregateVerifier.sol";
+import {KoalaBearExt5 as EF} from "./field/KoalaBearExt5.sol";
+import {LeanVmTwoCommitmentExecution as Execution} from "./leanvm/LeanVmTwoCommitmentExecution.sol";
+import {LeanVmGroupedExecution as Grouped} from "./leanvm/LeanVmGroupedExecution.sol";
+import {LeanVmWhir as Whir} from "./leanvm/LeanVmWhir.sol";
+import {IKoalaGroupedAirEngine} from "./KoalaGroupedAirEngine.sol";
+import {IKoalaWhirEngine} from "./KoalaWhirEngine.sol";
 
 /// @notice EIP-170-compliant (< 24,576 B) KoalaBear + Keccak240 + WHIR GroupedLogUp verifier
 /// for multi-message post-quantum `leanXMSS` (LOG_LIFETIME=32, Poseidon16) UserOperation batches.
@@ -46,12 +44,7 @@ contract KoalaXmssBatchVerifier is ILeanSphincsAggregateVerifier {
     }
 
     /// @inheritdoc ILeanSphincsAggregateVerifier
-    function verifyAggregate(bytes calldata statement, bytes calldata proof)
-        external
-        view
-        override
-        returns (bool)
-    {
+    function verifyAggregate(bytes calldata statement, bytes calldata proof) external view override returns (bool) {
         uint256 stLen = statement.length;
         if (stLen == 0 || stLen % CLAIM_BYTES != 0) revert InvalidStatement();
         uint256 n = stLen / CLAIM_BYTES;
@@ -83,8 +76,7 @@ contract KoalaXmssBatchVerifier is ILeanSphincsAggregateVerifier {
         pubIn[1] = slot;
         pubIn[2] = regionLen;
 
-        (Execution.Config memory execCfg, Execution.TwoCommitmentConfig memory commitCfg) =
-            _profileConfigs(profileId);
+        (Execution.Config memory execCfg, Execution.TwoCommitmentConfig memory commitCfg) = _profileConfigs(profileId);
         Execution.FixedProgramClaims memory emptyClaims;
         Grouped.VerifyArgs memory args = Grouped.VerifyArgs({
             publicInput: pubIn,

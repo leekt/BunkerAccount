@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { KoalaBearExt5 as EF } from "../field/KoalaBearExt5.sol";
-import { KoalaBearPackedField as Packed } from "../field/KoalaBearPackedField.sol";
+import {KoalaBearExt5 as EF} from "../field/KoalaBearExt5.sol";
+import {KoalaBearPackedField as Packed} from "../field/KoalaBearPackedField.sol";
 
 /// @dev Prepared evaluation of eq([x,x^2,...], point), with x in the base field.
 library LeanVmWhirArithmetic {
@@ -75,11 +75,7 @@ library LeanVmWhirArithmetic {
 
     /// @dev Fused Yul evaluation of eq([x, x^2, ...], point) eliminating per-pair JUMPs
     /// and avoiding solc's 64-bit laneMask rematerialization.
-    function evaluateBaseEq(uint256[] memory cache, uint256 variables, uint256 x)
-        internal
-        pure
-        returns (uint256 out)
-    {
+    function evaluateBaseEq(uint256[] memory cache, uint256 variables, uint256 x) internal pure returns (uint256 out) {
         uint256 pairs = variables >> 1;
         require(x < MODULUS && cache.length == 5 * pairs + 1, "EQ_CACHE");
         uint256 current = x;
@@ -94,21 +90,17 @@ library LeanVmWhirArithmetic {
             let accRev := 0
             let first := 1
 
-            for { } lt(ptr, ptrEnd) { ptr := add(ptr, 160) } {
+            for {} lt(ptr, ptrEnd) { ptr := add(ptr, 160) } {
                 let x2 := mulmod(current, current, M)
                 let x3 := mulmod(x2, current, M)
                 let next := mulmod(x2, x2, M)
-                let low := add(
-                    add(mload(ptr), mul(mload(add(ptr, 32)), current)),
-                    add(mul(mload(add(ptr, 64)), x2), mul(mload(add(ptr, 96)), x3))
-                )
-                let last := shr(
-                    192,
-                    mul(
-                        mload(add(ptr, 128)),
-                        or(or(x3, shl(64, x2)), or(shl(128, current), shl(192, 1)))
+                let low :=
+                    add(
+                        add(mload(ptr), mul(mload(add(ptr, 32)), current)),
+                        add(mul(mload(add(ptr, 64)), x2), mul(mload(add(ptr, 96)), x3))
                     )
-                )
+                let last :=
+                    shr(192, mul(mload(add(ptr, 128)), or(or(x3, shl(64, x2)), or(shl(128, current), shl(192, 1)))))
                 let o0 := mod(and(low, laneMask), M)
                 let o1 := mod(and(shr(64, low), laneMask), M)
                 let o2 := mod(and(shr(128, low), laneMask), M)
@@ -125,10 +117,11 @@ library LeanVmWhirArithmetic {
                     first := 0
                 }
                 default {
-                    let c4 := add(
-                        shr(192, mul(accLow, or(shr(64, bLow), shl(192, and(bRev, m32))))),
-                        mul(and(accRev, m32), and(bLow, m32))
-                    )
+                    let c4 :=
+                        add(
+                            shr(192, mul(accLow, or(shr(64, bLow), shl(192, and(bRev, m32))))),
+                            mul(and(accRev, m32), and(bLow, m32))
+                        )
                     let pLow := mul(accLow, bLow)
                     let pHigh := mul(accRev, bRev)
                     let c0 := and(pLow, laneMask)
