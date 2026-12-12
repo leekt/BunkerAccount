@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { KeccakChallenger } from "../transcript/KeccakChallenger.sol";
-import { KoalaBearExt5 } from "../field/KoalaBearExt5.sol";
+import {KeccakChallenger} from "../transcript/KeccakChallenger.sol";
+import {KoalaBearExt5} from "../field/KoalaBearExt5.sol";
 
 /// @dev The raw transcript contains LE-u32 scalars in padded eight-scalar blocks.
 /// The Keccak transcript observes the actual protocol scalar count before padding.
@@ -60,11 +60,7 @@ library LeanVmTranscript {
         return state.challenger.sampleExt5Packed();
     }
 
-    function sampleMany(State memory state, uint256 count)
-        internal
-        pure
-        returns (uint256[] memory values)
-    {
+    function sampleMany(State memory state, uint256 count) internal pure returns (uint256[] memory values) {
         values = new uint256[](count);
         unchecked {
             for (uint256 i; i < count; ++i) {
@@ -95,10 +91,11 @@ library LeanVmTranscript {
             let M := 0x7f000001
             for { let i := 0 } lt(i, count) { i := add(i, 1) } {
                 let raw := shr(224, calldataload(add(src, shl(2, i))))
-                let v := or(
-                    or(shl(24, and(raw, 0xff)), shl(8, and(raw, 0xff00))),
-                    or(and(shr(8, raw), 0xff00), shr(24, raw))
-                )
+                let v :=
+                    or(
+                        or(shl(24, and(raw, 0xff)), shl(8, and(raw, 0xff00))),
+                        or(and(shr(8, raw), 0xff00), shr(24, raw))
+                    )
                 if iszero(lt(v, M)) {
                     badRange := 1
                     break
@@ -152,10 +149,7 @@ library LeanVmTranscript {
             } {
                 let raw := calldataload(p)
                 let pairs := or(shl(8, and(raw, evenBytes)), and(shr(8, raw), evenBytes))
-                let packed := and(
-                    or(shl(16, and(pairs, loHalf)), and(shr(16, pairs), loHalf)),
-                    extMask
-                )
+                let packed := and(or(shl(16, and(pairs, loHalf)), and(shr(16, pairs), loHalf)), extMask)
                 if or(and(packed, highBit), and(add(and(packed, low31), bias), highBit)) {
                     badExt := 1
                     badVal := packed
@@ -166,7 +160,7 @@ library LeanVmTranscript {
             if iszero(badExt) {
                 let padPtr := add(src, shl(2, fieldCount))
                 let padEnd := add(transcript.offset, end)
-                for { } lt(padPtr, padEnd) { padPtr := add(padPtr, 4) } {
+                for {} lt(padPtr, padEnd) { padPtr := add(padPtr, 4) } {
                     if shr(224, calldataload(padPtr)) {
                         badPad := 1
                         break
@@ -244,11 +238,7 @@ library LeanVmTranscript {
         state.offset = end;
     }
 
-    function readOneExtension(State memory state, bytes calldata transcript)
-        internal
-        pure
-        returns (uint256)
-    {
+    function readOneExtension(State memory state, bytes calldata transcript) internal pure returns (uint256) {
         return readExtension(state, transcript, 1)[0];
     }
 

@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
-import { KoalaBearExt5 as EF } from "../field/KoalaBearExt5.sol";
-import { KoalaBearPackedField as Packed } from "../field/KoalaBearPackedField.sol";
-import { LeanVmAir as Air } from "./LeanVmAir.sol";
-import { LeanVmPolynomial as Poly } from "./LeanVmPolynomial.sol";
-import { LeanVmPackedPolynomial as PackedPoly } from "./LeanVmPackedPolynomial.sol";
+import {KoalaBearExt5 as EF} from "../field/KoalaBearExt5.sol";
+import {KoalaBearPackedField as Packed} from "../field/KoalaBearPackedField.sol";
+import {LeanVmAir as Air} from "./LeanVmAir.sol";
+import {LeanVmPolynomial as Poly} from "./LeanVmPolynomial.sol";
+import {LeanVmPackedPolynomial as PackedPoly} from "./LeanVmPackedPolynomial.sol";
 
 /// @dev Group kinds are memory, bytecode, execution, extension operations and Poseidon.
 /// All values are canonical packed quintic elements authenticated by the enclosing PCS.
 library LeanVmGroupedLogUp {
-    using { EF.add, EF.sub, EF.mulBase, EF.square, Packed.mul } for uint256;
+    using {EF.add, EF.sub, EF.mulBase, EF.square, Packed.mul} for uint256;
     uint256 internal constant ONE = uint256(1) << 224;
 
     struct Layout {
@@ -68,10 +68,7 @@ library LeanVmGroupedLogUp {
         out.memoryLog = dimensions[1];
         out.bytecodeLog = bytecodeLog;
         out.variables = variables;
-        require(
-            out.memoryLog >= 16 && out.memoryLog <= 26 && bytecodeLog >= 8 && bytecodeLog <= 22,
-            "GROUPED_DIM"
-        );
+        require(out.memoryLog >= 16 && out.memoryLog <= 26 && bytecodeLog >= 8 && bytecodeLog <= 22, "GROUPED_DIM");
         out.heights[0] = out.memoryLog - 3;
         out.heights[1] = bytecodeLog - 3;
         uint256 maximumTable;
@@ -89,8 +86,7 @@ library LeanVmGroupedLogUp {
             for (uint256 j = i + 1; j < 5; ++j) {
                 uint256 a = out.order[i];
                 uint256 b = out.order[j];
-                if (out.heights[b] > out.heights[a] || (out.heights[a] == out.heights[b] && b < a))
-                {
+                if (out.heights[b] > out.heights[a] || (out.heights[a] == out.heights[b] && b < a)) {
                     out.order[i] = b;
                     out.order[j] = a;
                 }
@@ -98,8 +94,7 @@ library LeanVmGroupedLogUp {
         }
         out.maximum = out.heights[out.order[0]];
         uint256 helperOffset;
-        uint256 tableOffset =
-            (uint256(2) << out.memoryLog) + (uint256(1) << max(maximumTable, bytecodeLog));
+        uint256 tableOffset = (uint256(2) << out.memoryLog) + (uint256(1) << max(maximumTable, bytecodeLog));
         for (uint256 i; i < 5; ++i) {
             uint256 kind = out.order[i];
             uint256 h = out.heights[kind];
@@ -110,13 +105,9 @@ library LeanVmGroupedLogUp {
                 tableOffset += columns(kind - 2) << h;
             }
         }
+        require(variables > 0 && variables < 32 && helperOffset <= uint256(1) << variables, "GROUPED_HELPER_SIZE");
         require(
-            variables > 0 && variables < 32 && helperOffset <= uint256(1) << variables,
-            "GROUPED_HELPER_SIZE"
-        );
-        require(
-            tableOffset > uint256(1) << (variables - 1) && tableOffset <= uint256(1) << variables,
-            "GROUPED_STACK_SIZE"
+            tableOffset > uint256(1) << (variables - 1) && tableOffset <= uint256(1) << variables, "GROUPED_STACK_SIZE"
         );
     }
 
@@ -171,8 +162,7 @@ library LeanVmGroupedLogUp {
                 for (uint256 i; i < 3; ++i) {
                     uint256 flag = f[i == 2 ? 14 : 15];
                     uint256 nf = ONE.sub(f[11 + i]).sub(flag);
-                    nu[i] = f[11 + i].mul(f[8 + i]).add(nf.mul(f[5 + i]))
-                        .add(flag.mul(f[1].add(f[8 + i])));
+                    nu[i] = f[11 + i].mul(f[8 + i]).add(nf.mul(f[5 + i])).add(flag.mul(f[1].add(f[8 + i])));
                 }
             }
             uint256 add = f[18].mulBase(2).sub(f[18].square());
@@ -181,24 +171,25 @@ library LeanVmGroupedLogUp {
             fp = fingerprint(nu[0], nu[1], nu[2], f[19], beta);
         } else if (kind == 3) {
             numerator = EF.sub(0, f[1].mul(f[3].add(f[4]).add(f[5])));
-            uint256 domain = f[0].mulBase(4).add(f[3].mulBase(8)).add(f[4].mulBase(16))
-                .add(f[5].mulBase(32)).add(f[2].mulBase(64));
+            uint256 domain =
+                f[0].mulBase(4).add(f[3].mulBase(8)).add(f[4].mulBase(16)).add(f[5].mulBase(32)).add(f[2].mulBase(64));
             fp = fingerprint(f[6], f[7], f[13], domain, beta);
         } else {
             numerator = EF.sub(0, f[0]);
-            uint256 domain = EF.fromBase(3).add(f[9].mulBase(2)).add(f[4].mulBase(4))
-                .add(f[5].mulBase(8)).add(f[5].mul(f[6]).mulBase(16));
+            uint256 domain = EF.fromBase(3)
+                .add(f[9].mulBase(2))
+                .add(f[4].mulBase(4))
+                .add(f[5].mulBase(8))
+                .add(f[5].mul(f[6]).mulBase(16));
             fp = fingerprint(f[8].sub(ONE.sub(f[5]).mulBase(4)), f[1], f[2], domain, beta);
         }
     }
 
-    function fractions(
-        uint256 kind,
-        uint256 height,
-        uint256[] memory point,
-        uint256[] memory f,
-        Challenges memory c
-    ) private pure returns (uint256[] memory nums, uint256[] memory dens) {
+    function fractions(uint256 kind, uint256 height, uint256[] memory point, uint256[] memory f, Challenges memory c)
+        private
+        pure
+        returns (uint256[] memory nums, uint256[] memory dens)
+    {
         uint256 count = kind < 2 ? 8 : (kind == 2 ? 5 : (kind == 3 ? 16 : 33));
         nums = new uint256[](count);
         dens = new uint256[](count);
@@ -239,8 +230,7 @@ library LeanVmGroupedLogUp {
                     } else if (kind == 3) {
                         uint256 sectionIdx = (i - 1) / 5;
                         uint256 k = (i - 1) % 5;
-                        busAddress =
-                            f[sectionIdx == 0 ? 6 : (sectionIdx == 1 ? 7 : 13)].add(EF.fromBase(k));
+                        busAddress = f[sectionIdx == 0 ? 6 : (sectionIdx == 1 ? 7 : 13)].add(EF.fromBase(k));
                         value = f[14 + sectionIdx * 5 + k];
                     } else if (i <= 4) {
                         busAddress = f[7].add(EF.fromBase(i - 1));
@@ -309,12 +299,11 @@ library LeanVmGroupedLogUp {
         }
     }
 
-    function evaluate(
-        Layout memory l,
-        Claims memory claims,
-        Challenges memory c,
-        uint256[] memory point
-    ) internal pure returns (uint256 total) {
+    function evaluate(Layout memory l, Claims memory claims, Challenges memory c, uint256[] memory point)
+        internal
+        pure
+        returns (uint256 total)
+    {
         uint256 alphaPower = ONE;
         unchecked {
             for (uint256 i; i < 5; ++i) {
@@ -328,9 +317,7 @@ library LeanVmGroupedLogUp {
                 for (uint256 j; j < padLen; ++j) {
                     padding = padding.mul(point[j]);
                 }
-                uint256 equality = PackedPoly.eqPolynomialSuffix(
-                    c.equality, c.equality.length - h, claims.points[kind]
-                );
+                uint256 equality = PackedPoly.eqPolynomialSuffix(c.equality, c.equality.length - h, claims.points[kind]);
                 total = total.add(padding.mul(equality.mul(constraint).add(c.balance.mul(balance))));
             }
         }

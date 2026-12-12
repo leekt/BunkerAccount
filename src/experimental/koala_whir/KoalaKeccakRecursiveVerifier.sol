@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { KoalaBearExt5 as EF } from "./field/KoalaBearExt5.sol";
-import { LeanVmTwoCommitmentExecution as Execution } from
-    "./leanvm/LeanVmTwoCommitmentExecution.sol";
-import { LeanVmGroupedExecution as Grouped } from "./leanvm/LeanVmGroupedExecution.sol";
-import { LeanVmWhir as Whir } from "./leanvm/LeanVmWhir.sol";
-import { IKoalaGroupedAirEngine } from "./KoalaGroupedAirEngine.sol";
-import { IKoalaWhirEngine } from "./KoalaWhirEngine.sol";
+import {KoalaBearExt5 as EF} from "./field/KoalaBearExt5.sol";
+import {LeanVmTwoCommitmentExecution as Execution} from "./leanvm/LeanVmTwoCommitmentExecution.sol";
+import {LeanVmGroupedExecution as Grouped} from "./leanvm/LeanVmGroupedExecution.sol";
+import {LeanVmWhir as Whir} from "./leanvm/LeanVmWhir.sol";
+import {IKoalaGroupedAirEngine} from "./KoalaGroupedAirEngine.sol";
+import {IKoalaWhirEngine} from "./KoalaWhirEngine.sol";
 
 /// @notice EIP-170-compliant (< 24,576 B) recursive verifier for the KoalaBear Keccak-f[1600]
 /// batch STARK (`tools/koala-keccak-stark`, exact `ethereum/lean-sphincs` commit `164608f` calls)
@@ -58,8 +57,7 @@ contract KoalaKeccakRecursiveVerifier {
         pubIn[1] = 16; // m = 16 real Keccak-f[1600] permutations from 164608f
         pubIn[2] = REGION_LEN;
 
-        (Execution.Config memory execCfg, Execution.TwoCommitmentConfig memory commitCfg) =
-            _pinnedConfig();
+        (Execution.Config memory execCfg, Execution.TwoCommitmentConfig memory commitCfg) = _pinnedConfig();
         Execution.FixedProgramClaims memory emptyClaims;
         Grouped.VerifyArgs memory args = Grouped.VerifyArgs({
             publicInput: pubIn,

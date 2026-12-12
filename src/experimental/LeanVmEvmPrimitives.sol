@@ -165,19 +165,35 @@ contract LeanVmEvmPrimitives {
 
     function keccakF1600Solidity(uint64[25] memory a, uint256 iters) external pure returns (uint64[25] memory) {
         uint64[24] memory rc = [
-            uint64(0x0000000000000001), 0x0000000000008082, 0x800000000000808A, 0x8000000080008000,
-            0x000000000000808B, 0x0000000080000001, 0x8000000080008081, 0x8000000000008009,
-            0x000000000000008A, 0x0000000000000088, 0x0000000080008009, 0x000000008000000A,
-            0x000000008000808B, 0x800000000000008B, 0x8000000000008089, 0x8000000000008003,
-            0x8000000000008002, 0x8000000000000080, 0x000000000000800A, 0x800000008000000A,
-            0x8000000080008081, 0x8000000000008080, 0x0000000080000001, 0x8000000080008008
+            uint64(0x0000000000000001),
+            0x0000000000008082,
+            0x800000000000808A,
+            0x8000000080008000,
+            0x000000000000808B,
+            0x0000000080000001,
+            0x8000000080008081,
+            0x8000000000008009,
+            0x000000000000008A,
+            0x0000000000000088,
+            0x0000000080008009,
+            0x000000008000000A,
+            0x000000008000808B,
+            0x800000000000008B,
+            0x8000000000008089,
+            0x8000000000008003,
+            0x8000000000008002,
+            0x8000000000000080,
+            0x000000000000800A,
+            0x800000008000000A,
+            0x8000000080008081,
+            0x8000000000008080,
+            0x0000000080000001,
+            0x8000000080008008
         ];
-        uint8[25] memory rho = [
-            uint8(0), 1, 62, 28, 27, 36, 44, 6, 55, 20, 3, 10, 43, 25, 39, 41, 45, 15, 21, 8, 18, 2, 61, 56, 14
-        ];
-        uint8[25] memory pi = [
-            uint8(0), 10, 20, 5, 15, 16, 1, 11, 21, 6, 7, 17, 2, 12, 22, 23, 8, 18, 3, 13, 14, 24, 9, 19, 4
-        ];
+        uint8[25] memory rho =
+            [uint8(0), 1, 62, 28, 27, 36, 44, 6, 55, 20, 3, 10, 43, 25, 39, 41, 45, 15, 21, 8, 18, 2, 61, 56, 14];
+        uint8[25] memory pi =
+            [uint8(0), 10, 20, 5, 15, 16, 1, 11, 21, 6, 7, 17, 2, 12, 22, 23, 8, 18, 3, 13, 14, 24, 9, 19, 4];
         uint64[5] memory c;
         uint64[5] memory d;
         uint64[25] memory b;
@@ -253,11 +269,43 @@ contract LeanVmEvmPrimitives {
             for { let it := 0 } lt(it, iters) { it := add(it, 1) } {
                 for { let r := 0 } lt(r, 0x300) { r := add(r, 0x20) } {
                     // Theta: C[0..4]
-                    let c0 := xor(xor(xor(mload(a), mload(add(a, 0xa0))), xor(mload(add(a, 0x140)), mload(add(a, 0x1e0)))), mload(add(a, 0x280)))
-                    let c1 := xor(xor(xor(mload(add(a, 0x20)), mload(add(a, 0xc0))), xor(mload(add(a, 0x160)), mload(add(a, 0x200)))), mload(add(a, 0x2a0)))
-                    let c2 := xor(xor(xor(mload(add(a, 0x40)), mload(add(a, 0xe0))), xor(mload(add(a, 0x180)), mload(add(a, 0x220)))), mload(add(a, 0x2c0)))
-                    let c3 := xor(xor(xor(mload(add(a, 0x60)), mload(add(a, 0x100))), xor(mload(add(a, 0x1a0)), mload(add(a, 0x240)))), mload(add(a, 0x2e0)))
-                    let c4 := xor(xor(xor(mload(add(a, 0x80)), mload(add(a, 0x120))), xor(mload(add(a, 0x1c0)), mload(add(a, 0x260)))), mload(add(a, 0x300)))
+                    let c0 :=
+                        xor(
+                            xor(xor(mload(a), mload(add(a, 0xa0))), xor(mload(add(a, 0x140)), mload(add(a, 0x1e0)))),
+                            mload(add(a, 0x280))
+                        )
+                    let c1 :=
+                        xor(
+                            xor(
+                                xor(mload(add(a, 0x20)), mload(add(a, 0xc0))),
+                                xor(mload(add(a, 0x160)), mload(add(a, 0x200)))
+                            ),
+                            mload(add(a, 0x2a0))
+                        )
+                    let c2 :=
+                        xor(
+                            xor(
+                                xor(mload(add(a, 0x40)), mload(add(a, 0xe0))),
+                                xor(mload(add(a, 0x180)), mload(add(a, 0x220)))
+                            ),
+                            mload(add(a, 0x2c0))
+                        )
+                    let c3 :=
+                        xor(
+                            xor(
+                                xor(mload(add(a, 0x60)), mload(add(a, 0x100))),
+                                xor(mload(add(a, 0x1a0)), mload(add(a, 0x240)))
+                            ),
+                            mload(add(a, 0x2e0))
+                        )
+                    let c4 :=
+                        xor(
+                            xor(
+                                xor(mload(add(a, 0x80)), mload(add(a, 0x120))),
+                                xor(mload(add(a, 0x1c0)), mload(add(a, 0x260)))
+                            ),
+                            mload(add(a, 0x300))
+                        )
 
                     let d0 := xor(c4, rotl(c1, 1, mask))
                     let d1 := xor(c0, rotl(c2, 1, mask))

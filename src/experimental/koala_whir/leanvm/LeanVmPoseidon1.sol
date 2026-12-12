@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { LeanVmPoseidonAirConstants as C } from "./LeanVmPoseidonAirConstants.sol";
+import {LeanVmPoseidonAirConstants as C} from "./LeanVmPoseidonAirConstants.sol";
 
 /// Poseidon1 over KoalaBear: width 16, cubic S-box, 8 full and 20 partial rounds.
 library LeanVmPoseidon1 {
@@ -36,22 +36,838 @@ library LeanVmPoseidon1 {
                         // x < p: the unreduced cube is below 2^93.
                         mstore(slot, mod(mul(mul(x, x), x), p))
                     }
-                    mstore(add(scratch, 0), mod(add(add(add(add(add(add(add(add(add(add(add(add(add(add(add(mload(add(roundState, 0)), mload(add(roundState, 32))), mul(mload(add(roundState, 64)), 51)), mload(add(roundState, 96))), mul(mload(add(roundState, 128)), 11)), mul(mload(add(roundState, 160)), 17)), mul(mload(add(roundState, 192)), 2)), mload(add(roundState, 224))), mul(mload(add(roundState, 256)), 101)), mul(mload(add(roundState, 288)), 63)), mul(mload(add(roundState, 320)), 15)), mul(mload(add(roundState, 352)), 2)), mul(mload(add(roundState, 384)), 67)), mul(mload(add(roundState, 416)), 22)), mul(mload(add(roundState, 448)), 13)), mul(mload(add(roundState, 480)), 3)), p))
-                    mstore(add(scratch, 32), mod(add(add(add(add(add(add(add(add(add(add(add(add(add(add(add(mul(mload(add(roundState, 0)), 3), mload(add(roundState, 32))), mload(add(roundState, 64))), mul(mload(add(roundState, 96)), 51)), mload(add(roundState, 128))), mul(mload(add(roundState, 160)), 11)), mul(mload(add(roundState, 192)), 17)), mul(mload(add(roundState, 224)), 2)), mload(add(roundState, 256))), mul(mload(add(roundState, 288)), 101)), mul(mload(add(roundState, 320)), 63)), mul(mload(add(roundState, 352)), 15)), mul(mload(add(roundState, 384)), 2)), mul(mload(add(roundState, 416)), 67)), mul(mload(add(roundState, 448)), 22)), mul(mload(add(roundState, 480)), 13)), p))
-                    mstore(add(scratch, 64), mod(add(add(add(add(add(add(add(add(add(add(add(add(add(add(add(mul(mload(add(roundState, 0)), 13), mul(mload(add(roundState, 32)), 3)), mload(add(roundState, 64))), mload(add(roundState, 96))), mul(mload(add(roundState, 128)), 51)), mload(add(roundState, 160))), mul(mload(add(roundState, 192)), 11)), mul(mload(add(roundState, 224)), 17)), mul(mload(add(roundState, 256)), 2)), mload(add(roundState, 288))), mul(mload(add(roundState, 320)), 101)), mul(mload(add(roundState, 352)), 63)), mul(mload(add(roundState, 384)), 15)), mul(mload(add(roundState, 416)), 2)), mul(mload(add(roundState, 448)), 67)), mul(mload(add(roundState, 480)), 22)), p))
-                    mstore(add(scratch, 96), mod(add(add(add(add(add(add(add(add(add(add(add(add(add(add(add(mul(mload(add(roundState, 0)), 22), mul(mload(add(roundState, 32)), 13)), mul(mload(add(roundState, 64)), 3)), mload(add(roundState, 96))), mload(add(roundState, 128))), mul(mload(add(roundState, 160)), 51)), mload(add(roundState, 192))), mul(mload(add(roundState, 224)), 11)), mul(mload(add(roundState, 256)), 17)), mul(mload(add(roundState, 288)), 2)), mload(add(roundState, 320))), mul(mload(add(roundState, 352)), 101)), mul(mload(add(roundState, 384)), 63)), mul(mload(add(roundState, 416)), 15)), mul(mload(add(roundState, 448)), 2)), mul(mload(add(roundState, 480)), 67)), p))
-                    mstore(add(scratch, 128), mod(add(add(add(add(add(add(add(add(add(add(add(add(add(add(add(mul(mload(add(roundState, 0)), 67), mul(mload(add(roundState, 32)), 22)), mul(mload(add(roundState, 64)), 13)), mul(mload(add(roundState, 96)), 3)), mload(add(roundState, 128))), mload(add(roundState, 160))), mul(mload(add(roundState, 192)), 51)), mload(add(roundState, 224))), mul(mload(add(roundState, 256)), 11)), mul(mload(add(roundState, 288)), 17)), mul(mload(add(roundState, 320)), 2)), mload(add(roundState, 352))), mul(mload(add(roundState, 384)), 101)), mul(mload(add(roundState, 416)), 63)), mul(mload(add(roundState, 448)), 15)), mul(mload(add(roundState, 480)), 2)), p))
-                    mstore(add(scratch, 160), mod(add(add(add(add(add(add(add(add(add(add(add(add(add(add(add(mul(mload(add(roundState, 0)), 2), mul(mload(add(roundState, 32)), 67)), mul(mload(add(roundState, 64)), 22)), mul(mload(add(roundState, 96)), 13)), mul(mload(add(roundState, 128)), 3)), mload(add(roundState, 160))), mload(add(roundState, 192))), mul(mload(add(roundState, 224)), 51)), mload(add(roundState, 256))), mul(mload(add(roundState, 288)), 11)), mul(mload(add(roundState, 320)), 17)), mul(mload(add(roundState, 352)), 2)), mload(add(roundState, 384))), mul(mload(add(roundState, 416)), 101)), mul(mload(add(roundState, 448)), 63)), mul(mload(add(roundState, 480)), 15)), p))
-                    mstore(add(scratch, 192), mod(add(add(add(add(add(add(add(add(add(add(add(add(add(add(add(mul(mload(add(roundState, 0)), 15), mul(mload(add(roundState, 32)), 2)), mul(mload(add(roundState, 64)), 67)), mul(mload(add(roundState, 96)), 22)), mul(mload(add(roundState, 128)), 13)), mul(mload(add(roundState, 160)), 3)), mload(add(roundState, 192))), mload(add(roundState, 224))), mul(mload(add(roundState, 256)), 51)), mload(add(roundState, 288))), mul(mload(add(roundState, 320)), 11)), mul(mload(add(roundState, 352)), 17)), mul(mload(add(roundState, 384)), 2)), mload(add(roundState, 416))), mul(mload(add(roundState, 448)), 101)), mul(mload(add(roundState, 480)), 63)), p))
-                    mstore(add(scratch, 224), mod(add(add(add(add(add(add(add(add(add(add(add(add(add(add(add(mul(mload(add(roundState, 0)), 63), mul(mload(add(roundState, 32)), 15)), mul(mload(add(roundState, 64)), 2)), mul(mload(add(roundState, 96)), 67)), mul(mload(add(roundState, 128)), 22)), mul(mload(add(roundState, 160)), 13)), mul(mload(add(roundState, 192)), 3)), mload(add(roundState, 224))), mload(add(roundState, 256))), mul(mload(add(roundState, 288)), 51)), mload(add(roundState, 320))), mul(mload(add(roundState, 352)), 11)), mul(mload(add(roundState, 384)), 17)), mul(mload(add(roundState, 416)), 2)), mload(add(roundState, 448))), mul(mload(add(roundState, 480)), 101)), p))
-                    mstore(add(scratch, 256), mod(add(add(add(add(add(add(add(add(add(add(add(add(add(add(add(mul(mload(add(roundState, 0)), 101), mul(mload(add(roundState, 32)), 63)), mul(mload(add(roundState, 64)), 15)), mul(mload(add(roundState, 96)), 2)), mul(mload(add(roundState, 128)), 67)), mul(mload(add(roundState, 160)), 22)), mul(mload(add(roundState, 192)), 13)), mul(mload(add(roundState, 224)), 3)), mload(add(roundState, 256))), mload(add(roundState, 288))), mul(mload(add(roundState, 320)), 51)), mload(add(roundState, 352))), mul(mload(add(roundState, 384)), 11)), mul(mload(add(roundState, 416)), 17)), mul(mload(add(roundState, 448)), 2)), mload(add(roundState, 480))), p))
-                    mstore(add(scratch, 288), mod(add(add(add(add(add(add(add(add(add(add(add(add(add(add(add(mload(add(roundState, 0)), mul(mload(add(roundState, 32)), 101)), mul(mload(add(roundState, 64)), 63)), mul(mload(add(roundState, 96)), 15)), mul(mload(add(roundState, 128)), 2)), mul(mload(add(roundState, 160)), 67)), mul(mload(add(roundState, 192)), 22)), mul(mload(add(roundState, 224)), 13)), mul(mload(add(roundState, 256)), 3)), mload(add(roundState, 288))), mload(add(roundState, 320))), mul(mload(add(roundState, 352)), 51)), mload(add(roundState, 384))), mul(mload(add(roundState, 416)), 11)), mul(mload(add(roundState, 448)), 17)), mul(mload(add(roundState, 480)), 2)), p))
-                    mstore(add(scratch, 320), mod(add(add(add(add(add(add(add(add(add(add(add(add(add(add(add(mul(mload(add(roundState, 0)), 2), mload(add(roundState, 32))), mul(mload(add(roundState, 64)), 101)), mul(mload(add(roundState, 96)), 63)), mul(mload(add(roundState, 128)), 15)), mul(mload(add(roundState, 160)), 2)), mul(mload(add(roundState, 192)), 67)), mul(mload(add(roundState, 224)), 22)), mul(mload(add(roundState, 256)), 13)), mul(mload(add(roundState, 288)), 3)), mload(add(roundState, 320))), mload(add(roundState, 352))), mul(mload(add(roundState, 384)), 51)), mload(add(roundState, 416))), mul(mload(add(roundState, 448)), 11)), mul(mload(add(roundState, 480)), 17)), p))
-                    mstore(add(scratch, 352), mod(add(add(add(add(add(add(add(add(add(add(add(add(add(add(add(mul(mload(add(roundState, 0)), 17), mul(mload(add(roundState, 32)), 2)), mload(add(roundState, 64))), mul(mload(add(roundState, 96)), 101)), mul(mload(add(roundState, 128)), 63)), mul(mload(add(roundState, 160)), 15)), mul(mload(add(roundState, 192)), 2)), mul(mload(add(roundState, 224)), 67)), mul(mload(add(roundState, 256)), 22)), mul(mload(add(roundState, 288)), 13)), mul(mload(add(roundState, 320)), 3)), mload(add(roundState, 352))), mload(add(roundState, 384))), mul(mload(add(roundState, 416)), 51)), mload(add(roundState, 448))), mul(mload(add(roundState, 480)), 11)), p))
-                    mstore(add(scratch, 384), mod(add(add(add(add(add(add(add(add(add(add(add(add(add(add(add(mul(mload(add(roundState, 0)), 11), mul(mload(add(roundState, 32)), 17)), mul(mload(add(roundState, 64)), 2)), mload(add(roundState, 96))), mul(mload(add(roundState, 128)), 101)), mul(mload(add(roundState, 160)), 63)), mul(mload(add(roundState, 192)), 15)), mul(mload(add(roundState, 224)), 2)), mul(mload(add(roundState, 256)), 67)), mul(mload(add(roundState, 288)), 22)), mul(mload(add(roundState, 320)), 13)), mul(mload(add(roundState, 352)), 3)), mload(add(roundState, 384))), mload(add(roundState, 416))), mul(mload(add(roundState, 448)), 51)), mload(add(roundState, 480))), p))
-                    mstore(add(scratch, 416), mod(add(add(add(add(add(add(add(add(add(add(add(add(add(add(add(mload(add(roundState, 0)), mul(mload(add(roundState, 32)), 11)), mul(mload(add(roundState, 64)), 17)), mul(mload(add(roundState, 96)), 2)), mload(add(roundState, 128))), mul(mload(add(roundState, 160)), 101)), mul(mload(add(roundState, 192)), 63)), mul(mload(add(roundState, 224)), 15)), mul(mload(add(roundState, 256)), 2)), mul(mload(add(roundState, 288)), 67)), mul(mload(add(roundState, 320)), 22)), mul(mload(add(roundState, 352)), 13)), mul(mload(add(roundState, 384)), 3)), mload(add(roundState, 416))), mload(add(roundState, 448))), mul(mload(add(roundState, 480)), 51)), p))
-                    mstore(add(scratch, 448), mod(add(add(add(add(add(add(add(add(add(add(add(add(add(add(add(mul(mload(add(roundState, 0)), 51), mload(add(roundState, 32))), mul(mload(add(roundState, 64)), 11)), mul(mload(add(roundState, 96)), 17)), mul(mload(add(roundState, 128)), 2)), mload(add(roundState, 160))), mul(mload(add(roundState, 192)), 101)), mul(mload(add(roundState, 224)), 63)), mul(mload(add(roundState, 256)), 15)), mul(mload(add(roundState, 288)), 2)), mul(mload(add(roundState, 320)), 67)), mul(mload(add(roundState, 352)), 22)), mul(mload(add(roundState, 384)), 13)), mul(mload(add(roundState, 416)), 3)), mload(add(roundState, 448))), mload(add(roundState, 480))), p))
-                    mstore(add(scratch, 480), mod(add(add(add(add(add(add(add(add(add(add(add(add(add(add(add(mload(add(roundState, 0)), mul(mload(add(roundState, 32)), 51)), mload(add(roundState, 64))), mul(mload(add(roundState, 96)), 11)), mul(mload(add(roundState, 128)), 17)), mul(mload(add(roundState, 160)), 2)), mload(add(roundState, 192))), mul(mload(add(roundState, 224)), 101)), mul(mload(add(roundState, 256)), 63)), mul(mload(add(roundState, 288)), 15)), mul(mload(add(roundState, 320)), 2)), mul(mload(add(roundState, 352)), 67)), mul(mload(add(roundState, 384)), 22)), mul(mload(add(roundState, 416)), 13)), mul(mload(add(roundState, 448)), 3)), mload(add(roundState, 480))), p))
+                    mstore(
+                        add(scratch, 0),
+                        mod(
+                            add(
+                                add(
+                                    add(
+                                        add(
+                                            add(
+                                                add(
+                                                    add(
+                                                        add(
+                                                            add(
+                                                                add(
+                                                                    add(
+                                                                        add(
+                                                                            add(
+                                                                                add(
+                                                                                    add(
+                                                                                        mload(add(roundState, 0)),
+                                                                                        mload(add(roundState, 32))
+                                                                                    ),
+                                                                                    mul(mload(add(roundState, 64)), 51)
+                                                                                ),
+                                                                                mload(add(roundState, 96))
+                                                                            ),
+                                                                            mul(mload(add(roundState, 128)), 11)
+                                                                        ),
+                                                                        mul(mload(add(roundState, 160)), 17)
+                                                                    ),
+                                                                    mul(mload(add(roundState, 192)), 2)
+                                                                ),
+                                                                mload(add(roundState, 224))
+                                                            ),
+                                                            mul(mload(add(roundState, 256)), 101)
+                                                        ),
+                                                        mul(mload(add(roundState, 288)), 63)
+                                                    ),
+                                                    mul(mload(add(roundState, 320)), 15)
+                                                ),
+                                                mul(mload(add(roundState, 352)), 2)
+                                            ),
+                                            mul(mload(add(roundState, 384)), 67)
+                                        ),
+                                        mul(mload(add(roundState, 416)), 22)
+                                    ),
+                                    mul(mload(add(roundState, 448)), 13)
+                                ),
+                                mul(mload(add(roundState, 480)), 3)
+                            ),
+                            p
+                        )
+                    )
+                    mstore(
+                        add(scratch, 32),
+                        mod(
+                            add(
+                                add(
+                                    add(
+                                        add(
+                                            add(
+                                                add(
+                                                    add(
+                                                        add(
+                                                            add(
+                                                                add(
+                                                                    add(
+                                                                        add(
+                                                                            add(
+                                                                                add(
+                                                                                    add(
+                                                                                        mul(mload(add(roundState, 0)), 3),
+                                                                                        mload(add(roundState, 32))
+                                                                                    ),
+                                                                                    mload(add(roundState, 64))
+                                                                                ),
+                                                                                mul(mload(add(roundState, 96)), 51)
+                                                                            ),
+                                                                            mload(add(roundState, 128))
+                                                                        ),
+                                                                        mul(mload(add(roundState, 160)), 11)
+                                                                    ),
+                                                                    mul(mload(add(roundState, 192)), 17)
+                                                                ),
+                                                                mul(mload(add(roundState, 224)), 2)
+                                                            ),
+                                                            mload(add(roundState, 256))
+                                                        ),
+                                                        mul(mload(add(roundState, 288)), 101)
+                                                    ),
+                                                    mul(mload(add(roundState, 320)), 63)
+                                                ),
+                                                mul(mload(add(roundState, 352)), 15)
+                                            ),
+                                            mul(mload(add(roundState, 384)), 2)
+                                        ),
+                                        mul(mload(add(roundState, 416)), 67)
+                                    ),
+                                    mul(mload(add(roundState, 448)), 22)
+                                ),
+                                mul(mload(add(roundState, 480)), 13)
+                            ),
+                            p
+                        )
+                    )
+                    mstore(
+                        add(scratch, 64),
+                        mod(
+                            add(
+                                add(
+                                    add(
+                                        add(
+                                            add(
+                                                add(
+                                                    add(
+                                                        add(
+                                                            add(
+                                                                add(
+                                                                    add(
+                                                                        add(
+                                                                            add(
+                                                                                add(
+                                                                                    add(
+                                                                                        mul(mload(add(roundState, 0)), 13),
+                                                                                        mul(mload(add(roundState, 32)), 3)
+                                                                                    ),
+                                                                                    mload(add(roundState, 64))
+                                                                                ),
+                                                                                mload(add(roundState, 96))
+                                                                            ),
+                                                                            mul(mload(add(roundState, 128)), 51)
+                                                                        ),
+                                                                        mload(add(roundState, 160))
+                                                                    ),
+                                                                    mul(mload(add(roundState, 192)), 11)
+                                                                ),
+                                                                mul(mload(add(roundState, 224)), 17)
+                                                            ),
+                                                            mul(mload(add(roundState, 256)), 2)
+                                                        ),
+                                                        mload(add(roundState, 288))
+                                                    ),
+                                                    mul(mload(add(roundState, 320)), 101)
+                                                ),
+                                                mul(mload(add(roundState, 352)), 63)
+                                            ),
+                                            mul(mload(add(roundState, 384)), 15)
+                                        ),
+                                        mul(mload(add(roundState, 416)), 2)
+                                    ),
+                                    mul(mload(add(roundState, 448)), 67)
+                                ),
+                                mul(mload(add(roundState, 480)), 22)
+                            ),
+                            p
+                        )
+                    )
+                    mstore(
+                        add(scratch, 96),
+                        mod(
+                            add(
+                                add(
+                                    add(
+                                        add(
+                                            add(
+                                                add(
+                                                    add(
+                                                        add(
+                                                            add(
+                                                                add(
+                                                                    add(
+                                                                        add(
+                                                                            add(
+                                                                                add(
+                                                                                    add(
+                                                                                        mul(mload(add(roundState, 0)), 22),
+                                                                                        mul(mload(add(roundState, 32)), 13)
+                                                                                    ),
+                                                                                    mul(mload(add(roundState, 64)), 3)
+                                                                                ),
+                                                                                mload(add(roundState, 96))
+                                                                            ),
+                                                                            mload(add(roundState, 128))
+                                                                        ),
+                                                                        mul(mload(add(roundState, 160)), 51)
+                                                                    ),
+                                                                    mload(add(roundState, 192))
+                                                                ),
+                                                                mul(mload(add(roundState, 224)), 11)
+                                                            ),
+                                                            mul(mload(add(roundState, 256)), 17)
+                                                        ),
+                                                        mul(mload(add(roundState, 288)), 2)
+                                                    ),
+                                                    mload(add(roundState, 320))
+                                                ),
+                                                mul(mload(add(roundState, 352)), 101)
+                                            ),
+                                            mul(mload(add(roundState, 384)), 63)
+                                        ),
+                                        mul(mload(add(roundState, 416)), 15)
+                                    ),
+                                    mul(mload(add(roundState, 448)), 2)
+                                ),
+                                mul(mload(add(roundState, 480)), 67)
+                            ),
+                            p
+                        )
+                    )
+                    mstore(
+                        add(scratch, 128),
+                        mod(
+                            add(
+                                add(
+                                    add(
+                                        add(
+                                            add(
+                                                add(
+                                                    add(
+                                                        add(
+                                                            add(
+                                                                add(
+                                                                    add(
+                                                                        add(
+                                                                            add(
+                                                                                add(
+                                                                                    add(
+                                                                                        mul(mload(add(roundState, 0)), 67),
+                                                                                        mul(mload(add(roundState, 32)), 22)
+                                                                                    ),
+                                                                                    mul(mload(add(roundState, 64)), 13)
+                                                                                ),
+                                                                                mul(mload(add(roundState, 96)), 3)
+                                                                            ),
+                                                                            mload(add(roundState, 128))
+                                                                        ),
+                                                                        mload(add(roundState, 160))
+                                                                    ),
+                                                                    mul(mload(add(roundState, 192)), 51)
+                                                                ),
+                                                                mload(add(roundState, 224))
+                                                            ),
+                                                            mul(mload(add(roundState, 256)), 11)
+                                                        ),
+                                                        mul(mload(add(roundState, 288)), 17)
+                                                    ),
+                                                    mul(mload(add(roundState, 320)), 2)
+                                                ),
+                                                mload(add(roundState, 352))
+                                            ),
+                                            mul(mload(add(roundState, 384)), 101)
+                                        ),
+                                        mul(mload(add(roundState, 416)), 63)
+                                    ),
+                                    mul(mload(add(roundState, 448)), 15)
+                                ),
+                                mul(mload(add(roundState, 480)), 2)
+                            ),
+                            p
+                        )
+                    )
+                    mstore(
+                        add(scratch, 160),
+                        mod(
+                            add(
+                                add(
+                                    add(
+                                        add(
+                                            add(
+                                                add(
+                                                    add(
+                                                        add(
+                                                            add(
+                                                                add(
+                                                                    add(
+                                                                        add(
+                                                                            add(
+                                                                                add(
+                                                                                    add(
+                                                                                        mul(mload(add(roundState, 0)), 2),
+                                                                                        mul(mload(add(roundState, 32)), 67)
+                                                                                    ),
+                                                                                    mul(mload(add(roundState, 64)), 22)
+                                                                                ),
+                                                                                mul(mload(add(roundState, 96)), 13)
+                                                                            ),
+                                                                            mul(mload(add(roundState, 128)), 3)
+                                                                        ),
+                                                                        mload(add(roundState, 160))
+                                                                    ),
+                                                                    mload(add(roundState, 192))
+                                                                ),
+                                                                mul(mload(add(roundState, 224)), 51)
+                                                            ),
+                                                            mload(add(roundState, 256))
+                                                        ),
+                                                        mul(mload(add(roundState, 288)), 11)
+                                                    ),
+                                                    mul(mload(add(roundState, 320)), 17)
+                                                ),
+                                                mul(mload(add(roundState, 352)), 2)
+                                            ),
+                                            mload(add(roundState, 384))
+                                        ),
+                                        mul(mload(add(roundState, 416)), 101)
+                                    ),
+                                    mul(mload(add(roundState, 448)), 63)
+                                ),
+                                mul(mload(add(roundState, 480)), 15)
+                            ),
+                            p
+                        )
+                    )
+                    mstore(
+                        add(scratch, 192),
+                        mod(
+                            add(
+                                add(
+                                    add(
+                                        add(
+                                            add(
+                                                add(
+                                                    add(
+                                                        add(
+                                                            add(
+                                                                add(
+                                                                    add(
+                                                                        add(
+                                                                            add(
+                                                                                add(
+                                                                                    add(
+                                                                                        mul(mload(add(roundState, 0)), 15),
+                                                                                        mul(mload(add(roundState, 32)), 2)
+                                                                                    ),
+                                                                                    mul(mload(add(roundState, 64)), 67)
+                                                                                ),
+                                                                                mul(mload(add(roundState, 96)), 22)
+                                                                            ),
+                                                                            mul(mload(add(roundState, 128)), 13)
+                                                                        ),
+                                                                        mul(mload(add(roundState, 160)), 3)
+                                                                    ),
+                                                                    mload(add(roundState, 192))
+                                                                ),
+                                                                mload(add(roundState, 224))
+                                                            ),
+                                                            mul(mload(add(roundState, 256)), 51)
+                                                        ),
+                                                        mload(add(roundState, 288))
+                                                    ),
+                                                    mul(mload(add(roundState, 320)), 11)
+                                                ),
+                                                mul(mload(add(roundState, 352)), 17)
+                                            ),
+                                            mul(mload(add(roundState, 384)), 2)
+                                        ),
+                                        mload(add(roundState, 416))
+                                    ),
+                                    mul(mload(add(roundState, 448)), 101)
+                                ),
+                                mul(mload(add(roundState, 480)), 63)
+                            ),
+                            p
+                        )
+                    )
+                    mstore(
+                        add(scratch, 224),
+                        mod(
+                            add(
+                                add(
+                                    add(
+                                        add(
+                                            add(
+                                                add(
+                                                    add(
+                                                        add(
+                                                            add(
+                                                                add(
+                                                                    add(
+                                                                        add(
+                                                                            add(
+                                                                                add(
+                                                                                    add(
+                                                                                        mul(mload(add(roundState, 0)), 63),
+                                                                                        mul(mload(add(roundState, 32)), 15)
+                                                                                    ),
+                                                                                    mul(mload(add(roundState, 64)), 2)
+                                                                                ),
+                                                                                mul(mload(add(roundState, 96)), 67)
+                                                                            ),
+                                                                            mul(mload(add(roundState, 128)), 22)
+                                                                        ),
+                                                                        mul(mload(add(roundState, 160)), 13)
+                                                                    ),
+                                                                    mul(mload(add(roundState, 192)), 3)
+                                                                ),
+                                                                mload(add(roundState, 224))
+                                                            ),
+                                                            mload(add(roundState, 256))
+                                                        ),
+                                                        mul(mload(add(roundState, 288)), 51)
+                                                    ),
+                                                    mload(add(roundState, 320))
+                                                ),
+                                                mul(mload(add(roundState, 352)), 11)
+                                            ),
+                                            mul(mload(add(roundState, 384)), 17)
+                                        ),
+                                        mul(mload(add(roundState, 416)), 2)
+                                    ),
+                                    mload(add(roundState, 448))
+                                ),
+                                mul(mload(add(roundState, 480)), 101)
+                            ),
+                            p
+                        )
+                    )
+                    mstore(
+                        add(scratch, 256),
+                        mod(
+                            add(
+                                add(
+                                    add(
+                                        add(
+                                            add(
+                                                add(
+                                                    add(
+                                                        add(
+                                                            add(
+                                                                add(
+                                                                    add(
+                                                                        add(
+                                                                            add(
+                                                                                add(
+                                                                                    add(
+                                                                                        mul(mload(add(roundState, 0)), 101),
+                                                                                        mul(mload(add(roundState, 32)), 63)
+                                                                                    ),
+                                                                                    mul(mload(add(roundState, 64)), 15)
+                                                                                ),
+                                                                                mul(mload(add(roundState, 96)), 2)
+                                                                            ),
+                                                                            mul(mload(add(roundState, 128)), 67)
+                                                                        ),
+                                                                        mul(mload(add(roundState, 160)), 22)
+                                                                    ),
+                                                                    mul(mload(add(roundState, 192)), 13)
+                                                                ),
+                                                                mul(mload(add(roundState, 224)), 3)
+                                                            ),
+                                                            mload(add(roundState, 256))
+                                                        ),
+                                                        mload(add(roundState, 288))
+                                                    ),
+                                                    mul(mload(add(roundState, 320)), 51)
+                                                ),
+                                                mload(add(roundState, 352))
+                                            ),
+                                            mul(mload(add(roundState, 384)), 11)
+                                        ),
+                                        mul(mload(add(roundState, 416)), 17)
+                                    ),
+                                    mul(mload(add(roundState, 448)), 2)
+                                ),
+                                mload(add(roundState, 480))
+                            ),
+                            p
+                        )
+                    )
+                    mstore(
+                        add(scratch, 288),
+                        mod(
+                            add(
+                                add(
+                                    add(
+                                        add(
+                                            add(
+                                                add(
+                                                    add(
+                                                        add(
+                                                            add(
+                                                                add(
+                                                                    add(
+                                                                        add(
+                                                                            add(
+                                                                                add(
+                                                                                    add(
+                                                                                        mload(add(roundState, 0)),
+                                                                                        mul(mload(add(roundState, 32)), 101)
+                                                                                    ),
+                                                                                    mul(mload(add(roundState, 64)), 63)
+                                                                                ),
+                                                                                mul(mload(add(roundState, 96)), 15)
+                                                                            ),
+                                                                            mul(mload(add(roundState, 128)), 2)
+                                                                        ),
+                                                                        mul(mload(add(roundState, 160)), 67)
+                                                                    ),
+                                                                    mul(mload(add(roundState, 192)), 22)
+                                                                ),
+                                                                mul(mload(add(roundState, 224)), 13)
+                                                            ),
+                                                            mul(mload(add(roundState, 256)), 3)
+                                                        ),
+                                                        mload(add(roundState, 288))
+                                                    ),
+                                                    mload(add(roundState, 320))
+                                                ),
+                                                mul(mload(add(roundState, 352)), 51)
+                                            ),
+                                            mload(add(roundState, 384))
+                                        ),
+                                        mul(mload(add(roundState, 416)), 11)
+                                    ),
+                                    mul(mload(add(roundState, 448)), 17)
+                                ),
+                                mul(mload(add(roundState, 480)), 2)
+                            ),
+                            p
+                        )
+                    )
+                    mstore(
+                        add(scratch, 320),
+                        mod(
+                            add(
+                                add(
+                                    add(
+                                        add(
+                                            add(
+                                                add(
+                                                    add(
+                                                        add(
+                                                            add(
+                                                                add(
+                                                                    add(
+                                                                        add(
+                                                                            add(
+                                                                                add(
+                                                                                    add(
+                                                                                        mul(mload(add(roundState, 0)), 2),
+                                                                                        mload(add(roundState, 32))
+                                                                                    ),
+                                                                                    mul(mload(add(roundState, 64)), 101)
+                                                                                ),
+                                                                                mul(mload(add(roundState, 96)), 63)
+                                                                            ),
+                                                                            mul(mload(add(roundState, 128)), 15)
+                                                                        ),
+                                                                        mul(mload(add(roundState, 160)), 2)
+                                                                    ),
+                                                                    mul(mload(add(roundState, 192)), 67)
+                                                                ),
+                                                                mul(mload(add(roundState, 224)), 22)
+                                                            ),
+                                                            mul(mload(add(roundState, 256)), 13)
+                                                        ),
+                                                        mul(mload(add(roundState, 288)), 3)
+                                                    ),
+                                                    mload(add(roundState, 320))
+                                                ),
+                                                mload(add(roundState, 352))
+                                            ),
+                                            mul(mload(add(roundState, 384)), 51)
+                                        ),
+                                        mload(add(roundState, 416))
+                                    ),
+                                    mul(mload(add(roundState, 448)), 11)
+                                ),
+                                mul(mload(add(roundState, 480)), 17)
+                            ),
+                            p
+                        )
+                    )
+                    mstore(
+                        add(scratch, 352),
+                        mod(
+                            add(
+                                add(
+                                    add(
+                                        add(
+                                            add(
+                                                add(
+                                                    add(
+                                                        add(
+                                                            add(
+                                                                add(
+                                                                    add(
+                                                                        add(
+                                                                            add(
+                                                                                add(
+                                                                                    add(
+                                                                                        mul(mload(add(roundState, 0)), 17),
+                                                                                        mul(mload(add(roundState, 32)), 2)
+                                                                                    ),
+                                                                                    mload(add(roundState, 64))
+                                                                                ),
+                                                                                mul(mload(add(roundState, 96)), 101)
+                                                                            ),
+                                                                            mul(mload(add(roundState, 128)), 63)
+                                                                        ),
+                                                                        mul(mload(add(roundState, 160)), 15)
+                                                                    ),
+                                                                    mul(mload(add(roundState, 192)), 2)
+                                                                ),
+                                                                mul(mload(add(roundState, 224)), 67)
+                                                            ),
+                                                            mul(mload(add(roundState, 256)), 22)
+                                                        ),
+                                                        mul(mload(add(roundState, 288)), 13)
+                                                    ),
+                                                    mul(mload(add(roundState, 320)), 3)
+                                                ),
+                                                mload(add(roundState, 352))
+                                            ),
+                                            mload(add(roundState, 384))
+                                        ),
+                                        mul(mload(add(roundState, 416)), 51)
+                                    ),
+                                    mload(add(roundState, 448))
+                                ),
+                                mul(mload(add(roundState, 480)), 11)
+                            ),
+                            p
+                        )
+                    )
+                    mstore(
+                        add(scratch, 384),
+                        mod(
+                            add(
+                                add(
+                                    add(
+                                        add(
+                                            add(
+                                                add(
+                                                    add(
+                                                        add(
+                                                            add(
+                                                                add(
+                                                                    add(
+                                                                        add(
+                                                                            add(
+                                                                                add(
+                                                                                    add(
+                                                                                        mul(mload(add(roundState, 0)), 11),
+                                                                                        mul(mload(add(roundState, 32)), 17)
+                                                                                    ),
+                                                                                    mul(mload(add(roundState, 64)), 2)
+                                                                                ),
+                                                                                mload(add(roundState, 96))
+                                                                            ),
+                                                                            mul(mload(add(roundState, 128)), 101)
+                                                                        ),
+                                                                        mul(mload(add(roundState, 160)), 63)
+                                                                    ),
+                                                                    mul(mload(add(roundState, 192)), 15)
+                                                                ),
+                                                                mul(mload(add(roundState, 224)), 2)
+                                                            ),
+                                                            mul(mload(add(roundState, 256)), 67)
+                                                        ),
+                                                        mul(mload(add(roundState, 288)), 22)
+                                                    ),
+                                                    mul(mload(add(roundState, 320)), 13)
+                                                ),
+                                                mul(mload(add(roundState, 352)), 3)
+                                            ),
+                                            mload(add(roundState, 384))
+                                        ),
+                                        mload(add(roundState, 416))
+                                    ),
+                                    mul(mload(add(roundState, 448)), 51)
+                                ),
+                                mload(add(roundState, 480))
+                            ),
+                            p
+                        )
+                    )
+                    mstore(
+                        add(scratch, 416),
+                        mod(
+                            add(
+                                add(
+                                    add(
+                                        add(
+                                            add(
+                                                add(
+                                                    add(
+                                                        add(
+                                                            add(
+                                                                add(
+                                                                    add(
+                                                                        add(
+                                                                            add(
+                                                                                add(
+                                                                                    add(
+                                                                                        mload(add(roundState, 0)),
+                                                                                        mul(mload(add(roundState, 32)), 11)
+                                                                                    ),
+                                                                                    mul(mload(add(roundState, 64)), 17)
+                                                                                ),
+                                                                                mul(mload(add(roundState, 96)), 2)
+                                                                            ),
+                                                                            mload(add(roundState, 128))
+                                                                        ),
+                                                                        mul(mload(add(roundState, 160)), 101)
+                                                                    ),
+                                                                    mul(mload(add(roundState, 192)), 63)
+                                                                ),
+                                                                mul(mload(add(roundState, 224)), 15)
+                                                            ),
+                                                            mul(mload(add(roundState, 256)), 2)
+                                                        ),
+                                                        mul(mload(add(roundState, 288)), 67)
+                                                    ),
+                                                    mul(mload(add(roundState, 320)), 22)
+                                                ),
+                                                mul(mload(add(roundState, 352)), 13)
+                                            ),
+                                            mul(mload(add(roundState, 384)), 3)
+                                        ),
+                                        mload(add(roundState, 416))
+                                    ),
+                                    mload(add(roundState, 448))
+                                ),
+                                mul(mload(add(roundState, 480)), 51)
+                            ),
+                            p
+                        )
+                    )
+                    mstore(
+                        add(scratch, 448),
+                        mod(
+                            add(
+                                add(
+                                    add(
+                                        add(
+                                            add(
+                                                add(
+                                                    add(
+                                                        add(
+                                                            add(
+                                                                add(
+                                                                    add(
+                                                                        add(
+                                                                            add(
+                                                                                add(
+                                                                                    add(
+                                                                                        mul(mload(add(roundState, 0)), 51),
+                                                                                        mload(add(roundState, 32))
+                                                                                    ),
+                                                                                    mul(mload(add(roundState, 64)), 11)
+                                                                                ),
+                                                                                mul(mload(add(roundState, 96)), 17)
+                                                                            ),
+                                                                            mul(mload(add(roundState, 128)), 2)
+                                                                        ),
+                                                                        mload(add(roundState, 160))
+                                                                    ),
+                                                                    mul(mload(add(roundState, 192)), 101)
+                                                                ),
+                                                                mul(mload(add(roundState, 224)), 63)
+                                                            ),
+                                                            mul(mload(add(roundState, 256)), 15)
+                                                        ),
+                                                        mul(mload(add(roundState, 288)), 2)
+                                                    ),
+                                                    mul(mload(add(roundState, 320)), 67)
+                                                ),
+                                                mul(mload(add(roundState, 352)), 22)
+                                            ),
+                                            mul(mload(add(roundState, 384)), 13)
+                                        ),
+                                        mul(mload(add(roundState, 416)), 3)
+                                    ),
+                                    mload(add(roundState, 448))
+                                ),
+                                mload(add(roundState, 480))
+                            ),
+                            p
+                        )
+                    )
+                    mstore(
+                        add(scratch, 480),
+                        mod(
+                            add(
+                                add(
+                                    add(
+                                        add(
+                                            add(
+                                                add(
+                                                    add(
+                                                        add(
+                                                            add(
+                                                                add(
+                                                                    add(
+                                                                        add(
+                                                                            add(
+                                                                                add(
+                                                                                    add(
+                                                                                        mload(add(roundState, 0)),
+                                                                                        mul(mload(add(roundState, 32)), 51)
+                                                                                    ),
+                                                                                    mload(add(roundState, 64))
+                                                                                ),
+                                                                                mul(mload(add(roundState, 96)), 11)
+                                                                            ),
+                                                                            mul(mload(add(roundState, 128)), 17)
+                                                                        ),
+                                                                        mul(mload(add(roundState, 160)), 2)
+                                                                    ),
+                                                                    mload(add(roundState, 192))
+                                                                ),
+                                                                mul(mload(add(roundState, 224)), 101)
+                                                            ),
+                                                            mul(mload(add(roundState, 256)), 63)
+                                                        ),
+                                                        mul(mload(add(roundState, 288)), 15)
+                                                    ),
+                                                    mul(mload(add(roundState, 320)), 2)
+                                                ),
+                                                mul(mload(add(roundState, 352)), 67)
+                                            ),
+                                            mul(mload(add(roundState, 384)), 22)
+                                        ),
+                                        mul(mload(add(roundState, 416)), 13)
+                                    ),
+                                    mul(mload(add(roundState, 448)), 3)
+                                ),
+                                mload(add(roundState, 480))
+                            ),
+                            p
+                        )
+                    )
                     for { let i := 0 } lt(i, 512) { i := add(i, 32) } {
                         mstore(add(roundState, i), mload(add(scratch, i)))
                     }

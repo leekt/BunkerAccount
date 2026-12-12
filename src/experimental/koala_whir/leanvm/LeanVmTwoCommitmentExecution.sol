@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { KoalaBearExt5 as EF } from "../field/KoalaBearExt5.sol";
-import { LeanVmWhir as Whir } from "./LeanVmWhir.sol";
+import {KoalaBearExt5 as EF} from "../field/KoalaBearExt5.sol";
+import {LeanVmWhir as Whir} from "./LeanVmWhir.sol";
 
 library LeanVmTwoCommitmentExecution {
     uint256 internal constant ONE = uint256(1) << 224;
@@ -44,11 +44,7 @@ library LeanVmTwoCommitmentExecution {
         uint256 liftValue;
     }
 
-    function numSecondaryStatements(TwoCommitmentConfig memory twoCommitment)
-        internal
-        pure
-        returns (uint256)
-    {
+    function numSecondaryStatements(TwoCommitmentConfig memory twoCommitment) internal pure returns (uint256) {
         if (
             twoCommitment.secondaryStatementPointPrefixLengths[0] == 0
                 && twoCommitment.secondaryStatementPointPrefixLengths[1] == 0
@@ -59,10 +55,7 @@ library LeanVmTwoCommitmentExecution {
         return 2;
     }
 
-    function validateTwoCommitmentConfig(
-        Config memory config,
-        TwoCommitmentConfig memory twoCommitment
-    ) internal pure {
+    function validateTwoCommitmentConfig(Config memory config, TwoCommitmentConfig memory twoCommitment) internal pure {
         uint256 variables = config.whir.variables;
         require(
             twoCommitment.modeTag == TWO_COMMITMENT_MODE_TAG
@@ -75,13 +68,11 @@ library LeanVmTwoCommitmentExecution {
         if (numSecondaryStatements(twoCommitment) <= 1) {
             // Single-program mode: groups[1] carries only optional pinned zero anchor + fixed-program bytecode.
             require(
-                twoCommitment.secondaryActualDataLength != 0
-                    && twoCommitment.secondaryActualDataLength <= fullLength,
+                twoCommitment.secondaryActualDataLength != 0 && twoCommitment.secondaryActualDataLength <= fullLength,
                 "TWO_COMMITMENT_LENGTH"
             );
             require(
-                config.bytecodeLog + 4 + twoCommitment.executionBytecodePointPrefix.length
-                    == variables,
+                config.bytecodeLog + 4 + twoCommitment.executionBytecodePointPrefix.length == variables,
                 "TWO_COMMITMENT_MEMORY"
             );
             for (uint256 i; i < twoCommitment.executionBytecodePointPrefix.length; ++i) {
@@ -93,12 +84,11 @@ library LeanVmTwoCommitmentExecution {
 
         uint256[3] memory dimensions = twoCommitment.programDimensions;
         require(
-            dimensions[0] + 1 <= variables && dimensions[1] + 1 == dimensions[0]
-                && dimensions[2] == dimensions[1],
+            dimensions[0] + 1 <= variables && dimensions[1] + 1 == dimensions[0] && dimensions[2] == dimensions[1],
             "TWO_COMMITMENT_LAYOUT"
         );
-        uint256 programLength = (uint256(1) << dimensions[0]) + (uint256(1) << dimensions[1])
-            + (uint256(1) << dimensions[2]);
+        uint256 programLength =
+            (uint256(1) << dimensions[0]) + (uint256(1) << dimensions[1]) + (uint256(1) << dimensions[2]);
         require(
             twoCommitment.secondaryActualDataLength == programLength && programLength <= fullLength,
             "TWO_COMMITMENT_LENGTH"
@@ -113,31 +103,20 @@ library LeanVmTwoCommitmentExecution {
                 && twoCommitment.secondaryStatementPublicMemoryOffsets[1] == 8
                 && twoCommitment.secondaryStatementPointPrefixLengths[0] == sparkPrefixLength
                 && twoCommitment.secondaryStatementPointPrefixLengths[1] == liftPrefixLength
-                && twoCommitment.secondaryStatementPointPrefixes.length
-                    == sparkPrefixLength + liftPrefixLength
+                && twoCommitment.secondaryStatementPointPrefixes.length == sparkPrefixLength + liftPrefixLength
                 && twoCommitment.executionBytecodePointPrefix.length == liftPrefixLength,
             "TWO_COMMITMENT_MEMORY"
         );
         for (uint256 i; i < twoCommitment.secondaryStatementPointPrefixes.length; ++i) {
             uint256 expected = i == sparkPrefixLength + padding ? ONE : 0;
-            require(
-                twoCommitment.secondaryStatementPointPrefixes[i] == expected,
-                "TWO_COMMITMENT_MEMORY"
-            );
+            require(twoCommitment.secondaryStatementPointPrefixes[i] == expected, "TWO_COMMITMENT_MEMORY");
         }
         for (uint256 i; i < liftPrefixLength; ++i) {
-            require(
-                twoCommitment.executionBytecodePointPrefix[i] == (i < padding ? 0 : ONE),
-                "TWO_COMMITMENT_MEMORY"
-            );
+            require(twoCommitment.executionBytecodePointPrefix[i] == (i < padding ? 0 : ONE), "TWO_COMMITMENT_MEMORY");
         }
     }
 
-    function appendExtension(uint256[] memory encoded, uint256 at, uint256 value)
-        private
-        pure
-        returns (uint256)
-    {
+    function appendExtension(uint256[] memory encoded, uint256 at, uint256 value) private pure returns (uint256) {
         EF.validatePacked(value);
         require(at <= encoded.length && 5 <= encoded.length - at, "FIXED_PROGRAM_OBSERVATION");
         assembly ("memory-safe") {
@@ -163,11 +142,7 @@ library LeanVmTwoCommitmentExecution {
 
     /// @dev Canonical Rust-compatible observation of one pinned zero anchor statement
     /// (`[SparseStatement::unique_value(variables, 0, EF::ZERO)]`, matching `grouped_execution.rs`).
-    function singleZeroStatementObservation(uint256 variables)
-        internal
-        pure
-        returns (uint256[] memory encoded)
-    {
+    function singleZeroStatementObservation(uint256 variables) internal pure returns (uint256[] memory encoded) {
         encoded = new uint256[](14);
         encoded[0] = 0x32574f31;
         encoded[1] = 1;
@@ -184,8 +159,7 @@ library LeanVmTwoCommitmentExecution {
         returns (uint256[] memory encoded)
     {
         require(
-            claims.sparkPoint.length + 1 <= variables
-                && claims.liftPoint.length + 1 == claims.sparkPoint.length,
+            claims.sparkPoint.length + 1 <= variables && claims.liftPoint.length + 1 == claims.sparkPoint.length,
             "FIXED_PROGRAM_CLAIM_DIM"
         );
         uint256 padding = variables - claims.sparkPoint.length - 1;
@@ -225,12 +199,11 @@ library LeanVmTwoCommitmentExecution {
         require(at == encoded.length, "FIXED_PROGRAM_OBSERVATION");
     }
 
-    function prefixedPoint(
-        uint256[] memory prefix,
-        uint256 start,
-        uint256 length,
-        uint256[] memory point
-    ) internal pure returns (uint256[] memory out) {
+    function prefixedPoint(uint256[] memory prefix, uint256 start, uint256 length, uint256[] memory point)
+        internal
+        pure
+        returns (uint256[] memory out)
+    {
         require(start + length <= prefix.length, "FIXED_PROGRAM_PREFIX");
         out = new uint256[](length + point.length);
         for (uint256 i; i < length; ++i) {

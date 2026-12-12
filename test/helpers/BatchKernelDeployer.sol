@@ -24,7 +24,8 @@ contract BatchKernelDeployer {
         accs = new address[](n);
         for (uint256 i; i < n; ++i) {
             Install[] memory pkgs = new Install[](1);
-            pkgs[0] = Install({moduleType: MODULE_TYPE_VALIDATOR, module: validator, moduleData: pks[i], internalData: ""});
+            pkgs[0] =
+                Install({moduleType: MODULE_TYPE_VALIDATOR, module: validator, moduleData: pks[i], internalData: ""});
             address acc = address(new ERC1967Proxy(kernelImpl, abi.encodeCall(KernelUUPS.initialize, (pkgs))));
             if (ethPerAcc != 0) {
                 (bool ok,) = acc.call{value: ethPerAcc}("");
@@ -57,7 +58,10 @@ contract BatchKernelDeployer {
             bytes4 tail;
             assembly ("memory-safe") {
                 w0 := calldataload(pk.offset)
-                tail := and(calldataload(add(pk.offset, 32)), 0xffffffff00000000000000000000000000000000000000000000000000000000)
+                tail := and(
+                    calldataload(add(pk.offset, 32)),
+                    0xffffffff00000000000000000000000000000000000000000000000000000000
+                )
             }
             Install[] memory pkgs = new Install[](2);
             pkgs[0] = Install({moduleType: MODULE_TYPE_VALIDATOR, module: claimVal, moduleData: pk, internalData: ""});
@@ -73,12 +77,10 @@ contract BatchKernelDeployer {
             if (fastDepPerAcc != 0) {
                 EntryPointCompactChunkAgg(payable(forkedEp)).depositFast{value: fastDepPerAcc}(acc);
             }
-            LegacyExecutor(legacyExec).executeOnAccount(
-                acc,
-                forkedEp,
-                0,
-                abi.encodeCall(EntryPointCompactChunkAgg.setFastCredential, (claimAgg, w0, tail))
-            );
+            LegacyExecutor(legacyExec)
+                .executeOnAccount(
+                    acc, forkedEp, 0, abi.encodeCall(EntryPointCompactChunkAgg.setFastCredential, (claimAgg, w0, tail))
+                );
             accs[i] = acc;
         }
     }
@@ -101,14 +103,18 @@ contract BatchKernelDeployer {
             bytes4 tail;
             assembly ("memory-safe") {
                 w0 := calldataload(pk.offset)
-                tail := and(calldataload(add(pk.offset, 32)), 0xffffffff00000000000000000000000000000000000000000000000000000000)
+                tail := and(
+                    calldataload(add(pk.offset, 32)),
+                    0xffffffff00000000000000000000000000000000000000000000000000000000
+                )
             }
-            LegacyExecutor(legacyExec).executeOnAccount(
-                accs[i],
-                forkedEp,
-                0,
-                abi.encodeCall(EntryPointCompactChunkAgg.setFastCredential, (authority, w0, tail))
-            );
+            LegacyExecutor(legacyExec)
+                .executeOnAccount(
+                    accs[i],
+                    forkedEp,
+                    0,
+                    abi.encodeCall(EntryPointCompactChunkAgg.setFastCredential, (authority, w0, tail))
+                );
         }
     }
 }

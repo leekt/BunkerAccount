@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { KoalaBearExt5 as EF } from "../field/KoalaBearExt5.sol";
-import { KoalaBearPackedField as Packed } from "../field/KoalaBearPackedField.sol";
+import {KoalaBearExt5 as EF} from "../field/KoalaBearExt5.sol";
+import {KoalaBearPackedField as Packed} from "../field/KoalaBearPackedField.sol";
 
 /// @dev Dimension-four/five EQ weights and row dots over the quintic field.
 /// Coordinates and row coefficients must already be canonical. Row bytes are
@@ -43,13 +43,11 @@ library LeanVmWhirFolding {
         return _prepareRowWeights(packedPtr);
     }
 
-    function fold32(
-        bytes calldata row,
-        uint256 offset,
-        uint256 ptr,
-        bool baseLeaf,
-        uint256 firstPoint
-    ) internal pure returns (uint256) {
+    function fold32(bytes calldata row, uint256 offset, uint256 ptr, bool baseLeaf, uint256 firstPoint)
+        internal
+        pure
+        returns (uint256)
+    {
         if (baseLeaf) {
             require(offset <= row.length && 128 <= row.length - offset, "FOLD_ROW");
             return _dotBaseRadix80(row, offset, ptr, 128);
@@ -104,10 +102,7 @@ library LeanVmWhirFolding {
         _storeDim4EqWeightPair(weightsPtr, 0x1c0, b111, p3);
     }
 
-    function _storeDim4EqWeightPair(uint256 weightsPtr, uint256 offset, uint256 prefix, uint256 p3)
-        private
-        pure
-    {
+    function _storeDim4EqWeightPair(uint256 weightsPtr, uint256 offset, uint256 prefix, uint256 p3) private pure {
         uint256 w1 = Packed.mul(prefix, p3);
         uint256 w0 = EF.sub(prefix, w1);
         assembly ("memory-safe") {
@@ -129,16 +124,17 @@ library LeanVmWhirFolding {
                 dst := add(dst, 96)
             } {
                 let a := mload(src)
-                let u := or(
-                    shr(224, a),
+                let u :=
                     or(
-                        shl(51, and(shr(192, a), m32)),
+                        shr(224, a),
                         or(
-                            shl(102, and(shr(160, a), m32)),
-                            or(shl(153, and(shr(128, a), m32)), shl(204, and(shr(96, a), m32)))
+                            shl(51, and(shr(192, a), m32)),
+                            or(
+                                shl(102, and(shr(160, a), m32)),
+                                or(shl(153, and(shr(128, a), m32)), shl(204, and(shr(96, a), m32)))
+                            )
                         )
                     )
-                )
                 let low := and(u, halfMask)
                 let high := and(shr(16, u), halfMask)
                 mstore(dst, low)
@@ -148,11 +144,7 @@ library LeanVmWhirFolding {
         }
     }
 
-    function _prepareBaseRadix80(uint256 packedPtr, uint256 count)
-        internal
-        pure
-        returns (uint256 ptr)
-    {
+    function _prepareBaseRadix80(uint256 packedPtr, uint256 count) internal pure returns (uint256 ptr) {
         assembly ("memory-safe") {
             ptr := mload(0x40)
             mstore(0x40, add(ptr, shl(6, count)))
@@ -160,22 +152,13 @@ library LeanVmWhirFolding {
             let src := packedPtr
             let end := add(packedPtr, shl(5, count))
             let dst := ptr
-            for { } lt(src, end) {
+            for {} lt(src, end) {
                 src := add(src, 32)
                 dst := add(dst, 64)
             } {
                 let w := mload(src)
-                mstore(
-                    dst,
-                    or(
-                        or(shr(224, w), shl(80, and(shr(192, w), m32))),
-                        shl(160, and(shr(160, w), m32))
-                    )
-                )
-                mstore(
-                    add(dst, 32),
-                    or(and(shr(128, w), m32), shl(80, and(shr(96, w), m32)))
-                )
+                mstore(dst, or(or(shr(224, w), shl(80, and(shr(192, w), m32))), shl(160, and(shr(160, w), m32))))
+                mstore(add(dst, 32), or(and(shr(128, w), m32), shl(80, and(shr(96, w), m32))))
             }
         }
     }
@@ -192,7 +175,7 @@ library LeanVmWhirFolding {
             let src := add(row.offset, offset)
             let wPtr := weightsPtr
             let srcEnd := add(src, byteLen)
-            for { } lt(src, srcEnd) { src := add(src, 32) } {
+            for {} lt(src, srcEnd) { src := add(src, 32) } {
                 let word := calldataload(src)
                 let s := shr(224, word)
                 a := add(a, mul(s, mload(wPtr)))
@@ -223,10 +206,7 @@ library LeanVmWhirFolding {
             let M := 0x7f000001
             out := or(
                 or(
-                    or(
-                        shl(224, mod(shr(176, shl(176, a)), M)),
-                        shl(192, mod(shr(176, shl(96, a)), M))
-                    ),
+                    or(shl(224, mod(shr(176, shl(176, a)), M)), shl(192, mod(shr(176, shl(96, a)), M))),
                     shl(160, mod(shr(160, a), M))
                 ),
                 or(shl(128, mod(shr(176, shl(176, b)), M)), shl(96, mod(shr(80, b), M)))
@@ -249,21 +229,22 @@ library LeanVmWhirFolding {
             let c0 := 0
             let c1 := 0
             let c2 := 0
-            for { } lt(src, srcEnd) {
+            for {} lt(src, srcEnd) {
                 src := add(src, 20)
                 w := add(w, 96)
             } {
                 let a := calldataload(src)
-                let u := or(
-                    shr(224, a),
+                let u :=
                     or(
-                        shl(51, and(shr(192, a), m32)),
+                        shr(224, a),
                         or(
-                            shl(102, and(shr(160, a), m32)),
-                            or(shl(153, and(shr(128, a), m32)), shl(204, and(shr(96, a), m32)))
+                            shl(51, and(shr(192, a), m32)),
+                            or(
+                                shl(102, and(shr(160, a), m32)),
+                                or(shl(153, and(shr(128, a), m32)), shl(204, and(shr(96, a), m32)))
+                            )
                         )
                     )
-                )
                 let low := and(u, halfMask)
                 let high := and(shr(16, u), halfMask)
                 c0 := addmod(c0, mulmod(low, mload(w), mod51), mod51)
@@ -277,53 +258,55 @@ library LeanVmWhirFolding {
             let M := 0x7f000001
             let mask51 := 0x7ffffffffffff
             let reduceBias := 0x7efffc0103fffc0000000000
-            let r0 := mod(
-                sub(
-                    add(add(add(and(c0, mask51), shl(16, and(c2, mask51))), shl(32, and(c1, mask51))), reduceBias),
-                    shl(16, add(and(c0, mask51), and(c1, mask51)))
-                ),
-                M
-            )
+            let r0 :=
+                mod(
+                    sub(
+                        add(add(add(and(c0, mask51), shl(16, and(c2, mask51))), shl(32, and(c1, mask51))), reduceBias),
+                        shl(16, add(and(c0, mask51), and(c1, mask51)))
+                    ),
+                    M
+                )
             let l1 := and(shr(51, c0), mask51)
             let h1 := and(shr(51, c1), mask51)
-            let r1 := mod(
-                sub(
-                    add(add(add(l1, shl(16, and(shr(51, c2), mask51))), shl(32, h1)), reduceBias),
-                    shl(16, add(l1, h1))
-                ),
-                M
-            )
+            let r1 :=
+                mod(
+                    sub(
+                        add(add(add(l1, shl(16, and(shr(51, c2), mask51))), shl(32, h1)), reduceBias),
+                        shl(16, add(l1, h1))
+                    ),
+                    M
+                )
             let l2 := and(shr(102, c0), mask51)
             let h2 := and(shr(102, c1), mask51)
-            let r2 := mod(
-                sub(
-                    add(add(add(l2, shl(16, and(shr(102, c2), mask51))), shl(32, h2)), reduceBias),
-                    shl(16, add(l2, h2))
-                ),
-                M
-            )
+            let r2 :=
+                mod(
+                    sub(
+                        add(add(add(l2, shl(16, and(shr(102, c2), mask51))), shl(32, h2)), reduceBias),
+                        shl(16, add(l2, h2))
+                    ),
+                    M
+                )
             let l3 := and(shr(153, c0), mask51)
             let h3 := and(shr(153, c1), mask51)
-            let r3 := mod(
-                sub(
-                    add(add(add(l3, shl(16, and(shr(153, c2), mask51))), shl(32, h3)), reduceBias),
-                    shl(16, add(l3, h3))
-                ),
-                M
-            )
+            let r3 :=
+                mod(
+                    sub(
+                        add(add(add(l3, shl(16, and(shr(153, c2), mask51))), shl(32, h3)), reduceBias),
+                        shl(16, add(l3, h3))
+                    ),
+                    M
+                )
             let l4 := and(shr(204, c0), mask51)
             let h4 := and(shr(204, c1), mask51)
-            let r4 := mod(
-                sub(
-                    add(add(add(l4, shl(16, and(shr(204, c2), mask51))), shl(32, h4)), reduceBias),
-                    shl(16, add(l4, h4))
-                ),
-                M
-            )
-            out := or(
-                shl(224, r0),
-                or(shl(192, r1), or(shl(160, r2), or(shl(128, r3), shl(96, r4))))
-            )
+            let r4 :=
+                mod(
+                    sub(
+                        add(add(add(l4, shl(16, and(shr(204, c2), mask51))), shl(32, h4)), reduceBias),
+                        shl(16, add(l4, h4))
+                    ),
+                    M
+                )
+            out := or(shl(224, r0), or(shl(192, r1), or(shl(160, r2), or(shl(128, r3), shl(96, r4)))))
         }
     }
 }

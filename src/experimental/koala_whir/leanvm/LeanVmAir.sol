@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { KoalaBearExt5 as E } from "../field/KoalaBearExt5.sol";
-import { KoalaBearPackedField as Packed } from "../field/KoalaBearPackedField.sol";
-import { LeanVmAirLinear as Linear } from "./LeanVmAirLinear.sol";
-import { LeanVmPoseidonAirConstants as C } from "./LeanVmPoseidonAirConstants.sol";
+import {KoalaBearExt5 as E} from "../field/KoalaBearExt5.sol";
+import {KoalaBearPackedField as Packed} from "../field/KoalaBearPackedField.sol";
+import {LeanVmAirLinear as Linear} from "./LeanVmAirLinear.sol";
+import {LeanVmPoseidonAirConstants as C} from "./LeanVmPoseidonAirConstants.sol";
 
 /// @notice Evaluates the three LeanVM AIRs at extension-field column evaluations.
 /// @dev Every word uses KoalaBearExt5's packed encoding. Alpha powers are already
 /// sliced for the table, in constraint emission order. The bus equality vector has 16 entries.
 library LeanVmAir {
-    using { E.add, E.sub, E.square, E.mulBase, Packed.mul } for uint256;
+    using {E.add, E.sub, E.square, E.mulBase, Packed.mul} for uint256;
 
     uint256 internal constant ONE = uint256(1) << 224;
 
@@ -37,8 +37,8 @@ library LeanVmAir {
             for (uint256 i; i < 3; ++i) {
                 uint256 fpFlag = flat[i == 2 ? 14 : 15];
                 nf[i] = ONE.sub(flat[11 + i]).sub(fpFlag);
-                nu[i] = flat[11 + i].mul(flat[8 + i]).add(nf[i].mul(flat[5 + i]))
-                    .add(fpFlag.mul(flat[1].add(flat[8 + i])));
+                nu[i] =
+                    flat[11 + i].mul(flat[8 + i]).add(nf[i].mul(flat[5 + i])).add(fpFlag.mul(flat[1].add(flat[8 + i])));
             }
         }
         uint256 flagAdd = flat[18].mulBase(2).sub(flat[18].square());
@@ -71,17 +71,13 @@ library LeanVmAir {
         uint256[] memory betaEq
     ) internal pure returns (uint256) {
         Evaluator memory e = _startTrusted(alphas);
-        uint256 domain = flat[0].mulBase(4).add(flat[3].mulBase(8)).add(flat[4].mulBase(16))
-            .add(flat[5].mulBase(32)).add(flat[2].mulBase(64));
-        _bus(
-            e,
-            betaEq,
-            flat[1].mul(flat[3].add(flat[4]).add(flat[5])),
-            domain,
-            flat[6],
-            flat[7],
-            flat[13]
-        );
+        uint256 domain = flat[0]
+            .mulBase(4)
+            .add(flat[3].mulBase(8))
+            .add(flat[4].mulBase(16))
+            .add(flat[5].mulBase(32))
+            .add(flat[2].mulBase(64));
+        _bus(e, betaEq, flat[1].mul(flat[3].add(flat[4]).add(flat[5])), domain, flat[6], flat[7], flat[13]);
         _bool(e, flat[0]);
         _bool(e, flat[1]);
         _bool(e, flat[3]);
@@ -138,8 +134,11 @@ library LeanVmAir {
         uint256[] memory betaEq
     ) internal pure returns (uint256) {
         Evaluator memory e = _startTrusted(alphas);
-        uint256 domain = E.fromBase(3).add(flat[9].mulBase(2)).add(flat[4].mulBase(4))
-            .add(flat[5].mulBase(8)).add(flat[5].mul(flat[6]).mulBase(16));
+        uint256 domain = E.fromBase(3)
+            .add(flat[9].mulBase(2))
+            .add(flat[4].mulBase(4))
+            .add(flat[5].mulBase(8))
+            .add(flat[5].mul(flat[6]).mulBase(16));
         uint256 notLeft = ONE.sub(flat[5]);
         uint256 nuA = flat[8].sub(notLeft.mulBase(4));
         _bus(e, betaEq, flat[0], domain, nuA, flat[1], flat[2]);
@@ -179,9 +178,7 @@ library LeanVmAir {
                 if (r < 19) {
                     state[0] = state[0].add(_constantPacked(constants, C.SPARSE_SCALAR_RC + r));
                 }
-                Linear.sparseStep(
-                    state, state[0], constants, C.SPARSE_FIRST_ROW + r * 16, C.SPARSE_V + r * 16
-                );
+                Linear.sparseStep(state, state[0], constants, C.SPARSE_FIRST_ROW + r * 16, C.SPARSE_V + r * 16);
             }
             state = _fullRoundPair(state, constants, C.FINAL);
             for (uint256 i; i < 16; ++i) {
@@ -211,10 +208,7 @@ library LeanVmAir {
         uint256 shifts,
         uint256 constraints
     ) private pure {
-        if (
-            flat.length != columns || shift.length != shifts || alphas.length != constraints
-                || betaEq.length != 16
-        ) {
+        if (flat.length != columns || shift.length != shifts || alphas.length != constraints || betaEq.length != 16) {
             revert AirInputLength();
         }
         _validate(flat);
@@ -275,10 +269,7 @@ library LeanVmAir {
             return;
         }
         _zero(e, multiplicity);
-        _zero(
-            e,
-            betaEq[0].mul(a).add(betaEq[1].mul(b)).add(betaEq[2].mul(c)).add(betaEq[15].mul(domain))
-        );
+        _zero(e, betaEq[0].mul(a).add(betaEq[1].mul(b)).add(betaEq[2].mul(c)).add(betaEq[15].mul(domain)));
     }
 
     function _finish(Evaluator memory e) private pure returns (uint256) {
@@ -287,11 +278,7 @@ library LeanVmAir {
     }
 
     /// @dev The five coefficients are themselves extension-field values at the AIR point.
-    function _quinticProduct(uint256[5] memory a, uint256[5] memory b)
-        private
-        pure
-        returns (uint256[5] memory result)
-    {
+    function _quinticProduct(uint256[5] memory a, uint256[5] memory b) private pure returns (uint256[5] memory result) {
         uint256[9] memory product;
         unchecked {
             for (uint256 i; i < 5; ++i) {
@@ -311,11 +298,7 @@ library LeanVmAir {
         }
     }
 
-    function _constantPacked(bytes memory values, uint256 index)
-        private
-        pure
-        returns (uint256 value)
-    {
+    function _constantPacked(bytes memory values, uint256 index) private pure returns (uint256 value) {
         assembly ("memory-safe") {
             value := shl(224, shr(224, mload(add(add(values, 32), shl(2, index)))))
         }

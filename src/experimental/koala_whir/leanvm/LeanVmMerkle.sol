@@ -34,7 +34,7 @@ library LeanVmMerkle {
                 let target := calldataload(add(idxBase, shl(5, i)))
                 let low := 0
                 let high := unique
-                for { } lt(low, high) { } {
+                for {} lt(low, high) {} {
                     let mid := shr(1, add(low, high))
                     switch lt(mload(add(sortedData, shl(5, mid))), target)
                     case 1 { low := add(mid, 1) }
@@ -44,9 +44,7 @@ library LeanVmMerkle {
             }
         }
         bytes32[] memory hashes = new bytes32[](unique);
-        nextOffset = _openCanonicalBatch(
-            proof, offset, leafScalars, height, sorted, hashes, unique, expectedRoot
-        );
+        nextOffset = _openCanonicalBatch(proof, offset, leafScalars, height, sorted, hashes, unique, expectedRoot);
         assembly ("memory-safe") { mstore(0x40, scratchStart) }
     }
 
@@ -62,10 +60,7 @@ library LeanVmMerkle {
         uint256 n = indices.length;
         require(height < 31, "MERKLE_INDEX");
         require(n != 0, "MERKLE_EMPTY");
-        require(
-            ((uint256(roots[0]) | uint256(roots[1]) | uint256(roots[2])) & 0xffff) == 0,
-            "ROOT_DIGEST"
-        );
+        require(((uint256(roots[0]) | uint256(roots[1]) | uint256(roots[2])) & 0xffff) == 0, "ROOT_DIGEST");
         rowNumbers = new uint256[](n);
         uint256 scratchStart;
         assembly ("memory-safe") { scratchStart := mload(0x40) }
@@ -104,7 +99,7 @@ library LeanVmMerkle {
                 let target := calldataload(add(idxBase, shl(5, i)))
                 let low := 0
                 let high := unique
-                for { } lt(low, high) { } {
+                for {} lt(low, high) {} {
                     let mid := shr(1, add(low, high))
                     switch lt(mload(add(nodeData, shl(5, mid))), target)
                     case 1 { low := add(mid, 1) }
@@ -168,10 +163,7 @@ library LeanVmMerkle {
                         mstore(add(buf1, off), word)
                         invalidFields := or(
                             invalidFields,
-                            or(
-                                and(word, highMask),
-                                and(add(and(word, low31Mask), biasMask), highMask)
-                            )
+                            or(and(word, highMask), and(add(and(word, low31Mask), biasMask), highMask))
                         )
                     }
                     if lt(tailStart, leafScalars) {
@@ -208,7 +200,7 @@ library LeanVmMerkle {
                 let written := 0
                 let readPos := digests
                 let outPos := digests
-                for { } lt(read, live) { } {
+                for {} lt(read, live) {} {
                     let node := mload(add(nodeWords, shl(5, read)))
                     let paired := 0
                     if and(iszero(and(node, 1)), lt(add(read, 1), live)) {
@@ -264,8 +256,7 @@ library LeanVmMerkle {
         }
         require(proofCursor == offset + batchBytes, "MERKLE_END");
         require(
-            live == 1 && nodes[0] == 0 && hashes[0] == roots[0] && hashes[1] == roots[1]
-                && hashes[2] == roots[2],
+            live == 1 && nodes[0] == 0 && hashes[0] == roots[0] && hashes[1] == roots[1] && hashes[2] == roots[2],
             "MERKLE_ROOT"
         );
     }
@@ -289,7 +280,7 @@ library LeanVmMerkle {
                     break
                 }
                 let j := i
-                for { } gt(j, 0) { } {
+                for {} gt(j, 0) {} {
                     let prev := mload(add(dst, shl(5, sub(j, 1))))
                     if iszero(gt(prev, value)) { break }
                     mstore(add(dst, shl(5, j)), prev)
@@ -357,10 +348,7 @@ library LeanVmMerkle {
                     mstore(add(buf1, off), word)
                     invalidFields := or(
                         invalidFields,
-                        or(
-                            and(word, highMask),
-                            and(add(and(word, low31Mask), biasMask), highMask)
-                        )
+                        or(and(word, highMask), and(add(and(word, low31Mask), biasMask), highMask))
                     )
                 }
                 if lt(tailStart, leafScalars) {
@@ -368,11 +356,7 @@ library LeanVmMerkle {
                         let w := calldataload(add(rowPtr, shl(2, j)))
                         invalidFields := or(invalidFields, iszero(lt(shr(224, w), 0x7f000001)))
                     }
-                    calldatacopy(
-                        add(buf1, fullWordsBytes),
-                        add(rowPtr, fullWordsBytes),
-                        sub(rowBytes, fullWordsBytes)
-                    )
+                    calldatacopy(add(buf1, fullWordsBytes), add(rowPtr, fullWordsBytes), sub(rowBytes, fullWordsBytes))
                 }
                 mstore(outPtr, and(keccak256(buffer, leafBytes), notMask))
             }
@@ -392,7 +376,7 @@ library LeanVmMerkle {
                 let readPos := 0
                 let writePos := 0
                 let liveBytes := shl(5, live)
-                for { } lt(readPos, liveBytes) { } {
+                for {} lt(readPos, liveBytes) {} {
                     let node := mload(add(nodeWords, readPos))
                     let current := mload(add(digests, readPos))
                     let sibling

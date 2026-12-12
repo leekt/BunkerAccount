@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { KoalaBearExt5 as EF } from "./field/KoalaBearExt5.sol";
-import { LeanVmTwoCommitmentExecution as Execution } from "./leanvm/LeanVmTwoCommitmentExecution.sol";
-import { LeanVmGroupedExecution as Grouped } from "./leanvm/LeanVmGroupedExecution.sol";
-import { IKoalaGroupedAirEngine } from "./KoalaGroupedAirEngine.sol";
-import { IKoalaWhirEngine } from "./KoalaWhirEngine.sol";
+import {KoalaBearExt5 as EF} from "./field/KoalaBearExt5.sol";
+import {LeanVmTwoCommitmentExecution as Execution} from "./leanvm/LeanVmTwoCommitmentExecution.sol";
+import {LeanVmGroupedExecution as Grouped} from "./leanvm/LeanVmGroupedExecution.sol";
+import {IKoalaGroupedAirEngine} from "./KoalaGroupedAirEngine.sol";
+import {IKoalaWhirEngine} from "./KoalaWhirEngine.sol";
 
 /// @notice Modularized (EIP-170 < 24,576 B) terminal grouped LogUp verifier.
 /// Concrete subclasses pin the execution profile, fixed-program commitment,
@@ -46,18 +46,10 @@ abstract contract KoalaGroupedTerminalVerifier {
     }
 
     function rootConfig() internal pure virtual returns (Execution.Config memory);
-    function fixedProgramConfig()
-        internal
-        pure
-        virtual
-        returns (Execution.TwoCommitmentConfig memory);
+    function fixedProgramConfig() internal pure virtual returns (Execution.TwoCommitmentConfig memory);
     function liftedCapacity() internal pure virtual returns (uint256[8] memory);
 
-    function flattenClaim(uint256[] memory point, uint256 value)
-        internal
-        pure
-        returns (uint256[] memory fields)
-    {
+    function flattenClaim(uint256[] memory point, uint256 value) internal pure returns (uint256[] memory fields) {
         uint256 pLen = point.length;
         uint256 count = (pLen + 1) * 5;
         fields = new uint256[]((count + 7) & ~uint256(7));
@@ -143,11 +135,7 @@ abstract contract KoalaGroupedTerminalVerifier {
     /// @notice Verify a direct single-program KoalaBear LeanVM grouped LogUp proof
     /// using this contract's pinned `rootConfig()` and `fixedProgramConfig()`
     /// (zero Spartan/Lift carried claims; `groups[1]` has only the fixed-program bytecode statement).
-    function verifySingleProgramGroupedLogup(SingleProgramProof calldata proof)
-        external
-        view
-        returns (bool)
-    {
+    function verifySingleProgramGroupedLogup(SingleProgramProof calldata proof) external view returns (bool) {
         Execution.Config memory executionConfig = rootConfig();
         Execution.TwoCommitmentConfig memory commitCfg = fixedProgramConfig();
         require(Execution.numSecondaryStatements(commitCfg) == 0, "SINGLE_PROGRAM_ONLY");

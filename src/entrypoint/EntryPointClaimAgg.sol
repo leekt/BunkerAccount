@@ -69,9 +69,7 @@ contract EntryPointClaimAgg is EntryPoint, IEntryPointClaimAggregation {
                     if (agg != address(0)) {
                         if (!_claimRegistered) revert ClaimNotRegistered(opIndex);
                         claims[i] = AuthenticatedClaim({
-                            pkWord0: _registeredClaimWord0,
-                            pkTail: _registeredClaimTail,
-                            userOpHash: opInfo.userOpHash
+                            pkWord0: _registeredClaimWord0, pkTail: _registeredClaimTail, userOpHash: opInfo.userOpHash
                         });
                         _claimRegistered = false;
                         _registeredClaimWord0 = bytes32(0);

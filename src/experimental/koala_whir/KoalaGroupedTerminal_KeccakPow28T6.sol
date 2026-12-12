@@ -1,15 +1,13 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { KoalaGroupedTerminalVerifier } from "./KoalaGroupedTerminalVerifier.sol";
-import { LeanVmTwoCommitmentExecution as Execution } from "./leanvm/LeanVmTwoCommitmentExecution.sol";
-import { LeanVmWhir as Whir } from "./leanvm/LeanVmWhir.sol";
+import {KoalaGroupedTerminalVerifier} from "./KoalaGroupedTerminalVerifier.sol";
+import {LeanVmTwoCommitmentExecution as Execution} from "./leanvm/LeanVmTwoCommitmentExecution.sol";
+import {LeanVmWhir as Whir} from "./leanvm/LeanVmWhir.sol";
 
 /// @notice Concrete EIP-170-compliant verifier matching `LeanVmGroupedTerminal_KeccakPow28T6`.
 contract KoalaGroupedTerminal_KeccakPow28T6 is KoalaGroupedTerminalVerifier {
-    constructor(address airEngine_, address whirEngine_)
-        KoalaGroupedTerminalVerifier(airEngine_, whirEngine_)
-    { }
+    constructor(address airEngine_, address whirEngine_) KoalaGroupedTerminalVerifier(airEngine_, whirEngine_) {}
 
     function rootConfig() internal pure virtual override returns (Execution.Config memory config) {
         config.bytecodeLog = 17;
@@ -39,13 +37,7 @@ contract KoalaGroupedTerminal_KeccakPow28T6 is KoalaGroupedTerminalVerifier {
         config.whir.openingsCodec = 1;
     }
 
-    function fixedProgramConfig()
-        internal
-        pure
-        virtual
-        override
-        returns (Execution.TwoCommitmentConfig memory config)
-    {
+    function fixedProgramConfig() internal pure virtual override returns (Execution.TwoCommitmentConfig memory config) {
         config.modeTag = 844_562_433;
         config.batchingPowBits = 2;
         config.programDimensions = [uint256(22), 21, 21];
