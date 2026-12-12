@@ -25,8 +25,6 @@ import {MigrationValidator} from "../src/modules/MigrationValidator.sol";
 import {ERC7579MigrationAdapter} from "../src/adapters/ERC7579MigrationAdapter.sol";
 import {LEAN_SPHINCS_SIGNATURE_BYTES} from "../src/Constants.sol";
 import {ILeanSphincs} from "kernel-7579-plugins/interfaces/ILeanSphincs.sol";
-import {LeanSphincs} from "lean-sphincs/LeanSphincs.sol";
-import {ERC7913LeanSphincsVerifier} from "kernel-7579-plugins/utils/ERC7913LeanSphincsVerifier.sol";
 import {LeanSphincsVerifierHandrolled} from "kernel-7579-plugins/utils/LeanSphincsVerifierHandrolled.sol";
 import {
     LegacyECDSAValidator,
@@ -57,8 +55,8 @@ contract ERC7579PortableMigrationTest is Test {
 
     EntryPoint entryPoint;
     MigrationValidator migrationValidator;
-    LeanSphincs sphincsVerifier;
-    ERC7913LeanSphincsVerifier erc7913Sphincs;
+    ILeanSphincs sphincsVerifier;
+    address erc7913Sphincs;
 
     LegacyECDSAValidator legacyValidator;
     LegacyExecutor legacyExecutor;
@@ -88,8 +86,14 @@ contract ERC7579PortableMigrationTest is Test {
         entryPoint = EntryPoint(payable(address(ERC4337Utils.ENTRYPOINT_V09)));
 
         migrationValidator = new MigrationValidator();
-        sphincsVerifier = new LeanSphincs();
-        erc7913Sphincs = new ERC7913LeanSphincsVerifier(ILeanSphincs(address(sphincsVerifier)));
+        // Deployed from artifacts so importers of this file (Kernel rotation tests) are not
+        // forced onto the 1_000_000-run profile, which pushes KernelUUPS over EIP-170.
+        sphincsVerifier =
+            ILeanSphincs(deployCode("dependencies/lean-sphincs-0.1.0-164608f/evm/src/LeanSphincs.sol:LeanSphincs"));
+        erc7913Sphincs = deployCode(
+            "dependencies/kernel-7579-plugins-0.1.0-be39208/src/utils/ERC7913LeanSphincsVerifier.sol:ERC7913LeanSphincsVerifier",
+            abi.encode(address(sphincsVerifier))
+        );
 
         legacyValidator = new LegacyECDSAValidator();
         legacyExecutor = new LegacyExecutor();
@@ -215,7 +219,7 @@ contract ERC7579PortableMigrationTest is Test {
     }
 
     function _pqCred(bytes memory pk) internal view returns (bytes memory) {
-        return abi.encodePacked(address(erc7913Sphincs), pk);
+        return abi.encodePacked(erc7913Sphincs, pk);
     }
 
     function _pqOpTransfer(address acc, uint64 seq) internal view returns (EPUserOp memory) {
@@ -746,7 +750,7 @@ contract ERC7579PortableMigrationTest is Test {
         uint256 pqValidateGas = gPq0 - gasleft();
         (bytes32[] memory pqReads, bytes32[] memory pqWrites) = vm.accesses(address(migrationValidator));
         (bytes32[] memory verReads, bytes32[] memory verWrites) = vm.accesses(address(sphincsVerifier));
-        (bytes32[] memory adpReads, bytes32[] memory adpWrites) = vm.accesses(address(erc7913Sphincs));
+        (bytes32[] memory adpReads, bytes32[] memory adpWrites) = vm.accesses(erc7913Sphincs);
         vm.revertToState(snap);
 
         // Verify EVERY read/write slot in MigrationValidator during leanSPHINCS validateUserOp is in accStateBase..accStateBase+2!
@@ -764,7 +768,7 @@ contract ERC7579PortableMigrationTest is Test {
         // Also measure with LeanSphincsVerifierHandrolled (native ERC-7913) at the exact same address
         uint256 snapHr = vm.snapshotState();
         address handrolled = address(new LeanSphincsVerifierHandrolled());
-        vm.etch(address(erc7913Sphincs), handrolled.code);
+        vm.etch(erc7913Sphincs, handrolled.code);
         uint256 snapHrVal = vm.snapshotState();
         vm.prank(address(entryPoint));
         uint256 gHr0 = gasleft();

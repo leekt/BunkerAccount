@@ -33,8 +33,6 @@ import {MigrationValidator} from "../src/modules/MigrationValidator.sol";
 import {KernelV4MigrationAdapter} from "../src/adapters/KernelV4MigrationAdapter.sol";
 import {LEAN_SPHINCS_SIGNATURE_BYTES} from "../src/Constants.sol";
 import {ILeanSphincs} from "kernel-7579-plugins/interfaces/ILeanSphincs.sol";
-import {LeanSphincs} from "lean-sphincs/LeanSphincs.sol";
-import {ERC7913LeanSphincsVerifier} from "kernel-7579-plugins/utils/ERC7913LeanSphincsVerifier.sol";
 import {LeanSphincsVerifierHandrolled} from "kernel-7579-plugins/utils/LeanSphincsVerifierHandrolled.sol";
 import {
     LegacyECDSAValidator,
@@ -63,8 +61,8 @@ contract KernelV4MigrationTest is Test {
 
     EntryPoint entryPoint;
     MigrationValidator migrationValidator;
-    LeanSphincs sphincsVerifier;
-    ERC7913LeanSphincsVerifier erc7913Sphincs;
+    ILeanSphincs sphincsVerifier;
+    address erc7913Sphincs;
 
     LegacyECDSAValidator legacyRootVal;
     LegacyECDSAValidator legacyExtraVal;
@@ -101,8 +99,14 @@ contract KernelV4MigrationTest is Test {
         entryPoint = EntryPoint(payable(address(ERC4337Utils.ENTRYPOINT_V09)));
 
         migrationValidator = new MigrationValidator();
-        sphincsVerifier = new LeanSphincs();
-        erc7913Sphincs = new ERC7913LeanSphincsVerifier(ILeanSphincs(address(sphincsVerifier)));
+        // Deployed from artifacts so this Kernel compilation unit stays on optimizer_runs = 100.
+        // Importing LeanSphincs.sol would force 1_000_000 runs and push Kernel over EIP-170.
+        sphincsVerifier =
+            ILeanSphincs(deployCode("dependencies/lean-sphincs-0.1.0-164608f/evm/src/LeanSphincs.sol:LeanSphincs"));
+        erc7913Sphincs = deployCode(
+            "dependencies/kernel-7579-plugins-0.1.0-be39208/src/utils/ERC7913LeanSphincsVerifier.sol:ERC7913LeanSphincsVerifier",
+            abi.encode(address(sphincsVerifier))
+        );
 
         legacyRootVal = new LegacyECDSAValidator();
         legacyExtraVal = new LegacyECDSAValidator();
@@ -288,7 +292,7 @@ contract KernelV4MigrationTest is Test {
     }
 
     function _pqCred(bytes memory pk) internal view returns (bytes memory) {
-        return abi.encodePacked(address(erc7913Sphincs), pk);
+        return abi.encodePacked(erc7913Sphincs, pk);
     }
 
     /// @dev Deterministic PQ ops on nonceKey 1 whose hashes are pre-signed in `test/fixtures/lean_sphincs_7579_ops.bin`.
@@ -1020,7 +1024,7 @@ contract KernelV4MigrationTest is Test {
         // Also measure with LeanSphincsVerifierHandrolled (native ERC-7913) at the exact same address
         uint256 snapHr = vm.snapshotState();
         address handrolled = address(new LeanSphincsVerifierHandrolled());
-        vm.etch(address(erc7913Sphincs), handrolled.code);
+        vm.etch(erc7913Sphincs, handrolled.code);
         uint256 snapHrVal = vm.snapshotState();
         vm.prank(address(entryPoint));
         uint256 gHr0 = gasleft();
