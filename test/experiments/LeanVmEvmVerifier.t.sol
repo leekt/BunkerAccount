@@ -315,7 +315,12 @@ contract LeanVmEvmVerifierTest is Test {
         assertLt(kfHrV2Call, kfHrV1);
     }
 
-    function _loadLvo1Env() internal view returns (bytes memory claims, bytes memory proof) {
+    function _loadLvo1Env() internal returns (bytes memory claims, bytes memory proof) {
+        // The real N=2 proof is supplied locally. CI does not have these variables.
+        if (!vm.envExists("LVO1_CLAIMS") || !vm.envExists("LVO1_PROOF")) {
+            vm.skip(true, "LVO1_CLAIMS and LVO1_PROOF are not set");
+            return (claims, proof);
+        }
         claims = vm.envBytes("LVO1_CLAIMS");
         proof = vm.envBytes("LVO1_PROOF");
     }
