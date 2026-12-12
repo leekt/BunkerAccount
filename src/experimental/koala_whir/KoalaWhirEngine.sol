@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { LeanVmTranscript as Transcript } from "./leanvm/LeanVmTranscript.sol";
-import { LeanVmWhir as Whir } from "./leanvm/LeanVmWhir.sol";
-import { IKoalaWhirMerkleEngine } from "./KoalaWhirMerkleEngine.sol";
+import {LeanVmTranscript as Transcript} from "./leanvm/LeanVmTranscript.sol";
+import {LeanVmWhir as Whir} from "./leanvm/LeanVmWhir.sol";
+import {IKoalaWhirMerkleEngine} from "./KoalaWhirMerkleEngine.sol";
 
 interface IKoalaWhirEngine {
     function verifyThreeCommitments(
@@ -38,15 +38,7 @@ contract KoalaWhirEngine is IKoalaWhirEngine {
         Transcript.State memory stateMem = state;
         Whir.Cursor memory cursor;
         Whir.verifyThreeCommitments(
-            merkleEngine,
-            stateMem,
-            transcript,
-            openings,
-            cursor,
-            config,
-            batchingPowBits,
-            commitments,
-            groups
+            merkleEngine, stateMem, transcript, openings, cursor, config, batchingPowBits, commitments, groups
         );
         return true;
     }

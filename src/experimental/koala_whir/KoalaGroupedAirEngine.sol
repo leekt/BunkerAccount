@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { LeanVmGroupedLogUp } from "./leanvm/LeanVmGroupedLogUp.sol";
+import {LeanVmGroupedLogUp} from "./leanvm/LeanVmGroupedLogUp.sol";
 
 interface IKoalaGroupedAirEngine {
     function evaluateGroupedAir(

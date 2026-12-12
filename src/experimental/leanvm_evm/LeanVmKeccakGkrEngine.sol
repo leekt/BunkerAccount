@@ -25,41 +25,81 @@ abstract contract LeanVmKeccakGkrShared is LeanVmComputeBase {
 
     function _keccakRc(uint256 r) internal pure returns (uint64) {
         uint64[24] memory rc = [
-            uint64(0x0000000000000001), 0x0000000000008082, 0x800000000000808A, 0x8000000080008000,
-            0x000000000000808B, 0x0000000080000001, 0x8000000080008081, 0x8000000000008009,
-            0x000000000000008A, 0x0000000000000088, 0x0000000080008009, 0x000000008000000A,
-            0x000000008000808B, 0x800000000000008B, 0x8000000000008089, 0x8000000000008003,
-            0x8000000000008002, 0x8000000000000080, 0x000000000000800A, 0x800000008000000A,
-            0x8000000080008081, 0x8000000000008080, 0x0000000080000001, 0x8000000080008008
+            uint64(0x0000000000000001),
+            0x0000000000008082,
+            0x800000000000808A,
+            0x8000000080008000,
+            0x000000000000808B,
+            0x0000000080000001,
+            0x8000000080008081,
+            0x8000000000008009,
+            0x000000000000008A,
+            0x0000000000000088,
+            0x0000000080008009,
+            0x000000008000000A,
+            0x000000008000808B,
+            0x800000000000008B,
+            0x8000000000008089,
+            0x8000000000008003,
+            0x8000000000008002,
+            0x8000000000000080,
+            0x000000000000800A,
+            0x800000008000000A,
+            0x8000000080008081,
+            0x8000000000008080,
+            0x0000000080000001,
+            0x8000000080008008
         ];
         return rc[r];
     }
 
     function _keccakRho() internal pure returns (uint8[25] memory) {
-        return [
-            uint8(0), 1, 62, 28, 27, 36, 44, 6, 55, 20, 3, 10, 43, 25, 39, 41, 45, 15, 21, 8, 18, 2, 61, 56, 14
-        ];
+        return [uint8(0), 1, 62, 28, 27, 36, 44, 6, 55, 20, 3, 10, 43, 25, 39, 41, 45, 15, 21, 8, 18, 2, 61, 56, 14];
     }
 
     function _keccakPi() internal pure returns (uint8[25] memory) {
-        return [
-            uint8(0), 10, 20, 5, 15, 16, 1, 11, 21, 6, 7, 17, 2, 12, 22, 23, 8, 18, 3, 13, 14, 24, 9, 19, 4
-        ];
+        return [uint8(0), 10, 20, 5, 15, 16, 1, 11, 21, 6, 7, 17, 2, 12, 22, 23, 8, 18, 3, 13, 14, 24, 9, 19, 4];
     }
 
     function _rmfeEmbed() internal pure returns (uint32[16] memory) {
         return [
-            uint32(0x40c50b), 0x7f79f2, 0x4b4e0a, 0x72740c, 0x5357da, 0x1d1c9e, 0x04be6e, 0x785246,
-            0x097cdc, 0x109e7e, 0x1f1454, 0x213cfc, 0x4cfcc8, 0x775770, 0x187386, 0x818a16
+            uint32(0x40c50b),
+            0x7f79f2,
+            0x4b4e0a,
+            0x72740c,
+            0x5357da,
+            0x1d1c9e,
+            0x04be6e,
+            0x785246,
+            0x097cdc,
+            0x109e7e,
+            0x1f1454,
+            0x213cfc,
+            0x4cfcc8,
+            0x775770,
+            0x187386,
+            0x818a16
         ];
     }
 
     function _rmfeProject() internal pure returns (uint64[16] memory) {
         return [
-            uint64(0x1), 0x7fffffffffff, 0x274e9d3a74e9, 0x1d3a74e9d3a7,
-            0x65cb972e5cb9, 0x5cb972e5cb97, 0x6690aec7cd21, 0x5d8f9a42bb1f,
-            0x73485763e690, 0x3750967c6ea1, 0x12cf8dd4259f, 0x1ba84b3e3750,
-            0x0ad0c9f715a1, 0x064fb8ad0c9f, 0x456864fb8ad0, 0x400000000000
+            uint64(0x1),
+            0x7fffffffffff,
+            0x274e9d3a74e9,
+            0x1d3a74e9d3a7,
+            0x65cb972e5cb9,
+            0x5cb972e5cb97,
+            0x6690aec7cd21,
+            0x5d8f9a42bb1f,
+            0x73485763e690,
+            0x3750967c6ea1,
+            0x12cf8dd4259f,
+            0x1ba84b3e3750,
+            0x0ad0c9f715a1,
+            0x064fb8ad0c9f,
+            0x456864fb8ad0,
+            0x400000000000
         ];
     }
 
@@ -74,11 +114,19 @@ abstract contract LeanVmKeccakGkrShared is LeanVmComputeBase {
     {
         unchecked {
             if (w < 25) {
-                count = 1; slot[0] = uint8(w); from[0] = 0; len[0] = 64; to[0] = 0;
+                count = 1;
+                slot[0] = uint8(w);
+                from[0] = 0;
+                len[0] = 64;
+                to[0] = 0;
                 return (count, slot, from, len, to);
             }
             if (w == 25) {
-                count = 1; slot[0] = 2; from[0] = 0; len[0] = 16; to[0] = 0;
+                count = 1;
+                slot[0] = 2;
+                from[0] = 0;
+                len[0] = 16;
+                to[0] = 0;
                 return (count, slot, from, len, to);
             }
             int8[9] memory offs = [int8(-6), -4, -2, 2, 4, 6, 10, 12, 14];
@@ -488,7 +536,11 @@ abstract contract LeanVmKeccakGkrShared is LeanVmComputeBase {
         }
     }
 
-    function _computeRingCoeffs(uint256[8] memory f, uint256[8] memory g) internal pure returns (uint256[64] memory coeffs) {
+    function _computeRingCoeffs(uint256[8] memory f, uint256[8] memory g)
+        internal
+        pure
+        returns (uint256[64] memory coeffs)
+    {
         unchecked {
             uint256[8] memory gp;
             for (uint256 b; b < 8; ++b) gp[b] = g[b];
@@ -526,7 +578,6 @@ abstract contract LeanVmKeccakGkrShared is LeanVmComputeBase {
             }
         }
     }
-
 }
 
 /// @notice Full LVO1/LVC1 Keccak GKR + Ring Switch Engine (< 24,576 B EIP-170).
@@ -583,7 +634,9 @@ abstract contract LeanVmKeccakGkrFullBase is LeanVmKeccakGkrShared {
                 uint256[] memory prod47;
                 (ok, prod47) = _trNextScalars(tr, 47);
                 if (!ok) return res;
-                if (!_stepKeccakProductCheck(step, clPt[packBits], claimVal, mu, prod47, step == 0, wCh7, prevLocal, prevBeta)) {
+                if (!_stepKeccakProductCheck(
+                        step, clPt[packBits], claimVal, mu, prod47, step == 0, wCh7, prevLocal, prevBeta
+                    )) {
                     return res;
                 }
 
@@ -608,9 +661,8 @@ abstract contract LeanVmKeccakGkrFullBase is LeanVmKeccakGkrShared {
 
                 uint256[11] memory curLocal;
                 for (uint256 i; i < 11; ++i) curLocal[i] = locArr[i];
-                uint256 atLocal = _stepKeccakAtLocalBatch(
-                    step == 0, wCh7, prevLocal, prevBeta, curLocal, 0, step == 0 ? 35 : 64
-                );
+                uint256 atLocal =
+                    _stepKeccakAtLocalBatch(step == 0, wCh7, prevLocal, prevBeta, curLocal, 0, step == 0 ? 35 : 64);
                 uint256 chiV = _eMul(kappa, t3[0]) ^ _eMul(kappa ^ t3[1], t3[2]);
                 if (_eMul(atLocal, chiV) != v2) return res;
 
@@ -658,7 +710,6 @@ abstract contract LeanVmKeccakGkrFullBase is LeanVmKeccakGkrShared {
             res.ok = true;
         }
     }
-
 }
 
 /// @notice Stateless Resumable LVR1 Keccak GKR + Ring Switch Step Engine (< 24,576 B EIP-170).
@@ -706,12 +757,28 @@ abstract contract LeanVmKeccakGkrStepBase is LeanVmKeccakGkrShared {
         uint8 extraMode
     ) external pure returns (uint256) {
         return _stepKeccakOpeningBatch(
-            logSteps, instance, firstSegCh, wCh7, lastMu, lastPt, lastLocal, lastBeta,
-            at, slices64, gamma, shiftStart, shiftCount, extraMode
+            logSteps,
+            instance,
+            firstSegCh,
+            wCh7,
+            lastMu,
+            lastPt,
+            lastLocal,
+            lastBeta,
+            at,
+            slices64,
+            gamma,
+            shiftStart,
+            shiftCount,
+            extraMode
         );
     }
 
-    function computeRingCoeffs(uint256[8] calldata f, uint256[8] calldata g) external pure returns (uint256[64] memory) {
+    function computeRingCoeffs(uint256[8] calldata f, uint256[8] calldata g)
+        external
+        pure
+        returns (uint256[64] memory)
+    {
         return _computeRingCoeffs(f, g);
     }
 
@@ -740,11 +807,11 @@ abstract contract LeanVmKeccakGkrStepBase is LeanVmKeccakGkrShared {
         }
     }
 
-    function stepKeccakSampleS(
-        LeanVmTypes.SpongeState calldata spIn,
-        bytes calldata chunk,
-        uint256[] calldata prod47
-    ) external view returns (bool ok, LeanVmTypes.SpongeState memory sp, uint256[16] memory newMu, uint256 v2) {
+    function stepKeccakSampleS(LeanVmTypes.SpongeState calldata spIn, bytes calldata chunk, uint256[] calldata prod47)
+        external
+        view
+        returns (bool ok, LeanVmTypes.SpongeState memory sp, uint256[16] memory newMu, uint256 v2)
+    {
         TranscriptMem memory tr;
         tr.proof = chunk;
         tr.front = 0;

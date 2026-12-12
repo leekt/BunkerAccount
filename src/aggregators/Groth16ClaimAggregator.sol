@@ -155,8 +155,7 @@ contract Groth16ClaimAggregator is IClaimAggregator {
         for (uint256 i; i < count; ++i) {
             bytes32 digest = Encoding.userOpDigest(claims[i].userOpHash);
             digests[i] = digest;
-            sorted[i] =
-                AuthenticatedClaim({pkWord0: claims[i].pkWord0, pkTail: claims[i].pkTail, userOpHash: digest});
+            sorted[i] = AuthenticatedClaim({pkWord0: claims[i].pkWord0, pkTail: claims[i].pkTail, userOpHash: digest});
         }
 
         LibSort.insertionSort(digests);

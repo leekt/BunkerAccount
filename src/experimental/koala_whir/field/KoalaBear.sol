@@ -30,7 +30,7 @@ library KoalaBear {
         assembly ("memory-safe") {
             result := 1
             let m := 0x7f000001
-            for { } gt(exponent, 0) {
+            for {} gt(exponent, 0) {
                 exponent := shr(1, exponent)
             } {
                 if and(exponent, 1) {

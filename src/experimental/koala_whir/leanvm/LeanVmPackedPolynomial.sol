@@ -1,19 +1,15 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { KoalaBearExt5 as EF } from "../field/KoalaBearExt5.sol";
-import { KoalaBearPackedField as Packed } from "../field/KoalaBearPackedField.sol";
+import {KoalaBearExt5 as EF} from "../field/KoalaBearExt5.sol";
+import {KoalaBearPackedField as Packed} from "../field/KoalaBearPackedField.sol";
 
 /// @dev Callers validate all inputs as canonical packed quintic elements.
 library LeanVmPackedPolynomial {
     uint256 internal constant ONE = uint256(1) << 224;
     uint256 internal constant MODULUS = 2_130_706_433;
 
-    function eqPolynomial(uint256[] memory p, uint256[] memory q)
-        internal
-        pure
-        returns (uint256 acc)
-    {
+    function eqPolynomial(uint256[] memory p, uint256[] memory q) internal pure returns (uint256 acc) {
         uint256 n = p.length;
         require(n == q.length, "LEN");
         acc = ONE;

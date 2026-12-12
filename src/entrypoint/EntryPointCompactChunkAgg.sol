@@ -482,10 +482,8 @@ contract EntryPointCompactChunkAgg is EntryPoint {
                 require(nonceOk, InvalidFastNonce(i, sender));
                 require(uint256(dep) >= maxCost, InsufficientFastDeposit(i, sender));
             } else {
-                if (
-                    !activeReg || activeW0 != claimW0 || activeTail != claimTail || !nonceOk
-                        || uint256(dep) < maxCost
-                ) {
+                if (!activeReg || activeW0 != claimW0 || activeTail != claimTail || !nonceOk || uint256(dep) < maxCost)
+                {
                     eligible = false;
                 }
             }

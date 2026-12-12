@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { KoalaBearExt5 as EF } from "../field/KoalaBearExt5.sol";
-import { KoalaBearPackedField as Packed } from "../field/KoalaBearPackedField.sol";
+import {KoalaBearExt5 as EF} from "../field/KoalaBearExt5.sol";
+import {KoalaBearPackedField as Packed} from "../field/KoalaBearPackedField.sol";
 
 /// @dev One cache belongs to one immutable evaluation point. Canonical packed
 /// quintic elements have zero low bits, so bit zero records computed zero values.
@@ -67,9 +67,7 @@ library LeanVmWhirWeight {
                 }
             }
             for (; depth < count; ++depth) {
-                uint256 factor = (index >> (count - depth - 1)) & 1 == 0
-                    ? EF.sub(ONE, point[depth])
-                    : point[depth];
+                uint256 factor = (index >> (count - depth - 1)) & 1 == 0 ? EF.sub(ONE, point[depth]) : point[depth];
                 out = Packed.mul(out, factor);
             }
         }
@@ -93,8 +91,7 @@ library LeanVmWhirWeight {
         unchecked {
             for (uint256 k = 1; (uint256(1) << k) <= count; ++k) {
                 suffixWeights[k] = Packed.mul(
-                    suffixWeights[k - 1],
-                    EF.add(ONE, Packed.mul(point[depth - k], EF.sub(gammaSquares[k - 1], ONE)))
+                    suffixWeights[k - 1], EF.add(ONE, Packed.mul(point[depth - k], EF.sub(gammaSquares[k - 1], ONE)))
                 );
             }
             uint256 gammaPower = ONE;
@@ -105,8 +102,7 @@ library LeanVmWhirWeight {
                     width <<= 1;
                     ++k;
                 }
-                uint256 weight =
-                    Packed.mul(selector(cache, point, first >> k, depth - k), suffixWeights[k]);
+                uint256 weight = Packed.mul(selector(cache, point, first >> k, depth - k), suffixWeights[k]);
                 sum = EF.add(sum, Packed.mul(gammaPower, weight));
                 gammaPower = Packed.mul(gammaPower, gammaSquares[k]);
                 first += width;

@@ -65,12 +65,12 @@ abstract contract LeanVmAggregateVerifierBase is LeanVmVerifierStorage, ILeanSph
         if (tag == LeanVmTypes.ENVELOPE_LVC1) {
             (bool ok, bytes memory fullProof) = LeanVmTypes.readProofFromLVC1(proof);
             if (!ok) return false;
-            (bool verified, , , , ) = _verifyLvo1Memory(claims, fullProof);
+            (bool verified,,,,) = _verifyLvo1Memory(claims, fullProof);
             return verified;
         }
 
         if (tag == LeanVmTypes.ENVELOPE_LVO1) {
-            (bool verified, , , , ) = _verifyLvo1Memory(claims, proof);
+            (bool verified,,,,) = _verifyLvo1Memory(claims, proof);
             return verified;
         }
 
@@ -91,23 +91,23 @@ abstract contract LeanVmAggregateVerifierBase is LeanVmVerifierStorage, ILeanSph
         view
         returns (bool ok, uint256 gCodeWhir, uint256 gBusTable, uint256 gKeccakRing, uint256 gExecWhir)
     {
-        if (envelope.length > LeanVmTypes.MAX_PROOF_BYTES || envelope.length < 8 + 384 + 384) return (false, 0, 0, 0, 0);
+        if (envelope.length > LeanVmTypes.MAX_PROOF_BYTES || envelope.length < 8 + 384 + 384) {
+            return (false, 0, 0, 0, 0);
+        }
         if (!LeanVmTypes.validClaims(claims)) return (false, 0, 0, 0, 0);
         if (envelope[0] != 0x4c || envelope[1] != 0x56 || envelope[2] != 0x4f || envelope[3] != 0x31) {
             return (false, 0, 0, 0, 0);
         }
 
-        uint32 nativeLen = uint32(uint8(envelope[4]))
-            | (uint32(uint8(envelope[5])) << 8)
-            | (uint32(uint8(envelope[6])) << 16)
-            | (uint32(uint8(envelope[7])) << 24);
+        uint32 nativeLen = uint32(uint8(envelope[4])) | (uint32(uint8(envelope[5])) << 8)
+            | (uint32(uint8(envelope[6])) << 16) | (uint32(uint8(envelope[7])) << 24);
         if (nativeLen < 384 || uint256(8) + uint256(nativeLen) + 384 > envelope.length) return (false, 0, 0, 0, 0);
 
         (uint256[23] memory dp, uint256 dv, bool hasDef) = _parsePointAndScalar(envelope, 8);
         if (!hasDef && dv != 0) return (false, 0, 0, 0, 0);
 
         uint256 restOff = 8 + uint256(nativeLen);
-        (uint256[23] memory bp, uint256 bv, ) = _parsePointAndScalar(envelope, restOff);
+        (uint256[23] memory bp, uint256 bv,) = _parsePointAndScalar(envelope, restOff);
 
         bytes memory codeOpenings = _slice(envelope, restOff + 384, envelope.length - (restOff + 384));
         bytes memory execution = _slice(envelope, 8 + 384, uint256(nativeLen) - 384);
@@ -118,8 +118,7 @@ abstract contract LeanVmAggregateVerifierBase is LeanVmVerifierStorage, ILeanSph
 
         bytes32 stmt = LeanVmTypes.aggregateStatement(claims, dp, dv);
         g0 = gasleft();
-        LeanVmBusTableShared.BusAndTableFullResult memory bt =
-            BUS_FULL.verifyBusAndTableFull(stmt, bp, bv, execution);
+        LeanVmBusTableShared.BusAndTableFullResult memory bt = BUS_FULL.verifyBusAndTableFull(stmt, bp, bv, execution);
         gBusTable = g0 - gasleft();
         if (!bt.ok) return (false, gCodeWhir, gBusTable, 0, 0);
 
@@ -209,13 +208,32 @@ abstract contract LeanVmAggregateVerifierBase is LeanVmVerifierStorage, ILeanSph
         )
     {
         SessionMeta storage s = _sessions[sessionId];
-        return (s.phase, s.subCursor, s.subCursor2, s.codeFrontPos, s.codeBackPos, s.execFrontPos, s.execBackPos, s.verified);
+        return
+            (
+                s.phase,
+                s.subCursor,
+                s.subCursor2,
+                s.codeFrontPos,
+                s.codeBackPos,
+                s.execFrontPos,
+                s.execBackPos,
+                s.verified
+            );
     }
 
     function getWhirProgress(bytes32 sessionId)
         external
         view
-        returns (bool isCode, uint8 logN, uint8 nLevels, uint8 level, uint8 foldDone, uint8 mu, uint16 batchSize, uint256 qLen)
+        returns (
+            bool isCode,
+            uint8 logN,
+            uint8 nLevels,
+            uint8 level,
+            uint8 foldDone,
+            uint8 mu,
+            uint16 batchSize,
+            uint256 qLen
+        )
     {
         WhirSession storage w = _whir[sessionId];
         return (w.isCode, w.logN, w.nLevels, w.level, w.foldDone, w.mu, w.batchSize, w.curQueries.length);
@@ -242,16 +260,14 @@ abstract contract LeanVmAggregateVerifierBase is LeanVmVerifierStorage, ILeanSph
         require(headerBytes.length == 776, "bad header len");
         require(bytes4(headerBytes[0:4]) == LeanVmTypes.ENVELOPE_LVO1, "bad tag");
 
-        uint32 nativeLen = uint32(uint8(headerBytes[4]))
-            | (uint32(uint8(headerBytes[5])) << 8)
-            | (uint32(uint8(headerBytes[6])) << 16)
-            | (uint32(uint8(headerBytes[7])) << 24);
+        uint32 nativeLen = uint32(uint8(headerBytes[4])) | (uint32(uint8(headerBytes[5])) << 8)
+            | (uint32(uint8(headerBytes[6])) << 16) | (uint32(uint8(headerBytes[7])) << 24);
         require(nativeLen >= 384 && uint256(8) + uint256(nativeLen) + 384 <= uint256(totalProofLen), "bad lens");
 
         bytes memory hdrMem = headerBytes;
         (uint256[23] memory dp, uint256 dv, bool hasDef) = _parsePointAndScalar(hdrMem, 8);
         require(hasDef || dv == 0, "bad deferred");
-        (uint256[23] memory bp, uint256 bv, ) = _parsePointAndScalar(hdrMem, 392);
+        (uint256[23] memory bp, uint256 bv,) = _parsePointAndScalar(hdrMem, 392);
 
         sessionId = computeSessionId(batchId, keccak256(claims), proofCommitment);
         SessionMeta storage s = _sessions[sessionId];
@@ -279,13 +295,9 @@ abstract contract LeanVmAggregateVerifierBase is LeanVmVerifierStorage, ILeanSph
         _sponges[sessionId] = whirStep.initSponge(LeanVmTypes.BYTECODE_OPENING_IV_HASH, s.codeStmt);
     }
 
-    function stepSession(
-        bytes32 sessionId,
-        uint32 expectedOffset,
-        bool isBack,
-        bytes calldata chunk,
-        uint32 maxWork
-    ) external {
+    function stepSession(bytes32 sessionId, uint32 expectedOffset, bool isBack, bytes calldata chunk, uint32 maxWork)
+        external
+    {
         SessionMeta storage s = _sessions[sessionId];
         require(s.active && !s.verified && s.phase != PH_DONE, "inactive or done");
         require(maxWork > 0, "zero work");

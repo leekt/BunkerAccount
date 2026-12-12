@@ -8,6 +8,8 @@ import {
     LEAN_SPHINCS_SIGNATURE_BYTES
 } from "./Constants.sol";
 import {ILeanSphincs} from "kernel-7579-plugins/interfaces/ILeanSphincs.sol";
+import {PackedUserOperation} from "@openzeppelin/contracts/interfaces/IERC4337.sol";
+import {ERC4337Utils} from "@openzeppelin/contracts/account/utils/ERC4337Utils.sol";
 
 /// @notice Standalone ERC-4337 v0.9 + ERC-7821 + ERC-1271 leanSPHINCS smart account built on `AccountBase`
 /// matching Ethereum's finalized leanSPHINCS specification (`ethereum/lean-sphincs` commit `164608f`:
@@ -39,6 +41,74 @@ contract LeanSphincsAccount is AccountBase {
         require(_verifier != address(0) && _verifier.code.length > 0, InvalidVerifier());
         _setPublicKey(_publicKey);
         _setVerifier(_verifier);
+    }
+
+    /// @notice Fast-path `validateUserOp` skipping Solidity's full `PackedUserOperation` ABI struct decoding in Primary mode.
+    function validateUserOp(PackedUserOperation calldata userOp, bytes32 userOpHash, uint256 missingAccountFunds)
+        public
+        override
+        returns (uint256 validationData)
+    {
+        if (msg.sender != address(ERC4337Utils.ENTRYPOINT_V09)) {
+            revert AccountUnauthorized(msg.sender);
+        }
+        uint256 slot1;
+        assembly ("memory-safe") {
+            slot1 := sload(add(LEAN_SPHINCS_ACCOUNT_STORAGE_SLOT, 1))
+        }
+        if (address(uint160(slot1)) == address(0)) {
+            return super.validateUserOp(userOp, userOpHash, missingAccountFunds);
+        }
+
+        bytes4 execSel = this.execute.selector;
+        bytes4 verifySel = ILeanSphincs.verify.selector;
+        bytes4 invalidCdSel = InvalidCallData.selector;
+        assembly ("memory-safe") {
+            let opBase := add(4, calldataload(4))
+            let cdPtr := add(opBase, calldataload(add(opBase, 0x60)))
+            let cdLen := calldataload(cdPtr)
+            if or(lt(cdLen, 4), iszero(eq(shr(224, calldataload(add(cdPtr, 32))), shr(224, execSel)))) {
+                mstore(0x00, invalidCdSel)
+                revert(0x00, 4)
+            }
+            if missingAccountFunds {
+                pop(call(gas(), caller(), missingAccountFunds, 0, 0, 0, 0))
+            }
+
+            let sigPtr := add(opBase, calldataload(add(opBase, 0x100)))
+            let sigLen := calldataload(sigPtr)
+            if iszero(eq(sigLen, 5646)) {
+                mstore(0x00, 1)
+                return(0x00, 32)
+            }
+
+            let w0 := sload(LEAN_SPHINCS_ACCOUNT_STORAGE_SLOT)
+            let v := and(slot1, 0xffffffffffffffffffffffffffffffffffffffff)
+
+            let mask18 := 0xffffffffffffffffffffffffffffffffffff0000000000000000000000000000
+            let pWord := and(w0, mask18)
+            let tailShifted := and(shr(48, slot1), 0x0000000000000000000000000000ffffffff0000000000000000000000000000)
+            let rootWord := or(shl(144, w0), tailShifted)
+            if iszero(or(pWord, rootWord)) {
+                mstore(0x00, 1)
+                return(0x00, 32)
+            }
+
+            mstore(0x00, verifySel)
+            mstore(0x04, pWord)
+            mstore(0x24, rootWord)
+            mstore(0x44, userOpHash)
+            mstore(0x64, 0)
+            mstore(0x84, 0xa0)
+            mstore(0xa4, 5646)
+            mstore(0x16c4, 0)
+            calldatacopy(0xc4, add(sigPtr, 32), 5646)
+
+            let ok := staticcall(gas(), v, 0x00, 0x16e4, 0x00, 0x20)
+            let valid := and(and(ok, iszero(lt(returndatasize(), 0x20))), eq(mload(0x00), 1))
+            mstore(0x00, iszero(valid))
+            return(0x00, 32)
+        }
     }
 
     /// @notice Returns the 36-byte leanSPHINCS public key (`P(18) || root(18)`), or empty bytes after ERC-7913 migration.

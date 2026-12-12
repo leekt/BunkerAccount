@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { Test } from "forge-std/Test.sol";
-import { KoalaWhirMerkleEngine } from "src/experimental/koala_whir/KoalaWhirMerkleEngine.sol";
-import { KoalaGroupedAirEngine } from "src/experimental/koala_whir/KoalaGroupedAirEngine.sol";
-import { KoalaWhirEngine } from "src/experimental/koala_whir/KoalaWhirEngine.sol";
-import { KoalaKeccakRecursiveVerifier } from
-    "src/experimental/koala_whir/KoalaKeccakRecursiveVerifier.sol";
+import {Test} from "forge-std/Test.sol";
+import {KoalaWhirMerkleEngine} from "src/experimental/koala_whir/KoalaWhirMerkleEngine.sol";
+import {KoalaGroupedAirEngine} from "src/experimental/koala_whir/KoalaGroupedAirEngine.sol";
+import {KoalaWhirEngine} from "src/experimental/koala_whir/KoalaWhirEngine.sol";
+import {KoalaKeccakRecursiveVerifier} from "src/experimental/koala_whir/KoalaKeccakRecursiveVerifier.sol";
 
 contract KoalaKeccakRecursiveE2ETest is Test {
     KoalaWhirMerkleEngine internal merkleEngine;
@@ -47,9 +46,7 @@ contract KoalaKeccakRecursiveE2ETest is Test {
         bytes memory tr = transcript;
         bytes memory op = openings;
         uint256 g0 = gasleft();
-        bool ok = verifier.verifyRecursiveKeccak16(
-            ioCommitment, claimedH, fixedBytecodeValue, tr, op
-        );
+        bool ok = verifier.verifyRecursiveKeccak16(ioCommitment, claimedH, fixedBytecodeValue, tr, op);
         uint256 used = g0 - gasleft();
         assertTrue(ok);
         emit log_named_uint("KoalaKeccakRecursiveVerifier 16-perm execution gas", used);

@@ -25,10 +25,16 @@ import {
     LeanVmKeccakGkrStepSol,
     LeanVmKeccakGkrStepHR
 } from "../../src/experimental/leanvm_evm/LeanVmKeccakGkrEngine.sol";
-import {LeanVmLvrWhirFacet, LeanVmLvrBusFacet, LeanVmLvrKeccakFacet} from "../../src/experimental/leanvm_evm/LeanVmLvrFacets.sol";
+import {
+    LeanVmLvrWhirFacet,
+    LeanVmLvrBusFacet,
+    LeanVmLvrKeccakFacet
+} from "../../src/experimental/leanvm_evm/LeanVmLvrFacets.sol";
 import {LeanVmAggregateVerifierBase} from "../../src/experimental/leanvm_evm/LeanVmAggregateVerifierBase.sol";
 import {LeanVmAggregateVerifierSolidity} from "../../src/experimental/leanvm_evm/LeanVmAggregateVerifierSolidity.sol";
-import {LeanVmAggregateVerifierHandrolled} from "../../src/experimental/leanvm_evm/LeanVmAggregateVerifierHandrolled.sol";
+import {
+    LeanVmAggregateVerifierHandrolled
+} from "../../src/experimental/leanvm_evm/LeanVmAggregateVerifierHandrolled.sol";
 
 /// @notice Helper to deploy raw code-storage chunk contracts with leading 0x00 STOP byte for LVC1 mode.
 contract Lvc1ChunkDeployer {
@@ -132,18 +138,38 @@ contract LeanVmEvmVerifierTest is Test {
         );
 
         deployedContracts = [
-            address(verifierHR), address(verifierSol), address(keccakFHr),
-            address(whirFullHR), address(whirStepHR), address(busFullHR), address(busStepHR),
-            address(kecFullHR), address(kecStepHR),
-            address(whirFullSol), address(whirStepSol), address(busFullSol), address(busStepSol),
-            address(kecFullSol), address(kecStepSol)
+            address(verifierHR),
+            address(verifierSol),
+            address(keccakFHr),
+            address(whirFullHR),
+            address(whirStepHR),
+            address(busFullHR),
+            address(busStepHR),
+            address(kecFullHR),
+            address(kecStepHR),
+            address(whirFullSol),
+            address(whirStepSol),
+            address(busFullSol),
+            address(busStepSol),
+            address(kecFullSol),
+            address(kecStepSol)
         ];
         deployedNames = [
-            "LeanVmAggregateVerifierHandrolled", "LeanVmAggregateVerifierSolidity", "LeanVmKeccakFHandrolled",
-            "LeanVmWhirFullHR", "LeanVmWhirStepHR", "LeanVmBusTableFullHR", "LeanVmBusTableStepHR",
-            "LeanVmKeccakGkrFullHR", "LeanVmKeccakGkrStepHR",
-            "LeanVmWhirFullSol", "LeanVmWhirStepSol", "LeanVmBusTableFullSol", "LeanVmBusTableStepSol",
-            "LeanVmKeccakGkrFullSol", "LeanVmKeccakGkrStepSol"
+            "LeanVmAggregateVerifierHandrolled",
+            "LeanVmAggregateVerifierSolidity",
+            "LeanVmKeccakFHandrolled",
+            "LeanVmWhirFullHR",
+            "LeanVmWhirStepHR",
+            "LeanVmBusTableFullHR",
+            "LeanVmBusTableStepHR",
+            "LeanVmKeccakGkrFullHR",
+            "LeanVmKeccakGkrStepHR",
+            "LeanVmWhirFullSol",
+            "LeanVmWhirStepSol",
+            "LeanVmBusTableFullSol",
+            "LeanVmBusTableStepSol",
+            "LeanVmKeccakGkrFullSol",
+            "LeanVmKeccakGkrStepSol"
         ];
     }
 
@@ -199,41 +225,79 @@ contract LeanVmEvmVerifierTest is Test {
         assertEq(outHr[0], uint64(0x3c23f7860146d2c5), "keccak256 empty lane 0");
 
         // 4. Measure Before vs After gas per op
-        uint256 g0; uint256 base0; uint256 baseN;
-        g0 = gasleft(); baseline.gf128MulHandrolled(uint64(ea), uint64(ea >> 128), uint64(eb), uint64(eb >> 128), 0); base0 = g0 - gasleft();
-        g0 = gasleft(); baseline.gf128MulHandrolled(uint64(ea), uint64(ea >> 128), uint64(eb), uint64(eb >> 128), 100); baseN = g0 - gasleft();
+        uint256 g0;
+        uint256 base0;
+        uint256 baseN;
+        g0 = gasleft();
+        baseline.gf128MulHandrolled(uint64(ea), uint64(ea >> 128), uint64(eb), uint64(eb >> 128), 0);
+        base0 = g0 - gasleft();
+        g0 = gasleft();
+        baseline.gf128MulHandrolled(uint64(ea), uint64(ea >> 128), uint64(eb), uint64(eb >> 128), 100);
+        baseN = g0 - gasleft();
         uint256 emulBaseHr = (baseN - base0) / 100;
 
-        g0 = gasleft(); bench.eMulSol(ea, eb, 0); base0 = g0 - gasleft();
-        g0 = gasleft(); bench.eMulSol(ea, eb, 100); baseN = g0 - gasleft();
+        g0 = gasleft();
+        bench.eMulSol(ea, eb, 0);
+        base0 = g0 - gasleft();
+        g0 = gasleft();
+        bench.eMulSol(ea, eb, 100);
+        baseN = g0 - gasleft();
         uint256 emulSol = (baseN - base0) / 100;
 
-        g0 = gasleft(); bench.eMulHR(ea, eb, 0); base0 = g0 - gasleft();
-        g0 = gasleft(); bench.eMulHR(ea, eb, 100); baseN = g0 - gasleft();
+        g0 = gasleft();
+        bench.eMulHR(ea, eb, 0);
+        base0 = g0 - gasleft();
+        g0 = gasleft();
+        bench.eMulHR(ea, eb, 100);
+        baseN = g0 - gasleft();
         uint256 emulHrV2 = (baseN - base0) / 100;
 
-        g0 = gasleft(); bench.eMulKHR(ea, uint64(eb), 0); base0 = g0 - gasleft();
-        g0 = gasleft(); bench.eMulKHR(ea, uint64(eb), 100); baseN = g0 - gasleft();
+        g0 = gasleft();
+        bench.eMulKHR(ea, uint64(eb), 0);
+        base0 = g0 - gasleft();
+        g0 = gasleft();
+        bench.eMulKHR(ea, uint64(eb), 100);
+        baseN = g0 - gasleft();
         uint256 emulkHr = (baseN - base0) / 100;
 
-        g0 = gasleft(); bench.kMulHR(uint64(ea), uint64(eb), 0); base0 = g0 - gasleft();
-        g0 = gasleft(); bench.kMulHR(uint64(ea), uint64(eb), 100); baseN = g0 - gasleft();
+        g0 = gasleft();
+        bench.kMulHR(uint64(ea), uint64(eb), 0);
+        base0 = g0 - gasleft();
+        g0 = gasleft();
+        bench.kMulHR(uint64(ea), uint64(eb), 100);
+        baseN = g0 - gasleft();
         uint256 kmulHr = (baseN - base0) / 100;
 
-        g0 = gasleft(); bench.eSquareHR(ea, 0); base0 = g0 - gasleft();
-        g0 = gasleft(); bench.eSquareHR(ea, 100); baseN = g0 - gasleft();
+        g0 = gasleft();
+        bench.eSquareHR(ea, 0);
+        base0 = g0 - gasleft();
+        g0 = gasleft();
+        bench.eSquareHR(ea, 100);
+        baseN = g0 - gasleft();
         uint256 esqHr = (baseN - base0) / 100;
 
-        g0 = gasleft(); baseline.keccakF1600Solidity(st, 0); base0 = g0 - gasleft();
-        g0 = gasleft(); baseline.keccakF1600Solidity(st, 5); baseN = g0 - gasleft();
+        g0 = gasleft();
+        baseline.keccakF1600Solidity(st, 0);
+        base0 = g0 - gasleft();
+        g0 = gasleft();
+        baseline.keccakF1600Solidity(st, 5);
+        baseN = g0 - gasleft();
         uint256 kfSol = (baseN - base0) / 5;
 
-        g0 = gasleft(); baseline.keccakF1600Handrolled(st, 0); base0 = g0 - gasleft();
-        g0 = gasleft(); baseline.keccakF1600Handrolled(st, 10); baseN = g0 - gasleft();
+        g0 = gasleft();
+        baseline.keccakF1600Handrolled(st, 0);
+        base0 = g0 - gasleft();
+        g0 = gasleft();
+        baseline.keccakF1600Handrolled(st, 10);
+        baseN = g0 - gasleft();
         uint256 kfHrV1 = (baseN - base0) / 10;
 
-        g0 = gasleft(); bench.keccakFHR(st, 0); base0 = g0 - gasleft();
-        g0 = gasleft(); bench.keccakFHR(st, 10); baseN = g0 - gasleft();
+        g0 = gasleft();
+        bench.keccakFHR(st, 0);
+        base0 = g0 - gasleft();
+        g0 = gasleft();
+        bench.keccakFHR(st, 10);
+        baseN = g0 - gasleft();
         uint256 kfHrV2Call = (baseN - base0) / 10;
 
         console2.log("=== PRIMITIVES BEFORE vs AFTER ===");
@@ -251,7 +315,12 @@ contract LeanVmEvmVerifierTest is Test {
         assertLt(kfHrV2Call, kfHrV1);
     }
 
-    function _loadLvo1Env() internal view returns (bytes memory claims, bytes memory proof) {
+    function _loadLvo1Env() internal returns (bytes memory claims, bytes memory proof) {
+        // The real N=2 proof is supplied locally. CI does not have these variables.
+        if (!vm.envExists("LVO1_CLAIMS") || !vm.envExists("LVO1_PROOF")) {
+            vm.skip(true, "LVO1_CLAIMS and LVO1_PROOF are not set");
+            return (claims, proof);
+        }
         claims = vm.envBytes("LVO1_CLAIMS");
         proof = vm.envBytes("LVO1_PROOF");
     }
@@ -261,7 +330,10 @@ contract LeanVmEvmVerifierTest is Test {
         uint256 chunkBytes = LeanVmTypes.LVC1_CHUNK_BYTES;
         uint256 nChunks = (len + chunkBytes - 1) / chunkBytes;
         locator = new bytes(40 + nChunks * 20);
-        locator[0] = 0x4c; locator[1] = 0x56; locator[2] = 0x43; locator[3] = 0x31; // "LVC1"
+        locator[0] = 0x4c; // "LVC1"
+        locator[1] = 0x56;
+        locator[2] = 0x43;
+        locator[3] = 0x31;
         locator[4] = bytes1(uint8(len));
         locator[5] = bytes1(uint8(len >> 8));
         locator[6] = bytes1(uint8(len >> 16));
@@ -311,9 +383,8 @@ contract LeanVmEvmVerifierTest is Test {
         assertTrue(verifierHR.verifyAggregate(claims, proof), "verifyAggregate(LVO1) HR must return true");
 
         // 2. Confirm OOG under EIP-7825 16,777,216 tx gas cap!
-        (bool callOk, ) = address(verifierHR).staticcall{gas: 16_777_216}(
-            abi.encodeCall(verifierHR.verifyAggregate, (claims, proof))
-        );
+        (bool callOk,) =
+            address(verifierHR).staticcall{gas: 16_777_216}(abi.encodeCall(verifierHR.verifyAggregate, (claims, proof)));
         assertFalse(callOk, "Inline LVO1 must OOG under 16.78M EIP-7825 cap");
 
         // 3. Reject 1-bit claim mutation
@@ -364,7 +435,7 @@ contract LeanVmEvmVerifierTest is Test {
         assertTrue(ok, "Solidity LVO1 must verify real N=2 proof");
 
         // Confirm OOG under EIP-7825 16,777,216 tx gas cap
-        (bool callOk, ) = address(verifierSol).staticcall{gas: 16_777_216}(
+        (bool callOk,) = address(verifierSol).staticcall{gas: 16_777_216}(
             abi.encodeCall(verifierSol.verifyAggregate, (claims, proof))
         );
         assertFalse(callOk, "Inline Solidity LVO1 must OOG under 16.78M EIP-7825 cap");

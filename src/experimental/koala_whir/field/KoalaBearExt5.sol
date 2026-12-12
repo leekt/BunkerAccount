@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { KoalaBear } from "./KoalaBear.sol";
+import {KoalaBear} from "./KoalaBear.sol";
 
 library KoalaBearExt5 {
     uint256 internal constant DEGREE = 5;
@@ -10,23 +10,20 @@ library KoalaBearExt5 {
     uint256 internal constant TWO = uint256(2) << 224;
     uint256 internal constant INV_TWO = 1_065_353_217;
     uint256 internal constant LOW_96_MASK = (uint256(1) << 96) - 1;
-    uint256 internal constant PACKED_HIGH_BIT = uint256(0x80000000) << 224
-        | (uint256(0x80000000) << 192) | (uint256(0x80000000) << 160) | (uint256(0x80000000) << 128)
-        | (uint256(0x80000000) << 96);
-    uint256 internal constant PACKED_LOW_31 = uint256(0x7fffffff) << 224
-        | (uint256(0x7fffffff) << 192) | (uint256(0x7fffffff) << 160) | (uint256(0x7fffffff) << 128)
-        | (uint256(0x7fffffff) << 96);
-    uint256 internal constant PACKED_CANONICAL_BIAS = uint256(0x00ffffff) << 224
-        | (uint256(0x00ffffff) << 192) | (uint256(0x00ffffff) << 160) | (uint256(0x00ffffff) << 128)
-        | (uint256(0x00ffffff) << 96);
+    uint256 internal constant PACKED_HIGH_BIT = uint256(0x80000000) << 224 | (uint256(0x80000000) << 192)
+        | (uint256(0x80000000) << 160) | (uint256(0x80000000) << 128) | (uint256(0x80000000) << 96);
+    uint256 internal constant PACKED_LOW_31 = uint256(0x7fffffff) << 224 | (uint256(0x7fffffff) << 192)
+        | (uint256(0x7fffffff) << 160) | (uint256(0x7fffffff) << 128) | (uint256(0x7fffffff) << 96);
+    uint256 internal constant PACKED_CANONICAL_BIAS = uint256(0x00ffffff) << 224 | (uint256(0x00ffffff) << 192)
+        | (uint256(0x00ffffff) << 160) | (uint256(0x00ffffff) << 128) | (uint256(0x00ffffff) << 96);
 
     error BaseScalarOutOfRange(uint256 value);
     error PackedExtensionElementOutOfRange(uint256 value);
 
     function pack(uint256[5] memory coeffs) internal pure returns (uint256 packed) {
         unchecked {
-            packed = (coeffs[0] << 224) | (coeffs[1] << 192) | (coeffs[2] << 160)
-                | (coeffs[3] << 128) | (coeffs[4] << 96);
+            packed =
+                (coeffs[0] << 224) | (coeffs[1] << 192) | (coeffs[2] << 160) | (coeffs[3] << 128) | (coeffs[4] << 96);
         }
     }
 
@@ -41,8 +38,7 @@ library KoalaBearExt5 {
     function validatePacked(uint256 packed) internal pure {
         unchecked {
             uint256 invalidHighBits = packed & PACKED_HIGH_BIT;
-            uint256 invalidLow31 =
-                ((packed & PACKED_LOW_31) + PACKED_CANONICAL_BIAS) & PACKED_HIGH_BIT;
+            uint256 invalidLow31 = ((packed & PACKED_LOW_31) + PACKED_CANONICAL_BIAS) & PACKED_HIGH_BIT;
             if (((packed & LOW_96_MASK) | invalidHighBits | invalidLow31) == 0) {
                 return;
             }
@@ -64,8 +60,7 @@ library KoalaBearExt5 {
 
     function sub(uint256 a, uint256 b) internal pure returns (uint256 out) {
         assembly ("memory-safe") {
-            let tmp :=
-                sub(add(a, 0x7f0000017f0000017f0000017f0000017f000001000000000000000000000000), b)
+            let tmp := sub(add(a, 0x7f0000017f0000017f0000017f0000017f000001000000000000000000000000), b)
             let highBits :=
                 and(
                     add(tmp, 0x00ffffff00ffffff00ffffff00ffffff00ffffff000000000000000000000000),
@@ -128,8 +123,7 @@ library KoalaBearExt5 {
 
                 if (pivotRow != pivot) {
                     for (uint256 col = pivot; col < DEGREE; ++col) {
-                        (mat[pivot][col], mat[pivotRow][col]) =
-                        (mat[pivotRow][col], mat[pivot][col]);
+                        (mat[pivot][col], mat[pivotRow][col]) = (mat[pivotRow][col], mat[pivot][col]);
                     }
                     (rhs[pivot], rhs[pivotRow]) = (rhs[pivotRow], rhs[pivot]);
                 }
@@ -149,8 +143,7 @@ library KoalaBearExt5 {
                         continue;
                     }
                     for (uint256 col = pivot; col < DEGREE; ++col) {
-                        mat[row][col] =
-                            KoalaBear.sub(mat[row][col], KoalaBear.mul(factor, mat[pivot][col]));
+                        mat[row][col] = KoalaBear.sub(mat[row][col], KoalaBear.mul(factor, mat[pivot][col]));
                     }
                     rhs[row] = KoalaBear.sub(rhs[row], KoalaBear.mul(factor, rhs[pivot]));
                 }
@@ -160,19 +153,11 @@ library KoalaBearExt5 {
         return pack(rhs);
     }
 
-    function extrapolate_012(uint256 e0, uint256 e1, uint256 e2, uint256 r)
-        internal
-        pure
-        returns (uint256)
-    {
+    function extrapolate_012(uint256 e0, uint256 e1, uint256 e2, uint256 r) internal pure returns (uint256) {
         return _extrapolate012Fast(e0, e1, e2, r);
     }
 
-    function extrapolate_012_reference(uint256 e0, uint256 e1, uint256 e2, uint256 r)
-        internal
-        pure
-        returns (uint256)
-    {
+    function extrapolate_012_reference(uint256 e0, uint256 e1, uint256 e2, uint256 r) internal pure returns (uint256) {
         uint256 l0 = _scalarMul(mul(sub(r, ONE), sub(r, TWO)), INV_TWO);
         uint256 l1 = mul(r, sub(TWO, r));
         uint256 l2 = _scalarMul(mul(r, sub(r, ONE)), INV_TWO);
@@ -187,11 +172,7 @@ library KoalaBearExt5 {
         return extrapolate_012(c0, sub(claimedEval, c0), c2, r);
     }
 
-    function eq_poly_eval(uint256[] memory p, uint256[] memory q)
-        internal
-        pure
-        returns (uint256 acc)
-    {
+    function eq_poly_eval(uint256[] memory p, uint256[] memory q) internal pure returns (uint256 acc) {
         require(p.length == q.length, "LEN");
         acc = ONE;
         unchecked {
@@ -202,11 +183,7 @@ library KoalaBearExt5 {
         }
     }
 
-    function evaluate_hypercube(uint256[] memory evals, uint256[] memory point)
-        internal
-        pure
-        returns (uint256)
-    {
+    function evaluate_hypercube(uint256[] memory evals, uint256[] memory point) internal pure returns (uint256) {
         uint256 size = evals.length;
         require(size != 0 && (size & (size - 1)) == 0, "BAD_EVALS");
         require(size == (uint256(1) << point.length), "DIM");
@@ -282,10 +259,7 @@ library KoalaBearExt5 {
             let bias := shl(35, M)
             out := or(
                 or(
-                    or(
-                        shl(224, mod(add(add(c0, c5), sub(bias, c8)), M)),
-                        shl(192, mod(add(c1, c6), M))
-                    ),
+                    or(shl(224, mod(add(add(c0, c5), sub(bias, c8)), M)), shl(192, mod(add(c1, c6), M))),
                     or(
                         shl(160, mod(add(add(add(c2, sub(bias, c5)), c7), c8), M)),
                         shl(128, mod(add(add(c3, sub(bias, c6)), c8), M))
@@ -318,10 +292,7 @@ library KoalaBearExt5 {
             let bias := shl(35, M)
             out := or(
                 or(
-                    or(
-                        shl(224, mod(add(add(c0, c5), sub(bias, c8)), M)),
-                        shl(192, mod(add(c1, c6), M))
-                    ),
+                    or(shl(224, mod(add(add(c0, c5), sub(bias, c8)), M)), shl(192, mod(add(c1, c6), M))),
                     or(
                         shl(160, mod(add(add(add(c2, sub(bias, c5)), c7), c8), M)),
                         shl(128, mod(add(add(c3, sub(bias, c6)), c8), M))
@@ -332,28 +303,19 @@ library KoalaBearExt5 {
         }
     }
 
-    function _extrapolate012Fast(uint256 e0, uint256 e1, uint256 e2, uint256 r)
-        private
-        pure
-        returns (uint256)
-    {
+    function _extrapolate012Fast(uint256 e0, uint256 e1, uint256 e2, uint256 r) private pure returns (uint256) {
         uint256 delta = sub(e1, e0);
         uint256 q2Packed = sub(sub(e2, e1), delta);
         assembly ("memory-safe") {
             // Canonical x is halved by (x + (x & 1) * p) / 2.
             // Each even numerator is below 2p < 2^32, so lanes do not carry.
-            let odd :=
-                and(q2Packed, 0x0000000100000001000000010000000100000001000000000000000000000000)
+            let odd := and(q2Packed, 0x0000000100000001000000010000000100000001000000000000000000000000)
             q2Packed := shr(1, add(q2Packed, mul(odd, 0x7f000001)))
         }
         return add(e0, mul(r, add(sub(delta, q2Packed), mul(r, q2Packed))));
     }
 
-    function _mulCoeffs(uint256[5] memory a, uint256[5] memory b)
-        private
-        pure
-        returns (uint256[5] memory out)
-    {
+    function _mulCoeffs(uint256[5] memory a, uint256[5] memory b) private pure returns (uint256[5] memory out) {
         uint256 c0 = KoalaBear.mul(a[0], b[0]);
         uint256 c1 = _sum2(a[0], b[1], a[1], b[0]);
         uint256 c2 = _sum3(a[0], b[2], a[1], b[1], a[2], b[0]);
@@ -384,16 +346,11 @@ library KoalaBearExt5 {
         return KoalaBear.add(_sum2(a0, b0, a1, b1), KoalaBear.mul(a2, b2));
     }
 
-    function _sum4(
-        uint256 a0,
-        uint256 b0,
-        uint256 a1,
-        uint256 b1,
-        uint256 a2,
-        uint256 b2,
-        uint256 a3,
-        uint256 b3
-    ) private pure returns (uint256) {
+    function _sum4(uint256 a0, uint256 b0, uint256 a1, uint256 b1, uint256 a2, uint256 b2, uint256 a3, uint256 b3)
+        private
+        pure
+        returns (uint256)
+    {
         return KoalaBear.add(_sum2(a0, b0, a1, b1), _sum2(a2, b2, a3, b3));
     }
 

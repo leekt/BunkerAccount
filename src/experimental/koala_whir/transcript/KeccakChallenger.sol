@@ -19,12 +19,7 @@ library KeccakChallenger {
         _appendBytes(self, data);
     }
 
-    function observeBytesCalldata(
-        State memory self,
-        bytes calldata data,
-        uint256 offset,
-        uint256 len
-    ) internal pure {
+    function observeBytesCalldata(State memory self, bytes calldata data, uint256 offset, uint256 len) internal pure {
         self.outputIndex = 0;
         _appendBytesCalldata(self, data, offset, len);
     }
@@ -103,10 +98,7 @@ library KeccakChallenger {
         self.outputIndex = 0;
     }
 
-    function observeValidatedPackedExt4Pair(State memory self, uint256 first, uint256 second)
-        internal
-        pure
-    {
+    function observeValidatedPackedExt4Pair(State memory self, uint256 first, uint256 second) internal pure {
         uint256 oldLen = self.inputLen;
         uint256 newLen = oldLen + 32;
         _ensureCapacity(self, newLen + 16);
@@ -168,10 +160,7 @@ library KeccakChallenger {
         self.outputIndex = 0;
     }
 
-    function observeValidatedPackedExt5Slice(State memory self, uint256[] calldata values)
-        internal
-        pure
-    {
+    function observeValidatedPackedExt5Slice(State memory self, uint256[] calldata values) internal pure {
         uint256 oldLen = self.inputLen;
         uint256 appendLen = values.length * 20;
         uint256 newLen = oldLen + appendLen;
@@ -192,8 +181,7 @@ library KeccakChallenger {
             }
 
             function validateAndEncode(x, mask) -> encoded {
-                let highBitMask :=
-                    0x8000000080000000800000008000000080000000000000000000000000000000
+                let highBitMask := 0x8000000080000000800000008000000080000000000000000000000000000000
                 let low31Mask := 0x7fffffff7fffffff7fffffff7fffffff7fffffff000000000000000000000000
                 let bias := 0x00ffffff00ffffff00ffffff00ffffff00ffffff000000000000000000000000
                 if or(
@@ -221,7 +209,7 @@ library KeccakChallenger {
             let end := add(src, shl(5, values.length))
             let dst := add(add(buffer, 0x20), oldLen)
 
-            for { } lt(src, end) {
+            for {} lt(src, end) {
                 src := add(src, 0x20)
                 dst := add(dst, 20)
             } {
@@ -253,8 +241,7 @@ library KeccakChallenger {
             }
 
             function validateAndEncode(x, mask) -> encoded {
-                let highBitMask :=
-                    0x8000000080000000800000008000000080000000000000000000000000000000
+                let highBitMask := 0x8000000080000000800000008000000080000000000000000000000000000000
                 let low31Mask := 0x7fffffff7fffffff7fffffff7fffffff7fffffff000000000000000000000000
                 let bias := 0x00ffffff00ffffff00ffffff00ffffff00ffffff000000000000000000000000
                 if or(
@@ -288,10 +275,7 @@ library KeccakChallenger {
 
     /// @dev Fixed-size compact final polynomial: 64 contiguous big-endian Ext5 values.
     /// All 320 limbs are canonical-checked; all reads/writes stay inside their logical slices.
-    function observeValidatedPackedExt5Memory64(State memory self, bytes memory values)
-        internal
-        pure
-    {
+    function observeValidatedPackedExt5Memory64(State memory self, bytes memory values) internal pure {
         require(values.length == 1280, "BULK_EXT5_LENGTH");
         uint256 oldLen = self.inputLen;
         uint256 newLen = oldLen + 1280;
@@ -344,10 +328,7 @@ library KeccakChallenger {
         self.outputIndex = 0;
     }
 
-    function observeValidatedPackedExt5Pair(State memory self, uint256 first, uint256 second)
-        internal
-        pure
-    {
+    function observeValidatedPackedExt5Pair(State memory self, uint256 first, uint256 second) internal pure {
         uint256 oldLen = self.inputLen;
         uint256 newLen = oldLen + 40;
         _ensureCapacity(self, newLen + 24);
@@ -360,8 +341,7 @@ library KeccakChallenger {
             }
 
             function validateAndEncode(x) -> encoded {
-                let highBitMask :=
-                    0x8000000080000000800000008000000080000000000000000000000000000000
+                let highBitMask := 0x8000000080000000800000008000000080000000000000000000000000000000
                 let low31Mask := 0x7fffffff7fffffff7fffffff7fffffff7fffffff000000000000000000000000
                 let bias := 0x00ffffff00ffffff00ffffff00ffffff00ffffff000000000000000000000000
                 if or(
@@ -385,10 +365,7 @@ library KeccakChallenger {
         self.outputIndex = 0;
     }
 
-    function observeValidatedPackedExt4Slice(State memory self, uint256[] calldata values)
-        internal
-        pure
-    {
+    function observeValidatedPackedExt4Slice(State memory self, uint256[] calldata values) internal pure {
         uint256 oldLen = self.inputLen;
         uint256 appendLen = values.length * 16;
         uint256 newLen = oldLen + appendLen;
@@ -445,7 +422,7 @@ library KeccakChallenger {
             let end := add(src, shl(5, values.length))
             let dst := add(add(buffer, 0x20), oldLen)
 
-            for { } lt(src, end) {
+            for {} lt(src, end) {
                 src := add(src, 0x20)
                 dst := add(dst, 0x10)
             } {
@@ -515,27 +492,18 @@ library KeccakChallenger {
                         or(shl(224, bswap32(x0)), shl(192, bswap32(x1))),
                         or(shl(160, bswap32(x2)), shl(128, bswap32(x3)))
                     ),
-                    or(
-                        or(shl(96, bswap32(x4)), shl(64, bswap32(x5))),
-                        or(shl(32, bswap32(x6)), bswap32(x7))
-                    )
+                    or(or(shl(96, bswap32(x4)), shl(64, bswap32(x5))), or(shl(32, bswap32(x6)), bswap32(x7)))
                 )
             }
 
-            mstore(
-                add(add(buffer, 0x20), oldLen),
-                validateAndEncode(packed, 0x7f000001, 0xffffffff)
-            )
+            mstore(add(add(buffer, 0x20), oldLen), validateAndEncode(packed, 0x7f000001, 0xffffffff))
         }
 
         self.inputLen = newLen;
         self.outputIndex = 0;
     }
 
-    function observeValidatedPackedExt8Pair(State memory self, uint256 first, uint256 second)
-        internal
-        pure
-    {
+    function observeValidatedPackedExt8Pair(State memory self, uint256 first, uint256 second) internal pure {
         uint256 oldLen = self.inputLen;
         uint256 newLen = oldLen + 64;
         _ensureCapacity(self, newLen + 32);
@@ -543,36 +511,17 @@ library KeccakChallenger {
         assembly ("memory-safe") {
             function swap32Lanes(x) -> swapped {
                 swapped := or(
-                    shl(
-                        8,
-                        and(x, 0x00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff)
-                    ),
-                    shr(
-                        8,
-                        and(x, 0xff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00)
-                    )
+                    shl(8, and(x, 0x00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff)),
+                    shr(8, and(x, 0xff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00))
                 )
                 swapped := or(
-                    shl(
-                        16,
-                        and(
-                            swapped,
-                            0x0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff
-                        )
-                    ),
-                    shr(
-                        16,
-                        and(
-                            swapped,
-                            0xffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000
-                        )
-                    )
+                    shl(16, and(swapped, 0x0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff)),
+                    shr(16, and(swapped, 0xffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000))
                 )
             }
 
             function validate(x) {
-                let highBitMask :=
-                    0x8000000080000000800000008000000080000000800000008000000080000000
+                let highBitMask := 0x8000000080000000800000008000000080000000800000008000000080000000
                 let low31Mask := 0x7fffffff7fffffff7fffffff7fffffff7fffffff7fffffff7fffffff7fffffff
                 let bias := 0x00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff
                 // The largest per-lane sum is 0x80fffffe, below 2^32.
@@ -601,10 +550,7 @@ library KeccakChallenger {
         self.outputIndex = 0;
     }
 
-    function observeValidatedPackedExt8Slice(State memory self, uint256[] calldata values)
-        internal
-        pure
-    {
+    function observeValidatedPackedExt8Slice(State memory self, uint256[] calldata values) internal pure {
         uint256 oldLen = self.inputLen;
         uint256 appendLen = values.length * 32;
         uint256 newLen = oldLen + appendLen;
@@ -663,10 +609,7 @@ library KeccakChallenger {
                         or(shl(224, bswap32(x0)), shl(192, bswap32(x1))),
                         or(shl(160, bswap32(x2)), shl(128, bswap32(x3)))
                     ),
-                    or(
-                        or(shl(96, bswap32(x4)), shl(64, bswap32(x5))),
-                        or(shl(32, bswap32(x6)), bswap32(x7))
-                    )
+                    or(or(shl(96, bswap32(x4)), shl(64, bswap32(x5))), or(shl(32, bswap32(x6)), bswap32(x7)))
                 )
             }
 
@@ -674,7 +617,7 @@ library KeccakChallenger {
             let end := add(src, shl(5, values.length))
             let dst := add(add(buffer, 0x20), oldLen)
 
-            for { } lt(src, end) {
+            for {} lt(src, end) {
                 src := add(src, 0x20)
                 dst := add(dst, 0x20)
             } {
@@ -686,11 +629,11 @@ library KeccakChallenger {
         self.outputIndex = 0;
     }
 
-    function observeReadValidatedPackedExt4Le(
-        State memory self,
-        bytes calldata data,
-        uint256 offset
-    ) internal pure returns (uint256 packed) {
+    function observeReadValidatedPackedExt4Le(State memory self, bytes calldata data, uint256 offset)
+        internal
+        pure
+        returns (uint256 packed)
+    {
         uint256 oldLen = self.inputLen;
         uint256 newLen = oldLen + 16;
         _ensureCapacity(self, newLen);
@@ -737,11 +680,11 @@ library KeccakChallenger {
         self.outputIndex = 0;
     }
 
-    function observeReadValidatedPackedExt4LePair(
-        State memory self,
-        bytes calldata data,
-        uint256 offset
-    ) internal pure returns (uint256 first, uint256 second) {
+    function observeReadValidatedPackedExt4LePair(State memory self, bytes calldata data, uint256 offset)
+        internal
+        pure
+        returns (uint256 first, uint256 second)
+    {
         uint256 oldLen = self.inputLen;
         uint256 newLen = oldLen + 32;
         _ensureCapacity(self, newLen + 16);
@@ -798,11 +741,11 @@ library KeccakChallenger {
         self.outputIndex = 0;
     }
 
-    function observeReadValidatedPackedExt8Le(
-        State memory self,
-        bytes calldata data,
-        uint256 offset
-    ) internal pure returns (uint256 packed) {
+    function observeReadValidatedPackedExt8Le(State memory self, bytes calldata data, uint256 offset)
+        internal
+        pure
+        returns (uint256 packed)
+    {
         uint256 oldLen = self.inputLen;
         uint256 newLen = oldLen + 32;
         _ensureCapacity(self, newLen);
@@ -817,24 +760,12 @@ library KeccakChallenger {
             let raw := calldataload(add(data.offset, offset))
             let swapped :=
                 or(
-                    shl(
-                        8,
-                        and(raw, 0x00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff)
-                    ),
-                    shr(
-                        8,
-                        and(raw, 0xff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00)
-                    )
+                    shl(8, and(raw, 0x00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff)),
+                    shr(8, and(raw, 0xff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00))
                 )
             packed := or(
-                shl(
-                    16,
-                    and(swapped, 0x0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff)
-                ),
-                shr(
-                    16,
-                    and(swapped, 0xffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000)
-                )
+                shl(16, and(swapped, 0x0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff)),
+                shr(16, and(swapped, 0xffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000))
             )
 
             let highBitMask := 0x8000000080000000800000008000000080000000800000008000000080000000
@@ -852,11 +783,11 @@ library KeccakChallenger {
         self.outputIndex = 0;
     }
 
-    function observeReadValidatedPackedExt8LePair(
-        State memory self,
-        bytes calldata data,
-        uint256 offset
-    ) internal pure returns (uint256 first, uint256 second) {
+    function observeReadValidatedPackedExt8LePair(State memory self, bytes calldata data, uint256 offset)
+        internal
+        pure
+        returns (uint256 first, uint256 second)
+    {
         uint256 oldLen = self.inputLen;
         uint256 newLen = oldLen + 64;
         _ensureCapacity(self, newLen + 32);
@@ -871,47 +802,19 @@ library KeccakChallenger {
             function decodeAndValidate(raw) -> packed {
                 let swapped :=
                     or(
-                        shl(
-                            8,
-                            and(
-                                raw,
-                                0x00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff
-                            )
-                        ),
-                        shr(
-                            8,
-                            and(
-                                raw,
-                                0xff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00
-                            )
-                        )
+                        shl(8, and(raw, 0x00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff)),
+                        shr(8, and(raw, 0xff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00))
                     )
                 packed := or(
-                    shl(
-                        16,
-                        and(
-                            swapped,
-                            0x0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff
-                        )
-                    ),
-                    shr(
-                        16,
-                        and(
-                            swapped,
-                            0xffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000
-                        )
-                    )
+                    shl(16, and(swapped, 0x0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff)),
+                    shr(16, and(swapped, 0xffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000))
                 )
 
-                let highBitMask :=
-                    0x8000000080000000800000008000000080000000800000008000000080000000
+                let highBitMask := 0x8000000080000000800000008000000080000000800000008000000080000000
                 let low31Mask := 0x7fffffff7fffffff7fffffff7fffffff7fffffff7fffffff7fffffff7fffffff
                 let bias := 0x00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff
                 // The largest per-lane sum is 0x80fffffe, below 2^32.
-                if or(
-                    and(packed, highBitMask),
-                    and(add(and(packed, low31Mask), bias), highBitMask)
-                ) {
+                if or(and(packed, highBitMask), and(add(and(packed, low31Mask), bias), highBitMask)) {
                     revertPacked(raw)
                 }
             }
@@ -932,11 +835,11 @@ library KeccakChallenger {
         self.outputIndex = 0;
     }
 
-    function observeReadValidatedPackedExt5Le(
-        State memory self,
-        bytes calldata data,
-        uint256 offset
-    ) internal pure returns (uint256 packed) {
+    function observeReadValidatedPackedExt5Le(State memory self, bytes calldata data, uint256 offset)
+        internal
+        pure
+        returns (uint256 packed)
+    {
         uint256 oldLen = self.inputLen;
         uint256 newLen = oldLen + 20;
         _ensureCapacity(self, newLen + 12);
@@ -967,10 +870,7 @@ library KeccakChallenger {
                 or(iszero(lt(x3, modulus)), iszero(lt(x4, modulus)))
             ) { revertPacked(raw) }
 
-            packed := or(
-                or(or(shl(224, x0), shl(192, x1)), or(shl(160, x2), shl(128, x3))),
-                shl(96, x4)
-            )
+            packed := or(or(or(shl(224, x0), shl(192, x1)), or(shl(160, x2), shl(128, x3))), shl(96, x4))
 
             mstore(add(add(buffer, 0x20), oldLen), and(raw, not(sub(shl(96, 1), 1))))
         }
@@ -979,11 +879,11 @@ library KeccakChallenger {
         self.outputIndex = 0;
     }
 
-    function observeReadValidatedPackedExt5LePair(
-        State memory self,
-        bytes calldata data,
-        uint256 offset
-    ) internal pure returns (uint256 first, uint256 second) {
+    function observeReadValidatedPackedExt5LePair(State memory self, bytes calldata data, uint256 offset)
+        internal
+        pure
+        returns (uint256 first, uint256 second)
+    {
         first = observeReadValidatedPackedExt5Le(self, data, offset);
         second = observeReadValidatedPackedExt5Le(self, data, offset + 20);
     }
@@ -1041,7 +941,7 @@ library KeccakChallenger {
             let srcEnd := add(src, shl(5, n))
             let dst := add(add(buffer, 32), oldLen)
             let M := 0x7f000001
-            for { } lt(src, srcEnd) {
+            for {} lt(src, srcEnd) {
                 src := add(src, 32)
                 dst := add(dst, 4)
             } {
@@ -1050,10 +950,8 @@ library KeccakChallenger {
                     bad := 1
                     break
                 }
-                let swapped := or(
-                    or(shl(24, and(v, 0xff)), shl(8, and(v, 0xff00))),
-                    or(and(shr(8, v), 0xff00), shr(24, v))
-                )
+                let swapped :=
+                    or(or(shl(24, and(v, 0xff)), shl(8, and(v, 0xff00))), or(and(shr(8, v), 0xff00), shr(24, v)))
                 mstore(dst, shl(224, swapped))
             }
         }
@@ -1105,11 +1003,7 @@ library KeccakChallenger {
         }
     }
 
-    function checkWitness(State memory self, uint256 bits, uint256 witness)
-        internal
-        pure
-        returns (bool)
-    {
+    function checkWitness(State memory self, uint256 bits, uint256 witness) internal pure returns (bool) {
         if (bits == 0) {
             return true;
         }
@@ -1169,12 +1063,10 @@ library KeccakChallenger {
         self.inputLen = newLen;
     }
 
-    function _appendBytesCalldata(
-        State memory self,
-        bytes calldata data,
-        uint256 offset,
-        uint256 appendLen
-    ) private pure {
+    function _appendBytesCalldata(State memory self, bytes calldata data, uint256 offset, uint256 appendLen)
+        private
+        pure
+    {
         uint256 oldLen = self.inputLen;
         uint256 newLen = oldLen + appendLen;
         _ensureCapacity(self, newLen);
@@ -1222,9 +1114,8 @@ library KeccakChallenger {
         _ensureCapacity(self, newLen);
 
         uint256 value = uint256(digest);
-        uint256 reordered = (_bswap64(uint64(value >> 192)) << 192)
-            | (_bswap64(uint64(value >> 128)) << 128) | (_bswap64(uint64(value >> 64)) << 64)
-            | _bswap64(uint64(value));
+        uint256 reordered = (_bswap64(uint64(value >> 192)) << 192) | (_bswap64(uint64(value >> 128)) << 128)
+            | (_bswap64(uint64(value >> 64)) << 64) | _bswap64(uint64(value));
 
         bytes memory buffer = self.inputBuffer;
         assembly ("memory-safe") {
@@ -1263,8 +1154,8 @@ library KeccakChallenger {
     }
 
     function _bswap32(uint32 x) private pure returns (uint256) {
-        return ((uint256(x) & 0x000000ff) << 24) | ((uint256(x) & 0x0000ff00) << 8)
-            | ((uint256(x) & 0x00ff0000) >> 8) | ((uint256(x) & 0xff000000) >> 24);
+        return ((uint256(x) & 0x000000ff) << 24) | ((uint256(x) & 0x0000ff00) << 8) | ((uint256(x) & 0x00ff0000) >> 8)
+            | ((uint256(x) & 0xff000000) >> 24);
     }
 
     function _bswap64(uint64 x) private pure returns (uint256 r) {
