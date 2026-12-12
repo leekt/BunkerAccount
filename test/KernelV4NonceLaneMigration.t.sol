@@ -38,8 +38,6 @@ import {KernelNonceLaneValidator} from "../src/modules/KernelNonceLaneValidator.
 import {KernelV4MigrationAdapter, IKernelSetRoot} from "../src/adapters/KernelV4MigrationAdapter.sol";
 import {LEAN_SPHINCS_SIGNATURE_BYTES} from "../src/Constants.sol";
 import {ILeanSphincs} from "kernel-7579-plugins/interfaces/ILeanSphincs.sol";
-import {LeanSphincs} from "lean-sphincs/LeanSphincs.sol";
-import {ERC7913LeanSphincsVerifier} from "kernel-7579-plugins/utils/ERC7913LeanSphincsVerifier.sol";
 import {
     LegacyECDSAValidator,
     LegacyExecutor,
@@ -97,8 +95,8 @@ contract KernelV4NonceLaneMigrationTest is Test {
     EntryPoint entryPoint;
     MigrationValidator portableValidator;
     KernelNonceLaneValidator nonceLaneValidator;
-    LeanSphincs sphincsVerifier;
-    ERC7913LeanSphincsVerifier erc7913Sphincs;
+    ILeanSphincs sphincsVerifier;
+    address erc7913Sphincs;
 
     LegacyECDSAValidator legacyRootVal;
     LegacyECDSAValidator legacyExtraVal;
@@ -137,8 +135,14 @@ contract KernelV4NonceLaneMigrationTest is Test {
 
         portableValidator = new MigrationValidator();
         nonceLaneValidator = new KernelNonceLaneValidator(address(portableValidator));
-        sphincsVerifier = new LeanSphincs();
-        erc7913Sphincs = new ERC7913LeanSphincsVerifier(ILeanSphincs(address(sphincsVerifier)));
+        // Deployed from artifacts so this Kernel compilation unit stays on optimizer_runs = 100.
+        // Importing LeanSphincs.sol would force 1_000_000 runs and push Kernel over EIP-170.
+        sphincsVerifier =
+            ILeanSphincs(deployCode("dependencies/lean-sphincs-0.1.0-164608f/evm/src/LeanSphincs.sol:LeanSphincs"));
+        erc7913Sphincs = deployCode(
+            "dependencies/kernel-7579-plugins-0.1.0-be39208/src/utils/ERC7913LeanSphincsVerifier.sol:ERC7913LeanSphincsVerifier",
+            abi.encode(address(sphincsVerifier))
+        );
 
         legacyRootVal = new LegacyECDSAValidator();
         legacyExtraVal = new LegacyECDSAValidator();
@@ -319,7 +323,7 @@ contract KernelV4NonceLaneMigrationTest is Test {
     }
 
     function _pqCred(bytes memory pk) internal view returns (bytes memory) {
-        return abi.encodePacked(address(erc7913Sphincs), pk);
+        return abi.encodePacked(erc7913Sphincs, pk);
     }
 
     function _pqOpTransfer(address acc, uint64 seq) internal view returns (EPUserOp memory) {

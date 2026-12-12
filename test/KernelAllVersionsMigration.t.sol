@@ -30,8 +30,6 @@ import {KernelV4MigrationAdapter} from "../src/adapters/KernelV4MigrationAdapter
 import {KernelLegacyUpgradeMigrator, KernelLegacyUpgradeAdapter} from "../src/adapters/KernelLegacyUpgradeAdapter.sol";
 import {LEAN_SPHINCS_SIGNATURE_BYTES} from "../src/Constants.sol";
 import {ILeanSphincs} from "kernel-7579-plugins/interfaces/ILeanSphincs.sol";
-import {LeanSphincs} from "lean-sphincs/LeanSphincs.sol";
-import {ERC7913LeanSphincsVerifier} from "kernel-7579-plugins/utils/ERC7913LeanSphincsVerifier.sol";
 import {LegacyECDSAValidator, LegacyExecutor, LegacyFallback} from "./helpers/MigrationTestHelpers.sol";
 import {KernelV1Deployer} from "./helpers/DeployKernelV1.sol";
 import {KernelV2Deployer} from "./helpers/DeployKernelV2.sol";
@@ -116,8 +114,8 @@ contract KernelAllVersionsMigrationTest is Test {
 
     MigrationValidator migrationValidator;
     KernelLegacyUpgradeMigrator legacyMigrator;
-    LeanSphincs sphincsVerifier;
-    ERC7913LeanSphincsVerifier erc7913Sphincs;
+    ILeanSphincs sphincsVerifier;
+    address erc7913Sphincs;
 
     address kernelV1Impl;
     address kernelV2Impl;
@@ -162,8 +160,14 @@ contract KernelAllVersionsMigrationTest is Test {
 
         migrationValidator = new MigrationValidator();
         legacyMigrator = new KernelLegacyUpgradeMigrator();
-        sphincsVerifier = new LeanSphincs();
-        erc7913Sphincs = new ERC7913LeanSphincsVerifier(ILeanSphincs(address(sphincsVerifier)));
+        // Deployed from artifacts so this Kernel compilation unit stays on optimizer_runs = 100.
+        // Importing LeanSphincs.sol would force 1_000_000 runs and push Kernel over EIP-170.
+        sphincsVerifier =
+            ILeanSphincs(deployCode("dependencies/lean-sphincs-0.1.0-164608f/evm/src/LeanSphincs.sol:LeanSphincs"));
+        erc7913Sphincs = deployCode(
+            "dependencies/kernel-7579-plugins-0.1.0-be39208/src/utils/ERC7913LeanSphincsVerifier.sol:ERC7913LeanSphincsVerifier",
+            abi.encode(address(sphincsVerifier))
+        );
 
         // Deploy REAL upstream Kernel v1.0.1, v2.4, v3.3, and v4 implementations
         kernelV1Impl = KernelV1Deployer.deployKernelV1Impl(address(ep06));
@@ -296,7 +300,7 @@ contract KernelAllVersionsMigrationTest is Test {
     }
 
     function _pqCred() internal view returns (bytes memory) {
-        return abi.encodePacked(address(erc7913Sphincs), PK1);
+        return abi.encodePacked(erc7913Sphincs, PK1);
     }
 
     function _buildV06Op(address sender, uint256 nonce, bytes memory callData)
