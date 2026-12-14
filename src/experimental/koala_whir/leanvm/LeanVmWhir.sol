@@ -686,12 +686,7 @@ library LeanVmWhir {
         Queries memory finalQueries = stirBatch(
             merkleEngine, state, transcript, openings, cursor, config.finalRound, commitment, folding[numRounds]
         );
-        unchecked {
-            for (uint256 i; i < finalQueries.points.length; ++i) {
-                uint256 answer = Poly.hornerBase(coefficients, finalQueries.points[i]);
-                if (answer != finalQueries.values[i]) revert WhirInvalid();
-            }
-        }
+        if (!Poly.verifyHornerBaseBatch(coefficients, finalQueries.points, finalQueries.values)) revert WhirInvalid();
         (folding[numRounds + 1], target) = Poly.sumcheck(state, transcript, target, config.finalRounds, 2, 0);
 
         uint256[] memory allPoint = new uint256[](vars);

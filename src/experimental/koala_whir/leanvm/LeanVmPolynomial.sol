@@ -106,39 +106,77 @@ library LeanVmPolynomial {
         }
     }
 
-    /// @dev 2-word 64-bit SWAR Horner evaluation at a base-field point `value`.
-    /// Even lanes hold (r0, r2, r4) at bits (128, 64, 0); odd lanes hold (r1, r3) at bits (64, 0).
-    function hornerBase(uint256[] memory coeffs, uint256 value) internal pure returns (uint256 out) {
-        if (value >= 2_130_706_433) revert InvalidPoly();
+    /// @dev Pre-unpacks `coeffs` into (even, odd) radix-64 pairs once, then verifies
+    /// `hornerBase(coeffs, points[i]) == expected[i]` for all `i` in a single Yul loop.
+    function verifyHornerBaseBatch(uint256[] memory coeffs, uint256[] memory points, uint256[] memory expected)
+        internal
+        pure
+        returns (bool ok)
+    {
         uint256 n = coeffs.length;
-        if (n == 0) return 0;
+        uint256 qLen = points.length;
+        if (qLen != expected.length) revert InvalidPoly();
+        if (n == 0 || qLen == 0) return true;
         assembly ("memory-safe") {
             let M := 0x7f000001
             let maskE := 0xffffffff00000000ffffffff00000000ffffffff
             let maskO := 0xffffffff00000000ffffffff
-            let base := add(coeffs, 32)
-            let ptr := add(base, shl(5, sub(n, 1)))
-            let c := mload(ptr)
-            let even := and(shr(96, c), maskE)
-            let odd := and(shr(128, c), maskO)
-            for {} gt(ptr, base) {} {
-                ptr := sub(ptr, 32)
-                c := mload(ptr)
-                even := add(mul(even, value), and(shr(96, c), maskE))
-                odd := add(mul(odd, value), and(shr(128, c), maskO))
-                even := or(
-                    or(shl(128, mod(shr(128, even), M)), shl(64, mod(shr(192, shl(128, even)), M))),
-                    mod(shr(192, shl(192, even)), M)
-                )
-                odd := or(shl(64, mod(shr(64, odd), M)), mod(shr(192, shl(192, odd)), M))
+            let laneMask := 0xffffffffffffffff
+            let m32 := 0xffffffff
+
+            // Pre-unpack coeffs[0..n-1] into scratch [even_i, odd_i] pairs.
+            let scratch := mload(0x40)
+            let cSrc := add(coeffs, 32)
+            let cEnd := add(cSrc, shl(5, n))
+            let dst := scratch
+            for {} lt(cSrc, cEnd) {
+                cSrc := add(cSrc, 32)
+                dst := add(dst, 64)
+            } {
+                let c := mload(cSrc)
+                mstore(dst, and(shr(96, c), maskE))
+                mstore(add(dst, 32), and(shr(128, c), maskO))
             }
-            out := or(
-                or(
-                    or(shl(224, shr(128, even)), shl(192, shr(64, odd))),
-                    or(shl(160, and(shr(64, even), 0xffffffff)), shl(128, and(odd, 0xffffffff)))
-                ),
-                shl(96, and(even, 0xffffffff))
-            )
+
+            let lastPair := sub(dst, 64)
+            let pPtr := add(points, 32)
+            let ePtr := add(expected, 32)
+            let pEnd := add(pPtr, shl(5, qLen))
+            ok := 1
+            for {} lt(pPtr, pEnd) {
+                pPtr := add(pPtr, 32)
+                ePtr := add(ePtr, 32)
+            } {
+                let value := mload(pPtr)
+                if iszero(lt(value, M)) {
+                    ok := 0
+                    break
+                }
+                let ptr := lastPair
+                let even := mload(ptr)
+                let odd := mload(add(ptr, 32))
+                for {} gt(ptr, scratch) {} {
+                    ptr := sub(ptr, 64)
+                    even := add(mul(even, value), mload(ptr))
+                    odd := add(mul(odd, value), mload(add(ptr, 32)))
+                    even := or(
+                        or(shl(128, mod(shr(128, even), M)), shl(64, mod(and(shr(64, even), laneMask), M))),
+                        mod(and(even, laneMask), M)
+                    )
+                    odd := or(shl(64, mod(shr(64, odd), M)), mod(and(odd, laneMask), M))
+                }
+                let out := or(
+                    or(
+                        or(shl(224, shr(128, even)), shl(192, shr(64, odd))),
+                        or(shl(160, and(shr(64, even), m32)), shl(128, and(odd, m32)))
+                    ),
+                    shl(96, and(even, m32))
+                )
+                if iszero(eq(out, mload(ePtr))) {
+                    ok := 0
+                    break
+                }
+            }
         }
     }
 
