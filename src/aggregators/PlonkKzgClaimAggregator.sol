@@ -4,13 +4,12 @@ pragma solidity ^0.8.24;
 import {LibSort} from "solady/utils/LibSort.sol";
 import {AuthenticatedClaim, IClaimAggregator} from "../interfaces/IClaimAggregator.sol";
 
-/// @notice Single-point batched PlonK-KZG (2-pairing, 4-ecMul) BN254 claim aggregator for LeanSPHINCS accounts.
-/// @dev Verifies a 256-byte non-linear PlonK-KZG proof `(C1, C2, W, evalA, evalT)` over a domain-separated
+/// @notice Single-point batched PlonK-KZG with Maller linearization (2-pairing, 4-ecMul, 224-byte proof) BN254 claim aggregator.
+/// @dev Verifies a 224-byte non-linear PlonK-KZG proof `(C1, C2, W, evalA)` over a domain-separated
 /// streaming Keccak commitment to all N claims (`publicInputFor`) with strict duplicate-`userOpHash` rejection:
 /// - Commits to witness `C1 = [a(tau)]_1` and quotient `C2 = [t(tau)]_1` before deriving Fiat-Shamir `z`.
-/// - Enforces the non-linear PlonK quotient identity `a(z)^2 + x - P_vk(z) == (z^64 - 1) * t(z)` at `z`.
-/// - Batches all 3 openings `(C0, C1, C2)` at `z` into ONE KZG proof `W` verified with ONLY **4 `ecMul` + 4 `ecAdd`
-///   + 2 pairings** (`137,600` precompile gas vs Groth16's `187,150` -> ~50k gas savings per batch at 256B proof).
+/// - Uses Maller's linearization `R_comm = C0 + Z_H(z)*C2` to eliminate `evalT` (224B proof vs Groth16's 256B),
+///   enforcing `a(z)^2 + x == P_vk(z) + (z^64 - 1) * t(z)` with 4 `ecMul` + 4 `ecAdd` + 2 pairings.
 contract PlonkKzgClaimAggregator is IClaimAggregator {
     uint256 public constant SNARK_SCALAR_FIELD =
         21888242871839275222246405745257275088548364400416034343698204186575808495617;
@@ -128,9 +127,9 @@ contract PlonkKzgClaimAggregator is IClaimAggregator {
     }
 
     /// @inheritdoc IClaimAggregator
-    /// @dev Expects 256-byte proof: `abi.encode(c1X, c1Y, c2X, c2Y, wX, wY, evalA, evalT)`.
+    /// @dev Expects 224-byte proof: `abi.encode(c1X, c1Y, c2X, c2Y, wX, wY, evalA)`.
     function validateClaims(AuthenticatedClaim[] calldata claims, bytes calldata proof) external view override {
-        if (proof.length != 256) revert InvalidProof();
+        if (proof.length != 224) revert InvalidProof();
         uint256 x = publicInputFor(claims);
 
         uint256 c1X;
@@ -140,7 +139,6 @@ contract PlonkKzgClaimAggregator is IClaimAggregator {
         uint256 wX;
         uint256 wY;
         uint256 evalA;
-        uint256 evalT;
         bool bad;
         assembly ("memory-safe") {
             let p := proof.offset
@@ -151,13 +149,12 @@ contract PlonkKzgClaimAggregator is IClaimAggregator {
             wX := calldataload(add(p, 128))
             wY := calldataload(add(p, 160))
             evalA := calldataload(add(p, 192))
-            evalT := calldataload(add(p, 224))
             bad := or(
-                or(or(iszero(lt(c1X, PRIME_Q)), iszero(lt(c1Y, PRIME_Q))), or(iszero(lt(c2X, PRIME_Q)), iszero(lt(c2Y, PRIME_Q)))),
                 or(
-                    or(iszero(lt(wX, PRIME_Q)), iszero(lt(wY, PRIME_Q))),
-                    or(iszero(lt(evalA, SNARK_SCALAR_FIELD)), iszero(lt(evalT, SNARK_SCALAR_FIELD)))
-                )
+                    or(iszero(lt(c1X, PRIME_Q)), iszero(lt(c1Y, PRIME_Q))),
+                    or(iszero(lt(c2X, PRIME_Q)), iszero(lt(c2Y, PRIME_Q)))
+                ),
+                or(or(iszero(lt(wX, PRIME_Q)), iszero(lt(wY, PRIME_Q))), iszero(lt(evalA, SNARK_SCALAR_FIELD)))
             )
         }
         if (bad) revert InvalidProof();
@@ -184,12 +181,10 @@ contract PlonkKzgClaimAggregator is IClaimAggregator {
             mstore(add(ptr, 160), c2Y)
             let z := mod(keccak256(ptr, 192), R)
 
-            // Batching challenge v = H(z, evalA, evalT) % R
-            mstore(ptr, z)
-            mstore(add(ptr, 32), evalA)
-            mstore(add(ptr, 64), evalT)
-            let v := mod(keccak256(ptr, 96), R)
-            let v2 := mulmod(v, v, R)
+            // Batching challenge v = H(z, evalA) % R (scratch 0x00..0x3f)
+            mstore(0x00, z)
+            mstore(0x20, evalA)
+            let v := mod(keccak256(0x00, 64), R)
 
             // Vanishing polynomial Z_H(z) = z^64 - 1 mod R (6 squarings)
             let zp := mulmod(z, z, R)
@@ -200,15 +195,13 @@ contract PlonkKzgClaimAggregator is IClaimAggregator {
             zp := mulmod(zp, zp, R)
             let zh := addmod(zp, sub(R, 1), R)
 
-            // Non-linear PlonK quotient identity: eval0 = (evalA^2 + x - zh * evalT) % R
-            let zhT := mulmod(zh, evalT, R)
-            let eval0 := addmod(addmod(mulmod(evalA, evalA, R), x, R), sub(R, zhT), R)
-            let eComb := addmod(addmod(eval0, mulmod(v, evalA, R), R), mulmod(v2, evalT, R), R)
+            // Maller linearization: R_comm(z) = P_vk(z) + Z_H(z)*t(z) == evalA^2 + x
+            let eComb := addmod(addmod(mulmod(evalA, evalA, R), x, R), mulmod(v, evalA, R), R)
 
             // Layout of 2-pair ecPairing buffer at `pairBuf = ptr + 96` (384 bytes = 12 words):
             //   pairBuf + 0x000: P1 = W (64B)
             //   pairBuf + 0x040: TAU_G2 (128B)
-            //   pairBuf + 0x0c0: P2 = C0 + v*C1 + v^2*C2 + eComb*(-G1) + z*W (64B)
+            //   pairBuf + 0x0c0: P2 = C0 + v*C1 + Z_H(z)*C2 + eComb*(-G1) + z*W (64B)
             //   pairBuf + 0x100: NEG_G2 (128B) — free scratch for in-place ecAdd until step 5!
             let pairBuf := add(ptr, 96)
             let p2Buf := add(pairBuf, 192)
@@ -225,11 +218,11 @@ contract PlonkKzgClaimAggregator is IClaimAggregator {
                 ok := staticcall(gas(), 0x06, p2Buf, 128, p2Buf, 64)
             }
 
-            // 2) P2 += v^2 * C2
+            // 2) P2 += Z_H(z) * C2
             if ok {
                 mstore(ptr, c2X)
                 mstore(add(ptr, 32), c2Y)
-                mstore(add(ptr, 64), v2)
+                mstore(add(ptr, 64), zh)
                 ok := staticcall(gas(), 0x07, ptr, 96, p2Tmp, 64)
             }
             if ok {

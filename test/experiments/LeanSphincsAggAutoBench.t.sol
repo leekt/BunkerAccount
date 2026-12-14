@@ -102,24 +102,20 @@ contract LeanSphincsAggAutoBench is Test {
 
         uint256 z = uint256(keccak256(abi.encode(snarkAgg.VK_DIGEST(), x, c1Pt[0], c1Pt[1], c2Pt[0], c2Pt[1]))) % R;
         uint256 evalA = 123456789;
-        uint256 evalT = 987654321;
-        uint256 v = uint256(keccak256(abi.encode(z, evalA, evalT))) % R;
-        uint256 v2 = mulmod(v, v, R);
+        uint256 v = uint256(keccak256(abi.encode(z, evalA))) % R;
 
         uint256 zp = z;
         for (uint256 i; i < 6; ++i) zp = mulmod(zp, zp, R);
         uint256 zh = addmod(zp, R - 1, R);
-        uint256 zhT = mulmod(zh, evalT, R);
-        uint256 eval0 = addmod(addmod(mulmod(evalA, evalA, R), x, R), R - zhT, R);
-        uint256 eComb = addmod(addmod(eval0, mulmod(v, evalA, R), R), mulmod(v2, evalT, R), R);
+        uint256 eComb = addmod(addmod(mulmod(evalA, evalA, R), x, R), mulmod(v, evalA, R), R);
 
-        uint256 lhs = addmod(addmod(c0, mulmod(v, c1, R), R), mulmod(v2, c2, R), R);
+        uint256 lhs = addmod(addmod(c0, mulmod(v, c1, R), R), mulmod(zh, c2, R), R);
         uint256 num = addmod(lhs, R - eComb, R);
         uint256 den = addmod(tau, R - z, R);
         uint256 w = mulmod(num, _modInvR(den), R);
         uint256[2] memory wPt = _g1Mul(w);
 
-        proof = abi.encode(c1Pt[0], c1Pt[1], c2Pt[0], c2Pt[1], wPt[0], wPt[1], evalA, evalT);
+        proof = abi.encode(c1Pt[0], c1Pt[1], c2Pt[0], c2Pt[1], wPt[0], wPt[1], evalA);
     }
 
     function _deployCompactKernelFast(bytes32 pk, bytes4 tail, address agg) internal returns (KernelUUPS acc) {
