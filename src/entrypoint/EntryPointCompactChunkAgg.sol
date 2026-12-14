@@ -450,9 +450,11 @@ contract EntryPointCompactChunkAgg is EntryPoint {
             }
 
             FastAccountState storage st = fastAccount[sender];
+            uint256 stSlot;
             uint256 packedState;
             assembly ("memory-safe") {
-                packedState := sload(st.slot)
+                stSlot := st.slot
+                packedState := sload(stSlot)
             }
             uint192 dep = uint192(packedState);
             uint64 currentSeq = uint64(packedState >> 192);
@@ -538,7 +540,7 @@ contract EntryPointCompactChunkAgg is EntryPoint {
             }
             uint256 maxCost = (uint256(callGasLimit) + uint256(pvg) + 15_000) * gasPrice;
 
-            uint256 eligible = 1;
+            uint256 stSlotOrZero = stSlot;
             if (strictChecks) {
                 require(activeReg, FastCredentialNotRegistered(i, sender));
                 require(nonceOk, InvalidFastNonce(i, sender));
@@ -546,7 +548,7 @@ contract EntryPointCompactChunkAgg is EntryPoint {
             } else {
                 if (!activeReg || activeW0 != claimW0 || activeTail != claimTail || !nonceOk || uint256(dep) < maxCost)
                 {
-                    eligible = 0;
+                    stSlotOrZero = 0;
                 }
             }
 
@@ -562,7 +564,7 @@ contract EntryPointCompactChunkAgg is EntryPoint {
                 mstore(add(oPtr, 128), pvg)
                 mstore(add(oPtr, 160), cdOffset)
                 mstore(add(oPtr, 192), cdLen)
-                mstore(add(oPtr, 224), eligible)
+                mstore(add(oPtr, 224), stSlotOrZero)
             }
             unchecked {
                 cPtr += 96;
@@ -596,7 +598,7 @@ contract EntryPointCompactChunkAgg is EntryPoint {
         uint256 cPtr = claimsBase;
         for (uint256 i; i < count;) {
             address sender;
-            bool eligible;
+            uint256 stSlot;
             uint256 cdOff;
             uint256 cdLen;
             uint256 callGas;
@@ -611,13 +613,22 @@ contract EntryPointCompactChunkAgg is EntryPoint {
                 pvg := mload(add(oPtr, 128))
                 cdOff := mload(add(oPtr, 160))
                 cdLen := mload(add(oPtr, 192))
-                eligible := mload(add(oPtr, 224))
+                stSlot := mload(add(oPtr, 224))
             }
 
-            FastAccountState storage st = fastAccount[sender];
+            if (stSlot == 0) {
+                skippedBitmap |= (uint256(1) << i);
+                unchecked {
+                    oPtr += 256;
+                    cPtr += 96;
+                    ++i;
+                }
+                continue;
+            }
+
             uint256 packedState;
             assembly ("memory-safe") {
-                packedState := sload(st.slot)
+                packedState := sload(stSlot)
             }
             uint192 dep = uint192(packedState);
             uint64 currentSeq = uint64(packedState >> 192);
@@ -634,7 +645,7 @@ contract EntryPointCompactChunkAgg is EntryPoint {
                         )
                 }
             }
-            bool liveValid = eligible && credMatches && uint64(nonce) == currentSeq && uint256(dep) >= maxCost;
+            bool liveValid = credMatches && uint64(nonce) == currentSeq && uint256(dep) >= maxCost;
 
             if (!liveValid) {
                 if (allowSkip) {
@@ -670,13 +681,13 @@ contract EntryPointCompactChunkAgg is EntryPoint {
             unchecked {
                 uint256 postState;
                 assembly ("memory-safe") {
-                    postState := sload(st.slot)
+                    postState := sload(stSlot)
                 }
                 uint192 liveDep = uint192(postState);
                 uint192 charge = actualCost > liveDep ? liveDep : uint192(actualCost);
                 uint256 nextPacked = (uint256(currentSeq + 1) << 192) | uint256(liveDep - charge);
                 assembly ("memory-safe") {
-                    sstore(st.slot, nextPacked)
+                    sstore(stSlot, nextPacked)
                 }
                 totalCollected += charge;
             }
