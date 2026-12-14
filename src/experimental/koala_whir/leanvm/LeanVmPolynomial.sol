@@ -120,10 +120,32 @@ library LeanVmPolynomial {
         unchecked {
             for (uint256 i; i < rounds; ++i) {
                 uint256[] memory coeffs = state.readExtension(transcript, degree + 1);
-                uint256 sum = coeffs[0];
-                uint256 len = coeffs.length;
-                for (uint256 j; j < len; ++j) {
-                    sum = EF.add(sum, coeffs[j]);
+                uint256 sum;
+                assembly ("memory-safe") {
+                    let M := 0x7f000001
+                    let maskE := 0xffffffff00000000ffffffff00000000ffffffff
+                    let maskO := 0xffffffff00000000ffffffff
+                    let laneMask := 0xffffffffffffffff
+                    let base := add(coeffs, 32)
+                    let end := add(base, shl(5, mload(coeffs)))
+                    let c0 := mload(base)
+                    let sumE := shl(1, and(shr(96, c0), maskE))
+                    let sumO := shl(1, and(shr(128, c0), maskO))
+                    for { let ptr := add(base, 32) } lt(ptr, end) { ptr := add(ptr, 32) } {
+                        let c := mload(ptr)
+                        sumE := add(sumE, and(shr(96, c), maskE))
+                        sumO := add(sumO, and(shr(128, c), maskO))
+                    }
+                    sum := or(
+                        or(
+                            or(shl(224, mod(shr(128, sumE), M)), shl(192, mod(shr(64, sumO), M))),
+                            or(
+                                shl(160, mod(and(shr(64, sumE), laneMask), M)),
+                                shl(128, mod(and(sumO, laneMask), M))
+                            )
+                        ),
+                        shl(96, mod(and(sumE, laneMask), M))
+                    )
                 }
                 if (sum != target) revert InvalidPoly();
                 state.checkPow(transcript, powBits);
