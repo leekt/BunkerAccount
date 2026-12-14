@@ -62,7 +62,7 @@ library LeanVmWhirWeight {
                     uint256 bit = (index >> (count - depth - 1)) & 1;
                     key = (key << 1) | bit;
                     uint256 factor = bit == 0 ? EF.sub(ONE, point[depth]) : point[depth];
-                    out = Packed.mul(out, factor);
+                    out = depth == 0 ? factor : Packed.mul(out, factor);
                     uint256 stored = out | 1;
                     assembly ("memory-safe") { mstore(add(nodesPtr, shl(5, key)), stored) }
                     ++depth;
@@ -70,7 +70,7 @@ library LeanVmWhirWeight {
             }
             for (; depth < count; ++depth) {
                 uint256 factor = (index >> (count - depth - 1)) & 1 == 0 ? EF.sub(ONE, point[depth]) : point[depth];
-                out = Packed.mul(out, factor);
+                out = depth == 0 ? factor : Packed.mul(out, factor);
             }
         }
     }
@@ -91,12 +91,17 @@ library LeanVmWhirWeight {
         uint256[8] memory suffixWeights;
         suffixWeights[0] = ONE;
         unchecked {
-            for (uint256 k = 1; (uint256(1) << k) <= count; ++k) {
-                suffixWeights[k] = Packed.mul(
-                    suffixWeights[k - 1], EF.add(ONE, Packed.mul(point[depth - k], EF.sub(gammaSquares[k - 1], ONE)))
-                );
+            if (count >= 2) {
+                suffixWeights[1] = EF.add(ONE, Packed.mul(point[depth - 1], EF.sub(gammaSquares[0], ONE)));
+                for (uint256 k = 2; (uint256(1) << k) <= count; ++k) {
+                    suffixWeights[k] = Packed.mul(
+                        suffixWeights[k - 1],
+                        EF.add(ONE, Packed.mul(point[depth - k], EF.sub(gammaSquares[k - 1], ONE)))
+                    );
+                }
             }
             uint256 gammaPower = ONE;
+            bool isFirst = true;
             while (count != 0) {
                 uint256 k;
                 uint256 width = 1;
@@ -104,11 +109,18 @@ library LeanVmWhirWeight {
                     width <<= 1;
                     ++k;
                 }
-                uint256 weight = Packed.mul(selector(cache, point, first >> k, depth - k), suffixWeights[k]);
-                sum = EF.add(sum, Packed.mul(gammaPower, weight));
-                gammaPower = Packed.mul(gammaPower, gammaSquares[k]);
-                first += width;
+                uint256 sel = selector(cache, point, first >> k, depth - k);
+                uint256 weight = k == 0 ? sel : Packed.mul(sel, suffixWeights[k]);
                 count -= width;
+                if (isFirst) {
+                    sum = weight;
+                    isFirst = false;
+                    if (count != 0) gammaPower = gammaSquares[k];
+                } else {
+                    sum = EF.add(sum, Packed.mul(gammaPower, weight));
+                    if (count != 0) gammaPower = Packed.mul(gammaPower, gammaSquares[k]);
+                }
+                first += width;
             }
         }
     }

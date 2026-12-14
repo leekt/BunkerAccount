@@ -141,8 +141,12 @@ library LeanVmWhir {
         state.duplex();
         uint256 gamma = state.sample();
         unchecked {
-            for (uint256 i = queryValues.length; i != 0; --i) {
-                out = EF.add(Packed.mul(out, gamma), queryValues[i - 1]);
+            uint256 qLen = queryValues.length;
+            if (qLen != 0) {
+                out = queryValues[qLen - 1];
+                for (uint256 i = qLen - 1; i != 0; --i) {
+                    out = EF.add(Packed.mul(out, gamma), queryValues[i - 1]);
+                }
             }
             for (uint256 i = statements.length; i != 0; --i) {
                 Statement memory statement = statements[i - 1];
@@ -152,7 +156,7 @@ library LeanVmWhir {
                 }
             }
         }
-        out = EF.add(target, out);
+        if (target != 0) out = EF.add(target, out);
         constraints = Constraints(gamma, statements, new uint256[](0));
     }
 
@@ -453,14 +457,21 @@ library LeanVmWhir {
                         );
                     }
                 }
-                contribution = EF.add(
-                    contribution, Packed.mul(runningGamma, Packed.mul(inner, sharedCommonCd(statement, point, context)))
-                );
-                for (uint256 k; count != 0; ++k) {
-                    if ((count & 1) != 0) {
-                        runningGamma = Packed.mul(runningGamma, context.gammaSquares[k]);
+                uint256 term = Packed.mul(inner, sharedCommonCd(statement, point, context));
+                if (i == 0) {
+                    contribution = term;
+                } else {
+                    contribution = EF.add(contribution, Packed.mul(runningGamma, term));
+                }
+                if (i + 1 < sLen) {
+                    for (uint256 k; count != 0; ++k) {
+                        if ((count & 1) != 0) {
+                            runningGamma = i == 0 && runningGamma == ONE
+                                ? context.gammaSquares[k]
+                                : Packed.mul(runningGamma, context.gammaSquares[k]);
+                        }
+                        count >>= 1;
                     }
-                    count >>= 1;
                 }
             }
         }
@@ -501,7 +512,7 @@ library LeanVmWhir {
                 contribution = EF.add(
                     contribution, Packed.mul(thetaPower, groupWeightSharedCd(groups[group], gamma, point, context))
                 );
-                thetaPower = Packed.mul(thetaPower, theta);
+                if (group < 2) thetaPower = Packed.mul(thetaPower, theta);
             }
         }
     }
