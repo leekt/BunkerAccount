@@ -5,7 +5,9 @@ library KeccakChallenger {
     uint256 internal constant KOALABEAR_MODULUS = 0x7f000001;
     uint256 internal constant KOALABEAR_SAMPLE_MASK = 0x7fffffff;
     uint256 internal constant DIGEST_BYTES = 32;
-    uint256 internal constant INITIAL_CAPACITY = 64;
+    uint256 internal constant INITIAL_CAPACITY = 256;
+
+    error InvalidChallenger();
 
     struct State {
         bytes inputBuffer;
@@ -25,7 +27,7 @@ library KeccakChallenger {
     }
 
     function observeBase(State memory self, uint256 value) internal pure {
-        require(value < KOALABEAR_MODULUS, "BASE_RANGE");
+        if (value >= KOALABEAR_MODULUS) revert InvalidChallenger();
         _appendBaseLE(self, uint32(value));
     }
 
@@ -955,18 +957,18 @@ library KeccakChallenger {
                 mstore(dst, shl(224, swapped))
             }
         }
-        require(!bad, "BASE_RANGE");
+        if (bad) revert InvalidChallenger();
         self.inputLen = newLen;
         self.outputIndex = 0;
     }
 
     function sampleBits(State memory self, uint256 bits) internal pure returns (uint256) {
-        require(bits < 256, "BITS_WIDTH");
+        if (bits >= 256) revert InvalidChallenger();
         if (bits == 0) {
             return 0;
         }
 
-        require((uint256(1) << bits) <= KOALABEAR_MODULUS, "BITS_RANGE");
+        if ((uint256(1) << bits) > KOALABEAR_MODULUS) revert InvalidChallenger();
         return sampleBitsUnchecked(self, bits);
     }
 

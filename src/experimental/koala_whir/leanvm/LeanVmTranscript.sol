@@ -10,6 +10,8 @@ library LeanVmTranscript {
     using KeccakChallenger for KeccakChallenger.State;
     uint256 internal constant MODULUS = 2_130_706_433;
 
+    error InvalidTranscript();
+
     struct State {
         KeccakChallenger.State challenger;
         uint256 offset;
@@ -81,7 +83,7 @@ library LeanVmTranscript {
         uint256 paddedCount = (count + 7) & ~uint256(7);
         uint256 start = state.offset;
         uint256 end = start + (paddedCount << 2);
-        require(end <= transcript.length, "TRANSCRIPT_END");
+        if (end > transcript.length) revert InvalidTranscript();
         values = new uint256[](count);
         bool badRange;
         bool badPad;
@@ -111,8 +113,7 @@ library LeanVmTranscript {
                 }
             }
         }
-        require(!badRange, "BASE_RANGE");
-        require(!badPad, "TRANSCRIPT_PADDING");
+        if (badRange || badPad) revert InvalidTranscript();
         if (count != 0) state.challenger.observeBytesCalldata(transcript, start, count << 2);
         state.offset = end;
     }
@@ -126,7 +127,7 @@ library LeanVmTranscript {
         uint256 paddedCount = (fieldCount + 7) & ~uint256(7);
         uint256 start = state.offset;
         uint256 end = start + (paddedCount << 2);
-        require(end <= transcript.length, "TRANSCRIPT_END");
+        if (end > transcript.length) revert InvalidTranscript();
         values = new uint256[](count);
         bool badExt;
         bool badPad;
@@ -169,7 +170,7 @@ library LeanVmTranscript {
             }
         }
         if (badExt) revert KoalaBearExt5.PackedExtensionElementOutOfRange(badVal);
-        require(!badPad, "TRANSCRIPT_PADDING");
+        if (badPad) revert InvalidTranscript();
         if (count != 0) state.challenger.observeBytesCalldata(transcript, start, fieldCount << 2);
         state.offset = end;
     }
@@ -183,7 +184,7 @@ library LeanVmTranscript {
         uint256 start = state.offset;
         // 3 * 5 = 15 fields -> padded to 16 fields = 64 bytes.
         uint256 end = start + 64;
-        require(end <= transcript.length, "TRANSCRIPT_END");
+        if (end > transcript.length) revert InvalidTranscript();
         bool badExt;
         bool badPad;
         uint256 badVal;
@@ -233,7 +234,7 @@ library LeanVmTranscript {
             }
         }
         if (badExt) revert KoalaBearExt5.PackedExtensionElementOutOfRange(badVal);
-        require(!badPad, "TRANSCRIPT_PADDING");
+        if (badPad) revert InvalidTranscript();
         state.challenger.observeBytesCalldata(transcript, start, 60);
         state.offset = end;
     }
@@ -245,17 +246,17 @@ library LeanVmTranscript {
     function checkPow(State memory state, bytes calldata transcript, uint256 bits) internal pure {
         if (bits != 0) {
             readBase(state, transcript, 1);
-            require(state.challenger.sampleBits(bits) == 0, "GRINDING");
+            if (state.challenger.sampleBits(bits) != 0) revert InvalidTranscript();
         }
     }
 
     function digest(uint256[] memory limbs) internal pure returns (bytes32 result) {
-        require(limbs.length == 8, "DIGEST_LENGTH");
+        if (limbs.length != 8) revert InvalidTranscript();
         uint256 packed;
         unchecked {
             for (uint256 i; i < 8; ++i) {
                 uint256 v = limbs[i];
-                require(v < (uint256(1) << 30), "DIGEST_LIMB");
+                if (v >= (uint256(1) << 30)) revert InvalidTranscript();
                 packed = (packed << 30) | v;
             }
         }
@@ -263,6 +264,6 @@ library LeanVmTranscript {
     }
 
     function finish(State memory state, bytes calldata transcript) internal pure {
-        require(state.offset == transcript.length, "UNUSED_TRANSCRIPT");
+        if (state.offset != transcript.length) revert InvalidTranscript();
     }
 }
