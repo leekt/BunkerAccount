@@ -419,7 +419,7 @@ library LeanVmWhir {
             for (uint256 i; i < 4; ++i) {
                 uint256 exponent = i == 0 ? 0 : 4 - i;
                 uint256 factor =
-                    EF.add(ONE, Packed.mul(point[depth - 4 + i], EF.sub(context.gammaSquares[exponent], ONE)));
+                    EF.add(ONE, Packed.mul(point[depth - 4 + i], context.selectorCache.gammaSquaresMinusOne[exponent]));
                 value = Packed.mul(value, factor);
             }
         }
@@ -450,7 +450,8 @@ library LeanVmWhir {
                 } else if (interleavedSelectorsCd(statement.selectors)) {
                     inner = interleavedWeight(context, point, firstSel, depth);
                 } else {
-                    for (uint256 j = count; j != 0; --j) {
+                    inner = Weight.selector(context.selectorCache, point, statement.selectors[count - 1], depth);
+                    for (uint256 j = count - 1; j != 0; --j) {
                         inner = EF.add(
                             Packed.mul(inner, gamma),
                             Weight.selector(context.selectorCache, point, statement.selectors[j - 1], depth)
@@ -501,19 +502,20 @@ library LeanVmWhir {
             }
         }
         SharedWeights memory context;
-        context.selectorCache = Weight.initialize(depth > 10 ? 10 : depth);
         context.common = new SharedCommon[](count);
         context.gammaSquares[0] = gamma;
         unchecked {
             for (uint256 k = 1; k < 8; ++k) {
-                context.gammaSquares[k] = Packed.mul(context.gammaSquares[k - 1], context.gammaSquares[k - 1]);
+                context.gammaSquares[k] = EF.square(context.gammaSquares[k - 1]);
             }
-            for (uint256 group; group < 3; ++group) {
-                contribution = EF.add(
-                    contribution, Packed.mul(thetaPower, groupWeightSharedCd(groups[group], gamma, point, context))
-                );
-                if (group < 2) thetaPower = Packed.mul(thetaPower, theta);
-            }
+            context.selectorCache = Weight.initialize(depth > 10 ? 10 : depth, point, context.gammaSquares);
+            contribution = Packed.mul(thetaPower, groupWeightSharedCd(groups[0], gamma, point, context));
+            thetaPower = Packed.mul(thetaPower, theta);
+            contribution =
+                EF.add(contribution, Packed.mul(thetaPower, groupWeightSharedCd(groups[1], gamma, point, context)));
+            thetaPower = Packed.mul(thetaPower, theta);
+            contribution =
+                EF.add(contribution, Packed.mul(thetaPower, groupWeightSharedCd(groups[2], gamma, point, context)));
         }
     }
 
@@ -538,7 +540,7 @@ library LeanVmWhir {
         state.duplex();
         initial.polynomialRandomness = state.sample();
         uint256[3] memory scalars =
-            [ONE, initial.polynomialRandomness, Packed.mul(initial.polynomialRandomness, initial.polynomialRandomness)];
+            [ONE, initial.polynomialRandomness, EF.square(initial.polynomialRandomness)];
         state.duplex();
         uint256[] memory oodPoints = state.sampleMany(oodCount);
         uint256[] memory oodAnswers = state.readExtension(transcript, oodCount);
@@ -615,7 +617,7 @@ library LeanVmWhir {
         uint256 helperOffset = secondaryOffset + batchBytes;
         queries.points = new uint256[](qCount);
         queries.values = new uint256[](qCount);
-        uint256 lambdaSquared = Packed.mul(polynomialRandomness, polynomialRandomness);
+        uint256 lambdaSquared = EF.square(polynomialRandomness);
         uint256 powTable = _preparePow16Table(params.generator, height);
         uint256 rowBytes = width << 2;
         unchecked {
