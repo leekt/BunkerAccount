@@ -575,6 +575,9 @@ contract EntryPointCompactChunkAgg is EntryPoint {
         }
 
         require(cursor == len, InvalidCompactRecord());
+        assembly ("memory-safe") {
+            mstore(0x40, hashBuf)
+        }
     }
 
     function _executeCompactOpsFlat(

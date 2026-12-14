@@ -49,23 +49,19 @@ contract LeanSphincsClaimAggregator is IClaimAggregator {
             mstore(0x40, scratch)
         }
 
-        _buildSortedStatement(claims, stDst, scratch);
-
         address verifier = address(AGGREGATE_VERIFIER);
         bytes4 sel = ILeanSphincsAggregateVerifier.verifyAggregate.selector;
+        assembly ("memory-safe") {
+            mstore(add(stDst, sub(paddedSt, 32)), 0)
+        }
+        _buildSortedStatement(claims, stDst, scratch);
+
         bool valid;
         assembly ("memory-safe") {
             mstore(ptr, sel)
             mstore(add(ptr, 0x04), 0x40)
             mstore(add(ptr, 0x24), add(0x60, paddedSt))
             mstore(add(ptr, 0x44), stLen)
-            // Zero-pad trailing bytes of statement before writing proof length.
-            let stRem := and(stLen, 31)
-            if stRem {
-                let tailPos := add(stDst, sub(stLen, stRem))
-                let keepMask := not(sub(shl(mul(sub(32, stRem), 8), 1), 1))
-                mstore(tailPos, and(mload(tailPos), keepMask))
-            }
 
             let prLenPos := add(stDst, paddedSt)
             mstore(prLenPos, prLen)
@@ -117,7 +113,7 @@ contract LeanSphincsClaimAggregator is IClaimAggregator {
             return;
         }
 
-        if (count <= 32) {
+        if (count <= 12) {
             bool dup;
             assembly ("memory-safe") {
                 let mask4 := 0xffffffff00000000000000000000000000000000000000000000000000000000
@@ -154,6 +150,94 @@ contract LeanSphincsClaimAggregator is IClaimAggregator {
                     for {} gt(rp, dst) {} {
                         let prevPtr := sub(rp, 68)
                         let pW0 := mload(prevPtr)
+                        if lt(pW0, w0) { break }
+                        let pTWord := mload(add(prevPtr, 32))
+                        let pD := mload(add(prevPtr, 36))
+                        if eq(pW0, w0) {
+                            let pT := and(pTWord, mask4)
+                            let prevGt := 0
+                            switch eq(pT, tail)
+                            case 0 { prevGt := gt(pT, tail) }
+                            default { prevGt := gt(pD, digest) }
+                            if iszero(prevGt) { break }
+                        }
+                        mstore(rp, pW0)
+                        mstore(add(rp, 32), pTWord)
+                        mstore(add(rp, 36), pD)
+                        rp := prevPtr
+                    }
+                    mstore(rp, w0)
+                    mstore(add(rp, 32), tail)
+                    mstore(add(rp, 36), digest)
+                    recEnd := add(recEnd, 68)
+                }
+            }
+            if (dup) revert DuplicateOperation();
+            return;
+        }
+
+        _buildSortedStatementLarge(claims, dst, typeHash);
+    }
+
+    function _buildSortedStatementLarge(AuthenticatedClaim[] calldata claims, uint256 dst, bytes32 typeHash)
+        private
+        pure
+    {
+        uint256 count = claims.length;
+        uint256[] memory keys = new uint256[](count);
+        bytes32[] memory opHashes = new bytes32[](count);
+        assembly ("memory-safe") {
+            let cPtr := claims.offset
+            let kPtr := add(keys, 32)
+            let hPtr := add(opHashes, 32)
+            let hiMask := not(0xffff)
+            for { let i := 0 } lt(i, count) {
+                i := add(i, 1)
+                cPtr := add(cPtr, 0x60)
+                kPtr := add(kPtr, 32)
+                hPtr := add(hPtr, 32)
+            } {
+                mstore(kPtr, or(and(calldataload(cPtr), hiMask), i))
+                mstore(hPtr, calldataload(add(cPtr, 0x40)))
+            }
+        }
+        if (LibSort.hasDuplicate(opHashes)) revert DuplicateOperation();
+        LibSort.sort(keys);
+
+        assembly ("memory-safe") {
+            let mask4 := 0xffffffff00000000000000000000000000000000000000000000000000000000
+            let hiMask := not(0xffff)
+            let kPtr := add(keys, 32)
+            let cBase := claims.offset
+            let rPtr := dst
+            let prevHi := 0
+            mstore(0x00, typeHash)
+            for { let i := 0 } lt(i, count) {
+                i := add(i, 1)
+                kPtr := add(kPtr, 32)
+                rPtr := add(rPtr, 68)
+            } {
+                let key := mload(kPtr)
+                let idx := and(key, 0xffff)
+                let hi := and(key, hiMask)
+                let cPtr := add(cBase, mul(idx, 0x60))
+                let w0 := calldataload(cPtr)
+                let tail := and(calldataload(add(cPtr, 0x20)), mask4)
+                mstore(0x20, calldataload(add(cPtr, 0x40)))
+                let digest := keccak256(0x00, 0x40)
+
+                switch and(gt(i, 0), eq(hi, prevHi))
+                case 0 {
+                    mstore(rPtr, w0)
+                    mstore(add(rPtr, 32), tail)
+                    mstore(add(rPtr, 36), digest)
+                }
+                default {
+                    let rp := rPtr
+                    for {} gt(rp, dst) {} {
+                        let prevPtr := sub(rp, 68)
+                        let pW0 := mload(prevPtr)
+                        if iszero(eq(and(pW0, hiMask), hi)) { break }
                         let pT := and(mload(add(prevPtr, 32)), mask4)
                         let pD := mload(add(prevPtr, 36))
                         let prevGt := 0
@@ -173,126 +257,9 @@ contract LeanSphincsClaimAggregator is IClaimAggregator {
                     mstore(rp, w0)
                     mstore(add(rp, 32), tail)
                     mstore(add(rp, 36), digest)
-                    recEnd := add(recEnd, 68)
                 }
+                prevHi := hi
             }
-            if (dup) revert DuplicateOperation();
-            return;
-        }
-
-        // General O(N log N) path for 33..1024 claims.
-        bytes32[] memory digests = new bytes32[](count);
-        assembly ("memory-safe") {
-            let mask4 := 0xffffffff00000000000000000000000000000000000000000000000000000000
-            let cPtr := claims.offset
-            let dPtr := add(digests, 32)
-            let rPtr := dst
-            let cEnd := add(cPtr, mul(count, 0x60))
-            mstore(0x00, typeHash)
-            for {} lt(cPtr, cEnd) {
-                cPtr := add(cPtr, 0x60)
-                dPtr := add(dPtr, 32)
-                rPtr := add(rPtr, 68)
-            } {
-                mstore(0x20, calldataload(add(cPtr, 0x40)))
-                let digest := keccak256(0x00, 0x40)
-                mstore(dPtr, digest)
-                mstore(rPtr, calldataload(cPtr))
-                mstore(add(rPtr, 32), and(calldataload(add(cPtr, 0x20)), mask4))
-                mstore(add(rPtr, 36), digest)
-            }
-        }
-        if (LibSort.hasDuplicate(digests)) revert DuplicateOperation();
-
-        unchecked {
-            for (uint256 i = count >> 1; i > 0; --i) {
-                _siftDownStatement(dst, i - 1, count);
-            }
-            for (uint256 end = count - 1; end > 0; --end) {
-                _swapRecord(dst, 0, end);
-                _siftDownStatement(dst, 0, end);
-            }
-        }
-    }
-
-    function _siftDownStatement(uint256 base, uint256 parent, uint256 end) private pure {
-        assembly ("memory-safe") {
-            let mask4 := 0xffffffff00000000000000000000000000000000000000000000000000000000
-            for {} 1 {} {
-                let child := add(shl(1, parent), 1)
-                if iszero(lt(child, end)) { break }
-
-                let cPtr := add(base, mul(child, 68))
-                let cW0 := mload(cPtr)
-                let cT := and(mload(add(cPtr, 32)), mask4)
-                let cD := mload(add(cPtr, 36))
-
-                let right := add(child, 1)
-                if lt(right, end) {
-                    let rPtr := add(cPtr, 68)
-                    let rW0 := mload(rPtr)
-                    let rT := and(mload(add(rPtr, 32)), mask4)
-                    let rD := mload(add(rPtr, 36))
-                    let childLtRight := 0
-                    switch eq(cW0, rW0)
-                    case 0 { childLtRight := lt(cW0, rW0) }
-                    default {
-                        switch eq(cT, rT)
-                        case 0 { childLtRight := lt(cT, rT) }
-                        default { childLtRight := lt(cD, rD) }
-                    }
-                    if childLtRight {
-                        child := right
-                        cPtr := rPtr
-                        cW0 := rW0
-                        cT := rT
-                        cD := rD
-                    }
-                }
-
-                let pPtr := add(base, mul(parent, 68))
-                let pW0 := mload(pPtr)
-                let pT := and(mload(add(pPtr, 32)), mask4)
-                let pD := mload(add(pPtr, 36))
-                let parentLtChild := 0
-                switch eq(pW0, cW0)
-                case 0 { parentLtChild := lt(pW0, cW0) }
-                default {
-                    switch eq(pT, cT)
-                    case 0 { parentLtChild := lt(pT, cT) }
-                    default { parentLtChild := lt(pD, cD) }
-                }
-                if iszero(parentLtChild) { break }
-
-                mstore(pPtr, cW0)
-                mstore(add(pPtr, 32), cT)
-                mstore(add(pPtr, 36), cD)
-                mstore(cPtr, pW0)
-                mstore(add(cPtr, 32), pT)
-                mstore(add(cPtr, 36), pD)
-
-                parent := child
-            }
-        }
-    }
-
-    function _swapRecord(uint256 base, uint256 a, uint256 b) private pure {
-        assembly ("memory-safe") {
-            let mask4 := 0xffffffff00000000000000000000000000000000000000000000000000000000
-            let aPtr := add(base, mul(a, 68))
-            let bPtr := add(base, mul(b, 68))
-            let aW0 := mload(aPtr)
-            let aT := and(mload(add(aPtr, 32)), mask4)
-            let aD := mload(add(aPtr, 36))
-            let bW0 := mload(bPtr)
-            let bT := and(mload(add(bPtr, 32)), mask4)
-            let bD := mload(add(bPtr, 36))
-            mstore(aPtr, bW0)
-            mstore(add(aPtr, 32), bT)
-            mstore(add(aPtr, 36), bD)
-            mstore(bPtr, aW0)
-            mstore(add(bPtr, 32), aT)
-            mstore(add(bPtr, 36), aD)
         }
     }
 }
