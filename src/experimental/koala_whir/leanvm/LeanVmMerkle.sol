@@ -378,7 +378,6 @@ library LeanVmMerkle {
                 for {} lt(readPos, liveBytes) {} {
                     let node := mload(add(nodeWords, readPos))
                     let current := mload(add(digests, readPos))
-                    let sibling
                     let paired := 0
                     let nextRead := add(readPos, 32)
                     if and(iszero(and(node, 1)), lt(nextRead, liveBytes)) {
@@ -386,17 +385,17 @@ library LeanVmMerkle {
                     }
                     switch paired
                     case 1 {
-                        sibling := mload(add(digests, nextRead))
+                        mstore(buf1, current)
+                        mstore(buf33, mload(add(digests, nextRead)))
                         readPos := add(readPos, 64)
                     }
                     default {
-                        sibling := and(calldataload(pPtr), notMask)
+                        let side := shl(5, and(node, 1))
+                        mstore(add(buf1, side), current)
+                        mstore(sub(buf33, side), and(calldataload(pPtr), notMask))
                         pPtr := add(pPtr, 30)
                         readPos := nextRead
                     }
-                    let side := shl(5, and(node, 1))
-                    mstore(add(buf1, side), current)
-                    mstore(sub(buf33, side), sibling)
                     mstore(add(nodeWords, writePos), shr(1, node))
                     mstore(add(digests, writePos), and(keccak256(buffer, 65), notMask))
                     writePos := add(writePos, 32)

@@ -238,12 +238,13 @@ library LeanVmWhirFolding {
                 wPtr := add(wPtr, 512)
             }
             let M := 0x7f000001
+            let mask80 := 0xffffffffffffffffffff
             out := or(
                 or(
-                    or(shl(224, mod(shr(176, shl(176, a)), M)), shl(192, mod(shr(176, shl(96, a)), M))),
+                    or(shl(224, mod(and(a, mask80), M)), shl(192, mod(and(shr(80, a), mask80), M))),
                     shl(160, mod(shr(160, a), M))
                 ),
-                or(shl(128, mod(shr(176, shl(176, b)), M)), shl(96, mod(shr(80, b), M)))
+                or(shl(128, mod(and(b, mask80), M)), shl(96, mod(shr(80, b), M)))
             )
         }
     }
@@ -292,11 +293,13 @@ library LeanVmWhirFolding {
             let M := 0x7f000001
             let mask51 := 0x7ffffffffffff
             let reduceBias := 0x7efffc0103fffc0000000000
+            let l0 := and(c0, mask51)
+            let h0 := and(c1, mask51)
             let r0 :=
                 mod(
                     sub(
-                        add(add(add(and(c0, mask51), shl(16, and(c2, mask51))), shl(32, and(c1, mask51))), reduceBias),
-                        shl(16, add(and(c0, mask51), and(c1, mask51)))
+                        add(add(add(l0, shl(16, and(c2, mask51))), shl(32, h0)), reduceBias),
+                        shl(16, add(l0, h0))
                     ),
                     M
                 )
