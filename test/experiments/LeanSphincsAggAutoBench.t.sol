@@ -18,7 +18,7 @@ import {
 } from "../../src/interfaces/IClaimAggregator.sol";
 import {LeanSphincsClaimAggregator} from "../../src/aggregators/LeanSphincsClaimAggregator.sol";
 import {Groth16ClaimAggregator} from "../../src/aggregators/Groth16ClaimAggregator.sol";
-import {FflonkClaimAggregator} from "../../src/aggregators/FflonkClaimAggregator.sol";
+import {PlonkKzgClaimAggregator} from "../../src/aggregators/PlonkKzgClaimAggregator.sol";
 import {LeanSphincsClaimValidator} from "../../src/validators/LeanSphincsClaimValidator.sol";
 import {LeanSphincsVerifierHandrolled} from "kernel-7579-plugins/utils/LeanSphincsVerifierHandrolled.sol";
 import {ILeanSphincs} from "kernel-7579-plugins/interfaces/ILeanSphincs.sol";
@@ -38,7 +38,7 @@ contract LeanSphincsAggAutoBench is Test {
     LeanSphincsVerifierHandrolled internal directVerifier;
     StatementBoundAggregateVerifier internal stmtVerifier;
     LeanSphincsClaimAggregator internal leanClaimAgg;
-    FflonkClaimAggregator internal snarkAgg;
+    PlonkKzgClaimAggregator internal snarkAgg;
     LeanSphincsClaimValidator internal compactVal;
     LeanSphincsClaimValidator internal claimVal;
     KernelUUPS internal compactKernelImpl;
@@ -54,7 +54,7 @@ contract LeanSphincsAggAutoBench is Test {
         directVerifier = new LeanSphincsVerifierHandrolled();
         stmtVerifier = new StatementBoundAggregateVerifier();
         leanClaimAgg = new LeanSphincsClaimAggregator(stmtVerifier);
-        snarkAgg = new FflonkClaimAggregator(_testFflonkVK());
+        snarkAgg = new PlonkKzgClaimAggregator(_testPlonkVK());
 
         compactVal = new LeanSphincsClaimValidator(
             IEntryPointClaimAggregation(address(compactEp)), ILeanSphincs(address(directVerifier)), address(leanClaimAgg)
@@ -80,7 +80,7 @@ contract LeanSphincsAggAutoBench is Test {
         res = abi.decode(out, (uint256));
     }
 
-    function _testFflonkVK() internal view returns (FflonkClaimAggregator.VerifyingKey memory vk) {
+    function _testPlonkVK() internal view returns (PlonkKzgClaimAggregator.VerifyingKey memory vk) {
         vk.c0 = _g1Mul(13);
         // 7 * G2 (tau = 7)
         vk.tauG2 = [
@@ -91,31 +91,35 @@ contract LeanSphincsAggAutoBench is Test {
         ];
     }
 
-    function _proveFflonk(AuthenticatedClaim[] memory claims) internal view returns (bytes memory proof) {
+    function _provePlonkKzg(AuthenticatedClaim[] memory claims) internal view returns (bytes memory proof) {
         uint256 x = snarkAgg.publicInputFor(claims);
         uint256 tau = 7;
         uint256 c0 = 13;
         uint256 c1 = 19;
+        uint256 c2 = 23;
         uint256[2] memory c1Pt = _g1Mul(c1);
+        uint256[2] memory c2Pt = _g1Mul(c2);
 
-        uint256 z = uint256(keccak256(abi.encode(snarkAgg.VK_DIGEST(), x, c1Pt[0], c1Pt[1]))) % R;
-        uint256 evalF = 123456789;
-        uint256 v = uint256(keccak256(abi.encode(z, evalF))) % R;
+        uint256 z = uint256(keccak256(abi.encode(snarkAgg.VK_DIGEST(), x, c1Pt[0], c1Pt[1], c2Pt[0], c2Pt[1]))) % R;
+        uint256 evalA = 123456789;
+        uint256 evalT = 987654321;
+        uint256 v = uint256(keccak256(abi.encode(z, evalA, evalT))) % R;
+        uint256 v2 = mulmod(v, v, R);
 
-        uint256 eval0 = addmod(mulmod(evalF, evalF, R), x, R);
-        uint256 num1 = addmod(addmod(c0, mulmod(v, c1, R), R), R - addmod(eval0, mulmod(v, evalF, R), R), R);
-        uint256 den1 = addmod(tau, R - z, R);
-        uint256 w1 = mulmod(num1, _modInvR(den1), R);
-        uint256[2] memory w1Pt = _g1Mul(w1);
+        uint256 zp = z;
+        for (uint256 i; i < 6; ++i) zp = mulmod(zp, zp, R);
+        uint256 zh = addmod(zp, R - 1, R);
+        uint256 zhT = mulmod(zh, evalT, R);
+        uint256 eval0 = addmod(addmod(mulmod(evalA, evalA, R), x, R), R - zhT, R);
+        uint256 eComb = addmod(addmod(eval0, mulmod(v, evalA, R), R), mulmod(v2, evalT, R), R);
 
-        uint256 y = uint256(keccak256(abi.encode(v, w1Pt[0], w1Pt[1]))) % R;
-        uint256 evalQ = 987654321;
-        uint256 num2 = addmod(c1, R - evalQ, R);
-        uint256 den2 = addmod(tau, R - y, R);
-        uint256 w2 = mulmod(num2, _modInvR(den2), R);
-        uint256[2] memory w2Pt = _g1Mul(w2);
+        uint256 lhs = addmod(addmod(c0, mulmod(v, c1, R), R), mulmod(v2, c2, R), R);
+        uint256 num = addmod(lhs, R - eComb, R);
+        uint256 den = addmod(tau, R - z, R);
+        uint256 w = mulmod(num, _modInvR(den), R);
+        uint256[2] memory wPt = _g1Mul(w);
 
-        proof = abi.encode(c1Pt[0], c1Pt[1], w1Pt[0], w1Pt[1], w2Pt[0], w2Pt[1], evalF, evalQ);
+        proof = abi.encode(c1Pt[0], c1Pt[1], c2Pt[0], c2Pt[1], wPt[0], wPt[1], evalA, evalT);
     }
 
     function _deployCompactKernelFast(bytes32 pk, bytes4 tail, address agg) internal returns (KernelUUPS acc) {
@@ -397,32 +401,32 @@ contract LeanSphincsAggAutoBench is Test {
             bytes memory opsBlob = _encodeCompactOps(senders, cds);
 
             AuthenticatedClaim[] memory claims0 = _buildCompactClaims(hdr, senders, creds, tails, nonces0, cds);
-            bytes memory proof0 = _proveFflonk(claims0);
+            bytes memory proof0 = _provePlonkKzg(claims0);
             vm.prank(bundler, bundler);
             compactEp.handleCompactBatch(hdr, address(snarkAgg), opsBlob, proof0, beneficiary, 0);
 
             AuthenticatedClaim[] memory claims1 = _buildCompactClaims(hdr, senders, creds, tails, nonces1, cds);
-            bytes memory proof1 = _proveFflonk(claims1);
+            bytes memory proof1 = _provePlonkKzg(claims1);
 
             uint256 gV0 = gasleft();
             snarkAgg.validateClaims(claims1, proof1);
             groth16VerifyGas = gV0 - gasleft();
 
-            // Tamper check on proof point, proof eval, claim pk, and duplicate op
+            // Tamper check on proof eval, claim pk, and duplicate op
             bytes memory badProof = bytes.concat(proof1);
-            badProof[223] ^= 0x01; // flip evalF bit
-            vm.expectRevert(FflonkClaimAggregator.InvalidProof.selector);
+            badProof[223] ^= 0x01; // flip evalA bit
+            vm.expectRevert(PlonkKzgClaimAggregator.InvalidProof.selector);
             snarkAgg.validateClaims(claims1, badProof);
 
             AuthenticatedClaim[] memory badClaims = new AuthenticatedClaim[](n);
             for (uint256 i; i < n; ++i) badClaims[i] = claims1[i];
             badClaims[3].pkWord0 = bytes32(uint256(badClaims[3].pkWord0) ^ 1);
-            vm.expectRevert(FflonkClaimAggregator.InvalidProof.selector);
+            vm.expectRevert(PlonkKzgClaimAggregator.InvalidProof.selector);
             snarkAgg.validateClaims(badClaims, proof1);
 
             badClaims[3] = claims1[3];
             badClaims[4].userOpHash = claims1[0].userOpHash;
-            vm.expectRevert(FflonkClaimAggregator.DuplicateOperation.selector);
+            vm.expectRevert(PlonkKzgClaimAggregator.DuplicateOperation.selector);
             snarkAgg.validateClaims(badClaims, proof1);
 
             uint256 balBefore = recipient.balance;
