@@ -346,14 +346,7 @@ library LeanVmWhir {
         if (statement.isNext) {
             return Poly.next(statement.point, Poly.slice(point, offset, sLen));
         }
-        if (sLen == 0) return ONE;
-        uint256[] memory sp = statement.point;
-        unchecked {
-            common = Packed.eq(sp[0], point[offset]);
-            for (uint256 k = 1; k < sLen; ++k) {
-                common = Packed.mul(common, Packed.eq(sp[k], point[offset + k]));
-            }
-        }
+        return Packed.eqProductMem(point, offset, statement.point, sLen);
     }
 
     function statementCommonCd(uint256[] calldata claimPoint, uint256[] memory point)
@@ -363,13 +356,7 @@ library LeanVmWhir {
     {
         uint256 sLen = claimPoint.length;
         if (sLen == 0) return ONE;
-        uint256 offset = point.length - sLen;
-        unchecked {
-            common = Packed.eq(claimPoint[0], point[offset]);
-            for (uint256 k = 1; k < sLen; ++k) {
-                common = Packed.mul(common, Packed.eq(claimPoint[k], point[offset + k]));
-            }
-        }
+        return Packed.eqProductCd(claimPoint, point, point.length - sLen);
     }
 
     function sharedCommonCd(Statement calldata statement, uint256[] memory point, SharedWeights memory context)
