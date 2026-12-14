@@ -55,64 +55,63 @@ library LeanVmTwoCommitmentExecution {
         return 2;
     }
 
+    error InvalidTwoCommitment();
+
     function validateTwoCommitmentConfig(Config memory config, TwoCommitmentConfig memory twoCommitment) internal pure {
         uint256 variables = config.whir.variables;
-        require(
-            twoCommitment.modeTag == TWO_COMMITMENT_MODE_TAG
-                && twoCommitment.batchingPowBits == TWO_COMMITMENT_BATCHING_POW_BITS,
-            "TWO_COMMITMENT_MODE"
-        );
-        require(variables != 0 && variables < 256, "TWO_COMMITMENT_LAYOUT");
+        if (
+            twoCommitment.modeTag != TWO_COMMITMENT_MODE_TAG
+                || twoCommitment.batchingPowBits != TWO_COMMITMENT_BATCHING_POW_BITS || variables == 0
+                || variables >= 256
+        ) revert InvalidTwoCommitment();
         uint256 fullLength = uint256(1) << variables;
 
         if (numSecondaryStatements(twoCommitment) <= 1) {
-            // Single-program mode: groups[1] carries only optional pinned zero anchor + fixed-program bytecode.
-            require(
-                twoCommitment.secondaryActualDataLength != 0 && twoCommitment.secondaryActualDataLength <= fullLength,
-                "TWO_COMMITMENT_LENGTH"
-            );
-            require(
-                config.bytecodeLog + 4 + twoCommitment.executionBytecodePointPrefix.length == variables,
-                "TWO_COMMITMENT_MEMORY"
-            );
-            for (uint256 i; i < twoCommitment.executionBytecodePointPrefix.length; ++i) {
-                uint256 bit = twoCommitment.executionBytecodePointPrefix[i];
-                require(bit == 0 || bit == ONE, "TWO_COMMITMENT_MEMORY");
+            if (
+                twoCommitment.secondaryActualDataLength == 0 || twoCommitment.secondaryActualDataLength > fullLength
+                    || config.bytecodeLog + 4 + twoCommitment.executionBytecodePointPrefix.length != variables
+            ) revert InvalidTwoCommitment();
+            unchecked {
+                for (uint256 i; i < twoCommitment.executionBytecodePointPrefix.length; ++i) {
+                    uint256 bit = twoCommitment.executionBytecodePointPrefix[i];
+                    if (bit != 0 && bit != ONE) revert InvalidTwoCommitment();
+                }
             }
             return;
         }
 
         uint256[3] memory dimensions = twoCommitment.programDimensions;
-        require(
-            dimensions[0] + 1 <= variables && dimensions[1] + 1 == dimensions[0] && dimensions[2] == dimensions[1],
-            "TWO_COMMITMENT_LAYOUT"
-        );
+        if (
+            dimensions[0] + 1 > variables || dimensions[1] + 1 != dimensions[0] || dimensions[2] != dimensions[1]
+        ) revert InvalidTwoCommitment();
         uint256 programLength =
             (uint256(1) << dimensions[0]) + (uint256(1) << dimensions[1]) + (uint256(1) << dimensions[2]);
-        require(
-            twoCommitment.secondaryActualDataLength == programLength && programLength <= fullLength,
-            "TWO_COMMITMENT_LENGTH"
-        );
+        if (twoCommitment.secondaryActualDataLength != programLength || programLength > fullLength) {
+            revert InvalidTwoCommitment();
+        }
         uint256 padding = variables - dimensions[0] - 1;
         uint256 sparkPrefixLength = padding + 1;
         uint256 liftPrefixLength = padding + 2;
         uint256 liftClaimLength = (dimensions[1] + 1) * 5;
         uint256 liftClaimPaddedLength = (liftClaimLength + 7) & ~uint256(7);
-        require(
-            twoCommitment.secondaryStatementPublicMemoryOffsets[0] == 16 + liftClaimPaddedLength
-                && twoCommitment.secondaryStatementPublicMemoryOffsets[1] == 8
-                && twoCommitment.secondaryStatementPointPrefixLengths[0] == sparkPrefixLength
-                && twoCommitment.secondaryStatementPointPrefixLengths[1] == liftPrefixLength
-                && twoCommitment.secondaryStatementPointPrefixes.length == sparkPrefixLength + liftPrefixLength
-                && twoCommitment.executionBytecodePointPrefix.length == liftPrefixLength,
-            "TWO_COMMITMENT_MEMORY"
-        );
-        for (uint256 i; i < twoCommitment.secondaryStatementPointPrefixes.length; ++i) {
-            uint256 expected = i == sparkPrefixLength + padding ? ONE : 0;
-            require(twoCommitment.secondaryStatementPointPrefixes[i] == expected, "TWO_COMMITMENT_MEMORY");
-        }
-        for (uint256 i; i < liftPrefixLength; ++i) {
-            require(twoCommitment.executionBytecodePointPrefix[i] == (i < padding ? 0 : ONE), "TWO_COMMITMENT_MEMORY");
+        if (
+            twoCommitment.secondaryStatementPublicMemoryOffsets[0] != 16 + liftClaimPaddedLength
+                || twoCommitment.secondaryStatementPublicMemoryOffsets[1] != 8
+                || twoCommitment.secondaryStatementPointPrefixLengths[0] != sparkPrefixLength
+                || twoCommitment.secondaryStatementPointPrefixLengths[1] != liftPrefixLength
+                || twoCommitment.secondaryStatementPointPrefixes.length != sparkPrefixLength + liftPrefixLength
+                || twoCommitment.executionBytecodePointPrefix.length != liftPrefixLength
+        ) revert InvalidTwoCommitment();
+        unchecked {
+            for (uint256 i; i < twoCommitment.secondaryStatementPointPrefixes.length; ++i) {
+                uint256 expected = i == sparkPrefixLength + padding ? ONE : 0;
+                if (twoCommitment.secondaryStatementPointPrefixes[i] != expected) revert InvalidTwoCommitment();
+            }
+            for (uint256 i; i < liftPrefixLength; ++i) {
+                if (twoCommitment.executionBytecodePointPrefix[i] != (i < padding ? 0 : ONE)) {
+                    revert InvalidTwoCommitment();
+                }
+            }
         }
     }
 

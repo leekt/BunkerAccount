@@ -116,16 +116,26 @@ library LeanVmGroupedLogUp {
     }
 
     function eqValues(uint256[] memory point) internal pure returns (uint256[] memory out) {
-        out = new uint256[](uint256(1) << point.length);
-        out[0] = ONE;
-        uint256 size = 1;
-        for (uint256 i; i < point.length; ++i) {
-            for (uint256 j = size; j != 0; --j) {
-                uint256 right = out[j - 1].mul(point[i]);
-                out[2 * j - 2] = out[j - 1].sub(right);
-                out[2 * j - 1] = right;
+        uint256 pLen = point.length;
+        out = new uint256[](uint256(1) << pLen);
+        if (pLen == 0) {
+            out[0] = ONE;
+            return out;
+        }
+        unchecked {
+            out[0] = ONE.sub(point[0]);
+            out[1] = point[0];
+            uint256 size = 2;
+            for (uint256 i = 1; i < pLen; ++i) {
+                uint256 pi = point[i];
+                for (uint256 j = size; j != 0; --j) {
+                    uint256 prev = out[j - 1];
+                    uint256 right = prev.mul(pi);
+                    out[2 * j - 2] = prev.sub(right);
+                    out[2 * j - 1] = right;
+                }
+                size <<= 1;
             }
-            size <<= 1;
         }
     }
 

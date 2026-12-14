@@ -54,82 +54,85 @@ library LeanVmGroupedExecution {
         if (hasPublicMemory) {
             groups[0][at++] = regionStatement;
         }
-        for (uint256 i; i < 5; ++i) {
-            uint256 kind = l.order[i];
-            uint256 h = l.heights[kind];
-            uint256[] memory point = claims.points[kind];
-            uint256[] memory values = claims.values[kind];
-            if (kind == 0) {
-                uint256[] memory selectors = new uint256[](16);
-                for (uint256 j; j < 8; ++j) {
-                    selectors[2 * j] = j;
-                    selectors[2 * j + 1] = 8 + j;
+        unchecked {
+            for (uint256 i; i < 5; ++i) {
+                uint256 kind = l.order[i];
+                uint256 h = l.heights[kind];
+                uint256[] memory point = claims.points[kind];
+                uint256[] memory values = claims.values[kind];
+                if (kind == 0) {
+                    uint256[] memory selectors = new uint256[](16);
+                    for (uint256 j; j < 8; ++j) {
+                        selectors[2 * j] = j;
+                        selectors[2 * j + 1] = 8 + j;
+                    }
+                    groups[0][at++] = Whir.Statement(n, point, selectors, Poly.slice(values, 0, 16), false);
+                } else if (kind == 1) {
+                    uint256[] memory acc = new uint256[](8);
+                    uint256[] memory instructions = new uint256[](8);
+                    for (uint256 j; j < 8; ++j) {
+                        instructions[j] = values[2 * j];
+                        acc[j] = values[2 * j + 1];
+                    }
+                    groups[0][at++] =
+                        Whir.Statement(n, point, consecutive((uint256(2) << l.memoryLog) >> h, 8), acc, false);
+                    uint256[] memory fixedPoint = new uint256[](h + 4);
+                    for (uint256 j; j < h; ++j) {
+                        fixedPoint[j] = point[j];
+                    }
+                    for (uint256 j; j < 4; ++j) {
+                        fixedPoint[h + j] = beta[j];
+                    }
+                    uint256 prefixLen = fixedConfig.executionBytecodePointPrefix.length;
+                    if (l.bytecodeLog + 4 + prefixLen != n) revert InvalidGroupedExecution();
+                    uint256 prefixSelector;
+                    for (uint256 j; j < prefixLen; ++j) {
+                        uint256 bit = fixedConfig.executionBytecodePointPrefix[j];
+                        if (bit != 0 && bit != ONE) revert InvalidGroupedExecution();
+                        prefixSelector = (prefixSelector << 1) | (bit == ONE ? 1 : 0);
+                    }
+                    uint256 fixedOffset = prefixSelector << (l.bytecodeLog + 4);
+                    groups[1][numSecondary] =
+                        Whir.Statement(n, fixedPoint, consecutive(fixedOffset >> (h + 4), 8), instructions, false);
                 }
-                groups[0][at++] = Whir.Statement(n, point, selectors, Poly.slice(values, 0, 16), false);
-            } else if (kind == 1) {
-                uint256[] memory acc = new uint256[](8);
-                uint256[] memory instructions = new uint256[](8);
-                for (uint256 j; j < 8; ++j) {
-                    instructions[j] = values[2 * j];
-                    acc[j] = values[2 * j + 1];
-                }
-                groups[0][at++] = Whir.Statement(n, point, consecutive((uint256(2) << l.memoryLog) >> h, 8), acc, false);
-                uint256[] memory fixedPoint = new uint256[](h + 4);
-                for (uint256 j; j < h; ++j) {
-                    fixedPoint[j] = point[j];
-                }
-                for (uint256 j; j < 4; ++j) {
-                    fixedPoint[h + j] = beta[j];
-                }
-                uint256 prefixLen = fixedConfig.executionBytecodePointPrefix.length;
-                if (l.bytecodeLog + 4 + prefixLen != n) revert InvalidGroupedExecution();
-                uint256 prefixSelector;
-                for (uint256 j; j < prefixLen; ++j) {
-                    uint256 bit = fixedConfig.executionBytecodePointPrefix[j];
-                    if (bit != 0 && bit != ONE) revert InvalidGroupedExecution();
-                    prefixSelector = (prefixSelector << 1) | (bit == ONE ? 1 : 0);
-                }
-                uint256 fixedOffset = prefixSelector << (l.bytecodeLog + 4);
-                groups[1][numSecondary] =
-                    Whir.Statement(n, fixedPoint, consecutive(fixedOffset >> (h + 4), 8), instructions, false);
-            }
-            groups[2][i] = Whir.Statement(
-                n,
-                point,
-                consecutive(l.helperOffsets[kind] >> h, 5 * Grouped.groups(kind)),
-                Poly.slice(values, Grouped.helperStart(kind), 5 * Grouped.groups(kind)),
-                false
-            );
-        }
-        for (uint256 table; table < 3; ++table) {
-            uint256 kind = table + 2;
-            uint256 h = l.heights[kind];
-            uint256 base = l.tableOffsets[table] >> h;
-            if (table == 0) {
-                for (uint256 boundary; boundary < 2; ++boundary) {
-                    groups[0][at++] = Whir.Statement(
-                        n,
-                        new uint256[](0),
-                        single(l.tableOffsets[0] + (boundary == 0 ? 0 : (uint256(1) << h) - 1)),
-                        single(EF.fromBase(boundary == 0 ? 0 : endingPc)),
-                        false
-                    );
-                }
-            }
-            uint256 count = Grouped.columns(table);
-            uint256 shifted = Grouped.shifts(table);
-            if (shifted != 0) {
-                groups[0][at++] = Whir.Statement(
+                groups[2][i] = Whir.Statement(
                     n,
-                    claims.points[kind],
-                    consecutive(base, shifted),
-                    Poly.slice(claims.values[kind], count + 5 * Grouped.groups(kind), shifted),
-                    true
+                    point,
+                    consecutive(l.helperOffsets[kind] >> h, 5 * Grouped.groups(kind)),
+                    Poly.slice(values, Grouped.helperStart(kind), 5 * Grouped.groups(kind)),
+                    false
                 );
             }
-            groups[0][at++] = Whir.Statement(
-                n, claims.points[kind], consecutive(base, count), Poly.slice(claims.values[kind], 0, count), false
-            );
+            for (uint256 table; table < 3; ++table) {
+                uint256 kind = table + 2;
+                uint256 h = l.heights[kind];
+                uint256 base = l.tableOffsets[table] >> h;
+                if (table == 0) {
+                    for (uint256 boundary; boundary < 2; ++boundary) {
+                        groups[0][at++] = Whir.Statement(
+                            n,
+                            new uint256[](0),
+                            single(l.tableOffsets[0] + (boundary == 0 ? 0 : (uint256(1) << h) - 1)),
+                            single(EF.fromBase(boundary == 0 ? 0 : endingPc)),
+                            false
+                        );
+                    }
+                }
+                uint256 count = Grouped.columns(table);
+                uint256 shifted = Grouped.shifts(table);
+                if (shifted != 0) {
+                    groups[0][at++] = Whir.Statement(
+                        n,
+                        claims.points[kind],
+                        consecutive(base, shifted),
+                        Poly.slice(claims.values[kind], count + 5 * Grouped.groups(kind), shifted),
+                        true
+                    );
+                }
+                groups[0][at++] = Whir.Statement(
+                    n, claims.points[kind], consecutive(base, count), Poly.slice(claims.values[kind], 0, count), false
+                );
+            }
         }
         if (at != groups[0].length) revert InvalidGroupedExecution();
         if (numSecondary == 1) {
