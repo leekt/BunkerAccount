@@ -186,10 +186,15 @@ library LeanVmPolynomial {
     {
         uint256 n = x.length;
         require(offset <= y.length && n == y.length - offset, "NEXT_DIM");
-        equality = ONE;
-        uint256 product = ONE;
+        if (n == 0) return (ONE, ONE);
         unchecked {
-            for (uint256 i; i < n; ++i) {
+            uint256 x0 = x[0];
+            uint256 y0 = y[offset];
+            uint256 product = Packed.mul(x0, y0);
+            uint256 xOnly0 = EF.sub(x0, product);
+            out = EF.sub(y0, product);
+            equality = EF.sub(ONE, EF.add(xOnly0, out));
+            for (uint256 i = 1; i < n; ++i) {
                 uint256 xi = x[i];
                 uint256 yi = y[offset + i];
                 uint256 xy = Packed.mul(xi, yi);
@@ -199,25 +204,24 @@ library LeanVmPolynomial {
                 equality = Packed.mul(equality, EF.sub(ONE, EF.add(xOnly, yOnly)));
                 product = Packed.mul(product, xy);
             }
+            out = EF.add(out, product);
         }
-        out = EF.add(out, product);
     }
 
     function coefficients(uint256[] memory values, uint256[] memory point) internal pure returns (uint256 out) {
         uint256 size = values.length;
         uint256 pLen = point.length;
         require(size == (uint256(1) << pLen), "COEFF_DIM");
-        uint256[] memory work = slice(values, 0, size);
         unchecked {
             for (uint256 i; i < pLen; ++i) {
                 size >>= 1;
                 uint256 r = point[i];
                 for (uint256 j; j < size; ++j) {
-                    work[j] = EF.add(work[j], Packed.mul(work[j + size], r));
+                    values[j] = EF.add(values[j], Packed.mul(values[j + size], r));
                 }
             }
         }
-        out = work[0];
+        out = values[0];
     }
 
     function log2(uint256 value) internal pure returns (uint256 out) {
