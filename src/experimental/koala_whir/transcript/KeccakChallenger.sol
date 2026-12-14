@@ -904,19 +904,19 @@ library KeccakChallenger {
     /// @dev Fused sampling of a canonical packed KoalaBearExt5 element (5 base scalars).
     function sampleExt5Packed(State memory self) internal pure returns (uint256 packed) {
         uint256 outIdx = self.outputIndex;
-        bytes32 outBlk = self.outputBlock;
+        uint256 curBlk = outIdx == 0 ? 0 : uint256(self.outputBlock) >> ((DIGEST_BYTES - outIdx) << 3);
         uint256 acc;
         unchecked {
             for (uint256 i; i < 5; ++i) {
                 while (true) {
                     if (outIdx == 0) {
                         _flush(self);
-                        outBlk = self.outputBlock;
+                        curBlk = uint256(self.outputBlock);
                         outIdx = DIGEST_BYTES;
                     }
-                    uint256 shift = (DIGEST_BYTES - outIdx) << 3;
+                    uint256 v = curBlk & KOALABEAR_SAMPLE_MASK;
+                    curBlk >>= 32;
                     outIdx -= 4;
-                    uint256 v = (uint256(outBlk) >> shift) & KOALABEAR_SAMPLE_MASK;
                     if (v < KOALABEAR_MODULUS) {
                         acc = (acc << 32) | v;
                         break;

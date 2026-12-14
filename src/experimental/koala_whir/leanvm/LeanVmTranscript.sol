@@ -105,11 +105,9 @@ library LeanVmTranscript {
                 mstore(add(dst, shl(5, i)), v)
             }
             if iszero(badRange) {
-                for { let i := count } lt(i, paddedCount) { i := add(i, 1) } {
-                    if shr(224, calldataload(add(src, shl(2, i)))) {
-                        badPad := 1
-                        break
-                    }
+                let padBytes := shl(2, sub(paddedCount, count))
+                if padBytes {
+                    badPad := iszero(iszero(shr(sub(256, shl(3, padBytes)), calldataload(add(src, shl(2, count))))))
                 }
             }
         }
