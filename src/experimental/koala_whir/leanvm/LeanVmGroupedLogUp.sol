@@ -134,12 +134,28 @@ library LeanVmGroupedLogUp {
         }
     }
 
+    /// @dev Multiply canonical packed Ext5 element by X in F_p[X]/(X^5 + X^2 - 1):
+    /// (a0, a1, a2, a3, a4) * X = (a4, a0, a1 - a4, a2, a3).
+    function _mulX(uint256 a) private pure returns (uint256 out) {
+        assembly ("memory-safe") {
+            let a4 := and(shr(96, a), 0xffffffff)
+            let a1 := and(shr(192, a), 0xffffffff)
+            let new2 := sub(a1, a4)
+            if lt(a1, a4) { new2 := add(new2, 0x7f000001) }
+            // Shift (a0, a1, a2, a3) right by 32 bits into (lane1, lane2, lane3, lane4),
+            // place a4 at lane0, and replace lane2 with new2.
+            let shifted := and(shr(32, a), 0x00000000ffffffff00000000ffffffffffffffff000000000000000000000000)
+            out := or(or(shl(224, a4), shl(160, new2)), shifted)
+        }
+    }
+
     function helper(uint256[] memory values, uint256 start) private pure returns (uint256 out) {
-        out = values[start];
         unchecked {
-            for (uint256 k = 1; k < 5; ++k) {
-                out = out.add(values[start + k].mul(uint256(1) << (224 - 32 * k)));
-            }
+            out = values[start + 4];
+            out = values[start + 3].add(_mulX(out));
+            out = values[start + 2].add(_mulX(out));
+            out = values[start + 1].add(_mulX(out));
+            out = values[start].add(_mulX(out));
         }
     }
 
@@ -282,13 +298,16 @@ library LeanVmGroupedLogUp {
         (uint256[] memory nums, uint256[] memory dens) = fractions(kind, height, point, values, c);
         unchecked {
             for (uint256 group; group < groups(kind); ++group) {
-                uint256 numerator;
-                uint256 denominator = ONE;
-                uint256 limit = (group + 1) * 8;
+                uint256 jStart = group * 8;
+                uint256 limit = jStart + 8;
                 if (limit > nums.length) limit = nums.length;
-                for (uint256 j = group * 8; j < limit; ++j) {
+                uint256 numerator = nums[jStart];
+                uint256 denominator = dens[jStart];
+                for (uint256 j = jStart + 1; j < limit; ++j) {
                     uint256 dj = dens[j];
-                    numerator = numerator.mul(dj).add(nums[j].mul(denominator));
+                    uint256 nj = nums[j];
+                    uint256 term = nj == ONE ? denominator : nj.mul(denominator);
+                    numerator = numerator.mul(dj).add(term);
                     denominator = denominator.mul(dj);
                 }
                 uint256 inverse = helper(values, helperStart(kind) + group * 5);
