@@ -170,9 +170,8 @@ library LeanVmAir {
             for (uint256 i; i < 16; ++i) {
                 state[i] = _addBaseConst(state[i], _constantScalar(constants, C.SPARSE_FIRST_RC + i));
             }
-            state = _matrix(state, constants, C.SPARSE_M_I);
             uint256[30] memory r80Tail;
-            Linear.unpackRadix80Tail(state, r80Tail);
+            state[0] = Linear.matrix16ToRadix80(state, constants, C.SPARSE_M_I, r80Tail);
             for (uint256 r; r < 20; ++r) {
                 uint256 post = flat[58 + r];
                 _zero(e, state[0].square().mul(state[0]).sub(post));
@@ -332,13 +331,5 @@ library LeanVmAir {
             }
         }
         return state;
-    }
-
-    function _matrix(uint256[16] memory state, bytes memory constants, uint256 offset)
-        private
-        pure
-        returns (uint256[16] memory result)
-    {
-        Linear.matrix16(state, constants, offset, result);
     }
 }

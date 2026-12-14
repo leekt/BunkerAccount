@@ -73,8 +73,7 @@ contract PlonkKzgClaimAggregator is IClaimAggregator {
                 let ptr := mload(0x40)
                 mstore(ptr, domain)
                 let dst := add(ptr, 32)
-                let dupBase := add(dst, mul(count, 68))
-                let dupEnd := dupBase
+                let firstHash := add(ptr, 68)
                 let cPtr := claims.offset
                 let cEnd := add(cPtr, mul(count, 96))
 
@@ -83,19 +82,18 @@ contract PlonkKzgClaimAggregator is IClaimAggregator {
                     dst := add(dst, 68)
                 } {
                     let opHash := calldataload(add(cPtr, 64))
-                    for { let dp := dupBase } lt(dp, dupEnd) { dp := add(dp, 32) } {
+                    let curHashPos := add(dst, 36)
+                    for { let dp := firstHash } lt(dp, curHashPos) { dp := add(dp, 68) } {
                         if eq(mload(dp), opHash) {
                             dup := 1
                             break
                         }
                     }
                     if dup { break }
-                    mstore(dupEnd, opHash)
-                    dupEnd := add(dupEnd, 32)
 
                     mstore(dst, calldataload(cPtr))
                     mstore(add(dst, 32), and(calldataload(add(cPtr, 32)), mask4))
-                    mstore(add(dst, 36), opHash)
+                    mstore(curHashPos, opHash)
                 }
                 if iszero(dup) {
                     pubInput := mod(keccak256(ptr, add(32, mul(count, 68))), SNARK_SCALAR_FIELD)

@@ -38,6 +38,7 @@ library LeanVmAirLinear {
             // At i=1, k = (j + 15) & 15 -> j=0 gives byte 15, j=1 gives byte 0 -> shr(120, mds2)!
             // General: shr(shl(3, and(sub(16, i), 15)), mds2) puts k=(j+16-i)&15 at byte j from LSB!
             let mds2 := 0x030d1643020f3f650102110b01330101030d1643020f3f650102110b01330101
+            let mask40 := 0xffffffffff
             let p := 0x7f000001
             for { let i := 0 } lt(i, 16) { i := add(i, 1) } {
                 let rowWord := shr(shl(3, and(sub(16, i), 15)), mds2)
@@ -62,21 +63,23 @@ library LeanVmAirLinear {
                     add(output, shl(5, i)),
                     or(
                         or(
-                            or(shl(224, mod(shr(216, shl(216, a)), p)), shl(192, mod(shr(216, shl(176, a)), p))),
-                            shl(160, mod(shr(216, shl(136, a)), p))
+                            or(shl(224, mod(and(a, mask40), p)), shl(192, mod(and(shr(40, a), mask40), p))),
+                            shl(160, mod(and(shr(80, a), mask40), p))
                         ),
-                        or(shl(128, mod(shr(216, shl(96, a)), p)), shl(96, mod(shr(160, a), p)))
+                        or(shl(128, mod(and(shr(120, a), mask40), p)), shl(96, mod(shr(160, a), p)))
                     )
                 )
             }
         }
     }
 
-    /// @dev General 16x16 base-field matrix product over radix-80 quintic words.
-    function matrix16(uint256[16] memory input, bytes memory constants, uint256 offset, uint256[16] memory output)
-        internal
-        pure
-    {
+    /// @dev General 16x16 base-field matrix product outputting row 0 packed and rows 1..15 directly in radix-80.
+    function matrix16ToRadix80(
+        uint256[16] memory input,
+        bytes memory constants,
+        uint256 offset,
+        uint256[30] memory r80Tail
+    ) internal pure returns (uint256 out0) {
         if (offset > constants.length / 4 || 256 > constants.length / 4 - offset) {
             revert MatrixConstantsLength();
         }
@@ -95,6 +98,7 @@ library LeanVmAirLinear {
             let rowPtr := add(add(constants, 32), shl(2, offset))
             let mask80 := 0xffffffffffffffffffff
             let p := 0x7f000001
+            let tailDst := r80Tail
             for { let i := 0 } lt(i, 16) {
                 i := add(i, 1)
                 rowPtr := add(rowPtr, 64)
@@ -135,34 +139,20 @@ library LeanVmAirLinear {
                     a := add(a, mul(s, mload(add(sPtr, 448))))
                     b := add(b, mul(s, mload(add(sPtr, 480))))
                 }
-                mstore(
-                    add(output, shl(5, i)),
-                    or(
-                        or(
-                            or(shl(224, mod(and(a, mask80), p)), shl(192, mod(and(shr(80, a), mask80), p))),
-                            shl(160, mod(shr(160, a), p))
-                        ),
-                        or(shl(128, mod(and(b, mask80), p)), shl(96, mod(shr(80, b), p)))
-                    )
-                )
-            }
-        }
-    }
-
-    /// @dev Unpacks state[1..15] from 32-bit packed quintic into radix-80 pairs (lo, hi) once before 20 sparse rounds.
-    function unpackRadix80Tail(uint256[16] memory state, uint256[30] memory r80Tail) internal pure {
-        assembly ("memory-safe") {
-            let m32 := 0xffffffff
-            let src := add(state, 32)
-            let dst := r80Tail
-            let end := add(state, 512)
-            for {} lt(src, end) {
-                src := add(src, 32)
-                dst := add(dst, 64)
-            } {
-                let val := mload(src)
-                mstore(dst, or(or(shr(224, val), shl(80, and(shr(192, val), m32))), shl(160, and(shr(160, val), m32))))
-                mstore(add(dst, 32), or(and(shr(128, val), m32), shl(80, and(shr(96, val), m32))))
+                let r0 := mod(and(a, mask80), p)
+                let r1 := mod(and(shr(80, a), mask80), p)
+                let r2 := mod(shr(160, a), p)
+                let r3 := mod(and(b, mask80), p)
+                let r4 := mod(shr(80, b), p)
+                switch i
+                case 0 {
+                    out0 := or(or(or(shl(224, r0), shl(192, r1)), shl(160, r2)), or(shl(128, r3), shl(96, r4)))
+                }
+                default {
+                    mstore(tailDst, or(or(r0, shl(80, r1)), shl(160, r2)))
+                    mstore(add(tailDst, 32), or(r3, shl(80, r4)))
+                    tailDst := add(tailDst, 64)
+                }
             }
         }
     }
@@ -204,49 +194,53 @@ library LeanVmAirLinear {
     ) internal pure returns (uint256 new0) {
         assembly ("memory-safe") {
             let m32 := 0xffffffff
+            let mask80 := 0xffffffffffffffffffff
             let p := 0x7f000001
             let cBase := add(constants, 32)
-            let rowPtr := add(cBase, shl(2, rowOffset))
+            let rPtr := add(cBase, shl(2, rowOffset))
             let vPtr := add(cBase, shl(2, vOffset))
 
             let fLo := or(or(shr(224, old0), shl(80, and(shr(192, old0), m32))), shl(160, and(shr(160, old0), m32)))
             let fHi := or(and(shr(128, old0), m32), shl(80, and(shr(96, old0), m32)))
 
             // j = 0 term for dot16
-            let r0 := shr(224, mload(rowPtr))
+            let r0 := shr(224, mload(rPtr))
             let accA := mul(r0, fLo)
             let accB := mul(r0, fHi)
 
             let slot := r80Tail
-            for { let i := 1 } lt(i, 16) {
-                i := add(i, 1)
+            let slotEnd := add(r80Tail, 960)
+            rPtr := add(rPtr, 4)
+            for {} lt(slot, slotEnd) {
                 slot := add(slot, 64)
+                rPtr := add(rPtr, 4)
+                vPtr := add(vPtr, 4)
             } {
                 let vLo := mload(slot)
                 let vHi := mload(add(slot, 32))
 
-                let rScalar := shr(224, mload(add(rowPtr, shl(2, i))))
+                let rScalar := shr(224, mload(rPtr))
                 accA := add(accA, mul(rScalar, vLo))
                 accB := add(accB, mul(rScalar, vHi))
 
-                let vScalar := shr(224, mload(add(vPtr, shl(2, sub(i, 1)))))
+                let vScalar := shr(224, mload(vPtr))
                 let nLo := add(vLo, mul(vScalar, fLo))
                 let nHi := add(vHi, mul(vScalar, fHi))
                 mstore(
                     slot,
                     or(
-                        or(mod(shr(176, shl(176, nLo)), p), shl(80, mod(shr(176, shl(96, nLo)), p))),
+                        or(mod(and(nLo, mask80), p), shl(80, mod(and(shr(80, nLo), mask80), p))),
                         shl(160, mod(shr(160, nLo), p))
                     )
                 )
-                mstore(add(slot, 32), or(mod(shr(176, shl(176, nHi)), p), shl(80, mod(shr(80, nHi), p))))
+                mstore(add(slot, 32), or(mod(and(nHi, mask80), p), shl(80, mod(shr(80, nHi), p))))
             }
             new0 := or(
                 or(
-                    or(shl(224, mod(shr(176, shl(176, accA)), p)), shl(192, mod(shr(176, shl(96, accA)), p))),
+                    or(shl(224, mod(and(accA, mask80), p)), shl(192, mod(and(shr(80, accA), mask80), p))),
                     shl(160, mod(shr(160, accA), p))
                 ),
-                or(shl(128, mod(shr(176, shl(176, accB)), p)), shl(96, mod(shr(80, accB), p)))
+                or(shl(128, mod(and(accB, mask80), p)), shl(96, mod(shr(80, accB), p)))
             )
         }
     }
