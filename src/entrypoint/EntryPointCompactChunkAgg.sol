@@ -78,6 +78,10 @@ contract EntryPointCompactChunkAgg is EntryPoint {
     /// @dev Layer 4: Approved claim-chunk hashes (`keccak256(abi.encodePacked(chunkClaims68))`) with `validUntil`.
     mapping(address aggregator => mapping(bytes32 chunkHash => uint48 validUntil)) public approvedChunks;
 
+    /// @dev Transient counter incremented on `setFastCredential` so `_executeCompactOps` can skip redundant
+    /// `fastCredential` re-reads when no earlier op in the batch mutated any credential.
+    uint256 private transient _credMutationCount;
+
     error InvalidCompactBatch();
     error InvalidCompactRecord();
     error InvalidDirectSignature(uint256 opIndex, address sender);
@@ -118,6 +122,9 @@ contract EntryPointCompactChunkAgg is EntryPoint {
         bool isActive = (pkWord0 != bytes32(0) || pkTail != bytes4(0));
         fastCredential[aggregator][msg.sender] =
             FastCredential({pkWord0: pkWord0, pkTail: pkTail, registered: isActive});
+        unchecked {
+            ++_credMutationCount;
+        }
         emit FastCredentialSet(msg.sender, aggregator, pkWord0, pkTail);
     }
 
@@ -226,7 +233,12 @@ contract EntryPointCompactChunkAgg is EntryPoint {
             } else {
                 IClaimAggregator(authority).validateClaims(claims, authData);
             }
-            batchHash = keccak256(abi.encodePacked(authority, _hashClaimsMemory(claims)));
+            bytes32 claimsHash = _hashClaimsMemory(claims);
+            assembly ("memory-safe") {
+                mstore(0x00, shl(96, authority))
+                mstore(0x14, claimsHash)
+                batchHash := keccak256(0x00, 0x34)
+            }
         }
 
         (uint256 collected, uint256 successBitmap, uint256 skippedBitmap) =
@@ -524,14 +536,24 @@ contract EntryPointCompactChunkAgg is EntryPoint {
             baseCdOffset := compactOps.offset
         }
 
+        uint256 credMutAtDecode = _credMutationCount;
         for (uint256 i; i < count; ++i) {
             DecodedOp memory op = ops[i];
-            FastAccountState storage st = fastAccount[op.sender];
-            FastCredential storage credSlot = fastCredential[aggregator][op.sender];
+            address sender = op.sender;
+            FastAccountState storage st = fastAccount[sender];
 
-            uint192 dep = st.deposit;
-            uint64 currentSeq = st.seq0;
-            bool credMatches = credSlot.registered && credSlot.pkWord0 == op.pkWord0 && credSlot.pkTail == op.pkTail;
+            uint256 packedState;
+            assembly ("memory-safe") {
+                packedState := sload(st.slot)
+            }
+            uint192 dep = uint192(packedState);
+            uint64 currentSeq = uint64(packedState >> 192);
+
+            bool credMatches = true;
+            if (allowSkip || _credMutationCount != credMutAtDecode) {
+                FastCredential storage credSlot = fastCredential[aggregator][sender];
+                credMatches = credSlot.registered && credSlot.pkWord0 == op.pkWord0 && credSlot.pkTail == op.pkTail;
+            }
             bool liveValid = op.eligible && credMatches && uint64(op.nonce) == currentSeq && uint256(dep) >= op.maxCost;
 
             if (!liveValid) {
@@ -539,15 +561,14 @@ contract EntryPointCompactChunkAgg is EntryPoint {
                     skippedBitmap |= (uint256(1) << i);
                     continue;
                 }
-                if (!credMatches) revert FastCredentialNotRegistered(i, op.sender);
-                if (uint64(op.nonce) != currentSeq) revert InvalidFastNonce(i, op.sender);
-                revert InsufficientFastDeposit(i, op.sender);
+                if (!credMatches) revert FastCredentialNotRegistered(i, sender);
+                if (uint64(op.nonce) != currentSeq) revert InvalidFastNonce(i, sender);
+                revert InsufficientFastDeposit(i, sender);
             }
 
             // Layer 3: Direct in-loop `call()` without `this.innerHandleOp` self-call.
             uint256 preGas = gasleft();
             bool callSuccess;
-            address sender = op.sender;
             uint256 callGas = op.callGasLimit;
             uint256 cdOff = op.cdOffset;
             uint256 cdLen = op.cdLen;
@@ -565,10 +586,16 @@ contract EntryPointCompactChunkAgg is EntryPoint {
             if (actualCost > op.maxCost) actualCost = op.maxCost;
 
             unchecked {
-                uint192 liveDep = st.deposit;
+                uint256 postState;
+                assembly ("memory-safe") {
+                    postState := sload(st.slot)
+                }
+                uint192 liveDep = uint192(postState);
                 uint192 charge = actualCost > liveDep ? liveDep : uint192(actualCost);
-                st.deposit = liveDep - charge;
-                st.seq0 = currentSeq + 1;
+                uint256 nextPacked = (uint256(currentSeq + 1) << 192) | uint256(liveDep - charge);
+                assembly ("memory-safe") {
+                    sstore(st.slot, nextPacked)
+                }
                 totalCollected += charge;
             }
 
@@ -576,7 +603,7 @@ contract EntryPointCompactChunkAgg is EntryPoint {
                 successBitmap |= (uint256(1) << i);
             }
             if (emitPerOp) {
-                emit CompactOpExecuted(op.sender, op.nonce, callSuccess, actualCost);
+                emit CompactOpExecuted(sender, op.nonce, callSuccess, actualCost);
             }
         }
     }
