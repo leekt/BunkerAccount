@@ -164,37 +164,36 @@ library LeanVmWhir {
         out = EF.add(target, Packed.mul(constraints.gamma, out));
     }
 
-    function _preparePow4Table(uint256 gen, uint256 height) private pure returns (uint256 tablePtr) {
-        uint256 groups = (height + 1) >> 1;
+    function _preparePow16Table(uint256 gen, uint256 height) private pure returns (uint256 tablePtr) {
+        uint256 groups = (height + 3) >> 2;
         assembly ("memory-safe") {
             let m := 0x7f000001
             tablePtr := mload(0x40)
             let ptr := tablePtr
-            let end := add(tablePtr, shl(7, groups))
+            let end := add(tablePtr, shl(9, groups))
             mstore(0x40, end)
             let g := mod(gen, m)
-            for {} lt(ptr, end) { ptr := add(ptr, 128) } {
-                let g2 := mulmod(g, g, m)
-                let g3 := mulmod(g2, g, m)
+            for {} lt(ptr, end) { ptr := add(ptr, 512) } {
                 mstore(ptr, 1)
-                mstore(add(ptr, 32), g)
-                mstore(add(ptr, 64), g2)
-                mstore(add(ptr, 96), g3)
-                g := mulmod(g2, g2, m)
+                let cur := g
+                for { let k := 32 } lt(k, 512) { k := add(k, 32) } {
+                    mstore(add(ptr, k), cur)
+                    cur := mulmod(cur, g, m)
+                }
+                g := cur
             }
         }
     }
 
-    function _pow4Table(uint256 tablePtr, uint256 exponent) private pure returns (uint256 result) {
+    function _pow16Table(uint256 tablePtr, uint256 exponent) private pure returns (uint256 result) {
         assembly ("memory-safe") {
-            result := 1
             let m := 0x7f000001
             let ptr := tablePtr
-            for {} gt(exponent, 0) {
-                exponent := shr(2, exponent)
-                ptr := add(ptr, 128)
-            } {
-                result := mulmod(result, mload(add(ptr, and(shl(5, exponent), 96))), m)
+            result := mload(add(ptr, and(shl(5, exponent), 480)))
+            exponent := shr(4, exponent)
+            for {} gt(exponent, 0) { exponent := shr(4, exponent) } {
+                ptr := add(ptr, 512)
+                result := mulmod(result, mload(add(ptr, and(shl(5, exponent), 480))), m)
             }
         }
     }
@@ -234,10 +233,10 @@ library LeanVmWhir {
             merkleEngine.openBatch(openings[baseOffset:sliceEnd], 0, width * 5, height, indices, commitment.root);
         cursor.offset = baseOffset + consumed;
 
-        uint256 powTable = _preparePow4Table(params.generator, height);
+        uint256 powTable = _preparePow16Table(params.generator, height);
         unchecked {
             for (uint256 i; i < qCount; ++i) {
-                queries.points[i] = _pow4Table(powTable, indices[i]);
+                queries.points[i] = _pow16Table(powTable, indices[i]);
                 uint256 off = baseOffset + relLeafOffsets[i];
                 if (width == 16) {
                     queries.values[i] = Folding.fold16(openings, off, weightsPtr, false);
@@ -602,7 +601,7 @@ library LeanVmWhir {
         queries.points = new uint256[](qCount);
         queries.values = new uint256[](qCount);
         uint256 lambdaSquared = Packed.mul(polynomialRandomness, polynomialRandomness);
-        uint256 powTable = _preparePow4Table(params.generator, height);
+        uint256 powTable = _preparePow16Table(params.generator, height);
         uint256 rowBytes = width << 2;
         unchecked {
             for (uint256 i; i < qCount; ++i) {
@@ -619,7 +618,7 @@ library LeanVmWhir {
                     secondary = Folding.fold16(openings, secondaryOffset + offset, weightsPtr, true);
                     helper = Folding.fold16(openings, helperOffset + offset, weightsPtr, true);
                 }
-                queries.points[i] = _pow4Table(powTable, indices[i]);
+                queries.points[i] = _pow16Table(powTable, indices[i]);
                 queries.values[i] = EF.add(
                     EF.add(primary, Packed.mul(polynomialRandomness, secondary)), Packed.mul(lambdaSquared, helper)
                 );
