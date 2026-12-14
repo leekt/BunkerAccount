@@ -140,12 +140,8 @@ library LeanVmWhir {
         state.duplex();
         uint256 gamma = state.sample();
         unchecked {
-            uint256 qLen = queryValues.length;
-            if (qLen != 0) {
-                out = queryValues[qLen - 1];
-                for (uint256 i = qLen - 1; i != 0; --i) {
-                    out = EF.add(Packed.mul(out, gamma), queryValues[i - 1]);
-                }
+            if (queryValues.length != 0) {
+                out = Poly.horner(queryValues, gamma);
             }
             for (uint256 i = statements.length; i != 0; --i) {
                 Statement memory statement = statements[i - 1];
@@ -320,10 +316,12 @@ library LeanVmWhir {
     {
         uint256 vars = allPoint.length - offset;
         unchecked {
-            if (constraints.basePoints.length != 0) {
+            uint256 bpLen = constraints.basePoints.length;
+            uint256 g = constraints.gamma;
+            if (bpLen != 0) {
                 uint256[] memory cache = Arithmetic.prepareBaseEq(allPoint, offset, vars);
-                uint256 g = constraints.gamma;
-                for (uint256 j = constraints.basePoints.length; j != 0; --j) {
+                contribution = Arithmetic.evaluateBaseEq(cache, vars, constraints.basePoints[bpLen - 1]);
+                for (uint256 j = bpLen - 1; j != 0; --j) {
                     uint256 w = Arithmetic.evaluateBaseEq(cache, vars, constraints.basePoints[j - 1]);
                     contribution = EF.add(Packed.mul(contribution, g), w);
                 }
@@ -332,9 +330,9 @@ library LeanVmWhir {
                 Statement memory st = constraints.statements[j - 1];
                 if (st.variables != vars) revert WhirInvalid();
                 uint256 w = statementCommonMem(st, allPoint);
-                contribution = EF.add(Packed.mul(contribution, constraints.gamma), w);
+                contribution = EF.add(Packed.mul(contribution, g), w);
             }
-            contribution = Packed.mul(constraints.gamma, contribution);
+            contribution = Packed.mul(g, contribution);
         }
     }
 
