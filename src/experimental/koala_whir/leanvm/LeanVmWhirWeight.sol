@@ -10,13 +10,15 @@ library LeanVmWhirWeight {
     uint256 internal constant ONE = uint256(1) << 224;
     uint256 internal constant MAX_CACHE_DEPTH = 10;
 
+    error InvalidWeight();
+
     struct Cache {
         uint256 depth;
         uint256[] nodes;
     }
 
     function initialize(uint256 depth) internal pure returns (Cache memory cache) {
-        require(depth <= MAX_CACHE_DEPTH, "WEIGHT_CACHE_DEPTH");
+        if (depth > MAX_CACHE_DEPTH) revert InvalidWeight();
         cache.depth = depth;
         if (depth == 0) {
             cache.nodes = new uint256[](0);
@@ -35,7 +37,7 @@ library LeanVmWhirWeight {
         pure
         returns (uint256 out)
     {
-        require(count <= point.length && index < (uint256(1) << count), "SELECTOR");
+        if (count > point.length || index >= (uint256(1) << count)) revert InvalidWeight();
         uint256 cached = count < cache.depth ? count : cache.depth;
         uint256 depth;
         out = ONE;
@@ -83,9 +85,9 @@ library LeanVmWhirWeight {
         uint256 depth,
         uint256[8] memory gammaSquares
     ) internal pure returns (uint256 sum) {
-        require(depth <= point.length && depth < 256 && count < 256, "SELECTOR");
+        if (depth > point.length || depth >= 256 || count >= 256) revert InvalidWeight();
         uint256 limit = uint256(1) << depth;
-        require(first <= limit && count <= limit - first, "SELECTOR");
+        if (first > limit || count > limit - first) revert InvalidWeight();
         uint256[8] memory suffixWeights;
         suffixWeights[0] = ONE;
         unchecked {

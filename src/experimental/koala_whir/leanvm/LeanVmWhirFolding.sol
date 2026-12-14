@@ -8,14 +8,16 @@ import {KoalaBearPackedField as Packed} from "../field/KoalaBearPackedField.sol"
 /// Coordinates and row coefficients must already be canonical. Row bytes are
 /// BE-u32 scalars, with five consecutive scalars per extension-field value.
 library LeanVmWhirFolding {
+    error InvalidFold();
+
     function prepare16(uint256[] memory point, bool baseLeaf) internal pure returns (uint256 ptr) {
-        require(point.length == 4, "FOLD_POINT");
+        if (point.length != 4) revert InvalidFold();
         uint256 packedPtr = _computeDim4EqWeights(point[0], point[1], point[2], point[3]);
         return baseLeaf ? _prepareBaseRadix80(packedPtr, 16) : _prepareRowWeights(packedPtr);
     }
 
     function prepare32(uint256[] memory point, bool baseLeaf) internal pure returns (uint256 ptr) {
-        require(point.length == 5, "FOLD_POINT");
+        if (point.length != 5) revert InvalidFold();
         uint256 packedPtr = _computeDim4EqWeights(point[1], point[2], point[3], point[4]);
         if (baseLeaf) {
             uint256 p0 = point[0];
@@ -43,13 +45,22 @@ library LeanVmWhirFolding {
         return _prepareRowWeights(packedPtr);
     }
 
+    function foldBase(bytes calldata row, uint256 offset, uint256 ptr, uint256 byteLen)
+        internal
+        pure
+        returns (uint256)
+    {
+        if (offset > row.length || byteLen > row.length - offset) revert InvalidFold();
+        return _dotBaseRadix80(row, offset, ptr, byteLen);
+    }
+
     function fold32(bytes calldata row, uint256 offset, uint256 ptr, bool baseLeaf, uint256 firstPoint)
         internal
         pure
         returns (uint256)
     {
         if (baseLeaf) {
-            require(offset <= row.length && 128 <= row.length - offset, "FOLD_ROW");
+            if (offset > row.length || 128 > row.length - offset) revert InvalidFold();
             return _dotBaseRadix80(row, offset, ptr, 128);
         }
         uint256 left = fold16(row, offset, ptr, false);
@@ -62,7 +73,7 @@ library LeanVmWhirFolding {
         pure
         returns (uint256 out)
     {
-        require(offset <= row.length && (baseLeaf ? 64 : 320) <= row.length - offset, "FOLD_ROW");
+        if (offset > row.length || (baseLeaf ? 64 : 320) > row.length - offset) revert InvalidFold();
         if (baseLeaf) {
             return _dotBaseRadix80(row, offset, ptr, 64);
         }

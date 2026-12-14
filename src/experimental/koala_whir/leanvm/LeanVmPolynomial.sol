@@ -9,12 +9,14 @@ library LeanVmPolynomial {
     using Transcript for Transcript.State;
     uint256 internal constant ONE = uint256(1) << 224;
 
+    error InvalidPoly();
+
     function slice(uint256[] memory values, uint256 start, uint256 length)
         internal
         pure
         returns (uint256[] memory out)
     {
-        require(start + length <= values.length, "SLICE");
+        if (start + length > values.length) revert InvalidPoly();
         out = new uint256[](length);
         assembly ("memory-safe") {
             mcopy(add(out, 32), add(add(values, 32), shl(5, start)), shl(5, length))
@@ -59,7 +61,7 @@ library LeanVmPolynomial {
     /// @dev 2-word 64-bit SWAR Horner evaluation at a base-field point `value`.
     /// Even lanes hold (r0, r2, r4) at bits (128, 64, 0); odd lanes hold (r1, r3) at bits (64, 0).
     function hornerBase(uint256[] memory coeffs, uint256 value) internal pure returns (uint256 out) {
-        require(value < 2_130_706_433, "BASE_HORNER");
+        if (value >= 2_130_706_433) revert InvalidPoly();
         uint256 n = coeffs.length;
         if (n == 0) return 0;
         assembly ("memory-safe") {
@@ -106,7 +108,7 @@ library LeanVmPolynomial {
                 for (uint256 i; i < rounds; ++i) {
                     (uint256 c0, uint256 c1, uint256 c2) = state.readThreeExtensions(transcript);
                     uint256 sum = EF.add(EF.add(EF.add(c0, c0), c1), c2);
-                    require(sum == target, "SUMCHECK_IDENTITY");
+                    if (sum != target) revert InvalidPoly();
                     state.checkPow(transcript, powBits);
                     uint256 r = state.sample();
                     point[i] = r;
@@ -123,7 +125,7 @@ library LeanVmPolynomial {
                 for (uint256 j; j < len; ++j) {
                     sum = EF.add(sum, coeffs[j]);
                 }
-                require(sum == target, "SUMCHECK_IDENTITY");
+                if (sum != target) revert InvalidPoly();
                 state.checkPow(transcript, powBits);
                 uint256 r = state.sample();
                 point[i] = r;
@@ -135,7 +137,7 @@ library LeanVmPolynomial {
 
     function next(uint256[] memory x, uint256[] memory y) internal pure returns (uint256 out) {
         uint256 n = x.length;
-        require(n == y.length, "NEXT_DIM");
+        if (n != y.length) revert InvalidPoly();
         uint256 prefix = ONE;
         uint256 product = ONE;
         unchecked {
@@ -160,7 +162,7 @@ library LeanVmPolynomial {
         returns (uint256 out, uint256 equality)
     {
         uint256 n = x.length;
-        require(offset <= y.length && n == y.length - offset, "NEXT_DIM");
+        if (offset > y.length || n != y.length - offset) revert InvalidPoly();
         equality = ONE;
         uint256 product = ONE;
         unchecked {
@@ -185,7 +187,7 @@ library LeanVmPolynomial {
         returns (uint256 out, uint256 equality)
     {
         uint256 n = x.length;
-        require(offset <= y.length && n == y.length - offset, "NEXT_DIM");
+        if (offset > y.length || n != y.length - offset) revert InvalidPoly();
         if (n == 0) return (ONE, ONE);
         unchecked {
             uint256 x0 = x[0];
@@ -211,7 +213,7 @@ library LeanVmPolynomial {
     function coefficients(uint256[] memory values, uint256[] memory point) internal pure returns (uint256 out) {
         uint256 size = values.length;
         uint256 pLen = point.length;
-        require(size == (uint256(1) << pLen), "COEFF_DIM");
+        if (size != (uint256(1) << pLen)) revert InvalidPoly();
         unchecked {
             for (uint256 i; i < pLen; ++i) {
                 size >>= 1;
@@ -225,7 +227,7 @@ library LeanVmPolynomial {
     }
 
     function log2(uint256 value) internal pure returns (uint256 out) {
-        require(value != 0 && (value & (value - 1)) == 0, "POWER_OF_TWO");
+        if (value == 0 || (value & (value - 1)) != 0) revert InvalidPoly();
         assembly ("memory-safe") {
             if gt(value, 0xffffffff) {
                 value := shr(32, value)

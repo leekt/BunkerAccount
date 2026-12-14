@@ -16,6 +16,8 @@ library LeanVmWhir {
     uint256 internal constant ONE = uint256(1) << 224;
     uint256 internal constant MODULUS = 2_130_706_433;
 
+    error WhirInvalid();
+
     struct Round {
         uint256 variables;
         uint256 fold;
@@ -144,7 +146,7 @@ library LeanVmWhir {
             }
             for (uint256 i = statements.length; i != 0; --i) {
                 Statement memory statement = statements[i - 1];
-                require(statement.selectors.length == statement.values.length, "STATEMENT_LENGTH");
+                if (statement.selectors.length != statement.values.length) revert WhirInvalid();
                 for (uint256 j = statement.values.length; j != 0; --j) {
                     out = EF.add(Packed.mul(out, gamma), statement.values[j - 1]);
                 }
@@ -208,7 +210,9 @@ library LeanVmWhir {
         Commitment memory commitment,
         uint256[] memory foldPoint
     ) private pure returns (Queries memory queries) {
-        require(params.fold == foldPoint.length && params.variables + params.fold == commitment.variables, "ROUND_DIM");
+        if (params.fold != foldPoint.length || params.variables + params.fold != commitment.variables) {
+            revert WhirInvalid();
+        }
         uint256 width = uint256(1) << params.fold;
         uint256 height = Poly.log2(params.domainSize / width);
         state.checkPow(transcript, params.queryPow);
@@ -303,7 +307,7 @@ library LeanVmWhir {
             }
             for (uint256 j = constraints.statements.length; j != 0; --j) {
                 Statement memory st = constraints.statements[j - 1];
-                require(st.variables == vars, "WEIGHT_DIM");
+                if (st.variables != vars) revert WhirInvalid();
                 uint256 w = statementCommonMem(st, allPoint);
                 contribution = EF.add(Packed.mul(contribution, constraints.gamma), w);
             }
@@ -405,7 +409,7 @@ library LeanVmWhir {
         pure
         returns (uint256 value)
     {
-        require(depth >= 4, "SELECTOR");
+        if (depth < 4) revert WhirInvalid();
         value = Weight.selector(context.selectorCache, point, first >> 4, depth - 4);
         unchecked {
             for (uint256 i; i < 4; ++i) {
@@ -429,7 +433,7 @@ library LeanVmWhir {
             for (uint256 i; i < sLen; ++i) {
                 Statement calldata statement = statements[i];
                 uint256 count = statement.selectors.length;
-                require(count == statement.values.length && count < 256, "STATEMENT_LENGTH");
+                if (count != statement.values.length || count >= 256) revert WhirInvalid();
                 uint256 depth = point.length - statement.point.length;
                 uint256 inner;
                 bool consecutive = count >= 4;
@@ -478,7 +482,7 @@ library LeanVmWhir {
                 count += g.length;
                 for (uint256 i; i < g.length; ++i) {
                     Statement calldata statement = g[i];
-                    require(statement.variables == pLen && statement.point.length <= pLen, "WEIGHT_DIM");
+                    if (statement.variables != pLen || statement.point.length > pLen) revert WhirInvalid();
                     if (statement.values.length > 1 && pLen - statement.point.length > depth) {
                         depth = pLen - statement.point.length;
                     }
@@ -565,10 +569,10 @@ library LeanVmWhir {
         uint256[] memory foldPoint,
         uint256 polynomialRandomness
     ) internal pure returns (Queries memory queries) {
-        require(cursor.codec == 1 && params.fold == foldPoint.length, "ROUND_DIM");
+        if (cursor.codec != 1 || params.fold != foldPoint.length) revert WhirInvalid();
         unchecked {
             for (uint256 i; i < 3; ++i) {
-                require(params.variables + params.fold == commitments[i].variables, "ROUND_DIM");
+                if (params.variables + params.fold != commitments[i].variables) revert WhirInvalid();
             }
         }
         uint256 width = uint256(1) << params.fold;
@@ -606,18 +610,9 @@ library LeanVmWhir {
         unchecked {
             for (uint256 i; i < qCount; ++i) {
                 uint256 offset = rowNumbers[i] * rowBytes;
-                uint256 primary;
-                uint256 secondary;
-                uint256 helper;
-                if (width == 32) {
-                    primary = Folding.fold32(openings, primaryOffset + offset, weightsPtr, true, foldPoint[0]);
-                    secondary = Folding.fold32(openings, secondaryOffset + offset, weightsPtr, true, foldPoint[0]);
-                    helper = Folding.fold32(openings, helperOffset + offset, weightsPtr, true, foldPoint[0]);
-                } else {
-                    primary = Folding.fold16(openings, primaryOffset + offset, weightsPtr, true);
-                    secondary = Folding.fold16(openings, secondaryOffset + offset, weightsPtr, true);
-                    helper = Folding.fold16(openings, helperOffset + offset, weightsPtr, true);
-                }
+                uint256 primary = Folding.foldBase(openings, primaryOffset + offset, weightsPtr, rowBytes);
+                uint256 secondary = Folding.foldBase(openings, secondaryOffset + offset, weightsPtr, rowBytes);
+                uint256 helper = Folding.foldBase(openings, helperOffset + offset, weightsPtr, rowBytes);
                 queries.points[i] = _pow16Table(powTable, indices[i]);
                 queries.values[i] = EF.add(
                     EF.add(primary, Packed.mul(polynomialRandomness, secondary)), Packed.mul(lambdaSquared, helper)
@@ -638,14 +633,14 @@ library LeanVmWhir {
         Commitment[3] calldata commitments,
         Statement[][3] calldata groups
     ) internal pure {
-        require(config.openingsCodec == 1, "OPENINGS_CODEC");
+        if (config.openingsCodec != 1) revert WhirInvalid();
         uint256 numRounds = config.rounds.length;
-        require(numRounds != 0 && config.commitmentOod != 0, "THREE_COMMITMENT_CONFIG");
+        if (numRounds == 0 || config.commitmentOod == 0) revert WhirInvalid();
         uint256 vars = config.variables;
         unchecked {
             for (uint256 i; i < 3; ++i) {
-                require(commitments[i].variables == vars && commitments[i].ood.length == 0, "THREE_COMMITMENT_CONFIG");
-                require(validInitialStatements(groups[i], vars), "INITIAL_STATEMENT");
+                if (commitments[i].variables != vars || commitments[i].ood.length != 0) revert WhirInvalid();
+                if (!validInitialStatements(groups[i], vars)) revert WhirInvalid();
             }
         }
         cursor.codec = 1;
@@ -694,7 +689,7 @@ library LeanVmWhir {
         unchecked {
             for (uint256 i; i < finalQueries.points.length; ++i) {
                 uint256 answer = Poly.hornerBase(coefficients, finalQueries.points[i]);
-                require(answer == finalQueries.values[i], "FINAL_STIR");
+                if (answer != finalQueries.values[i]) revert WhirInvalid();
             }
         }
         (folding[numRounds + 1], target) = Poly.sumcheck(state, transcript, target, config.finalRounds, 2, 0);
@@ -709,7 +704,7 @@ library LeanVmWhir {
                 }
             }
         }
-        require(written == vars, "FOLDING_DIM");
+        if (written != vars) revert WhirInvalid();
 
         uint256 evaluatedWeights;
         {
@@ -735,8 +730,8 @@ library LeanVmWhir {
             }
         }
         uint256 finalValue = Poly.coefficients(coefficients, Poly.reverse(folding[numRounds + 1]));
-        require(target == EF.mul(evaluatedWeights, finalValue), "WHIR_FINAL");
+        if (target != EF.mul(evaluatedWeights, finalValue)) revert WhirInvalid();
         state.finish(transcript);
-        require(cursor.offset == openings.length, "UNUSED_OPENINGS");
+        if (cursor.offset != openings.length) revert WhirInvalid();
     }
 }

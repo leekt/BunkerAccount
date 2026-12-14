@@ -9,12 +9,14 @@ library LeanVmWhirArithmetic {
     uint256 internal constant ONE = uint256(1) << 224;
     uint256 internal constant MODULUS = 2_130_706_433;
 
+    error InvalidEq();
+
     function prepareBaseEq(uint256[] memory point, uint256 offset, uint256 variables)
         internal
         pure
         returns (uint256[] memory cache)
     {
-        require(offset + variables <= point.length, "EQ_POINT");
+        if (offset + variables > point.length) revert InvalidEq();
         uint256 pairs = variables >> 1;
         uint256 isOdd = variables & 1;
         cache = new uint256[](5 * pairs + (isOdd != 0 ? 2 : 0));
@@ -83,7 +85,7 @@ library LeanVmWhirArithmetic {
     function evaluateBaseEq(uint256[] memory cache, uint256 variables, uint256 x) internal pure returns (uint256 out) {
         uint256 pairs = variables >> 1;
         uint256 isOdd = variables & 1;
-        require(x < MODULUS && cache.length == 5 * pairs + (isOdd != 0 ? 2 : 0), "EQ_CACHE");
+        if (x >= MODULUS || cache.length != 5 * pairs + (isOdd != 0 ? 2 : 0)) revert InvalidEq();
         uint256 current = x;
         if (pairs != 0) {
             assembly ("memory-safe") {
