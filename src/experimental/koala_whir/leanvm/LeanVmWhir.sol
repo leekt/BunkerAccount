@@ -512,7 +512,7 @@ library LeanVmWhir {
             for (uint256 k = 1; k < 8; ++k) {
                 context.gammaSquares[k] = EF.square(context.gammaSquares[k - 1]);
             }
-            context.selectorCache = Weight.initialize(depth > 10 ? 10 : depth, point, context.gammaSquares);
+            context.selectorCache = Weight.initialize(depth > 7 ? 7 : depth, point, context.gammaSquares);
             contribution = Packed.mul(thetaPower, groupWeightSharedCd(groups[0], gamma, point, context));
             thetaPower = Packed.mul(thetaPower, theta);
             contribution =

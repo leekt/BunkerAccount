@@ -8,7 +8,7 @@ import {KoalaBearPackedField as Packed} from "../field/KoalaBearPackedField.sol"
 /// quintic elements have zero low bits, so bit zero records computed zero values.
 library LeanVmWhirWeight {
     uint256 internal constant ONE = uint256(1) << 224;
-    uint256 internal constant MAX_CACHE_DEPTH = 10;
+    uint256 internal constant MAX_CACHE_DEPTH = 7;
 
     error InvalidWeight();
 
