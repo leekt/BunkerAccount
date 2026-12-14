@@ -435,6 +435,14 @@ contract EntryPointCompactChunkAgg is EntryPoint {
 
         uint256 cPtr = claimsBase;
         uint256 oPtr = opsBase;
+        uint256 credOuterSlot;
+        uint256 fastAccMapSlot;
+        assembly ("memory-safe") {
+            mstore(0x00, aggregator)
+            mstore(0x20, fastCredential.slot)
+            credOuterSlot := keccak256(0x00, 0x40)
+            fastAccMapSlot := fastAccount.slot
+        }
 
         for (uint256 i; i < count;) {
             uint8 flags;
@@ -450,11 +458,12 @@ contract EntryPointCompactChunkAgg is EntryPoint {
                 cursor += 21;
             }
 
-            FastAccountState storage st = fastAccount[sender];
             uint256 stSlot;
             uint256 packedState;
             assembly ("memory-safe") {
-                stSlot := st.slot
+                mstore(0x00, sender)
+                mstore(0x20, fastAccMapSlot)
+                stSlot := keccak256(0x00, 0x40)
                 packedState := sload(stSlot)
             }
             uint192 dep = uint192(packedState);
@@ -517,14 +526,16 @@ contract EntryPointCompactChunkAgg is EntryPoint {
                 opHash := keccak256(hashBuf, 0x140)
             }
 
-            // Layer 2: Read registered 36-byte credential for (aggregator, sender).
-            FastCredential storage credSlot = fastCredential[aggregator][sender];
+            // Layer 2: Read registered 36-byte credential for (aggregator, sender) using hoisted outer mapping slot.
             bytes32 activeW0;
             bytes4 activeTail;
             bool activeReg;
             assembly ("memory-safe") {
-                activeW0 := sload(credSlot.slot)
-                let slot1 := sload(add(credSlot.slot, 1))
+                mstore(0x00, sender)
+                mstore(0x20, credOuterSlot)
+                let cSlot := keccak256(0x00, 0x40)
+                activeW0 := sload(cSlot)
+                let slot1 := sload(add(cSlot, 1))
                 activeTail := shl(224, slot1)
                 activeReg := iszero(iszero(and(shr(32, slot1), 0xff)))
             }
@@ -696,8 +707,8 @@ contract EntryPointCompactChunkAgg is EntryPoint {
                 totalCollected += charge;
             }
 
-            if (callSuccess) {
-                successBitmap |= (uint256(1) << i);
+            assembly ("memory-safe") {
+                successBitmap := or(successBitmap, shl(i, callSuccess))
             }
             if (emitPerOp) {
                 emit CompactOpExecuted(sender, nonce, callSuccess, actualCost);
