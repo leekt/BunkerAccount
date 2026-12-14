@@ -7,7 +7,6 @@ import {LeanVmTranscript as Transcript} from "./LeanVmTranscript.sol";
 import {LeanVmPolynomial as Poly} from "./LeanVmPolynomial.sol";
 import {LeanVmWhirArithmetic as Arithmetic} from "./LeanVmWhirArithmetic.sol";
 import {LeanVmWhirWeight as Weight} from "./LeanVmWhirWeight.sol";
-import {LeanVmWhirFolding as Folding} from "./LeanVmWhirFolding.sol";
 import {IKoalaWhirMerkleEngine} from "../KoalaWhirMerkleEngine.sol";
 
 /// @dev Configuration is supplied by the application-selected verifier, never by the proof.
@@ -170,40 +169,6 @@ library LeanVmWhir {
         out = EF.add(target, Packed.mul(constraints.gamma, out));
     }
 
-    function _preparePow16Table(uint256 gen, uint256 height) private pure returns (uint256 tablePtr) {
-        uint256 groups = (height + 3) >> 2;
-        assembly ("memory-safe") {
-            let m := 0x7f000001
-            tablePtr := mload(0x40)
-            let ptr := tablePtr
-            let end := add(tablePtr, shl(9, groups))
-            mstore(0x40, end)
-            let g := mod(gen, m)
-            for {} lt(ptr, end) { ptr := add(ptr, 512) } {
-                mstore(ptr, 1)
-                let cur := g
-                for { let k := 32 } lt(k, 512) { k := add(k, 32) } {
-                    mstore(add(ptr, k), cur)
-                    cur := mulmod(cur, g, m)
-                }
-                g := cur
-            }
-        }
-    }
-
-    function _pow16Table(uint256 tablePtr, uint256 exponent) private pure returns (uint256 result) {
-        assembly ("memory-safe") {
-            let m := 0x7f000001
-            let ptr := tablePtr
-            result := mload(add(ptr, and(shl(5, exponent), 480)))
-            exponent := shr(4, exponent)
-            for {} gt(exponent, 0) { exponent := shr(4, exponent) } {
-                ptr := add(ptr, 512)
-                result := mulmod(result, mload(add(ptr, and(shl(5, exponent), 480))), m)
-            }
-        }
-    }
-
     function stirBatch(
         IKoalaWhirMerkleEngine merkleEngine,
         Transcript.State memory state,
@@ -227,32 +192,15 @@ library LeanVmWhir {
                 indices[i] = state.sampleIndex(height);
             }
         }
-        queries.points = new uint256[](qCount);
-        queries.values = new uint256[](qCount);
-        uint256 weightsPtr;
-        if (params.fold == 4) weightsPtr = Folding.prepare16(foldPoint, false);
-        else if (params.fold == 5) weightsPtr = Folding.prepare32(foldPoint, false);
-
         uint256 baseOffset = cursor.offset;
         uint256 maxBytes = qCount * ((width * 20) + height * 30);
         uint256 sliceEnd = baseOffset + maxBytes;
         if (sliceEnd > openings.length) sliceEnd = openings.length;
-        (uint256[] memory relLeafOffsets, uint256 consumed) =
-            merkleEngine.openBatch(openings[baseOffset:sliceEnd], 0, width * 5, height, indices, commitment.root);
+        uint256 consumed;
+        (queries.points, queries.values, consumed) = merkleEngine.openAndFoldBatch(
+            openings[baseOffset:sliceEnd], params.fold, height, params.generator, indices, commitment.root, foldPoint
+        );
         cursor.offset = baseOffset + consumed;
-
-        uint256 powTable = _preparePow16Table(params.generator, height);
-        unchecked {
-            for (uint256 i; i < qCount; ++i) {
-                queries.points[i] = _pow16Table(powTable, indices[i]);
-                uint256 off = baseOffset + relLeafOffsets[i];
-                if (width == 16) {
-                    queries.values[i] = Folding.fold16(openings, off, weightsPtr, false);
-                } else {
-                    queries.values[i] = Folding.fold32(openings, off, weightsPtr, false, foldPoint[0]);
-                }
-            }
-        }
     }
 
     function validInitialStatements(Statement[] calldata statements, uint256 variables) private pure returns (bool) {
@@ -598,40 +546,23 @@ library LeanVmWhir {
                 indices[i] = state.sampleIndex(height);
             }
         }
-        uint256 weightsPtr;
-        if (params.fold == 4) weightsPtr = Folding.prepare16(foldPoint, true);
-        else if (params.fold == 5) weightsPtr = Folding.prepare32(foldPoint, true);
         uint256 primaryOffset = cursor.offset;
         uint256 maxThreeBytes = 3 * qCount * ((width << 2) + height * 30);
         uint256 sliceEnd = primaryOffset + maxThreeBytes;
         if (sliceEnd > openings.length) sliceEnd = openings.length;
-        uint256[] memory rowNumbers;
-        uint256 batchBytes;
-        uint256 consumed;
         bytes32[3] memory roots = [commitments[0].root, commitments[1].root, commitments[2].root];
-        (rowNumbers, batchBytes, consumed) =
-            merkleEngine.openThreeBatches(openings[primaryOffset:sliceEnd], 0, width, height, indices, roots);
+        uint256 consumed;
+        (queries.points, queries.values, consumed) = merkleEngine.openAndFoldThreeBatches(
+            openings[primaryOffset:sliceEnd],
+            params.fold,
+            height,
+            params.generator,
+            indices,
+            roots,
+            foldPoint,
+            polynomialRandomness
+        );
         cursor.offset = primaryOffset + consumed;
-
-        uint256 secondaryOffset = primaryOffset + batchBytes;
-        uint256 helperOffset = secondaryOffset + batchBytes;
-        queries.points = new uint256[](qCount);
-        queries.values = new uint256[](qCount);
-        uint256 lambdaSquared = EF.square(polynomialRandomness);
-        uint256 powTable = _preparePow16Table(params.generator, height);
-        uint256 rowBytes = width << 2;
-        unchecked {
-            for (uint256 i; i < qCount; ++i) {
-                uint256 offset = rowNumbers[i] * rowBytes;
-                uint256 primary = Folding.foldBase(openings, primaryOffset + offset, weightsPtr, rowBytes);
-                uint256 secondary = Folding.foldBase(openings, secondaryOffset + offset, weightsPtr, rowBytes);
-                uint256 helper = Folding.foldBase(openings, helperOffset + offset, weightsPtr, rowBytes);
-                queries.points[i] = _pow16Table(powTable, indices[i]);
-                queries.values[i] = EF.add(
-                    EF.add(primary, Packed.mul(polynomialRandomness, secondary)), Packed.mul(lambdaSquared, helper)
-                );
-            }
-        }
     }
 
     /// @dev Zero-copy calldata entry for 3-commitment WHIR verification.
