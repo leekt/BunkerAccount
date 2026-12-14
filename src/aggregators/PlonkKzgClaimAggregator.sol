@@ -177,10 +177,7 @@ contract PlonkKzgClaimAggregator is IClaimAggregator {
             // Fiat-Shamir challenge z = H(vkDigest, x, C1, C2) % R
             mstore(ptr, vkDigest)
             mstore(add(ptr, 32), x)
-            mstore(add(ptr, 64), c1X)
-            mstore(add(ptr, 96), c1Y)
-            mstore(add(ptr, 128), c2X)
-            mstore(add(ptr, 160), c2Y)
+            calldatacopy(add(ptr, 64), proof.offset, 128)
             let z := mod(keccak256(ptr, 192), R)
 
             // Batching challenge v = H(z, evalA) % R (scratch 0x00..0x3f)
