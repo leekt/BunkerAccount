@@ -57,7 +57,11 @@ contract PlonkKzgClaimAggregator is IClaimAggregator {
     }
 
     /// @notice Computes `keccak256(DOMAIN_TAG || packedClaims) % R` and rejects duplicate `userOpHash` values.
-    function publicInputFor(AuthenticatedClaim[] calldata claims) public pure returns (uint256 pubInput) {
+    function publicInputFor(AuthenticatedClaim[] calldata claims) external pure returns (uint256 pubInput) {
+        return _computePublicInput(claims);
+    }
+
+    function _computePublicInput(AuthenticatedClaim[] calldata claims) private pure returns (uint256 pubInput) {
         uint256 count = claims.length;
         if (count == 0 || count > MAX_BATCH) revert InvalidBatch();
 
@@ -130,7 +134,7 @@ contract PlonkKzgClaimAggregator is IClaimAggregator {
     /// @dev Expects 224-byte proof: `abi.encode(c1X, c1Y, c2X, c2Y, wX, wY, evalA)`.
     function validateClaims(AuthenticatedClaim[] calldata claims, bytes calldata proof) external view override {
         if (proof.length != 224) revert InvalidProof();
-        uint256 x = publicInputFor(claims);
+        uint256 x = _computePublicInput(claims);
 
         uint256 c1X;
         uint256 c1Y;

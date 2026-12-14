@@ -149,15 +149,59 @@ library LeanVmAirLinear {
         }
     }
 
-    /// @dev Fused partial-round sparse matrix step: computes new state[0] = dot(firstRow, state)
-    /// and updates state[1..15] += v[0..14] * old0 in a single pass over state[1..15].
-    function sparseStep(
-        uint256[16] memory state,
+    /// @dev Unpacks state[1..15] from 32-bit packed quintic into radix-80 pairs (lo, hi) once before 20 sparse rounds.
+    function unpackRadix80Tail(uint256[16] memory state, uint256[30] memory r80Tail) internal pure {
+        assembly ("memory-safe") {
+            let m32 := 0xffffffff
+            let src := add(state, 32)
+            let dst := r80Tail
+            let end := add(state, 512)
+            for {} lt(src, end) {
+                src := add(src, 32)
+                dst := add(dst, 64)
+            } {
+                let val := mload(src)
+                mstore(dst, or(or(shr(224, val), shl(80, and(shr(192, val), m32))), shl(160, and(shr(160, val), m32))))
+                mstore(add(dst, 32), or(and(shr(128, val), m32), shl(80, and(shr(96, val), m32))))
+            }
+        }
+    }
+
+    /// @dev Repacks radix-80 pairs (lo, hi) back into 32-bit packed state[1..15] once after 20 sparse rounds.
+    function repackRadix80Tail(uint256[30] memory r80Tail, uint256[16] memory state) internal pure {
+        assembly ("memory-safe") {
+            let m32 := 0xffffffff
+            let src := r80Tail
+            let dst := add(state, 32)
+            let end := add(state, 512)
+            for {} lt(dst, end) {
+                src := add(src, 64)
+                dst := add(dst, 32)
+            } {
+                let lo := mload(src)
+                let hi := mload(add(src, 32))
+                mstore(
+                    dst,
+                    or(
+                        or(
+                            or(shl(224, and(lo, m32)), shl(192, and(shr(80, lo), m32))),
+                            shl(160, shr(160, lo))
+                        ),
+                        or(shl(128, and(hi, m32)), shl(96, shr(80, hi)))
+                    )
+                )
+            }
+        }
+    }
+
+    /// @dev Fused partial-round sparse matrix step operating directly on radix-80 state[1..15].
+    function sparseStepRadix80(
+        uint256[30] memory r80Tail,
         uint256 old0,
         bytes memory constants,
         uint256 rowOffset,
         uint256 vOffset
-    ) internal pure {
+    ) internal pure returns (uint256 new0) {
         assembly ("memory-safe") {
             let m32 := 0xffffffff
             let p := 0x7f000001
@@ -173,11 +217,13 @@ library LeanVmAirLinear {
             let accA := mul(r0, fLo)
             let accB := mul(r0, fHi)
 
-            for { let i := 1 } lt(i, 16) { i := add(i, 1) } {
-                let slot := add(state, shl(5, i))
-                let val := mload(slot)
-                let vLo := or(or(shr(224, val), shl(80, and(shr(192, val), m32))), shl(160, and(shr(160, val), m32)))
-                let vHi := or(and(shr(128, val), m32), shl(80, and(shr(96, val), m32)))
+            let slot := r80Tail
+            for { let i := 1 } lt(i, 16) {
+                i := add(i, 1)
+                slot := add(slot, 64)
+            } {
+                let vLo := mload(slot)
+                let vHi := mload(add(slot, 32))
 
                 let rScalar := shr(224, mload(add(rowPtr, shl(2, i))))
                 accA := add(accA, mul(rScalar, vLo))
@@ -189,23 +235,18 @@ library LeanVmAirLinear {
                 mstore(
                     slot,
                     or(
-                        or(
-                            or(shl(224, mod(shr(176, shl(176, nLo)), p)), shl(192, mod(shr(176, shl(96, nLo)), p))),
-                            shl(160, mod(shr(160, nLo), p))
-                        ),
-                        or(shl(128, mod(shr(176, shl(176, nHi)), p)), shl(96, mod(shr(80, nHi), p)))
+                        or(mod(shr(176, shl(176, nLo)), p), shl(80, mod(shr(176, shl(96, nLo)), p))),
+                        shl(160, mod(shr(160, nLo), p))
                     )
                 )
+                mstore(add(slot, 32), or(mod(shr(176, shl(176, nHi)), p), shl(80, mod(shr(80, nHi), p))))
             }
-            mstore(
-                state,
+            new0 := or(
                 or(
-                    or(
-                        or(shl(224, mod(shr(176, shl(176, accA)), p)), shl(192, mod(shr(176, shl(96, accA)), p))),
-                        shl(160, mod(shr(160, accA), p))
-                    ),
-                    or(shl(128, mod(shr(176, shl(176, accB)), p)), shl(96, mod(shr(80, accB), p)))
-                )
+                    or(shl(224, mod(shr(176, shl(176, accA)), p)), shl(192, mod(shr(176, shl(96, accA)), p))),
+                    shl(160, mod(shr(160, accA), p))
+                ),
+                or(shl(128, mod(shr(176, shl(176, accB)), p)), shl(96, mod(shr(80, accB), p)))
             )
         }
     }

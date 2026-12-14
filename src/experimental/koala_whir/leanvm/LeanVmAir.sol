@@ -171,15 +171,18 @@ library LeanVmAir {
                 state[i] = _addBaseConst(state[i], _constantScalar(constants, C.SPARSE_FIRST_RC + i));
             }
             state = _matrix(state, constants, C.SPARSE_M_I);
+            uint256[30] memory r80Tail;
+            Linear.unpackRadix80Tail(state, r80Tail);
             for (uint256 r; r < 20; ++r) {
                 uint256 post = flat[58 + r];
                 _zero(e, state[0].square().mul(state[0]).sub(post));
-                state[0] = post;
+                uint256 s0 = post;
                 if (r < 19) {
-                    state[0] = _addBaseConst(state[0], _constantScalar(constants, C.SPARSE_SCALAR_RC + r));
+                    s0 = _addBaseConst(s0, _constantScalar(constants, C.SPARSE_SCALAR_RC + r));
                 }
-                Linear.sparseStep(state, state[0], constants, C.SPARSE_FIRST_ROW + r * 16, C.SPARSE_V + r * 16);
+                state[0] = Linear.sparseStepRadix80(r80Tail, s0, constants, C.SPARSE_FIRST_ROW + r * 16, C.SPARSE_V + r * 16);
             }
+            Linear.repackRadix80Tail(r80Tail, state);
             state = _fullRoundPair(state, constants, C.FINAL);
             for (uint256 i; i < 16; ++i) {
                 uint256 post = flat[78 + i];
