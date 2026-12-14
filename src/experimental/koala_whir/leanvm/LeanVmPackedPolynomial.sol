@@ -65,19 +65,56 @@ library LeanVmPackedPolynomial {
         size >>= 1;
         uint256[] memory work = new uint256[](size);
         uint256 p0 = point[0];
-        unchecked {
-            for (uint256 j; j < size; ++j) {
-                uint256 l = evaluations[j];
-                uint256 r = evaluations[j + size];
-                if (l >= MODULUS) revert EF.BaseScalarOutOfRange(l);
-                if (r >= MODULUS) revert EF.BaseScalarOutOfRange(r);
-                if (r == l) {
-                    work[j] = l << 224;
-                } else {
-                    uint256 diff = r >= l ? r - l : r + MODULUS - l;
-                    work[j] = EF.add(l << 224, EF.mulBaseUnchecked(p0, diff));
+        bool badScalar;
+        uint256 badVal;
+        assembly ("memory-safe") {
+            let M := 0x7f000001
+            let m32 := 0xffffffff
+            let p0_0 := shr(224, p0)
+            let p0_1 := and(shr(192, p0), m32)
+            let p0_2 := and(shr(160, p0), m32)
+            let p0_3 := and(shr(128, p0), m32)
+            let p0_4 := and(shr(96, p0), m32)
+            let halfBytes := shl(5, size)
+            let ePtr := add(evaluations, 32)
+            let eEnd := add(ePtr, halfBytes)
+            let wPtr := add(work, 32)
+            for {} lt(ePtr, eEnd) {
+                ePtr := add(ePtr, 32)
+                wPtr := add(wPtr, 32)
+            } {
+                let l := mload(ePtr)
+                let r := mload(add(ePtr, halfBytes))
+                if iszero(lt(l, M)) {
+                    badScalar := 1
+                    badVal := l
+                    break
+                }
+                if iszero(lt(r, M)) {
+                    badScalar := 1
+                    badVal := r
+                    break
+                }
+                switch eq(r, l)
+                case 1 { mstore(wPtr, shl(224, l)) }
+                default {
+                    let diff := sub(r, l)
+                    if lt(r, l) { diff := add(diff, M) }
+                    mstore(
+                        wPtr,
+                        or(
+                            or(
+                                or(shl(224, addmod(l, mulmod(p0_0, diff, M), M)), shl(192, mulmod(p0_1, diff, M))),
+                                or(shl(160, mulmod(p0_2, diff, M)), shl(128, mulmod(p0_3, diff, M)))
+                            ),
+                            shl(96, mulmod(p0_4, diff, M))
+                        )
+                    )
                 }
             }
+        }
+        if (badScalar) revert EF.BaseScalarOutOfRange(badVal);
+        unchecked {
             assembly ("memory-safe") {
                 let M := 0x7f000001
                 let mask := 0xffffffff00000000ffffffff00000000ffffffff
