@@ -414,6 +414,9 @@ contract EntryPointCompactChunkAgg is EntryPoint {
         bytes32 typeHash = COMPACT_OP_TYPEHASH;
         uint64 hdrMaxPrio = header.maxPriorityFeePerGas;
         uint64 hdrMaxFee = header.maxFeePerGas;
+        uint32 defaultCallGas = header.defaultCallGasLimit;
+        uint32 defaultPvg = header.defaultPreVerificationGas;
+        uint256 defaultMaxCost = (uint256(defaultCallGas) + uint256(defaultPvg) + 15_000) * gasPrice;
         assembly ("memory-safe") {
             baseCdOffset := compactOps.offset
             callBuf := mload(0x40)
@@ -430,8 +433,6 @@ contract EntryPointCompactChunkAgg is EntryPoint {
             mstore(add(hashBuf, 0x120), chainid())
         }
 
-        uint32 defaultCallGas = header.defaultCallGasLimit;
-        uint32 defaultPvg = header.defaultPreVerificationGas;
         uint256 cPtr = claimsBase;
         uint256 oPtr = opsBase;
 
@@ -463,6 +464,7 @@ contract EntryPointCompactChunkAgg is EntryPoint {
             bool nonceOk = true;
             uint32 callGasLimit = defaultCallGas;
             uint32 pvg = defaultPvg;
+            uint256 maxCost = defaultMaxCost;
             unchecked {
                 if ((flags & (OP_FLAG_CUSTOM_NONCE | OP_FLAG_CUSTOM_CALL_GAS | OP_FLAG_CUSTOM_PVG)) != 0) {
                     if ((flags & OP_FLAG_CUSTOM_NONCE) != 0) {
@@ -487,6 +489,7 @@ contract EntryPointCompactChunkAgg is EntryPoint {
                         }
                         cursor += 4;
                     }
+                    maxCost = (uint256(callGasLimit) + uint256(pvg) + 15_000) * gasPrice;
                 }
             }
 
@@ -538,8 +541,6 @@ contract EntryPointCompactChunkAgg is EntryPoint {
                     )
                 }
             }
-            uint256 maxCost = (uint256(callGasLimit) + uint256(pvg) + 15_000) * gasPrice;
-
             uint256 stSlotOrZero = stSlot;
             if (strictChecks) {
                 require(activeReg, FastCredentialNotRegistered(i, sender));
@@ -561,7 +562,7 @@ contract EntryPointCompactChunkAgg is EntryPoint {
                 mstore(add(oPtr, 32), nonce)
                 mstore(add(oPtr, 64), maxCost)
                 mstore(add(oPtr, 96), callGasLimit)
-                mstore(add(oPtr, 128), pvg)
+                mstore(add(oPtr, 128), add(pvg, 6500))
                 mstore(add(oPtr, 160), cdOffset)
                 mstore(add(oPtr, 192), cdLen)
                 mstore(add(oPtr, 224), stSlotOrZero)
@@ -675,7 +676,7 @@ contract EntryPointCompactChunkAgg is EntryPoint {
                 execGasUsed = preGas - gasleft();
             }
 
-            uint256 actualCost = (execGasUsed + pvg + 6_500) * gasPrice;
+            uint256 actualCost = (execGasUsed + pvg) * gasPrice;
             if (actualCost > maxCost) actualCost = maxCost;
 
             unchecked {
