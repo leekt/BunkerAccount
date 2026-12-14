@@ -18,9 +18,19 @@ optimizer = true
 optimizer_runs = 1000000
 via_ir = true
 
+[[profile.default.additional_compiler_profiles]]
+name = "koala_opt"
+optimizer = true
+optimizer_runs = 2000
+via_ir = true
+
 [[profile.default.compilation_restrictions]]
 paths = "{dependencies/lean-sphincs-0.1.0-164608f/evm/src/LeanSphincs.sol,dependencies/kernel-7579-plugins-0.1.0-be39208/src/utils/ERC7913LeanSphincsVerifier.sol}"
 optimizer_runs = 1000000
+
+[[profile.default.compilation_restrictions]]
+paths = "src/experimental/koala_whir/**"
+optimizer_runs = 2000
 
 [soldeer]
 remappings_location = "txt"

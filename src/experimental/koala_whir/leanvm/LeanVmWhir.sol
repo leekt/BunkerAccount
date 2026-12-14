@@ -729,7 +729,8 @@ library LeanVmWhir {
                 }
             }
             evaluatedWeights = EF.add(
-                evaluatedWeights, evaluateThreeGroupWeights(groups, initial.gamma, initial.theta, thetaPower, allPoint)
+                evaluatedWeights,
+                merkleEngine.evaluateThreeGroupWeights(groups, initial.gamma, initial.theta, thetaPower, allPoint)
             );
         }
         uint256 skipped = folding[0].length;

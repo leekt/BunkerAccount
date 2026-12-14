@@ -2,6 +2,7 @@
 pragma solidity ^0.8.24;
 
 import {LeanVmMerkle} from "./leanvm/LeanVmMerkle.sol";
+import {LeanVmWhir} from "./leanvm/LeanVmWhir.sol";
 
 interface IKoalaWhirMerkleEngine {
     function openThreeBatches(
@@ -21,9 +22,17 @@ interface IKoalaWhirMerkleEngine {
         uint256[] calldata indices,
         bytes32 expectedRoot
     ) external pure returns (uint256[] memory leafOffsets, uint256 nextOffset);
+
+    function evaluateThreeGroupWeights(
+        LeanVmWhir.Statement[][3] calldata groups,
+        uint256 gamma,
+        uint256 theta,
+        uint256 thetaPower,
+        uint256[] calldata point
+    ) external pure returns (uint256 contribution);
 }
 
-/// @notice Pure external Merkle opening engine for EIP-170 modularization.
+/// @notice Pure external Merkle opening & WHIR group-weight engine for EIP-170 modularization.
 contract KoalaWhirMerkleEngine is IKoalaWhirMerkleEngine {
     function openThreeBatches(
         bytes calldata proof,
@@ -45,5 +54,15 @@ contract KoalaWhirMerkleEngine is IKoalaWhirMerkleEngine {
         bytes32 expectedRoot
     ) external pure override returns (uint256[] memory leafOffsets, uint256 nextOffset) {
         return LeanVmMerkle.openBatch(proof, offset, leafScalars, height, indices, expectedRoot);
+    }
+
+    function evaluateThreeGroupWeights(
+        LeanVmWhir.Statement[][3] calldata groups,
+        uint256 gamma,
+        uint256 theta,
+        uint256 thetaPower,
+        uint256[] calldata point
+    ) external pure override returns (uint256 contribution) {
+        return LeanVmWhir.evaluateThreeGroupWeights(groups, gamma, theta, thetaPower, point);
     }
 }
