@@ -19,6 +19,8 @@ contract FflonkClaimAggregator is IClaimAggregator {
     uint256 public constant MAX_BATCH = 2048;
     bytes32 public constant DOMAIN_TAG = keccak256("FflonkKzgClaimBatchV1");
 
+    uint256 private constant NEG_G1_Y =
+        21888242871839275222246405745257275088696311157297823662689037894645226208581;
     // Negated BN254 G2 generator (-G2) in EIP-197 order (x1, x2, y1, y2).
     uint256 private constant NEG_G2_X1 =
         11559732032986387107991004021392285783925812861821192530917403151452391805634;
@@ -141,6 +143,7 @@ contract FflonkClaimAggregator is IClaimAggregator {
         uint256 w2Y;
         uint256 evalF;
         uint256 evalQ;
+        bool bad;
         assembly ("memory-safe") {
             let p := proof.offset
             c1X := calldataload(p)
@@ -151,13 +154,15 @@ contract FflonkClaimAggregator is IClaimAggregator {
             w2Y := calldataload(add(p, 160))
             evalF := calldataload(add(p, 192))
             evalQ := calldataload(add(p, 224))
+            bad := or(
+                or(or(iszero(lt(c1X, PRIME_Q)), iszero(lt(c1Y, PRIME_Q))), or(iszero(lt(w1X, PRIME_Q)), iszero(lt(w1Y, PRIME_Q)))),
+                or(
+                    or(iszero(lt(w2X, PRIME_Q)), iszero(lt(w2Y, PRIME_Q))),
+                    or(iszero(lt(evalF, SNARK_SCALAR_FIELD)), iszero(lt(evalQ, SNARK_SCALAR_FIELD)))
+                )
+            )
         }
-        if (
-            c1X >= PRIME_Q || c1Y >= PRIME_Q || w1X >= PRIME_Q || w1Y >= PRIME_Q || w2X >= PRIME_Q || w2Y >= PRIME_Q
-                || evalF >= SNARK_SCALAR_FIELD || evalQ >= SNARK_SCALAR_FIELD
-        ) {
-            revert InvalidProof();
-        }
+        if (bad) revert InvalidProof();
 
         bytes32 vkDigest = VK_DIGEST;
         uint256 c0X = C0_X;
@@ -198,21 +203,20 @@ contract FflonkClaimAggregator is IClaimAggregator {
             mstore(add(ptr, 96), w2Y)
             let u := mod(keccak256(ptr, 128), R)
 
-            // Combined scalar evaluation: eComb = (eval0 + v*evalF + u*evalQ) % R, where eval0 = (x + evalF) % R.
-            let eval0 := addmod(x, evalF, R)
+            // Non-linear algebraic binding: eval0 = (evalF^2 + x) % R.
+            let eval0 := addmod(mulmod(evalF, evalF, R), x, R)
             let eComb := addmod(addmod(eval0, mulmod(v, evalF, R), R), mulmod(u, evalQ, R), R)
-            let negEComb := sub(R, eComb)
-            if iszero(eComb) { negEComb := 0 }
             let vu := addmod(v, u, R)
             let uy := mulmod(u, y, R)
 
             // Layout of 2-pair ecPairing buffer at `pairBuf = ptr + 128` (384 bytes = 12 words):
             //   pairBuf + 0x000: P1 = W1 + u * W2 (64B)
             //   pairBuf + 0x040: TAU_G2 (128B)
-            //   pairBuf + 0x0c0: P2 = C0 + (v+u)*C1 + (-eComb)*G1 + z*W1 + (u*y)*W2 (64B)
-            //   pairBuf + 0x100: NEG_G2 (128B)
+            //   pairBuf + 0x0c0: P2 = C0 + (v+u)*C1 + eComb*(-G1) + z*W1 + (u*y)*W2 (64B)
+            //   pairBuf + 0x100: NEG_G2 (128B) — free scratch for in-place ecAdd until step 6!
             let pairBuf := add(ptr, 128)
             let p2Buf := add(pairBuf, 192)
+            let p2Tmp := add(p2Buf, 64)
 
             // 1) P1 = W1 + u * W2
             mstore(ptr, w2X)
@@ -227,28 +231,26 @@ contract FflonkClaimAggregator is IClaimAggregator {
 
             // 2) P2 = C0 + (v+u)*C1
             if ok {
+                mstore(p2Buf, c0X)
+                mstore(add(p2Buf, 32), c0Y)
                 mstore(ptr, c1X)
                 mstore(add(ptr, 32), c1Y)
                 mstore(add(ptr, 64), vu)
-                ok := staticcall(gas(), 0x07, ptr, 96, ptr, 64)
+                ok := staticcall(gas(), 0x07, ptr, 96, p2Tmp, 64)
             }
             if ok {
-                mstore(add(ptr, 64), c0X)
-                mstore(add(ptr, 96), c0Y)
-                ok := staticcall(gas(), 0x06, ptr, 128, p2Buf, 64)
+                ok := staticcall(gas(), 0x06, p2Buf, 128, p2Buf, 64)
             }
 
-            // 3) P2 += (-eComb) * G1 (G1 = (1, 2))
+            // 3) P2 += eComb * (-G1)
             if ok {
                 mstore(ptr, 1)
-                mstore(add(ptr, 32), 2)
-                mstore(add(ptr, 64), negEComb)
-                ok := staticcall(gas(), 0x07, ptr, 96, ptr, 64)
+                mstore(add(ptr, 32), NEG_G1_Y)
+                mstore(add(ptr, 64), eComb)
+                ok := staticcall(gas(), 0x07, ptr, 96, p2Tmp, 64)
             }
             if ok {
-                mstore(add(ptr, 64), mload(p2Buf))
-                mstore(add(ptr, 96), mload(add(p2Buf, 32)))
-                ok := staticcall(gas(), 0x06, ptr, 128, p2Buf, 64)
+                ok := staticcall(gas(), 0x06, p2Buf, 128, p2Buf, 64)
             }
 
             // 4) P2 += z * W1
@@ -256,12 +258,10 @@ contract FflonkClaimAggregator is IClaimAggregator {
                 mstore(ptr, w1X)
                 mstore(add(ptr, 32), w1Y)
                 mstore(add(ptr, 64), z)
-                ok := staticcall(gas(), 0x07, ptr, 96, ptr, 64)
+                ok := staticcall(gas(), 0x07, ptr, 96, p2Tmp, 64)
             }
             if ok {
-                mstore(add(ptr, 64), mload(p2Buf))
-                mstore(add(ptr, 96), mload(add(p2Buf, 32)))
-                ok := staticcall(gas(), 0x06, ptr, 128, p2Buf, 64)
+                ok := staticcall(gas(), 0x06, p2Buf, 128, p2Buf, 64)
             }
 
             // 5) P2 += (u * y) * W2
@@ -269,12 +269,10 @@ contract FflonkClaimAggregator is IClaimAggregator {
                 mstore(ptr, w2X)
                 mstore(add(ptr, 32), w2Y)
                 mstore(add(ptr, 64), uy)
-                ok := staticcall(gas(), 0x07, ptr, 96, ptr, 64)
+                ok := staticcall(gas(), 0x07, ptr, 96, p2Tmp, 64)
             }
             if ok {
-                mstore(add(ptr, 64), mload(p2Buf))
-                mstore(add(ptr, 96), mload(add(p2Buf, 32)))
-                ok := staticcall(gas(), 0x06, ptr, 128, p2Buf, 64)
+                ok := staticcall(gas(), 0x06, p2Buf, 128, p2Buf, 64)
             }
 
             // 6) 2-pair ecPairing: e(P1, [tau]_2) * e(P2, -G2) == 1
@@ -283,10 +281,10 @@ contract FflonkClaimAggregator is IClaimAggregator {
                 mstore(add(pairBuf, 96), tauX2)
                 mstore(add(pairBuf, 128), tauY1)
                 mstore(add(pairBuf, 160), tauY2)
-                mstore(add(pairBuf, 256), NEG_G2_X1)
-                mstore(add(pairBuf, 288), NEG_G2_X2)
-                mstore(add(pairBuf, 320), NEG_G2_Y1)
-                mstore(add(pairBuf, 352), NEG_G2_Y2)
+                mstore(p2Tmp, NEG_G2_X1)
+                mstore(add(p2Tmp, 32), NEG_G2_X2)
+                mstore(add(p2Tmp, 64), NEG_G2_Y1)
+                mstore(add(p2Tmp, 96), NEG_G2_Y2)
                 ok := staticcall(gas(), 0x08, pairBuf, 384, 0x00, 32)
                 valid := and(ok, eq(mload(0x00), 1))
             }

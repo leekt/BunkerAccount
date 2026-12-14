@@ -102,7 +102,7 @@ contract LeanSphincsAggAutoBench is Test {
         uint256 evalF = 123456789;
         uint256 v = uint256(keccak256(abi.encode(z, evalF))) % R;
 
-        uint256 eval0 = addmod(x, evalF, R);
+        uint256 eval0 = addmod(mulmod(evalF, evalF, R), x, R);
         uint256 num1 = addmod(addmod(c0, mulmod(v, c1, R), R), R - addmod(eval0, mulmod(v, evalF, R), R), R);
         uint256 den1 = addmod(tau, R - z, R);
         uint256 w1 = mulmod(num1, _modInvR(den1), R);

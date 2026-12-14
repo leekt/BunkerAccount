@@ -91,8 +91,8 @@ library LeanVmWhirArithmetic {
             assembly ("memory-safe") {
                 let M := 0x7f000001
                 let laneMask := 0xffffffffffffffff
+                let m32 := 0xffffffff
                 let bias := 0x7f0000010000000000 // shl(40, M)
-                let bias2 := 0xfe0000020000000000 // shl(41, M)
                 let ptr := add(cache, 32)
                 let ptrEnd := add(ptr, mul(pairs, 160))
 
@@ -152,10 +152,9 @@ library LeanVmWhirArithmetic {
                     let c6 := and(shr(128, pHigh), laneMask)
                     let c7 := and(shr(64, pHigh), laneMask)
                     let c8 := and(pHigh, laneMask)
-                    let d58 := sub(add(bias, c5), c8)
-                    r0 := mod(add(c0, d58), M)
+                    r0 := mod(add(add(c0, c5), sub(bias, c8)), M)
                     r1 := mod(add(c1, c6), M)
-                    r2 := mod(add(add(c2, c7), sub(bias2, d58)), M)
+                    r2 := mod(add(add(add(c2, sub(bias, c5)), c7), c8), M)
                     r3 := mod(add(add(c3, sub(bias, c6)), c8), M)
                     r4 := mod(add(c4, sub(bias, c7)), M)
                     accLow := or(or(r0, shl(64, r1)), or(shl(128, r2), shl(192, r3)))
@@ -163,7 +162,13 @@ library LeanVmWhirArithmetic {
                     acc4 := r4
                 }
 
-                out := or(or(or(shl(224, r0), shl(192, r1)), or(shl(160, r2), shl(128, r3))), shl(96, r4))
+                out := or(
+                    or(
+                        or(shl(224, and(accLow, m32)), shl(192, and(shr(64, accLow), m32))),
+                        or(shl(160, and(shr(128, accLow), m32)), shl(128, shr(192, accLow)))
+                    ),
+                    shl(96, acc4)
+                )
             }
         }
         if (isOdd != 0) {
