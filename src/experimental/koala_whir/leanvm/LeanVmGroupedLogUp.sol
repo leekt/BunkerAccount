@@ -125,12 +125,35 @@ library LeanVmGroupedLogUp {
         }
     }
 
+    /// @dev Evaluates `sum_{i=0}^{n-1} 2^(n-1-i) * point[i]` in 64-bit SWAR even/odd lanes
+    /// with a single `mod M` per lane at the end (exact for all `n <= 32` since `(2^32-1)*(p-1) < 2^63`).
     function integerMle(uint256[] memory point) private pure returns (uint256 out) {
         uint256 n = point.length;
-        unchecked {
-            for (uint256 i; i < n; ++i) {
-                out = out.add(point[i].mulBase(uint256(1) << (n - i - 1)));
+        if (n == 0) return 0;
+        assembly ("memory-safe") {
+            let M := 0x7f000001
+            let maskE := 0xffffffff00000000ffffffff00000000ffffffff
+            let maskO := 0xffffffff00000000ffffffff
+            let laneMask := 0xffffffffffffffff
+            let ptr := add(point, 32)
+            let end := add(ptr, shl(5, n))
+            let sumE := 0
+            let sumO := 0
+            for {} lt(ptr, end) { ptr := add(ptr, 32) } {
+                let c := mload(ptr)
+                sumE := add(shl(1, sumE), and(shr(96, c), maskE))
+                sumO := add(shl(1, sumO), and(shr(128, c), maskO))
             }
+            out := or(
+                or(
+                    or(shl(224, mod(shr(128, sumE), M)), shl(192, mod(shr(64, sumO), M))),
+                    or(
+                        shl(160, mod(and(shr(64, sumE), laneMask), M)),
+                        shl(128, mod(and(sumO, laneMask), M))
+                    )
+                ),
+                shl(96, mod(and(sumE, laneMask), M))
+            )
         }
     }
 
