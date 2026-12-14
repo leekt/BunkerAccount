@@ -97,19 +97,19 @@ contract KoalaWhirMerkleEngine is IKoalaWhirMerkleEngine {
         uint256 qCount = indices.length;
         points = new uint256[](qCount);
         values = new uint256[](qCount);
-        uint256 lambdaSquared = EF.square(polynomialRandomness);
         uint256 powTable = _preparePow16Table(generator, height);
         uint256 rowBytes = width << 2;
         uint256 helperOffset = batchBytes << 1;
         unchecked {
             for (uint256 i; i < qCount; ++i) {
                 uint256 off = rowNumbers[i] * rowBytes;
-                uint256 primary = Folding.foldBase(proof, off, weightsPtr, rowBytes);
-                uint256 secondary = Folding.foldBase(proof, batchBytes + off, weightsPtr, rowBytes);
-                uint256 helper = Folding.foldBase(proof, helperOffset + off, weightsPtr, rowBytes);
+                uint256 primary = Folding.foldBaseUnchecked(proof, off, weightsPtr, rowBytes);
+                uint256 secondary = Folding.foldBaseUnchecked(proof, batchBytes + off, weightsPtr, rowBytes);
+                uint256 helper = Folding.foldBaseUnchecked(proof, helperOffset + off, weightsPtr, rowBytes);
                 points[i] = _pow16Table(powTable, indices[i]);
                 values[i] = EF.add(
-                    EF.add(primary, Packed.mul(polynomialRandomness, secondary)), Packed.mul(lambdaSquared, helper)
+                    primary,
+                    Packed.mul(polynomialRandomness, EF.add(secondary, Packed.mul(polynomialRandomness, helper)))
                 );
             }
         }
@@ -142,9 +142,9 @@ contract KoalaWhirMerkleEngine is IKoalaWhirMerkleEngine {
                 points[i] = _pow16Table(powTable, indices[i]);
                 uint256 off = relLeafOffsets[i];
                 if (width == 16) {
-                    values[i] = Folding.fold16(proof, off, weightsPtr, false);
+                    values[i] = Folding.fold16ExtUnchecked(proof, off, weightsPtr);
                 } else {
-                    values[i] = Folding.fold32(proof, off, weightsPtr, false, fp[0]);
+                    values[i] = Folding.fold32ExtUnchecked(proof, off, weightsPtr, fp[0]);
                 }
             }
         }

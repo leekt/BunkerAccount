@@ -21,7 +21,7 @@ via_ir = true
 [[profile.default.additional_compiler_profiles]]
 name = "koala_opt"
 optimizer = true
-optimizer_runs = 2000
+optimizer_runs = 2500
 via_ir = true
 
 [[profile.default.compilation_restrictions]]
@@ -30,7 +30,7 @@ optimizer_runs = 1000000
 
 [[profile.default.compilation_restrictions]]
 paths = "src/experimental/koala_whir/**"
-optimizer_runs = 2000
+optimizer_runs = 2500
 
 [soldeer]
 remappings_location = "txt"

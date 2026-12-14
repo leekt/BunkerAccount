@@ -54,6 +54,29 @@ library LeanVmWhirFolding {
         return _dotBaseRadix80(row, offset, ptr, byteLen);
     }
 
+    /// @dev Caller must have already verified `offset + byteLen <= row.length` (e.g. via Merkle leaf bounds).
+    function foldBaseUnchecked(bytes calldata row, uint256 offset, uint256 ptr, uint256 byteLen)
+        internal
+        pure
+        returns (uint256)
+    {
+        return _dotBaseRadix80(row, offset, ptr, byteLen);
+    }
+
+    function fold16ExtUnchecked(bytes calldata row, uint256 offset, uint256 ptr) internal pure returns (uint256) {
+        return _evaluateFinalRow16(row, offset, ptr);
+    }
+
+    function fold32ExtUnchecked(bytes calldata row, uint256 offset, uint256 ptr, uint256 firstPoint)
+        internal
+        pure
+        returns (uint256)
+    {
+        uint256 left = _evaluateFinalRow16(row, offset, ptr);
+        uint256 right = _evaluateFinalRow16(row, offset + 320, ptr);
+        return EF.add(left, Packed.mul(firstPoint, EF.sub(right, left)));
+    }
+
     function fold32(bytes calldata row, uint256 offset, uint256 ptr, bool baseLeaf, uint256 firstPoint)
         internal
         pure
