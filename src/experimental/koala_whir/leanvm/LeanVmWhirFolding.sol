@@ -261,15 +261,53 @@ library LeanVmWhirFolding {
             let mod51 := 0x800000000000000000000000000000000000003fffffffffffffffffffffffff
             let halfMask := 0xffff000000001fffe000000003fffc000000007fff800000000ffff
             let m32 := 0xffffffff
-            let c0 := 0
-            let c1 := 0
-            let c2 := 0
+
+            // Peeled first element (i = 0) avoids 3 addmods from 0.
+            let a := calldataload(src)
+            let u :=
+                or(
+                    shr(224, a),
+                    or(
+                        shl(51, and(shr(192, a), m32)),
+                        or(
+                            shl(102, and(shr(160, a), m32)),
+                            or(shl(153, and(shr(128, a), m32)), shl(204, and(shr(96, a), m32)))
+                        )
+                    )
+                )
+            let low := and(u, halfMask)
+            let high := and(shr(16, u), halfMask)
+            let c0 := mulmod(low, mload(w), mod51)
+            let c1 := mulmod(high, mload(add(w, 32)), mod51)
+            let c2 := mulmod(add(low, high), mload(add(w, 64)), mod51)
+
+            // Second element (i = 1) to align remaining 14 elements for 2x unroll.
+            a := calldataload(add(src, 20))
+            u :=
+                or(
+                    shr(224, a),
+                    or(
+                        shl(51, and(shr(192, a), m32)),
+                        or(
+                            shl(102, and(shr(160, a), m32)),
+                            or(shl(153, and(shr(128, a), m32)), shl(204, and(shr(96, a), m32)))
+                        )
+                    )
+                )
+            low := and(u, halfMask)
+            high := and(shr(16, u), halfMask)
+            c0 := addmod(c0, mulmod(low, mload(add(w, 96)), mod51), mod51)
+            c1 := addmod(c1, mulmod(high, mload(add(w, 128)), mod51), mod51)
+            c2 := addmod(c2, mulmod(add(low, high), mload(add(w, 160)), mod51), mod51)
+
+            src := add(src, 40)
+            w := add(w, 192)
             for {} lt(src, srcEnd) {
-                src := add(src, 20)
-                w := add(w, 96)
+                src := add(src, 40)
+                w := add(w, 192)
             } {
-                let a := calldataload(src)
-                let u :=
+                a := calldataload(src)
+                u :=
                     or(
                         shr(224, a),
                         or(
@@ -280,11 +318,29 @@ library LeanVmWhirFolding {
                             )
                         )
                     )
-                let low := and(u, halfMask)
-                let high := and(shr(16, u), halfMask)
+                low := and(u, halfMask)
+                high := and(shr(16, u), halfMask)
                 c0 := addmod(c0, mulmod(low, mload(w), mod51), mod51)
                 c1 := addmod(c1, mulmod(high, mload(add(w, 32)), mod51), mod51)
                 c2 := addmod(c2, mulmod(add(low, high), mload(add(w, 64)), mod51), mod51)
+
+                a := calldataload(add(src, 20))
+                u :=
+                    or(
+                        shr(224, a),
+                        or(
+                            shl(51, and(shr(192, a), m32)),
+                            or(
+                                shl(102, and(shr(160, a), m32)),
+                                or(shl(153, and(shr(128, a), m32)), shl(204, and(shr(96, a), m32)))
+                            )
+                        )
+                    )
+                low := and(u, halfMask)
+                high := and(shr(16, u), halfMask)
+                c0 := addmod(c0, mulmod(low, mload(add(w, 96)), mod51), mod51)
+                c1 := addmod(c1, mulmod(high, mload(add(w, 128)), mod51), mod51)
+                c2 := addmod(c2, mulmod(add(low, high), mload(add(w, 160)), mod51), mod51)
             }
             let shiftBias := 0x40000000000008000000000001000000000000200000000000040000000000
             c0 := addmod(c0, shiftBias, mod51)
