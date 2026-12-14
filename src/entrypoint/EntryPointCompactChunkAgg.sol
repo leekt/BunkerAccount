@@ -53,22 +53,6 @@ contract EntryPointCompactChunkAgg is EntryPoint {
         bool registered;
     }
 
-    /// @dev Decoded in-memory compact operation.
-    struct DecodedOp {
-        uint8 flags;
-        address sender;
-        uint256 nonce;
-        uint32 callGasLimit;
-        uint32 preVerificationGas;
-        uint256 cdOffset;
-        uint256 cdLen;
-        bytes32 opHash;
-        bytes32 pkWord0;
-        bytes4 pkTail;
-        uint256 maxCost;
-        bool eligible;
-    }
-
     /// @dev Layer 2: Registered 36-byte credential for `(aggregator, account)` (`registered == true` opts in).
     mapping(address aggregator => mapping(address account => FastCredential)) public fastCredential;
 
@@ -217,23 +201,46 @@ contract EntryPointCompactChunkAgg is EntryPoint {
 
         uint256 gasPrice = _effectiveGasPrice(header.maxFeePerGas, header.maxPriorityFeePerGas);
         bool isChunk = (mode == COMPACT_MODE_APPROVED_CHUNK);
-        (DecodedOp[] memory ops, AuthenticatedClaim[] memory claims) = _decodeAndPrepareCompactOps(
-            header, authority, compactOps, gasPrice, !isChunk, isChunk ? aOff : 0, isChunk ? aLen : 0
+        uint256 count;
+        uint256 callBuf;
+        uint256 claimsBase;
+        uint256 opsBase;
+        (count, callBuf, claimsBase, opsBase) = _decodeAndPrepareCompactOpsFlat(
+            header, authority, compactOps, gasPrice, !isChunk, isChunk ? aOff : 0, isChunk ? aLen : 0, mode == COMPACT_MODE_AGGREGATED ? aLen : 0
         );
 
         bytes32 batchHash;
         if (isChunk) {
-            batchHash = _hashClaimsMemory(claims);
+            batchHash = _hashFlatClaims(claimsBase, count);
             uint48 validUntil = approvedChunks[authority][batchHash];
             require(validUntil != 0 && validUntil >= block.timestamp, ChunkNotApprovedOrExpired(batchHash));
             delete approvedChunks[authority][batchHash];
         } else {
             if (mode == COMPACT_MODE_DIRECT) {
-                _verifyDirectSignatures(authority, ops, aOff, aLen);
+                _verifyDirectSignaturesFlat(authority, opsBase, claimsBase, count, aOff, aLen);
             } else {
-                IClaimAggregator(authority).validateClaims(claims, authData);
+                bytes4 validateSel = IClaimAggregator.validateClaims.selector;
+                assembly ("memory-safe") {
+                    let claimsBytes := mul(count, 96)
+                    let paddedPr := and(add(aLen, 31), not(31))
+                    mstore(callBuf, validateSel)
+                    mstore(add(callBuf, 0x04), 0x40)
+                    mstore(add(callBuf, 0x24), add(0x60, claimsBytes))
+                    mstore(add(callBuf, 0x44), count)
+                    let prLenPos := add(claimsBase, claimsBytes)
+                    mstore(prLenPos, aLen)
+                    let prDst := add(prLenPos, 0x20)
+                    let prRem := and(aLen, 31)
+                    if prRem { mstore(add(prDst, sub(aLen, prRem)), 0) }
+                    calldatacopy(prDst, aOff, aLen)
+                    let ok := staticcall(gas(), authority, callBuf, add(add(0x84, claimsBytes), paddedPr), 0, 0)
+                    if iszero(ok) {
+                        returndatacopy(0, 0, returndatasize())
+                        revert(0, returndatasize())
+                    }
+                }
             }
-            bytes32 claimsHash = _hashClaimsMemory(claims);
+            bytes32 claimsHash = _hashFlatClaims(claimsBase, count);
             assembly ("memory-safe") {
                 mstore(0x00, shl(96, authority))
                 mstore(0x14, claimsHash)
@@ -242,34 +249,38 @@ contract EntryPointCompactChunkAgg is EntryPoint {
         }
 
         (uint256 collected, uint256 successBitmap, uint256 skippedBitmap) =
-            _executeCompactOps(header, authority, compactOps, ops, gasPrice, isChunk);
+            _executeCompactOpsFlat(header, authority, compactOps, opsBase, claimsBase, count, gasPrice, isChunk);
 
         if (collected != 0) {
             (bool paid,) = beneficiary.call{value: collected}("");
             require(paid, BeneficiaryTransferFailed());
         }
 
-        emit CompactBatchExecuted(authority, batchHash, uint32(ops.length), successBitmap, skippedBitmap);
+        emit CompactBatchExecuted(authority, batchHash, uint32(count), successBitmap, skippedBitmap);
     }
 
-    function _verifyDirectSignatures(
+    function _verifyDirectSignaturesFlat(
         address directVerifier,
-        DecodedOp[] memory ops,
+        uint256 opsBase,
+        uint256 claimsBase,
+        uint256 count,
         uint256 sigBase,
         uint256 sigBytesLen
     ) internal view {
-        uint256 count = ops.length;
         require(sigBytesLen == count * LEAN_SPHINCS_SIG_SIZE, InvalidCompactBatch());
 
         bytes32 typeHash = LEAN_SPHINCS_USER_OP_TYPEHASH;
         bytes4 verifySel = LEAN_SPHINCS_VERIFY_SELECTOR;
         for (uint256 i; i < count; ++i) {
-            DecodedOp memory op = ops[i];
             bool ok;
+            address sender;
             assembly ("memory-safe") {
-                let w0 := mload(add(op, 0x100))
-                let tail := mload(add(op, 0x120))
-                let opHash := mload(add(op, 0xe0))
+                let opPtr := add(opsBase, shl(8, i))
+                sender := mload(opPtr)
+                let cPtr := add(claimsBase, mul(i, 96))
+                let w0 := mload(cPtr)
+                let tail := mload(add(cPtr, 32))
+                let opHash := mload(add(cPtr, 64))
                 mstore(0x00, typeHash)
                 mstore(0x20, opHash)
                 let digest := keccak256(0x00, 0x40)
@@ -292,7 +303,7 @@ contract EntryPointCompactChunkAgg is EntryPoint {
                 let callOk := staticcall(gas(), directVerifier, ptr, 0x16e4, 0x00, 0x20)
                 ok := and(and(callOk, iszero(lt(returndatasize(), 0x20))), eq(mload(0x00), 1))
             }
-            if (!ok) revert InvalidDirectSignature(i, op.sender);
+            if (!ok) revert InvalidDirectSignature(i, sender);
         }
     }
 
@@ -376,26 +387,26 @@ contract EntryPointCompactChunkAgg is EntryPoint {
         return maxFee < basePlusPrio ? maxFee : basePlusPrio;
     }
 
-    function _decodeAndPrepareCompactOps(
+    function _decodeAndPrepareCompactOpsFlat(
         CompactBatchHeader calldata header,
         address aggregator,
         bytes calldata compactOps,
         uint256 gasPrice,
         bool strictChecks,
         uint256 expOff,
-        uint256 expLen
-    ) internal view returns (DecodedOp[] memory ops, AuthenticatedClaim[] memory claims) {
+        uint256 expLen,
+        uint256 aggProofLen
+    ) internal view returns (uint256 count, uint256 callBuf, uint256 claimsBase, uint256 opsBase) {
         uint256 len = compactOps.length;
         require(len >= 2, InvalidCompactBatch());
 
-        uint256 count = (uint256(uint8(compactOps[0])) << 8) | uint256(uint8(compactOps[1]));
+        assembly ("memory-safe") {
+            count := shr(240, calldataload(compactOps.offset))
+        }
         require(count != 0 && count <= 256, InvalidCompactBatch());
         if (expLen != 0) {
             require(expLen == count * 36, InvalidCompactBatch());
         }
-
-        ops = new DecodedOp[](count);
-        claims = new AuthenticatedClaim[](count);
 
         uint256 cursor = 2;
         uint256 baseCdOffset;
@@ -405,7 +416,12 @@ contract EntryPointCompactChunkAgg is EntryPoint {
         uint64 hdrMaxFee = header.maxFeePerGas;
         assembly ("memory-safe") {
             baseCdOffset := compactOps.offset
-            hashBuf := mload(0x40)
+            callBuf := mload(0x40)
+            claimsBase := add(callBuf, 0x64)
+            let claimsBytes := mul(count, 96)
+            let paddedPr := and(add(aggProofLen, 31), not(31))
+            opsBase := add(add(claimsBase, claimsBytes), add(0x20, paddedPr))
+            hashBuf := add(opsBase, shl(8, count))
             mstore(0x40, add(hashBuf, 0x140))
             mstore(hashBuf, typeHash)
             mstore(add(hashBuf, 0xc0), and(hdrMaxPrio, 0xffffffffffffffff))
@@ -414,16 +430,24 @@ contract EntryPointCompactChunkAgg is EntryPoint {
             mstore(add(hashBuf, 0x120), chainid())
         }
 
-        for (uint256 i; i < count; ++i) {
-            require(cursor + 23 <= len, InvalidCompactRecord());
-            uint8 flags = uint8(compactOps[cursor]);
-            require((flags & OP_FLAG_FAST_REGISTRY) != 0, InvalidCompactRecord());
+        uint32 defaultCallGas = header.defaultCallGasLimit;
+        uint32 defaultPvg = header.defaultPreVerificationGas;
+        uint256 cPtr = claimsBase;
+        uint256 oPtr = opsBase;
 
+        for (uint256 i; i < count;) {
+            uint8 flags;
             address sender;
             assembly ("memory-safe") {
-                sender := shr(96, calldataload(add(baseCdOffset, add(cursor, 1))))
+                let recStart := add(baseCdOffset, cursor)
+                let w := calldataload(recStart)
+                flags := shr(248, w)
+                sender := and(shr(88, w), 0xffffffffffffffffffffffffffffffffffffffff)
             }
-            cursor += 21;
+            unchecked {
+                if (cursor + 23 > len || (flags & OP_FLAG_FAST_REGISTRY) == 0) revert InvalidCompactRecord();
+                cursor += 21;
+            }
 
             FastAccountState storage st = fastAccount[sender];
             uint256 packedState;
@@ -433,44 +457,47 @@ contract EntryPointCompactChunkAgg is EntryPoint {
             uint192 dep = uint192(packedState);
             uint64 currentSeq = uint64(packedState >> 192);
 
-            uint256 nonce;
-            bool nonceOk;
-            if ((flags & OP_FLAG_CUSTOM_NONCE) != 0) {
-                require(cursor + 32 <= len, InvalidCompactRecord());
-                assembly ("memory-safe") {
-                    nonce := calldataload(add(baseCdOffset, cursor))
+            uint256 nonce = uint256(currentSeq);
+            bool nonceOk = true;
+            uint32 callGasLimit = defaultCallGas;
+            uint32 pvg = defaultPvg;
+            unchecked {
+                if ((flags & (OP_FLAG_CUSTOM_NONCE | OP_FLAG_CUSTOM_CALL_GAS | OP_FLAG_CUSTOM_PVG)) != 0) {
+                    if ((flags & OP_FLAG_CUSTOM_NONCE) != 0) {
+                        if (cursor + 32 > len) revert InvalidCompactRecord();
+                        assembly ("memory-safe") {
+                            nonce := calldataload(add(baseCdOffset, cursor))
+                        }
+                        cursor += 32;
+                        nonceOk = (nonce >> 64) == 0 && uint64(nonce) == currentSeq;
+                    }
+                    if ((flags & OP_FLAG_CUSTOM_CALL_GAS) != 0) {
+                        if (cursor + 4 > len) revert InvalidCompactRecord();
+                        assembly ("memory-safe") {
+                            callGasLimit := shr(224, calldataload(add(baseCdOffset, cursor)))
+                        }
+                        cursor += 4;
+                    }
+                    if ((flags & OP_FLAG_CUSTOM_PVG) != 0) {
+                        if (cursor + 4 > len) revert InvalidCompactRecord();
+                        assembly ("memory-safe") {
+                            pvg := shr(224, calldataload(add(baseCdOffset, cursor)))
+                        }
+                        cursor += 4;
+                    }
                 }
-                cursor += 32;
-                nonceOk = (nonce >> 64) == 0 && uint64(nonce) == currentSeq;
-            } else {
-                nonce = uint256(currentSeq);
-                nonceOk = true;
             }
 
-            uint32 callGasLimit = header.defaultCallGasLimit;
-            if ((flags & OP_FLAG_CUSTOM_CALL_GAS) != 0) {
-                require(cursor + 4 <= len, InvalidCompactRecord());
-                assembly ("memory-safe") {
-                    callGasLimit := shr(224, calldataload(add(baseCdOffset, cursor)))
-                }
-                cursor += 4;
+            uint256 cdLen;
+            assembly ("memory-safe") {
+                cdLen := shr(240, calldataload(add(baseCdOffset, cursor)))
             }
-
-            uint32 pvg = header.defaultPreVerificationGas;
-            if ((flags & OP_FLAG_CUSTOM_PVG) != 0) {
-                require(cursor + 4 <= len, InvalidCompactRecord());
-                assembly ("memory-safe") {
-                    pvg := shr(224, calldataload(add(baseCdOffset, cursor)))
-                }
-                cursor += 4;
+            uint256 cdOffset;
+            unchecked {
+                if (cursor + 2 > len || cursor + 2 + cdLen > len) revert InvalidCompactRecord();
+                cdOffset = cursor + 2;
+                cursor = cdOffset + cdLen;
             }
-
-            require(cursor + 2 <= len, InvalidCompactRecord());
-            uint256 cdLen = (uint256(uint8(compactOps[cursor])) << 8) | uint256(uint8(compactOps[cursor + 1]));
-            cursor += 2;
-            require(cursor + cdLen <= len, InvalidCompactRecord());
-            uint256 cdOffset = cursor;
-            cursor += cdLen;
 
             bytes32 opHash;
             assembly ("memory-safe") {
@@ -487,9 +514,15 @@ contract EntryPointCompactChunkAgg is EntryPoint {
 
             // Layer 2: Read registered 36-byte credential for (aggregator, sender).
             FastCredential storage credSlot = fastCredential[aggregator][sender];
-            bytes32 activeW0 = credSlot.pkWord0;
-            bytes4 activeTail = credSlot.pkTail;
-            bool activeReg = credSlot.registered;
+            bytes32 activeW0;
+            bytes4 activeTail;
+            bool activeReg;
+            assembly ("memory-safe") {
+                activeW0 := sload(credSlot.slot)
+                let slot1 := sload(add(credSlot.slot, 1))
+                activeTail := shl(224, slot1)
+                activeReg := iszero(iszero(and(shr(32, slot1), 0xff)))
+            }
 
             bytes32 claimW0 = activeW0;
             bytes4 claimTail = activeTail;
@@ -505,7 +538,7 @@ contract EntryPointCompactChunkAgg is EntryPoint {
             }
             uint256 maxCost = (uint256(callGasLimit) + uint256(pvg) + 15_000) * gasPrice;
 
-            bool eligible = true;
+            uint256 eligible = 1;
             if (strictChecks) {
                 require(activeReg, FastCredentialNotRegistered(i, sender));
                 require(nonceOk, InvalidFastNonce(i, sender));
@@ -513,39 +546,44 @@ contract EntryPointCompactChunkAgg is EntryPoint {
             } else {
                 if (!activeReg || activeW0 != claimW0 || activeTail != claimTail || !nonceOk || uint256(dep) < maxCost)
                 {
-                    eligible = false;
+                    eligible = 0;
                 }
             }
 
-            ops[i] = DecodedOp({
-                flags: flags,
-                sender: sender,
-                nonce: nonce,
-                callGasLimit: callGasLimit,
-                preVerificationGas: pvg,
-                cdOffset: cdOffset,
-                cdLen: cdLen,
-                opHash: opHash,
-                pkWord0: claimW0,
-                pkTail: claimTail,
-                maxCost: maxCost,
-                eligible: eligible
-            });
-            claims[i] = AuthenticatedClaim({pkWord0: claimW0, pkTail: claimTail, userOpHash: opHash});
+            assembly ("memory-safe") {
+                mstore(cPtr, claimW0)
+                mstore(add(cPtr, 32), claimTail)
+                mstore(add(cPtr, 64), opHash)
+
+                mstore(oPtr, sender)
+                mstore(add(oPtr, 32), nonce)
+                mstore(add(oPtr, 64), maxCost)
+                mstore(add(oPtr, 96), callGasLimit)
+                mstore(add(oPtr, 128), pvg)
+                mstore(add(oPtr, 160), cdOffset)
+                mstore(add(oPtr, 192), cdLen)
+                mstore(add(oPtr, 224), eligible)
+            }
+            unchecked {
+                cPtr += 96;
+                oPtr += 256;
+                ++i;
+            }
         }
 
         require(cursor == len, InvalidCompactRecord());
     }
 
-    function _executeCompactOps(
+    function _executeCompactOpsFlat(
         CompactBatchHeader calldata header,
         address aggregator,
         bytes calldata compactOps,
-        DecodedOp[] memory ops,
+        uint256 opsBase,
+        uint256 claimsBase,
+        uint256 count,
         uint256 gasPrice,
         bool allowSkip
     ) internal returns (uint256 totalCollected, uint256 successBitmap, uint256 skippedBitmap) {
-        uint256 count = ops.length;
         bool emitPerOp = (header.batchFlags & BATCH_FLAG_EMIT_PER_OP_EVENTS) != 0;
 
         uint256 baseCdOffset;
@@ -554,11 +592,29 @@ contract EntryPointCompactChunkAgg is EntryPoint {
         }
 
         uint256 credMutAtDecode = _credMutationCount;
-        for (uint256 i; i < count; ++i) {
-            DecodedOp memory op = ops[i];
-            address sender = op.sender;
-            FastAccountState storage st = fastAccount[sender];
+        uint256 oPtr = opsBase;
+        uint256 cPtr = claimsBase;
+        for (uint256 i; i < count;) {
+            address sender;
+            bool eligible;
+            uint256 cdOff;
+            uint256 cdLen;
+            uint256 callGas;
+            uint256 nonce;
+            uint256 maxCost;
+            uint256 pvg;
+            assembly ("memory-safe") {
+                sender := mload(oPtr)
+                nonce := mload(add(oPtr, 32))
+                maxCost := mload(add(oPtr, 64))
+                callGas := mload(add(oPtr, 96))
+                pvg := mload(add(oPtr, 128))
+                cdOff := mload(add(oPtr, 160))
+                cdLen := mload(add(oPtr, 192))
+                eligible := mload(add(oPtr, 224))
+            }
 
+            FastAccountState storage st = fastAccount[sender];
             uint256 packedState;
             assembly ("memory-safe") {
                 packedState := sload(st.slot)
@@ -569,26 +625,35 @@ contract EntryPointCompactChunkAgg is EntryPoint {
             bool credMatches = true;
             if (allowSkip || _credMutationCount != credMutAtDecode) {
                 FastCredential storage credSlot = fastCredential[aggregator][sender];
-                credMatches = credSlot.registered && credSlot.pkWord0 == op.pkWord0 && credSlot.pkTail == op.pkTail;
+                assembly ("memory-safe") {
+                    let s1 := sload(add(credSlot.slot, 1))
+                    credMatches :=
+                        and(
+                            and(iszero(iszero(and(shr(32, s1), 0xff))), eq(sload(credSlot.slot), mload(cPtr))),
+                            eq(shl(224, s1), mload(add(cPtr, 32)))
+                        )
+                }
             }
-            bool liveValid = op.eligible && credMatches && uint64(op.nonce) == currentSeq && uint256(dep) >= op.maxCost;
+            bool liveValid = eligible && credMatches && uint64(nonce) == currentSeq && uint256(dep) >= maxCost;
 
             if (!liveValid) {
                 if (allowSkip) {
                     skippedBitmap |= (uint256(1) << i);
+                    unchecked {
+                        oPtr += 256;
+                        cPtr += 96;
+                        ++i;
+                    }
                     continue;
                 }
                 if (!credMatches) revert FastCredentialNotRegistered(i, sender);
-                if (uint64(op.nonce) != currentSeq) revert InvalidFastNonce(i, sender);
+                if (uint64(nonce) != currentSeq) revert InvalidFastNonce(i, sender);
                 revert InsufficientFastDeposit(i, sender);
             }
 
             // Layer 3: Direct in-loop `call()` without `this.innerHandleOp` self-call.
             uint256 preGas = gasleft();
             bool callSuccess;
-            uint256 callGas = op.callGasLimit;
-            uint256 cdOff = op.cdOffset;
-            uint256 cdLen = op.cdLen;
             assembly ("memory-safe") {
                 let ptr := mload(0x40)
                 calldatacopy(ptr, add(baseCdOffset, cdOff), cdLen)
@@ -599,8 +664,8 @@ contract EntryPointCompactChunkAgg is EntryPoint {
                 execGasUsed = preGas - gasleft();
             }
 
-            uint256 actualCost = (execGasUsed + uint256(op.preVerificationGas) + 6_500) * gasPrice;
-            if (actualCost > op.maxCost) actualCost = op.maxCost;
+            uint256 actualCost = (execGasUsed + pvg + 6_500) * gasPrice;
+            if (actualCost > maxCost) actualCost = maxCost;
 
             unchecked {
                 uint256 postState;
@@ -620,7 +685,12 @@ contract EntryPointCompactChunkAgg is EntryPoint {
                 successBitmap |= (uint256(1) << i);
             }
             if (emitPerOp) {
-                emit CompactOpExecuted(sender, op.nonce, callSuccess, actualCost);
+                emit CompactOpExecuted(sender, nonce, callSuccess, actualCost);
+            }
+            unchecked {
+                oPtr += 256;
+                cPtr += 96;
+                ++i;
             }
         }
     }
@@ -646,18 +716,17 @@ contract EntryPointCompactChunkAgg is EntryPoint {
         }
     }
 
-    function _hashClaimsMemory(AuthenticatedClaim[] memory claims) internal pure returns (bytes32 h) {
+    function _hashFlatClaims(uint256 claimsBase, uint256 count) internal pure returns (bytes32 h) {
         assembly ("memory-safe") {
-            let count := mload(claims)
             let p := mload(0x40)
             let dst := p
-            let arr := add(claims, 32)
+            let src := claimsBase
             for { let i := 0 } lt(i, count) { i := add(i, 1) } {
-                let elem := mload(add(arr, shl(5, i)))
-                mstore(dst, mload(elem))
-                mstore(add(dst, 32), mload(add(elem, 32)))
-                mstore(add(dst, 36), mload(add(elem, 64)))
+                mstore(dst, mload(src))
+                mstore(add(dst, 32), mload(add(src, 32)))
+                mstore(add(dst, 36), mload(add(src, 64)))
                 dst := add(dst, 68)
+                src := add(src, 96)
             }
             h := keccak256(p, mul(count, 68))
         }
