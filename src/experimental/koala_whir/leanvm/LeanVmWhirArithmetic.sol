@@ -91,8 +91,8 @@ library LeanVmWhirArithmetic {
             assembly ("memory-safe") {
                 let M := 0x7f000001
                 let laneMask := 0xffffffffffffffff
-                let m32 := 0xffffffff
-                let bias := 0x7f0000010000000000 // shl(40, M)
+                let bias := 0x3f800000800000000 // shl(35, M)
+                let bias2 := 0x7f000001000000000 // shl(36, M)
                 let ptr := add(cache, 32)
                 let ptrEnd := add(ptr, mul(pairs, 160))
 
@@ -112,9 +112,8 @@ library LeanVmWhirArithmetic {
                 let r2 := mod(and(shr(128, low), laneMask), M)
                 let r3 := mod(shr(192, low), M)
                 let r4 := mod(last, M)
-                let accLow := or(or(r0, shl(64, r1)), or(shl(128, r2), shl(192, r3)))
-                let accRev := or(or(r4, shl(64, r3)), or(shl(128, r2), shl(192, r1)))
-                let acc4 := r4
+                let ae := or(or(shl(128, r0), shl(64, r2)), r4)
+                let ao := or(shl(64, r1), r3)
                 current := next
                 ptr := add(ptr, 160)
 
@@ -137,38 +136,33 @@ library LeanVmWhirArithmetic {
                     let o2 := mod(and(shr(128, low), laneMask), M)
                     let o3 := mod(shr(192, low), M)
                     let o4 := mod(last, M)
-                    let bLow := or(or(o0, shl(64, o1)), or(shl(128, o2), shl(192, o3)))
-                    let bRev := or(or(o4, shl(64, o3)), or(shl(128, o2), shl(192, o1)))
+                    let be := or(or(shl(128, o0), shl(64, o2)), o4)
+                    let bo := or(shl(64, o1), o3)
                     current := next
 
-                    let c4 := add(shr(192, mul(accLow, or(shr(64, bLow), shl(192, o4)))), mul(acc4, o0))
-                    let pLow := mul(accLow, bLow)
-                    let pHigh := mul(accRev, bRev)
-                    let c0 := and(pLow, laneMask)
-                    let c1 := and(shr(64, pLow), laneMask)
-                    let c2 := and(shr(128, pLow), laneMask)
-                    let c3 := shr(192, pLow)
-                    let c5 := shr(192, pHigh)
-                    let c6 := and(shr(128, pHigh), laneMask)
-                    let c7 := and(shr(64, pHigh), laneMask)
-                    let c8 := and(pHigh, laneMask)
-                    r0 := mod(add(add(c0, c5), sub(bias, c8)), M)
+                    let even := mul(ae, be)
+                    let odd := mul(ao, bo)
+                    let cross := add(mul(ae, bo), mul(ao, be))
+                    let c0 := mul(r0, o0)
+                    let c1 := shr(192, cross)
+                    let c2 := add(shr(192, even), shr(128, odd))
+                    let c3 := and(shr(128, cross), laneMask)
+                    let c4 := add(and(shr(128, even), laneMask), and(shr(64, odd), laneMask))
+                    let c5 := and(shr(64, cross), laneMask)
+                    let c6 := add(and(shr(64, even), laneMask), and(odd, laneMask))
+                    let c7 := and(cross, laneMask)
+                    let c8 := and(even, laneMask)
+                    let d58 := sub(add(bias, c5), c8)
+                    r0 := mod(add(c0, d58), M)
                     r1 := mod(add(c1, c6), M)
-                    r2 := mod(add(add(add(c2, sub(bias, c5)), c7), c8), M)
+                    r2 := mod(add(add(c2, c7), sub(bias2, d58)), M)
                     r3 := mod(add(add(c3, sub(bias, c6)), c8), M)
                     r4 := mod(add(c4, sub(bias, c7)), M)
-                    accLow := or(or(r0, shl(64, r1)), or(shl(128, r2), shl(192, r3)))
-                    accRev := or(or(r4, shl(64, r3)), or(shl(128, r2), shl(192, r1)))
-                    acc4 := r4
+                    ae := or(or(shl(128, r0), shl(64, r2)), r4)
+                    ao := or(shl(64, r1), r3)
                 }
 
-                out := or(
-                    or(
-                        or(shl(224, and(accLow, m32)), shl(192, and(shr(64, accLow), m32))),
-                        or(shl(160, and(shr(128, accLow), m32)), shl(128, shr(192, accLow)))
-                    ),
-                    shl(96, acc4)
-                )
+                out := or(or(or(shl(224, r0), shl(192, r1)), or(shl(160, r2), shl(128, r3))), shl(96, r4))
             }
         }
         if (isOdd != 0) {
