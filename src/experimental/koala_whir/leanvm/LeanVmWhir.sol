@@ -203,8 +203,11 @@ library LeanVmWhir {
         else if (params.fold == 5) weightsPtr = Folding.prepare32(foldPoint, false);
 
         uint256 baseOffset = cursor.offset;
+        uint256 maxBytes = qCount * ((width * 20) + height * 30);
+        uint256 sliceEnd = baseOffset + maxBytes;
+        if (sliceEnd > openings.length) sliceEnd = openings.length;
         (uint256[] memory relLeafOffsets, uint256 consumed) =
-            merkleEngine.openBatch(openings[baseOffset:], 0, width * 5, height, indices, commitment.root);
+            merkleEngine.openBatch(openings[baseOffset:sliceEnd], 0, width * 5, height, indices, commitment.root);
         cursor.offset = baseOffset + consumed;
 
         uint256 gen = params.generator;
@@ -559,12 +562,15 @@ library LeanVmWhir {
         if (params.fold == 4) weightsPtr = Folding.prepare16(foldPoint, true);
         else if (params.fold == 5) weightsPtr = Folding.prepare32(foldPoint, true);
         uint256 primaryOffset = cursor.offset;
+        uint256 maxThreeBytes = 3 * qCount * ((width << 2) + height * 30);
+        uint256 sliceEnd = primaryOffset + maxThreeBytes;
+        if (sliceEnd > openings.length) sliceEnd = openings.length;
         uint256[] memory rowNumbers;
         uint256 batchBytes;
         uint256 consumed;
         bytes32[3] memory roots = [commitments[0].root, commitments[1].root, commitments[2].root];
         (rowNumbers, batchBytes, consumed) =
-            merkleEngine.openThreeBatches(openings[primaryOffset:], 0, width, height, indices, roots);
+            merkleEngine.openThreeBatches(openings[primaryOffset:sliceEnd], 0, width, height, indices, roots);
         cursor.offset = primaryOffset + consumed;
 
         uint256 secondaryOffset = primaryOffset + batchBytes;
