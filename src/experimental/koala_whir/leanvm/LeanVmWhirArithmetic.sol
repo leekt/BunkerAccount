@@ -16,7 +16,8 @@ library LeanVmWhirArithmetic {
     {
         require(offset + variables <= point.length, "EQ_POINT");
         uint256 pairs = variables >> 1;
-        cache = new uint256[](5 * pairs + 1);
+        uint256 isOdd = variables & 1;
+        cache = new uint256[](5 * pairs + (isOdd != 0 ? 2 : 0));
         unchecked {
             for (uint256 i; i < pairs; ++i) {
                 uint256 r = point[offset + (i << 1)];
@@ -69,28 +70,31 @@ library LeanVmWhirArithmetic {
                     )
                 }
             }
-            if (variables & 1 != 0) cache[5 * pairs] = point[offset + variables - 1];
+            if (isOdd != 0) {
+                uint256 r = point[offset + variables - 1];
+                cache[5 * pairs] = EF.sub(ONE, r);
+                cache[5 * pairs + 1] = EF.sub(EF.add(r, r), ONE);
+            }
         }
     }
 
-    /// @dev Fused Yul evaluation of eq([x, x^2, ...], point) eliminating per-pair JUMPs
-    /// and avoiding solc's 64-bit laneMask rematerialization.
+    /// @dev Fused Yul evaluation of eq([x, x^2, ...], point) eliminating per-pair JUMPs,
+    /// peeling the first pair, and using precomputed odd-tail coefficients.
     function evaluateBaseEq(uint256[] memory cache, uint256 variables, uint256 x) internal pure returns (uint256 out) {
         uint256 pairs = variables >> 1;
-        require(x < MODULUS && cache.length == 5 * pairs + 1, "EQ_CACHE");
+        uint256 isOdd = variables & 1;
+        require(x < MODULUS && cache.length == 5 * pairs + (isOdd != 0 ? 2 : 0), "EQ_CACHE");
         uint256 current = x;
-        assembly ("memory-safe") {
-            let M := 0x7f000001
-            let laneMask := 0xffffffffffffffff
-            let m32 := 0xffffffff
-            let bias := shl(40, M)
-            let ptr := add(cache, 32)
-            let ptrEnd := add(ptr, mul(pairs, 160))
-            let accLow := 1
-            let accRev := 0
-            let first := 1
+        if (pairs != 0) {
+            assembly ("memory-safe") {
+                let M := 0x7f000001
+                let laneMask := 0xffffffffffffffff
+                let m32 := 0xffffffff
+                let bias := 0x7f0000010000000000 // shl(40, M)
+                let ptr := add(cache, 32)
+                let ptrEnd := add(ptr, mul(pairs, 160))
 
-            for {} lt(ptr, ptrEnd) { ptr := add(ptr, 160) } {
+                // Peeled first pair
                 let x2 := mulmod(current, current, M)
                 let x3 := mulmod(x2, current, M)
                 let next := mulmod(x2, x2, M)
@@ -101,27 +105,41 @@ library LeanVmWhirArithmetic {
                     )
                 let last :=
                     shr(192, mul(mload(add(ptr, 128)), or(or(x3, shl(64, x2)), or(shl(128, current), shl(192, 1)))))
-                let o0 := mod(and(low, laneMask), M)
-                let o1 := mod(and(shr(64, low), laneMask), M)
-                let o2 := mod(and(shr(128, low), laneMask), M)
-                let o3 := mod(shr(192, low), M)
-                let o4 := mod(last, M)
-                let bLow := or(or(o0, shl(64, o1)), or(shl(128, o2), shl(192, o3)))
-                let bRev := or(or(o4, shl(64, o3)), or(shl(128, o2), shl(192, o1)))
+                let r0 := mod(and(low, laneMask), M)
+                let r1 := mod(and(shr(64, low), laneMask), M)
+                let r2 := mod(and(shr(128, low), laneMask), M)
+                let r3 := mod(shr(192, low), M)
+                let r4 := mod(last, M)
+                let accLow := or(or(r0, shl(64, r1)), or(shl(128, r2), shl(192, r3)))
+                let accRev := or(or(r4, shl(64, r3)), or(shl(128, r2), shl(192, r1)))
+                let acc4 := r4
                 current := next
+                ptr := add(ptr, 160)
 
-                switch first
-                case 1 {
-                    accLow := bLow
-                    accRev := bRev
-                    first := 0
-                }
-                default {
-                    let c4 :=
+                for {} lt(ptr, ptrEnd) { ptr := add(ptr, 160) } {
+                    x2 := mulmod(current, current, M)
+                    x3 := mulmod(x2, current, M)
+                    next := mulmod(x2, x2, M)
+                    low :=
                         add(
-                            shr(192, mul(accLow, or(shr(64, bLow), shl(192, and(bRev, m32))))),
-                            mul(and(accRev, m32), and(bLow, m32))
+                            add(mload(ptr), mul(mload(add(ptr, 32)), current)),
+                            add(mul(mload(add(ptr, 64)), x2), mul(mload(add(ptr, 96)), x3))
                         )
+                    last :=
+                        shr(
+                            192,
+                            mul(mload(add(ptr, 128)), or(or(x3, shl(64, x2)), or(shl(128, current), shl(192, 1))))
+                        )
+                    let o0 := mod(and(low, laneMask), M)
+                    let o1 := mod(and(shr(64, low), laneMask), M)
+                    let o2 := mod(and(shr(128, low), laneMask), M)
+                    let o3 := mod(shr(192, low), M)
+                    let o4 := mod(last, M)
+                    let bLow := or(or(o0, shl(64, o1)), or(shl(128, o2), shl(192, o3)))
+                    let bRev := or(or(o4, shl(64, o3)), or(shl(128, o2), shl(192, o1)))
+                    current := next
+
+                    let c4 := add(shr(192, mul(accLow, or(shr(64, bLow), shl(192, o4)))), mul(acc4, o0))
                     let pLow := mul(accLow, bLow)
                     let pHigh := mul(accRev, bRev)
                     let c0 := and(pLow, laneMask)
@@ -132,28 +150,28 @@ library LeanVmWhirArithmetic {
                     let c6 := and(shr(128, pHigh), laneMask)
                     let c7 := and(shr(64, pHigh), laneMask)
                     let c8 := and(pHigh, laneMask)
-                    let r0 := mod(add(add(c0, c5), sub(bias, c8)), M)
-                    let r1 := mod(add(c1, c6), M)
-                    let r2 := mod(add(add(add(c2, sub(bias, c5)), c7), c8), M)
-                    let r3 := mod(add(add(c3, sub(bias, c6)), c8), M)
-                    let r4 := mod(add(c4, sub(bias, c7)), M)
+                    r0 := mod(add(add(c0, c5), sub(bias, c8)), M)
+                    r1 := mod(add(c1, c6), M)
+                    r2 := mod(add(add(add(c2, sub(bias, c5)), c7), c8), M)
+                    r3 := mod(add(add(c3, sub(bias, c6)), c8), M)
+                    r4 := mod(add(c4, sub(bias, c7)), M)
                     accLow := or(or(r0, shl(64, r1)), or(shl(128, r2), shl(192, r3)))
                     accRev := or(or(r4, shl(64, r3)), or(shl(128, r2), shl(192, r1)))
+                    acc4 := r4
                 }
-            }
 
-            out := or(
-                or(
-                    or(shl(224, and(accLow, m32)), shl(192, and(shr(64, accLow), m32))),
-                    or(shl(160, and(shr(128, accLow), m32)), shl(128, shr(192, accLow)))
-                ),
-                shl(96, and(accRev, m32))
-            )
+                out := or(
+                    or(
+                        or(shl(224, and(accLow, m32)), shl(192, and(shr(64, accLow), m32))),
+                        or(shl(160, and(shr(128, accLow), m32)), shl(128, shr(192, accLow)))
+                    ),
+                    shl(96, acc4)
+                )
+            }
         }
-        if (variables & 1 != 0) {
-            uint256 r = cache[5 * pairs];
-            uint256 term = EF.add(EF.sub(ONE, r), EF.mulBaseUnchecked(EF.sub(EF.add(r, r), ONE), current));
-            out = variables == 1 ? term : Packed.mul(out, term);
+        if (isOdd != 0) {
+            uint256 term = EF.add(cache[5 * pairs], EF.mulBaseUnchecked(cache[5 * pairs + 1], current));
+            out = pairs == 0 ? term : Packed.mul(out, term);
         }
     }
 }

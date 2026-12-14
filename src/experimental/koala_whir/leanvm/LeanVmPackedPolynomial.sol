@@ -27,9 +27,10 @@ library LeanVmPackedPolynomial {
     {
         uint256 n = q.length;
         require(pOffset + n <= p.length, "LEN");
-        acc = ONE;
+        if (n == 0) return ONE;
         unchecked {
-            for (uint256 i; i < n; ++i) {
+            acc = Packed.eq(p[pOffset], q[0]);
+            for (uint256 i = 1; i < n; ++i) {
                 acc = Packed.mul(acc, Packed.eq(p[pOffset + i], q[i]));
             }
         }
@@ -70,15 +71,22 @@ library LeanVmPackedPolynomial {
                 uint256 r = evaluations[j + size];
                 if (l >= MODULUS) revert EF.BaseScalarOutOfRange(l);
                 if (r >= MODULUS) revert EF.BaseScalarOutOfRange(r);
-                uint256 diff = r >= l ? r - l : r + MODULUS - l;
-                work[j] = EF.add(l << 224, EF.mulBaseUnchecked(p0, diff));
+                if (r == l) {
+                    work[j] = l << 224;
+                } else {
+                    uint256 diff = r >= l ? r - l : r + MODULUS - l;
+                    work[j] = EF.add(l << 224, EF.mulBaseUnchecked(p0, diff));
+                }
             }
             for (uint256 i = 1; i < pLen; ++i) {
                 size >>= 1;
                 uint256 pi = point[i];
                 for (uint256 j; j < size; ++j) {
                     uint256 wj = work[j];
-                    work[j] = EF.add(wj, Packed.mul(pi, EF.sub(work[j + size], wj)));
+                    uint256 wr = work[j + size];
+                    if (wr != wj) {
+                        work[j] = EF.add(wj, Packed.mul(pi, EF.sub(wr, wj)));
+                    }
                 }
             }
         }
