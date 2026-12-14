@@ -929,6 +929,7 @@ library KeccakChallenger {
     }
 
     /// @dev Directly validate and append an array of base-field scalars as LE-u32 bytes.
+    /// Uses 8-scalar SWAR packing, range check, and LE byte-swap for full 8-element blocks.
     function observeBaseArray(State memory self, uint256[] memory values) internal pure {
         uint256 n = values.length;
         if (n == 0) return;
@@ -940,21 +941,53 @@ library KeccakChallenger {
         bool bad;
         assembly ("memory-safe") {
             let src := add(values, 32)
+            let fullEnd := add(src, shl(5, and(n, not(7))))
             let srcEnd := add(src, shl(5, n))
             let dst := add(add(buffer, 32), oldLen)
-            let M := 0x7f000001
-            for {} lt(src, srcEnd) {
-                src := add(src, 32)
-                dst := add(dst, 4)
+            let evenBytes := 0x00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff
+            let loHalf := 0x0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff
+            let biasMask := 0x00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff
+            let highMask := 0x8000000080000000800000008000000080000000800000008000000080000000
+            let badHi := 0
+            let badSwar := 0
+            for {} lt(src, fullEnd) {
+                src := add(src, 256)
+                dst := add(dst, 32)
             } {
-                let v := mload(src)
-                if iszero(lt(v, M)) {
-                    bad := 1
-                    break
+                let v0 := mload(src)
+                let v1 := mload(add(src, 32))
+                let v2 := mload(add(src, 64))
+                let v3 := mload(add(src, 96))
+                let v4 := mload(add(src, 128))
+                let v5 := mload(add(src, 160))
+                let v6 := mload(add(src, 192))
+                let v7 := mload(add(src, 224))
+                badHi := or(badHi, or(or(or(v0, v1), or(v2, v3)), or(or(v4, v5), or(v6, v7))))
+                let word :=
+                    or(
+                        or(or(shl(224, v0), shl(192, v1)), or(shl(160, v2), shl(128, v3))),
+                        or(or(shl(96, v4), shl(64, v5)), or(shl(32, v6), v7))
+                    )
+                badSwar := or(badSwar, add(word, biasMask))
+                let pairs := or(shl(8, and(word, evenBytes)), and(shr(8, word), evenBytes))
+                mstore(dst, or(shl(16, and(pairs, loHalf)), and(shr(16, pairs), loHalf)))
+            }
+            bad := or(iszero(lt(badHi, 0x80000000)), iszero(iszero(and(badSwar, highMask))))
+            if iszero(bad) {
+                let M := 0x7f000001
+                for {} lt(src, srcEnd) {
+                    src := add(src, 32)
+                    dst := add(dst, 4)
+                } {
+                    let v := mload(src)
+                    if iszero(lt(v, M)) {
+                        bad := 1
+                        break
+                    }
+                    let swapped :=
+                        or(or(shl(24, and(v, 0xff)), shl(8, and(v, 0xff00))), or(and(shr(8, v), 0xff00), shr(24, v)))
+                    mstore(dst, shl(224, swapped))
                 }
-                let swapped :=
-                    or(or(shl(24, and(v, 0xff)), shl(8, and(v, 0xff00))), or(and(shr(8, v), 0xff00), shr(24, v)))
-                mstore(dst, shl(224, swapped))
             }
         }
         if (bad) revert InvalidChallenger();
