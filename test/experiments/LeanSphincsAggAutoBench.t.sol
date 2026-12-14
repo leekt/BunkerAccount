@@ -18,6 +18,7 @@ import {
 } from "../../src/interfaces/IClaimAggregator.sol";
 import {LeanSphincsClaimAggregator} from "../../src/aggregators/LeanSphincsClaimAggregator.sol";
 import {Groth16ClaimAggregator} from "../../src/aggregators/Groth16ClaimAggregator.sol";
+import {StreamingGroth16ClaimAggregator} from "../../src/aggregators/StreamingGroth16ClaimAggregator.sol";
 import {LeanSphincsClaimValidator} from "../../src/validators/LeanSphincsClaimValidator.sol";
 import {LeanSphincsVerifierHandrolled} from "kernel-7579-plugins/utils/LeanSphincsVerifierHandrolled.sol";
 import {ILeanSphincs} from "kernel-7579-plugins/interfaces/ILeanSphincs.sol";
@@ -37,7 +38,7 @@ contract LeanSphincsAggAutoBench is Test {
     LeanSphincsVerifierHandrolled internal directVerifier;
     StatementBoundAggregateVerifier internal stmtVerifier;
     LeanSphincsClaimAggregator internal leanClaimAgg;
-    Groth16ClaimAggregator internal groth16Agg;
+    StreamingGroth16ClaimAggregator internal groth16Agg;
     LeanSphincsClaimValidator internal compactVal;
     LeanSphincsClaimValidator internal claimVal;
     KernelUUPS internal compactKernelImpl;
@@ -53,7 +54,7 @@ contract LeanSphincsAggAutoBench is Test {
         directVerifier = new LeanSphincsVerifierHandrolled();
         stmtVerifier = new StatementBoundAggregateVerifier();
         leanClaimAgg = new LeanSphincsClaimAggregator(stmtVerifier);
-        groth16Agg = new Groth16ClaimAggregator(_testVK());
+        groth16Agg = new StreamingGroth16ClaimAggregator(_testVK());
 
         compactVal = new LeanSphincsClaimValidator(
             IEntryPointClaimAggregation(address(compactEp)), ILeanSphincs(address(directVerifier)), address(leanClaimAgg)
@@ -104,8 +105,7 @@ contract LeanSphincsAggAutoBench is Test {
     }
 
     function _proveGroth16(AuthenticatedClaim[] memory claims) internal view returns (bytes memory proof) {
-        bytes memory stmt = groth16Agg.statementFor(claims);
-        uint256 x = uint256(keccak256(stmt)) % R;
+        uint256 x = groth16Agg.publicInputFor(claims);
         uint256 ab = 19 * 23;
         uint256 rhs = (15 + mulmod((13 + mulmod(17, x, R)) % R, 7, R)) % R;
         uint256 diff = (ab + R - rhs) % R;
@@ -415,11 +415,22 @@ contract LeanSphincsAggAutoBench is Test {
             groth16Agg.validateClaims(claims1, proof1);
             groth16VerifyGas = gV0 - gasleft();
 
-            // Tamper check on Groth16 proof
+            // Tamper check on Groth16 proof, claim, and duplicate op
             bytes memory badG16 = bytes.concat(proof1);
             badG16[31] ^= 0x01;
             vm.expectRevert();
             groth16Agg.validateClaims(claims1, badG16);
+
+            AuthenticatedClaim[] memory badClaims = new AuthenticatedClaim[](n);
+            for (uint256 i; i < n; ++i) badClaims[i] = claims1[i];
+            badClaims[3].pkWord0 = bytes32(uint256(badClaims[3].pkWord0) ^ 1);
+            vm.expectRevert();
+            groth16Agg.validateClaims(badClaims, proof1);
+
+            badClaims[3] = claims1[3];
+            badClaims[4].userOpHash = claims1[0].userOpHash;
+            vm.expectRevert(StreamingGroth16ClaimAggregator.DuplicateOperation.selector);
+            groth16Agg.validateClaims(badClaims, proof1);
 
             uint256 balBefore = recipient.balance;
             vm.prank(bundler, bundler);
