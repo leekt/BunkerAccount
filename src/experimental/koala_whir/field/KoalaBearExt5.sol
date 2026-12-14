@@ -82,6 +82,10 @@ library KoalaBearExt5 {
         return _squarePacked(a);
     }
 
+    function cube(uint256 a) internal pure returns (uint256) {
+        return _cubePacked(a);
+    }
+
     function fromBase(uint256 value) internal pure returns (uint256) {
         if (value >= KoalaBear.MODULUS) {
             revert BaseScalarOutOfRange(value);
@@ -263,6 +267,72 @@ library KoalaBearExt5 {
                     or(shl(224, mod(add(c0, d58), M)), shl(192, mod(add(c1, c6), M))),
                     or(
                         shl(160, mod(add(add(c2, c7), sub(0x7f000001000000000, d58)), M)),
+                        shl(128, mod(add(add(c3, sub(bias, c6)), c8), M))
+                    )
+                ),
+                shl(96, mod(add(c4, sub(bias, c7)), M))
+            )
+        }
+    }
+
+    function _cubePacked(uint256 a) private pure returns (uint256 out) {
+        assembly ("memory-safe") {
+            let M := 0x7f000001
+            let mask := 0xffffffff00000000ffffffff00000000ffffffff
+            let laneMask := 0xffffffffffffffff
+            let bias := 0x3f800000800000000 // shl(35, M)
+            let bias2 := 0x7f000001000000000 // shl(36, M)
+
+            let ae := and(shr(96, a), mask)
+            let ao := and(shr(128, a), mask)
+            let a0 := shr(224, a)
+
+            // Step 1: a^2 directly into even/odd (se, so, s0) without packing to 32-bit.
+            let s0
+            let se
+            let so
+            {
+                let even := mul(ae, ae)
+                let odd := mul(ao, ao)
+                let cross := shl(1, mul(ae, ao))
+                let c0 := mul(a0, a0)
+                let c1 := shr(192, cross)
+                let c2 := add(shr(192, even), shr(128, odd))
+                let c3 := and(shr(128, cross), laneMask)
+                let c4 := add(and(shr(128, even), laneMask), and(shr(64, odd), laneMask))
+                let c5 := and(shr(64, cross), laneMask)
+                let c6 := add(and(shr(64, even), laneMask), and(odd, laneMask))
+                let c7 := and(cross, laneMask)
+                let c8 := and(even, laneMask)
+                let d58 := sub(add(bias, c5), c8)
+                s0 := mod(add(c0, d58), M)
+                let s1 := mod(add(c1, c6), M)
+                let s2 := mod(add(add(c2, c7), sub(bias2, d58)), M)
+                let s3 := mod(add(add(c3, sub(bias, c6)), c8), M)
+                let s4 := mod(add(c4, sub(bias, c7)), M)
+                se := or(or(shl(128, s0), shl(64, s2)), s4)
+                so := or(shl(64, s1), s3)
+            }
+
+            // Step 2: a^3 = (a^2) * a reusing (ae, ao, a0).
+            let even := mul(se, ae)
+            let odd := mul(so, ao)
+            let cross := add(mul(se, ao), mul(so, ae))
+            let c0 := mul(s0, a0)
+            let c1 := shr(192, cross)
+            let c2 := add(shr(192, even), shr(128, odd))
+            let c3 := and(shr(128, cross), laneMask)
+            let c4 := add(and(shr(128, even), laneMask), and(shr(64, odd), laneMask))
+            let c5 := and(shr(64, cross), laneMask)
+            let c6 := add(and(shr(64, even), laneMask), and(odd, laneMask))
+            let c7 := and(cross, laneMask)
+            let c8 := and(even, laneMask)
+            let d58 := sub(add(bias, c5), c8)
+            out := or(
+                or(
+                    or(shl(224, mod(add(c0, d58), M)), shl(192, mod(add(c1, c6), M))),
+                    or(
+                        shl(160, mod(add(add(c2, c7), sub(bias2, d58)), M)),
                         shl(128, mod(add(add(c3, sub(bias, c6)), c8), M))
                     )
                 ),

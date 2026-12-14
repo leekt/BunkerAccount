@@ -10,7 +10,7 @@ import {LeanVmPoseidonAirConstants as C} from "./LeanVmPoseidonAirConstants.sol"
 /// @dev Every word uses KoalaBearExt5's packed encoding. Alpha powers are already
 /// sliced for the table, in constraint emission order. The bus equality vector has 16 entries.
 library LeanVmAir {
-    using {E.add, E.sub, E.square, E.mulBase, Packed.mul} for uint256;
+    using {E.add, E.sub, E.square, E.cube, E.mulBase, Packed.mul} for uint256;
 
     uint256 internal constant ONE = uint256(1) << 224;
 
@@ -174,7 +174,7 @@ library LeanVmAir {
             state[0] = Linear.matrix16ToRadix80(state, constants, C.SPARSE_M_I, r80Tail);
             for (uint256 r; r < 20; ++r) {
                 uint256 post = flat[58 + r];
-                _zero(e, state[0].square().mul(state[0]).sub(post));
+                _zero(e, state[0].cube().sub(post));
                 uint256 s0 = post;
                 if (r < 19) {
                     s0 = _addBaseConst(s0, _constantScalar(constants, C.SPARSE_SCALAR_RC + r));
@@ -325,7 +325,7 @@ library LeanVmAir {
                 uint256 base = offset + (r << 4);
                 for (uint256 i; i < 16; ++i) {
                     uint256 shifted = _addBaseConst(state[i], _constantScalar(constants, base + i));
-                    sbox[i] = shifted.square().mul(shifted);
+                    sbox[i] = shifted.cube();
                 }
                 Linear.mds16(sbox, state);
             }
