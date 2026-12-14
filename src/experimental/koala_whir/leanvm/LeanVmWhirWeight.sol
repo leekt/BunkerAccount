@@ -89,9 +89,68 @@ library LeanVmWhirWeight {
                     ++depth;
                 }
             }
-            for (; depth < count; ++depth) {
-                uint256 factor = (index >> (count - depth - 1)) & 1 == 0 ? oneMinusPoint[depth] : point[depth];
-                out = depth == 0 ? factor : Packed.mul(out, factor);
+            if (depth < count) {
+                assembly ("memory-safe") {
+                    let M := 0x7f000001
+                    let mask := 0xffffffff00000000ffffffff00000000ffffffff
+                    let laneMask := 0xffffffffffffffff
+                    let bias := 0x3f800000800000000
+                    let bias2 := 0x7f000001000000000
+                    let pBase := add(point, 32)
+                    let ompBase := add(oneMinusPoint, 32)
+                    let shiftBits := sub(sub(count, depth), 1)
+                    if iszero(depth) {
+                        let bit := and(shr(shiftBits, index), 1)
+                        switch bit
+                        case 0 { out := mload(ompBase) }
+                        default { out := mload(pBase) }
+                        depth := 1
+                        shiftBits := sub(shiftBits, 1)
+                    }
+                    if lt(depth, count) {
+                        let ae := and(shr(96, out), mask)
+                        let ao := and(shr(128, out), mask)
+                        let a0 := shr(224, out)
+                        let r0
+                        let r1
+                        let r2
+                        let r3
+                        let r4
+                        for {} lt(depth, count) {
+                            depth := add(depth, 1)
+                            shiftBits := sub(shiftBits, 1)
+                        } {
+                            let factor
+                            switch and(shr(shiftBits, index), 1)
+                            case 0 { factor := mload(add(ompBase, shl(5, depth))) }
+                            default { factor := mload(add(pBase, shl(5, depth))) }
+                            let be := and(shr(96, factor), mask)
+                            let bo := and(shr(128, factor), mask)
+                            let even := mul(ae, be)
+                            let odd := mul(ao, bo)
+                            let cross := add(mul(ae, bo), mul(ao, be))
+                            let c0 := mul(a0, shr(224, factor))
+                            let c1 := shr(192, cross)
+                            let c2 := add(shr(192, even), shr(128, odd))
+                            let c3 := and(shr(128, cross), laneMask)
+                            let c4 := add(and(shr(128, even), laneMask), and(shr(64, odd), laneMask))
+                            let c5 := and(shr(64, cross), laneMask)
+                            let c6 := add(and(shr(64, even), laneMask), and(odd, laneMask))
+                            let c7 := and(cross, laneMask)
+                            let c8 := and(even, laneMask)
+                            let d58 := sub(add(bias, c5), c8)
+                            r0 := mod(add(c0, d58), M)
+                            r1 := mod(add(c1, c6), M)
+                            r2 := mod(add(add(c2, c7), sub(bias2, d58)), M)
+                            r3 := mod(add(add(c3, sub(bias, c6)), c8), M)
+                            r4 := mod(add(c4, sub(bias, c7)), M)
+                            ae := or(or(shl(128, r0), shl(64, r2)), r4)
+                            ao := or(shl(64, r1), r3)
+                            a0 := r0
+                        }
+                        out := or(or(or(shl(224, r0), shl(192, r1)), or(shl(160, r2), shl(128, r3))), shl(96, r4))
+                    }
+                }
             }
         }
     }

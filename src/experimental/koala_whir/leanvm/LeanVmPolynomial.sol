@@ -310,16 +310,61 @@ library LeanVmPolynomial {
         uint256 size = values.length;
         uint256 pLen = point.length;
         if (size != (uint256(1) << pLen)) revert InvalidPoly();
-        unchecked {
-            for (uint256 i; i < pLen; ++i) {
-                size >>= 1;
-                uint256 r = point[i];
-                for (uint256 j; j < size; ++j) {
-                    values[j] = EF.add(values[j], Packed.mul(values[j + size], r));
+        assembly ("memory-safe") {
+            let M := 0x7f000001
+            let mask := 0xffffffff00000000ffffffff00000000ffffffff
+            let laneMask := 0xffffffffffffffff
+            let m32 := 0xffffffff
+            let bias := 0x3f800000800000000
+            let bias2 := 0x7f000001000000000
+            let vBase := add(values, 32)
+            let pPtr := add(point, 32)
+            let pEnd := add(pPtr, shl(5, pLen))
+            let halfBytes := shl(5, size)
+            for {} lt(pPtr, pEnd) { pPtr := add(pPtr, 32) } {
+                halfBytes := shr(1, halfBytes)
+                let r := mload(pPtr)
+                let be := and(shr(96, r), mask)
+                let bo := and(shr(128, r), mask)
+                let b0 := shr(224, r)
+                let dst := vBase
+                let dstEnd := add(vBase, halfBytes)
+                for {} lt(dst, dstEnd) { dst := add(dst, 32) } {
+                    let addend := mload(dst)
+                    let a := mload(add(dst, halfBytes))
+                    let ae := and(shr(96, a), mask)
+                    let ao := and(shr(128, a), mask)
+                    let even := mul(ae, be)
+                    let odd := mul(ao, bo)
+                    let cross := add(mul(ae, bo), mul(ao, be))
+                    let c0 := add(mul(shr(224, a), b0), shr(224, addend))
+                    let c1 := add(shr(192, cross), and(shr(192, addend), m32))
+                    let c2 := add(add(shr(192, even), shr(128, odd)), and(shr(160, addend), m32))
+                    let c3 := add(and(shr(128, cross), laneMask), and(shr(128, addend), m32))
+                    let c4 :=
+                        add(add(and(shr(128, even), laneMask), and(shr(64, odd), laneMask)), and(shr(96, addend), m32))
+                    let c5 := and(shr(64, cross), laneMask)
+                    let c6 := add(and(shr(64, even), laneMask), and(odd, laneMask))
+                    let c7 := and(cross, laneMask)
+                    let c8 := and(even, laneMask)
+                    let d58 := sub(add(bias, c5), c8)
+                    mstore(
+                        dst,
+                        or(
+                            or(
+                                or(shl(224, mod(add(c0, d58), M)), shl(192, mod(add(c1, c6), M))),
+                                or(
+                                    shl(160, mod(add(add(c2, c7), sub(bias2, d58)), M)),
+                                    shl(128, mod(add(add(c3, sub(bias, c6)), c8), M))
+                                )
+                            ),
+                            shl(96, mod(add(c4, sub(bias, c7)), M))
+                        )
+                    )
                 }
             }
+            out := mload(vBase)
         }
-        out = values[0];
     }
 
     function log2(uint256 value) internal pure returns (uint256 out) {
