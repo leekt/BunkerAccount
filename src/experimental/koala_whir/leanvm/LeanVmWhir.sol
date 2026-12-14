@@ -164,13 +164,37 @@ library LeanVmWhir {
         out = EF.add(target, Packed.mul(constraints.gamma, out));
     }
 
-    function powBase(uint256 value, uint256 exponent) internal pure returns (uint256 result) {
+    function _preparePow4Table(uint256 gen, uint256 height) private pure returns (uint256 tablePtr) {
+        uint256 groups = (height + 1) >> 1;
+        assembly ("memory-safe") {
+            let m := 0x7f000001
+            tablePtr := mload(0x40)
+            let ptr := tablePtr
+            let end := add(tablePtr, shl(7, groups))
+            mstore(0x40, end)
+            let g := mod(gen, m)
+            for {} lt(ptr, end) { ptr := add(ptr, 128) } {
+                let g2 := mulmod(g, g, m)
+                let g3 := mulmod(g2, g, m)
+                mstore(ptr, 1)
+                mstore(add(ptr, 32), g)
+                mstore(add(ptr, 64), g2)
+                mstore(add(ptr, 96), g3)
+                g := mulmod(g2, g2, m)
+            }
+        }
+    }
+
+    function _pow4Table(uint256 tablePtr, uint256 exponent) private pure returns (uint256 result) {
         assembly ("memory-safe") {
             result := 1
             let m := 0x7f000001
-            for {} gt(exponent, 0) { exponent := shr(1, exponent) } {
-                if and(exponent, 1) { result := mulmod(result, value, m) }
-                value := mulmod(value, value, m)
+            let ptr := tablePtr
+            for {} gt(exponent, 0) {
+                exponent := shr(2, exponent)
+                ptr := add(ptr, 128)
+            } {
+                result := mulmod(result, mload(add(ptr, and(shl(5, exponent), 96))), m)
             }
         }
     }
@@ -210,10 +234,10 @@ library LeanVmWhir {
             merkleEngine.openBatch(openings[baseOffset:sliceEnd], 0, width * 5, height, indices, commitment.root);
         cursor.offset = baseOffset + consumed;
 
-        uint256 gen = params.generator;
+        uint256 powTable = _preparePow4Table(params.generator, height);
         unchecked {
             for (uint256 i; i < qCount; ++i) {
-                queries.points[i] = powBase(gen, indices[i]);
+                queries.points[i] = _pow4Table(powTable, indices[i]);
                 uint256 off = baseOffset + relLeafOffsets[i];
                 if (width == 16) {
                     queries.values[i] = Folding.fold16(openings, off, weightsPtr, false);
@@ -578,7 +602,7 @@ library LeanVmWhir {
         queries.points = new uint256[](qCount);
         queries.values = new uint256[](qCount);
         uint256 lambdaSquared = Packed.mul(polynomialRandomness, polynomialRandomness);
-        uint256 gen = params.generator;
+        uint256 powTable = _preparePow4Table(params.generator, height);
         uint256 rowBytes = width << 2;
         unchecked {
             for (uint256 i; i < qCount; ++i) {
@@ -595,7 +619,7 @@ library LeanVmWhir {
                     secondary = Folding.fold16(openings, secondaryOffset + offset, weightsPtr, true);
                     helper = Folding.fold16(openings, helperOffset + offset, weightsPtr, true);
                 }
-                queries.points[i] = powBase(gen, indices[i]);
+                queries.points[i] = _pow4Table(powTable, indices[i]);
                 queries.values[i] = EF.add(
                     EF.add(primary, Packed.mul(polynomialRandomness, secondary)), Packed.mul(lambdaSquared, helper)
                 );
