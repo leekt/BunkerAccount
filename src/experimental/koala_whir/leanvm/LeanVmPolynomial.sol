@@ -37,12 +37,49 @@ library LeanVmPolynomial {
         }
     }
 
+    /// @dev Fused Yul repeated squaring: keeps `(ae, ao, a0)` in registers across all `count - 1`
+    /// squarings and skips the dead trailing squaring on the last coordinate.
     function expand(uint256 value, uint256 count) internal pure returns (uint256[] memory point) {
         point = new uint256[](count);
-        unchecked {
-            for (uint256 i; i < count; ++i) {
-                point[i] = value;
-                value = EF.square(value);
+        if (count == 0) return point;
+        assembly ("memory-safe") {
+            let M := 0x7f000001
+            let mask := 0xffffffff00000000ffffffff00000000ffffffff
+            let laneMask := 0xffffffffffffffff
+            let bias := 0x3f800000800000000
+            let bias2 := 0x7f000001000000000
+            let dst := add(point, 32)
+            let last := add(dst, shl(5, sub(count, 1)))
+            mstore(dst, value)
+            if lt(dst, last) {
+                let ae := and(shr(96, value), mask)
+                let ao := and(shr(128, value), mask)
+                let a0 := shr(224, value)
+                for {} lt(dst, last) {} {
+                    dst := add(dst, 32)
+                    let even := mul(ae, ae)
+                    let odd := mul(ao, ao)
+                    let cross := shl(1, mul(ae, ao))
+                    let c0 := mul(a0, a0)
+                    let c1 := shr(192, cross)
+                    let c2 := add(shr(192, even), shr(128, odd))
+                    let c3 := and(shr(128, cross), laneMask)
+                    let c4 := add(and(shr(128, even), laneMask), and(shr(64, odd), laneMask))
+                    let c5 := and(shr(64, cross), laneMask)
+                    let c6 := add(and(shr(64, even), laneMask), and(odd, laneMask))
+                    let c7 := and(cross, laneMask)
+                    let c8 := and(even, laneMask)
+                    let d58 := sub(add(bias, c5), c8)
+                    let r0 := mod(add(c0, d58), M)
+                    let r1 := mod(add(c1, c6), M)
+                    let r2 := mod(add(add(c2, c7), sub(bias2, d58)), M)
+                    let r3 := mod(add(add(c3, sub(bias, c6)), c8), M)
+                    let r4 := mod(add(c4, sub(bias, c7)), M)
+                    mstore(dst, or(or(or(shl(224, r0), shl(192, r1)), or(shl(160, r2), shl(128, r3))), shl(96, r4)))
+                    ae := or(or(shl(128, r0), shl(64, r2)), r4)
+                    ao := or(shl(64, r1), r3)
+                    a0 := r0
+                }
             }
         }
     }
