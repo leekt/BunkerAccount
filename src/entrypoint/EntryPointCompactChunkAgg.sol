@@ -399,8 +399,19 @@ contract EntryPointCompactChunkAgg is EntryPoint {
 
         uint256 cursor = 2;
         uint256 baseCdOffset;
+        uint256 hashBuf;
+        bytes32 typeHash = COMPACT_OP_TYPEHASH;
+        uint64 hdrMaxPrio = header.maxPriorityFeePerGas;
+        uint64 hdrMaxFee = header.maxFeePerGas;
         assembly ("memory-safe") {
             baseCdOffset := compactOps.offset
+            hashBuf := mload(0x40)
+            mstore(0x40, add(hashBuf, 0x140))
+            mstore(hashBuf, typeHash)
+            mstore(add(hashBuf, 0xc0), and(hdrMaxPrio, 0xffffffffffffffff))
+            mstore(add(hashBuf, 0xe0), and(hdrMaxFee, 0xffffffffffffffff))
+            mstore(add(hashBuf, 0x100), address())
+            mstore(add(hashBuf, 0x120), chainid())
         }
 
         for (uint256 i; i < count; ++i) {
@@ -415,8 +426,12 @@ contract EntryPointCompactChunkAgg is EntryPoint {
             cursor += 21;
 
             FastAccountState storage st = fastAccount[sender];
-            uint192 dep = st.deposit;
-            uint64 currentSeq = st.seq0;
+            uint256 packedState;
+            assembly ("memory-safe") {
+                packedState := sload(st.slot)
+            }
+            uint192 dep = uint192(packedState);
+            uint64 currentSeq = uint64(packedState >> 192);
 
             uint256 nonce;
             bool nonceOk;
@@ -457,16 +472,18 @@ contract EntryPointCompactChunkAgg is EntryPoint {
             uint256 cdOffset = cursor;
             cursor += cdLen;
 
-            bytes32 callDataHash;
+            bytes32 opHash;
             assembly ("memory-safe") {
                 let ptr := mload(0x40)
                 calldatacopy(ptr, add(baseCdOffset, cdOffset), cdLen)
-                callDataHash := keccak256(ptr, cdLen)
+                let callDataHash := keccak256(ptr, cdLen)
+                mstore(add(hashBuf, 0x20), sender)
+                mstore(add(hashBuf, 0x40), nonce)
+                mstore(add(hashBuf, 0x60), callDataHash)
+                mstore(add(hashBuf, 0x80), and(callGasLimit, 0xffffffff))
+                mstore(add(hashBuf, 0xa0), and(pvg, 0xffffffff))
+                opHash := keccak256(hashBuf, 0x140)
             }
-
-            bytes32 opHash = getCompactUserOpHash(
-                sender, nonce, callDataHash, callGasLimit, pvg, header.maxPriorityFeePerGas, header.maxFeePerGas
-            );
 
             // Layer 2: Read registered 36-byte credential for (aggregator, sender).
             FastCredential storage credSlot = fastCredential[aggregator][sender];
