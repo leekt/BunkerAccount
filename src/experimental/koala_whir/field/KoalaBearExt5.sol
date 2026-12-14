@@ -256,12 +256,13 @@ library KoalaBearExt5 {
             let c6 := add(and(shr(64, even), laneMask), and(odd, laneMask))
             let c7 := and(cross, laneMask)
             let c8 := and(even, laneMask)
-            let bias := shl(35, M)
+            let bias := 0x3f800000800000000 // shl(35, M)
+            let d58 := sub(add(bias, c5), c8)
             out := or(
                 or(
-                    or(shl(224, mod(add(add(c0, c5), sub(bias, c8)), M)), shl(192, mod(add(c1, c6), M))),
+                    or(shl(224, mod(add(c0, d58), M)), shl(192, mod(add(c1, c6), M))),
                     or(
-                        shl(160, mod(add(add(add(c2, sub(bias, c5)), c7), c8), M)),
+                        shl(160, mod(add(add(c2, c7), sub(0x7f000001000000000, d58)), M)),
                         shl(128, mod(add(add(c3, sub(bias, c6)), c8), M))
                     )
                 ),
@@ -289,12 +290,13 @@ library KoalaBearExt5 {
             let c6 := add(and(shr(64, even), laneMask), and(odd, laneMask))
             let c7 := and(cross, laneMask)
             let c8 := and(even, laneMask)
-            let bias := shl(35, M)
+            let bias := 0x3f800000800000000 // shl(35, M)
+            let d58 := sub(add(bias, c5), c8)
             out := or(
                 or(
-                    or(shl(224, mod(add(add(c0, c5), sub(bias, c8)), M)), shl(192, mod(add(c1, c6), M))),
+                    or(shl(224, mod(add(c0, d58), M)), shl(192, mod(add(c1, c6), M))),
                     or(
-                        shl(160, mod(add(add(add(c2, sub(bias, c5)), c7), c8), M)),
+                        shl(160, mod(add(add(c2, c7), sub(0x7f000001000000000, d58)), M)),
                         shl(128, mod(add(add(c3, sub(bias, c6)), c8), M))
                     )
                 ),
