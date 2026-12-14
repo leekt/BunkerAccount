@@ -47,14 +47,62 @@ library LeanVmPolynomial {
         }
     }
 
+    /// @dev Fused Yul Horner evaluation: unpacks multiplier `value` once, keeps accumulator in
+    /// even/odd radix-2^64 lanes across all iterations, and fuses `+ coeffs[i-1]` before `mod M`.
     function horner(uint256[] memory coeffs, uint256 value) internal pure returns (uint256 out) {
         uint256 n = coeffs.length;
         if (n == 0) return 0;
-        unchecked {
-            out = coeffs[n - 1];
-            for (uint256 i = n - 1; i != 0; --i) {
-                out = EF.add(coeffs[i - 1], Packed.mul(out, value));
+        if (n == 1) return coeffs[0];
+        assembly ("memory-safe") {
+            let M := 0x7f000001
+            let mask := 0xffffffff00000000ffffffff00000000ffffffff
+            let laneMask := 0xffffffffffffffff
+            let m32 := 0xffffffff
+            let bias := 0x3f800000800000000 // shl(35, M)
+            let bias2 := 0x7f000001000000000 // shl(36, M)
+
+            let be := and(shr(96, value), mask)
+            let bo := and(shr(128, value), mask)
+            let b0 := shr(224, value)
+
+            let base := add(coeffs, 32)
+            let ptr := add(base, shl(5, sub(n, 1)))
+            let cur := mload(ptr)
+            let ae := and(shr(96, cur), mask)
+            let ao := and(shr(128, cur), mask)
+            let a0 := shr(224, cur)
+
+            let r0
+            let r1
+            let r2
+            let r3
+            let r4
+            for {} gt(ptr, base) {} {
+                ptr := sub(ptr, 32)
+                let addend := mload(ptr)
+                let even := mul(ae, be)
+                let odd := mul(ao, bo)
+                let cross := add(mul(ae, bo), mul(ao, be))
+                let c0 := add(mul(a0, b0), shr(224, addend))
+                let c1 := add(shr(192, cross), and(shr(192, addend), m32))
+                let c2 := add(add(shr(192, even), shr(128, odd)), and(shr(160, addend), m32))
+                let c3 := add(and(shr(128, cross), laneMask), and(shr(128, addend), m32))
+                let c4 := add(add(and(shr(128, even), laneMask), and(shr(64, odd), laneMask)), and(shr(96, addend), m32))
+                let c5 := and(shr(64, cross), laneMask)
+                let c6 := add(and(shr(64, even), laneMask), and(odd, laneMask))
+                let c7 := and(cross, laneMask)
+                let c8 := and(even, laneMask)
+                let d58 := sub(add(bias, c5), c8)
+                r0 := mod(add(c0, d58), M)
+                r1 := mod(add(c1, c6), M)
+                r2 := mod(add(add(c2, c7), sub(bias2, d58)), M)
+                r3 := mod(add(add(c3, sub(bias, c6)), c8), M)
+                r4 := mod(add(c4, sub(bias, c7)), M)
+                ae := or(or(shl(128, r0), shl(64, r2)), r4)
+                ao := or(shl(64, r1), r3)
+                a0 := r0
             }
+            out := or(or(or(shl(224, r0), shl(192, r1)), or(shl(160, r2), shl(128, r3))), shl(96, r4))
         }
     }
 
