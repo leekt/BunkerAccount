@@ -168,7 +168,7 @@ library LeanVmAir {
                 }
             }
             for (uint256 i; i < 16; ++i) {
-                state[i] = state[i].add(_constantPacked(constants, C.SPARSE_FIRST_RC + i));
+                state[i] = _addBaseConst(state[i], _constantScalar(constants, C.SPARSE_FIRST_RC + i));
             }
             state = _matrix(state, constants, C.SPARSE_M_I);
             for (uint256 r; r < 20; ++r) {
@@ -176,7 +176,7 @@ library LeanVmAir {
                 _zero(e, state[0].square().mul(state[0]).sub(post));
                 state[0] = post;
                 if (r < 19) {
-                    state[0] = state[0].add(_constantPacked(constants, C.SPARSE_SCALAR_RC + r));
+                    state[0] = _addBaseConst(state[0], _constantScalar(constants, C.SPARSE_SCALAR_RC + r));
                 }
                 Linear.sparseStep(state, state[0], constants, C.SPARSE_FIRST_ROW + r * 16, C.SPARSE_V + r * 16);
             }
@@ -298,9 +298,17 @@ library LeanVmAir {
         }
     }
 
-    function _constantPacked(bytes memory values, uint256 index) private pure returns (uint256 value) {
+    function _constantScalar(bytes memory values, uint256 index) private pure returns (uint256 value) {
         assembly ("memory-safe") {
-            value := shl(224, shr(224, mload(add(add(values, 32), shl(2, index)))))
+            value := shr(224, mload(add(add(values, 32), shl(2, index))))
+        }
+    }
+
+    function _addBaseConst(uint256 a, uint256 c) private pure returns (uint256 out) {
+        assembly ("memory-safe") {
+            let a0 := add(shr(224, a), c)
+            a0 := sub(a0, mul(iszero(lt(a0, 0x7f000001)), 0x7f000001))
+            out := or(shl(224, a0), and(a, 0x00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff))
         }
     }
 
@@ -314,7 +322,7 @@ library LeanVmAir {
                 uint256[16] memory sbox;
                 uint256 base = offset + (r << 4);
                 for (uint256 i; i < 16; ++i) {
-                    uint256 shifted = state[i].add(_constantPacked(constants, base + i));
+                    uint256 shifted = _addBaseConst(state[i], _constantScalar(constants, base + i));
                     sbox[i] = shifted.square().mul(shifted);
                 }
                 Linear.mds16(sbox, state);

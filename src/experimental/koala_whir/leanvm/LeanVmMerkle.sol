@@ -161,15 +161,12 @@ library LeanVmMerkle {
                     for { let off := 0 } lt(off, fullWordsBytes) { off := add(off, 32) } {
                         let word := calldataload(add(rowPtr, off))
                         mstore(add(buf1, off), word)
-                        invalidFields := or(
-                            invalidFields,
-                            or(and(word, highMask), and(add(and(word, low31Mask), biasMask), highMask))
-                        )
+                        invalidFields := or(invalidFields, or(word, add(and(word, low31Mask), biasMask)))
                     }
                     if lt(tailStart, leafScalars) {
                         for { let j := tailStart } lt(j, leafScalars) { j := add(j, 1) } {
                             let w := calldataload(add(rowPtr, shl(2, j)))
-                            invalidFields := or(invalidFields, iszero(lt(shr(224, w), 0x7f000001)))
+                            invalidFields := or(invalidFields, shl(31, iszero(lt(shr(224, w), 0x7f000001))))
                         }
                         calldatacopy(
                             add(buf1, fullWordsBytes),
@@ -180,6 +177,7 @@ library LeanVmMerkle {
                     mstore(outPtr, and(keccak256(buffer, leafBytes), notMask))
                 }
             }
+            invalidFields := and(invalidFields, highMask)
         }
         require(invalidFields == 0, "LEAF_SCALAR");
 
@@ -346,20 +344,18 @@ library LeanVmMerkle {
                 for { let off := 0 } lt(off, fullWordsBytes) { off := add(off, 32) } {
                     let word := calldataload(add(rowPtr, off))
                     mstore(add(buf1, off), word)
-                    invalidFields := or(
-                        invalidFields,
-                        or(and(word, highMask), and(add(and(word, low31Mask), biasMask), highMask))
-                    )
+                    invalidFields := or(invalidFields, or(word, add(and(word, low31Mask), biasMask)))
                 }
                 if lt(tailStart, leafScalars) {
                     for { let j := tailStart } lt(j, leafScalars) { j := add(j, 1) } {
                         let w := calldataload(add(rowPtr, shl(2, j)))
-                        invalidFields := or(invalidFields, iszero(lt(shr(224, w), 0x7f000001)))
+                        invalidFields := or(invalidFields, shl(31, iszero(lt(shr(224, w), 0x7f000001))))
                     }
                     calldatacopy(add(buf1, fullWordsBytes), add(rowPtr, fullWordsBytes), sub(rowBytes, fullWordsBytes))
                 }
                 mstore(outPtr, and(keccak256(buffer, leafBytes), notMask))
             }
+            invalidFields := and(invalidFields, highMask)
         }
         require(invalidFields == 0, "LEAF_SCALAR");
 
