@@ -17,10 +17,14 @@ library LeanVmGroupedExecution {
     using Transcript for Transcript.State;
     uint256 internal constant ONE = uint256(1) << 224;
 
+    error InvalidGroupedExecution();
+
     function consecutive(uint256 start, uint256 count) private pure returns (uint256[] memory out) {
         out = new uint256[](count);
-        for (uint256 i; i < count; ++i) {
-            out[i] = start + i;
+        unchecked {
+            for (uint256 i; i < count; ++i) {
+                out[i] = start + i;
+            }
         }
     }
 
@@ -78,11 +82,11 @@ library LeanVmGroupedExecution {
                     fixedPoint[h + j] = beta[j];
                 }
                 uint256 prefixLen = fixedConfig.executionBytecodePointPrefix.length;
-                require(l.bytecodeLog + 4 + prefixLen == n, "GROUPED_FIXED_DIM");
+                if (l.bytecodeLog + 4 + prefixLen != n) revert InvalidGroupedExecution();
                 uint256 prefixSelector;
                 for (uint256 j; j < prefixLen; ++j) {
                     uint256 bit = fixedConfig.executionBytecodePointPrefix[j];
-                    require(bit == 0 || bit == ONE, "GROUPED_FIXED_PREFIX");
+                    if (bit != 0 && bit != ONE) revert InvalidGroupedExecution();
                     prefixSelector = (prefixSelector << 1) | (bit == ONE ? 1 : 0);
                 }
                 uint256 fixedOffset = prefixSelector << (l.bytecodeLog + 4);
@@ -127,7 +131,7 @@ library LeanVmGroupedExecution {
                 n, claims.points[kind], consecutive(base, count), Poly.slice(claims.values[kind], 0, count), false
             );
         }
-        require(at == groups[0].length, "GROUPED_STATEMENTS");
+        if (at != groups[0].length) revert InvalidGroupedExecution();
         if (numSecondary == 1) {
             groups[1][0] = Whir.Statement(n, new uint256[](0), single(0), single(0), false);
         } else if (numSecondary == 2) {
@@ -171,9 +175,7 @@ library LeanVmGroupedExecution {
         Core.TwoCommitmentConfig memory fixedConfig = args.fixedConfig;
         Core.FixedProgramClaims memory fixedClaims = args.fixedClaims;
         uint256 numSecondary = Core.numSecondaryStatements(fixedConfig);
-        if (numSecondary != 0) {
-            require(publicMemory.length != 0, "PUBLIC_MEMORY_EMPTY");
-        }
+        if (numSecondary != 0 && publicMemory.length == 0) revert InvalidGroupedExecution();
         Core.validateTwoCommitmentConfig(config, fixedConfig);
         if (numSecondary == 2) {
             Core.validateFixedProgramPublicMemory(publicMemory, fixedConfig, fixedClaims);
@@ -187,7 +189,7 @@ library LeanVmGroupedExecution {
         uint256 regionLog;
         if (hasPublicMemory) {
             regionLog = Poly.log2(publicMemory.length);
-            require((publicMemoryOffset & (publicMemory.length - 1)) == 0, "PUBLIC_MEMORY_ALIGNMENT");
+            if ((publicMemoryOffset & (publicMemory.length - 1)) != 0) revert InvalidGroupedExecution();
             uint256[8] memory header;
             header[0] = 0x50554d31;
             header[1] = publicMemoryOffset;
@@ -199,34 +201,34 @@ library LeanVmGroupedExecution {
         if (numSecondary == 0) {
             state.observe(Core.emptyStatementObservation());
         } else if (numSecondary == 1) {
-            require(
-                publicMemory.length >= 5 && publicMemory[0] == 0 && publicMemory[1] == 0 && publicMemory[2] == 0
-                    && publicMemory[3] == 0 && publicMemory[4] == 0,
-                "FIXED_PROGRAM_MEMORY"
-            );
+            if (
+                publicMemory.length < 5 || publicMemory[0] != 0 || publicMemory[1] != 0 || publicMemory[2] != 0
+                    || publicMemory[3] != 0 || publicMemory[4] != 0
+            ) revert InvalidGroupedExecution();
             state.observe(Core.singleZeroStatementObservation(config.whir.variables));
         } else {
             state.observe(Core.twoCommitmentStatementObservation(config.whir.variables, fixedClaims));
         }
 
         uint256[] memory dimensions = state.readBase(transcript, 5);
-        require(dimensions[0] == config.rate, "EXECUTION_CONFIG");
+        if (dimensions[0] != config.rate) revert InvalidGroupedExecution();
         Grouped.Layout memory l = Grouped.layout(dimensions, config.bytecodeLog, config.whir.variables);
         if (hasPublicMemory) {
             uint256 memorySize = uint256(1) << l.memoryLog;
-            require(
-                publicMemoryOffset <= memorySize && publicMemory.length <= memorySize - publicMemoryOffset,
-                "PUBLIC_MEMORY_RANGE"
-            );
+            if (publicMemoryOffset > memorySize || publicMemory.length > memorySize - publicMemoryOffset) {
+                revert InvalidGroupedExecution();
+            }
         }
         Whir.Commitment[3] memory commitments;
         commitments[0] = Whir.parseRoot(state, transcript, l.variables);
         commitments[1] = Whir.parseRoot(state, transcript, l.variables);
         uint256[] memory root = new uint256[](8);
-        for (uint256 i; i < 8; ++i) {
-            root[i] = fixedConfig.expectedSecondaryRoot[i];
+        unchecked {
+            for (uint256 i; i < 8; ++i) {
+                root[i] = fixedConfig.expectedSecondaryRoot[i];
+            }
         }
-        require(commitments[1].root == Transcript.digest(root), "FIXED_PROGRAM_ROOT");
+        if (commitments[1].root != Transcript.digest(root)) revert InvalidGroupedExecution();
         Grouped.Challenges memory challenges;
         challenges.gamma = state.sample();
         state.duplex();
@@ -239,17 +241,21 @@ library LeanVmGroupedExecution {
         challenges.balance = state.sample();
         (uint256[] memory point, uint256 value) = Poly.sumcheck(state, transcript, 0, l.maximum, 11, 0);
         Grouped.Claims memory claims;
-        for (uint256 i; i < 5; ++i) {
-            uint256 kind = l.order[i];
-            uint256 h = l.heights[kind];
-            claims.values[kind] = state.readExtension(transcript, Grouped.claimCount(kind));
-            claims.points[kind] = Poly.reverse(Poly.slice(point, point.length - h, h));
+        unchecked {
+            for (uint256 i; i < 5; ++i) {
+                uint256 kind = l.order[i];
+                uint256 h = l.heights[kind];
+                claims.values[kind] = state.readExtension(transcript, Grouped.claimCount(kind));
+                claims.points[kind] = Poly.reverse(Poly.slice(point, point.length - h, h));
+            }
         }
-        require(airEngine.evaluateGroupedAir(l, claims, challenges, point) == value, "GROUPED_AIR_EVALUATION");
-        require(fixedBytecodeValue == claims.values[1][0], "GROUPED_BYTECODE_VALUE");
+        if (airEngine.evaluateGroupedAir(l, claims, challenges, point) != value) revert InvalidGroupedExecution();
+        if (fixedBytecodeValue != claims.values[1][0]) revert InvalidGroupedExecution();
         uint256[] memory publicValues = new uint256[](8);
-        for (uint256 i; i < 8; ++i) {
-            publicValues[i] = publicInput[i];
+        unchecked {
+            for (uint256 i; i < 8; ++i) {
+                publicValues[i] = publicInput[i];
+            }
         }
         uint256[] memory publicPoint = state.sampleMany(3);
         Whir.Statement memory publicStatement =
@@ -287,11 +293,10 @@ library LeanVmGroupedExecution {
         assembly ("memory-safe") {
             mstore(buf, usedLen)
         }
-        require(
-            whirEngine.verifyThreeCommitments(
+        if (
+            !whirEngine.verifyThreeCommitments(
                 state, transcript[consumedTranscript:], openings, config.whir, 4, commitments, groups
-            ),
-            "WHIR_VERIFY_FAILED"
-        );
+            )
+        ) revert InvalidGroupedExecution();
     }
 }

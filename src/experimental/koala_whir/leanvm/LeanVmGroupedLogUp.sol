@@ -60,6 +60,8 @@ library LeanVmGroupedLogUp {
         return a > b ? a : b;
     }
 
+    error InvalidLayout();
+
     function layout(uint256[] memory dimensions, uint256 bytecodeLog, uint256 variables)
         internal
         pure
@@ -68,47 +70,49 @@ library LeanVmGroupedLogUp {
         out.memoryLog = dimensions[1];
         out.bytecodeLog = bytecodeLog;
         out.variables = variables;
-        require(out.memoryLog >= 16 && out.memoryLog <= 26 && bytecodeLog >= 8 && bytecodeLog <= 22, "GROUPED_DIM");
-        out.heights[0] = out.memoryLog - 3;
-        out.heights[1] = bytecodeLog - 3;
-        uint256 maximumTable;
-        for (uint256 table; table < 3; ++table) {
-            uint256 h = dimensions[table + 2];
-            require(h >= 8 && h <= (table == 0 ? 26 : 22), "GROUPED_TABLE_DIM");
-            out.heights[table + 2] = h;
-            maximumTable = max(maximumTable, h);
-        }
-        require(out.memoryLog >= max(maximumTable, bytecodeLog), "GROUPED_MEMORY_HEIGHT");
-        for (uint256 i; i < 5; ++i) {
-            out.order[i] = i;
-        }
-        for (uint256 i; i < 5; ++i) {
-            for (uint256 j = i + 1; j < 5; ++j) {
-                uint256 a = out.order[i];
-                uint256 b = out.order[j];
-                if (out.heights[b] > out.heights[a] || (out.heights[a] == out.heights[b] && b < a)) {
-                    out.order[i] = b;
-                    out.order[j] = a;
+        if (out.memoryLog < 16 || out.memoryLog > 26 || bytecodeLog < 8 || bytecodeLog > 22) revert InvalidLayout();
+        unchecked {
+            out.heights[0] = out.memoryLog - 3;
+            out.heights[1] = bytecodeLog - 3;
+            uint256 maximumTable;
+            for (uint256 table; table < 3; ++table) {
+                uint256 h = dimensions[table + 2];
+                if (h < 8 || h > (table == 0 ? 26 : 22)) revert InvalidLayout();
+                out.heights[table + 2] = h;
+                maximumTable = max(maximumTable, h);
+            }
+            if (out.memoryLog < max(maximumTable, bytecodeLog)) revert InvalidLayout();
+            for (uint256 i; i < 5; ++i) {
+                out.order[i] = i;
+            }
+            for (uint256 i; i < 5; ++i) {
+                for (uint256 j = i + 1; j < 5; ++j) {
+                    uint256 a = out.order[i];
+                    uint256 b = out.order[j];
+                    if (out.heights[b] > out.heights[a] || (out.heights[a] == out.heights[b] && b < a)) {
+                        out.order[i] = b;
+                        out.order[j] = a;
+                    }
                 }
             }
-        }
-        out.maximum = out.heights[out.order[0]];
-        uint256 helperOffset;
-        uint256 tableOffset = (uint256(2) << out.memoryLog) + (uint256(1) << max(maximumTable, bytecodeLog));
-        for (uint256 i; i < 5; ++i) {
-            uint256 kind = out.order[i];
-            uint256 h = out.heights[kind];
-            out.helperOffsets[kind] = helperOffset;
-            helperOffset += (5 * groups(kind)) << h;
-            if (kind >= 2) {
-                out.tableOffsets[kind - 2] = tableOffset;
-                tableOffset += columns(kind - 2) << h;
+            out.maximum = out.heights[out.order[0]];
+            uint256 helperOffset;
+            uint256 tableOffset = (uint256(2) << out.memoryLog) + (uint256(1) << max(maximumTable, bytecodeLog));
+            for (uint256 i; i < 5; ++i) {
+                uint256 kind = out.order[i];
+                uint256 h = out.heights[kind];
+                out.helperOffsets[kind] = helperOffset;
+                helperOffset += (5 * groups(kind)) << h;
+                if (kind >= 2) {
+                    out.tableOffsets[kind - 2] = tableOffset;
+                    tableOffset += columns(kind - 2) << h;
+                }
+            }
+            if (variables == 0 || variables >= 32 || helperOffset > uint256(1) << variables) revert InvalidLayout();
+            if (tableOffset <= uint256(1) << (variables - 1) || tableOffset > uint256(1) << variables) {
+                revert InvalidLayout();
             }
         }
-        require(variables > 0 && variables < 32 && helperOffset <= uint256(1) << variables, "GROUPED_HELPER_SIZE");
-        require(
-            tableOffset > uint256(1) << (variables - 1) && tableOffset <= uint256(1) << variables, "GROUPED_STACK_SIZE"
-        );
     }
 
     function eqValues(uint256[] memory point) internal pure returns (uint256[] memory out) {
