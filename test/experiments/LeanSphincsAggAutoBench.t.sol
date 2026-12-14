@@ -18,7 +18,7 @@ import {
 } from "../../src/interfaces/IClaimAggregator.sol";
 import {LeanSphincsClaimAggregator} from "../../src/aggregators/LeanSphincsClaimAggregator.sol";
 import {Groth16ClaimAggregator} from "../../src/aggregators/Groth16ClaimAggregator.sol";
-import {StreamingGroth16ClaimAggregator} from "../../src/aggregators/StreamingGroth16ClaimAggregator.sol";
+import {FflonkClaimAggregator} from "../../src/aggregators/FflonkClaimAggregator.sol";
 import {LeanSphincsClaimValidator} from "../../src/validators/LeanSphincsClaimValidator.sol";
 import {LeanSphincsVerifierHandrolled} from "kernel-7579-plugins/utils/LeanSphincsVerifierHandrolled.sol";
 import {ILeanSphincs} from "kernel-7579-plugins/interfaces/ILeanSphincs.sol";
@@ -38,7 +38,7 @@ contract LeanSphincsAggAutoBench is Test {
     LeanSphincsVerifierHandrolled internal directVerifier;
     StatementBoundAggregateVerifier internal stmtVerifier;
     LeanSphincsClaimAggregator internal leanClaimAgg;
-    StreamingGroth16ClaimAggregator internal groth16Agg;
+    FflonkClaimAggregator internal snarkAgg;
     LeanSphincsClaimValidator internal compactVal;
     LeanSphincsClaimValidator internal claimVal;
     KernelUUPS internal compactKernelImpl;
@@ -54,7 +54,7 @@ contract LeanSphincsAggAutoBench is Test {
         directVerifier = new LeanSphincsVerifierHandrolled();
         stmtVerifier = new StatementBoundAggregateVerifier();
         leanClaimAgg = new LeanSphincsClaimAggregator(stmtVerifier);
-        groth16Agg = new StreamingGroth16ClaimAggregator(_testVK());
+        snarkAgg = new FflonkClaimAggregator(_testFflonkVK());
 
         compactVal = new LeanSphincsClaimValidator(
             IEntryPointClaimAggregation(address(compactEp)), ILeanSphincs(address(directVerifier)), address(leanClaimAgg)
@@ -80,49 +80,42 @@ contract LeanSphincsAggAutoBench is Test {
         res = abi.decode(out, (uint256));
     }
 
-    function _testVK() internal view returns (Groth16ClaimAggregator.VerifyingKey memory vk) {
-        vk.alpha = _g1Mul(3);
-        vk.beta = [
-            4540444681147253467785307942530223364530218361853237193970751657229138047649,
-            20954117799226682825035885491234530437475518021362091509513177301640194298072,
-            11631839690097995216017572651900167465857396346217730511548857041925508482915,
-            21508930868448350162258892668132814424284302804699005394342512102884055673846
-        ];
-        vk.gamma = [
+    function _testFflonkVK() internal view returns (FflonkClaimAggregator.VerifyingKey memory vk) {
+        vk.c0 = _g1Mul(13);
+        // 7 * G2 (tau = 7)
+        vk.tauG2 = [
             18551411094430470096460536606940536822990217226529861227533666875800903099477,
             15512671280233143720612069991584289591749188907863576513414377951116606878472,
             1711576522631428957817575436337311654689480489843856945284031697403898093784,
             13376798835316611669264291046140500151806347092962367781523498857425536295743
         ];
-        vk.delta = [
-            15624790064206502667756020446826209080711344272800176518784649088946231692936,
-            8472151341754925747860535367990505955708751825377817860727104273184244800723,
-            19488077321171448217727198730828487286865984357780136663388739985720647978898,
-            1196137947243150610106053819405501111182787323156221967342356892090037828244
-        ];
-        vk.ic0 = _g1Mul(13);
-        vk.ic1 = _g1Mul(17);
     }
 
-    function _proveGroth16(AuthenticatedClaim[] memory claims) internal view returns (bytes memory proof) {
-        uint256 x = groth16Agg.publicInputFor(claims);
-        uint256 ab = 19 * 23;
-        uint256 rhs = (15 + mulmod((13 + mulmod(17, x, R)) % R, 7, R)) % R;
-        uint256 diff = (ab + R - rhs) % R;
-        uint256 c = mulmod(diff, _modInvR(11), R);
+    function _proveFflonk(AuthenticatedClaim[] memory claims) internal view returns (bytes memory proof) {
+        uint256 x = snarkAgg.publicInputFor(claims);
+        uint256 tau = 7;
+        uint256 c0 = 13;
+        uint256 c1 = 19;
+        uint256[2] memory c1Pt = _g1Mul(c1);
 
-        uint256[2] memory aPt = _g1Mul(19);
-        uint256[2] memory cPt = _g1Mul(c);
-        proof = abi.encode(
-            aPt[0],
-            aPt[1],
-            uint256(14782909893531641118158983131704996222657595919267013508848064030359572419020),
-            uint256(15814740766441626192016246851679901686331525219444914075890865650996174072553),
-            uint256(15784333309557423144913584884944837169662331541109121998269392988145105533506),
-            uint256(5454842378889947184229548383321831123459787204099990552619708475660880113001),
-            cPt[0],
-            cPt[1]
-        );
+        uint256 z = uint256(keccak256(abi.encode(snarkAgg.VK_DIGEST(), x, c1Pt[0], c1Pt[1]))) % R;
+        uint256 evalF = 123456789;
+        uint256 v = uint256(keccak256(abi.encode(z, evalF))) % R;
+
+        uint256 eval0 = addmod(x, evalF, R);
+        uint256 num1 = addmod(addmod(c0, mulmod(v, c1, R), R), R - addmod(eval0, mulmod(v, evalF, R), R), R);
+        uint256 den1 = addmod(tau, R - z, R);
+        uint256 w1 = mulmod(num1, _modInvR(den1), R);
+        uint256[2] memory w1Pt = _g1Mul(w1);
+
+        uint256 y = uint256(keccak256(abi.encode(v, w1Pt[0], w1Pt[1]))) % R;
+        uint256 evalQ = 987654321;
+        uint256 num2 = addmod(c1, R - evalQ, R);
+        uint256 den2 = addmod(tau, R - y, R);
+        uint256 w2 = mulmod(num2, _modInvR(den2), R);
+        uint256[2] memory w2Pt = _g1Mul(w2);
+
+        proof = abi.encode(c1Pt[0], c1Pt[1], w1Pt[0], w1Pt[1], w2Pt[0], w2Pt[1], evalF, evalQ);
     }
 
     function _deployCompactKernelFast(bytes32 pk, bytes4 tail, address agg) internal returns (KernelUUPS acc) {
@@ -284,7 +277,7 @@ contract LeanSphincsAggAutoBench is Test {
         assertLt(address(compactEp).code.length, 24_576, "compactEp > EIP-170");
         assertLt(address(claimEp).code.length, 24_576, "claimEp > EIP-170");
         assertLt(address(leanClaimAgg).code.length, 24_576, "leanClaimAgg > EIP-170");
-        assertLt(address(groth16Agg).code.length, 24_576, "groth16Agg > EIP-170");
+        assertLt(address(snarkAgg).code.length, 24_576, "snarkAgg > EIP-170");
         assertLt(address(compactVal).code.length, 24_576, "compactVal > EIP-170");
 
         // 1. Compact EntryPoint + LeanSphincsClaimAggregator: N=8 and N=32
@@ -379,7 +372,7 @@ contract LeanSphincsAggAutoBench is Test {
             (claimL1N8,,,) = _l1Gas(txCd, claimExec);
         }
 
-        // 3. Compact EntryPoint + Groth16ClaimAggregator (real BN254 pairing, N=8 warm)
+        // 3. Compact EntryPoint + FflonkClaimAggregator (real 2-pairing BN254 KZG/SHPlonk, N=8 warm)
         uint256 snarkL1N8;
         uint256 groth16VerifyGas;
         {
@@ -392,9 +385,9 @@ contract LeanSphincsAggAutoBench is Test {
             bytes[] memory cds = new bytes[](n);
 
             for (uint256 i; i < n; ++i) {
-                creds[i] = keccak256(abi.encode("groth16-n8", i));
+                creds[i] = keccak256(abi.encode("fflonk-n8", i));
                 tails[i] = bytes4(uint32(i + 1));
-                senders[i] = address(_deployCompactKernelFast(creds[i], tails[i], address(groth16Agg)));
+                senders[i] = address(_deployCompactKernelFast(creds[i], tails[i], address(snarkAgg)));
                 cds[i] = _singleTransferCd(recipient, 1);
                 nonces0[i] = 0;
                 nonces1[i] = 1;
@@ -404,43 +397,43 @@ contract LeanSphincsAggAutoBench is Test {
             bytes memory opsBlob = _encodeCompactOps(senders, cds);
 
             AuthenticatedClaim[] memory claims0 = _buildCompactClaims(hdr, senders, creds, tails, nonces0, cds);
-            bytes memory proof0 = _proveGroth16(claims0);
+            bytes memory proof0 = _proveFflonk(claims0);
             vm.prank(bundler, bundler);
-            compactEp.handleCompactBatch(hdr, address(groth16Agg), opsBlob, proof0, beneficiary, 0);
+            compactEp.handleCompactBatch(hdr, address(snarkAgg), opsBlob, proof0, beneficiary, 0);
 
             AuthenticatedClaim[] memory claims1 = _buildCompactClaims(hdr, senders, creds, tails, nonces1, cds);
-            bytes memory proof1 = _proveGroth16(claims1);
+            bytes memory proof1 = _proveFflonk(claims1);
 
             uint256 gV0 = gasleft();
-            groth16Agg.validateClaims(claims1, proof1);
+            snarkAgg.validateClaims(claims1, proof1);
             groth16VerifyGas = gV0 - gasleft();
 
-            // Tamper check on Groth16 proof, claim, and duplicate op
-            bytes memory badG16 = bytes.concat(proof1);
-            badG16[31] ^= 0x01;
-            vm.expectRevert();
-            groth16Agg.validateClaims(claims1, badG16);
+            // Tamper check on proof point, proof eval, claim pk, and duplicate op
+            bytes memory badProof = bytes.concat(proof1);
+            badProof[223] ^= 0x01; // flip evalF bit
+            vm.expectRevert(FflonkClaimAggregator.InvalidProof.selector);
+            snarkAgg.validateClaims(claims1, badProof);
 
             AuthenticatedClaim[] memory badClaims = new AuthenticatedClaim[](n);
             for (uint256 i; i < n; ++i) badClaims[i] = claims1[i];
             badClaims[3].pkWord0 = bytes32(uint256(badClaims[3].pkWord0) ^ 1);
-            vm.expectRevert();
-            groth16Agg.validateClaims(badClaims, proof1);
+            vm.expectRevert(FflonkClaimAggregator.InvalidProof.selector);
+            snarkAgg.validateClaims(badClaims, proof1);
 
             badClaims[3] = claims1[3];
             badClaims[4].userOpHash = claims1[0].userOpHash;
-            vm.expectRevert(StreamingGroth16ClaimAggregator.DuplicateOperation.selector);
-            groth16Agg.validateClaims(badClaims, proof1);
+            vm.expectRevert(FflonkClaimAggregator.DuplicateOperation.selector);
+            snarkAgg.validateClaims(badClaims, proof1);
 
             uint256 balBefore = recipient.balance;
             vm.prank(bundler, bundler);
             uint256 g0 = gasleft();
-            compactEp.handleCompactBatch(hdr, address(groth16Agg), opsBlob, proof1, beneficiary, 0);
+            compactEp.handleCompactBatch(hdr, address(snarkAgg), opsBlob, proof1, beneficiary, 0);
             uint256 epExec = g0 - gasleft();
-            assertEq(recipient.balance - balBefore, n, "groth16 transfers failed");
+            assertEq(recipient.balance - balBefore, n, "fflonk transfers failed");
 
             bytes memory txCd = abi.encodeCall(
-                EntryPointCompactChunkAgg.handleCompactBatch, (hdr, address(groth16Agg), opsBlob, proof1, beneficiary, 0)
+                EntryPointCompactChunkAgg.handleCompactBatch, (hdr, address(snarkAgg), opsBlob, proof1, beneficiary, 0)
             );
             (snarkL1N8,,,) = _l1Gas(txCd, epExec);
         }
