@@ -107,7 +107,33 @@ library LeanVmPolynomial {
             unchecked {
                 for (uint256 i; i < rounds; ++i) {
                     (uint256 c0, uint256 c1, uint256 c2) = state.readThreeExtensions(transcript);
-                    uint256 sum = EF.add(EF.add(EF.add(c0, c0), c1), c2);
+                    uint256 sum;
+                    assembly ("memory-safe") {
+                        let M := 0x7f000001
+                        let maskE := 0xffffffff00000000ffffffff00000000ffffffff
+                        let maskO := 0xffffffff00000000ffffffff
+                        let laneMask := 0xffffffffffffffff
+                        let sumE :=
+                            add(
+                                add(shl(1, and(shr(96, c0), maskE)), and(shr(96, c1), maskE)),
+                                and(shr(96, c2), maskE)
+                            )
+                        let sumO :=
+                            add(
+                                add(shl(1, and(shr(128, c0), maskO)), and(shr(128, c1), maskO)),
+                                and(shr(128, c2), maskO)
+                            )
+                        sum := or(
+                            or(
+                                or(shl(224, mod(shr(128, sumE), M)), shl(192, mod(shr(64, sumO), M))),
+                                or(
+                                    shl(160, mod(and(shr(64, sumE), laneMask), M)),
+                                    shl(128, mod(and(sumO, laneMask), M))
+                                )
+                            ),
+                            shl(96, mod(and(sumE, laneMask), M))
+                        )
+                    }
                     if (sum != target) revert InvalidPoly();
                     state.checkPow(transcript, powBits);
                     uint256 r = state.sample();

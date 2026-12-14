@@ -194,38 +194,41 @@ library LeanVmMerkle {
             mstore8(buffer, 1)
 
             for { let level := 0 } lt(level, height) { level := add(level, 1) } {
-                let read := 0
-                let written := 0
+                let nRead := nodeWords
+                let nWrite := nodeWords
+                let nEnd := add(nodeWords, shl(5, live))
                 let readPos := digests
                 let outPos := digests
-                for {} lt(read, live) {} {
-                    let node := mload(add(nodeWords, shl(5, read)))
+                for {} lt(nRead, nEnd) {} {
+                    let node := mload(nRead)
+                    let nextRead := add(nRead, 32)
                     let paired := 0
-                    if and(iszero(and(node, 1)), lt(add(read, 1), live)) {
-                        paired := eq(mload(add(nodeWords, shl(5, add(read, 1)))), add(node, 1))
+                    if and(iszero(and(node, 1)), lt(nextRead, nEnd)) {
+                        paired := eq(mload(nextRead), add(node, 1))
                     }
-                    let side := shl(5, and(node, 1))
-                    let currentSlot := add(buf1, side)
-                    let siblingSlot := sub(buf33, side)
 
                     switch paired
                     case 1 {
-                        mstore(currentSlot, mload(readPos))
-                        mstore(siblingSlot, mload(add(readPos, 96)))
+                        mstore(buf1, mload(readPos))
+                        mstore(buf33, mload(add(readPos, 96)))
                         mstore(outPos, and(keccak256(buffer, 65), notMask))
 
-                        mstore(currentSlot, mload(add(readPos, 32)))
-                        mstore(siblingSlot, mload(add(readPos, 128)))
+                        mstore(buf1, mload(add(readPos, 32)))
+                        mstore(buf33, mload(add(readPos, 128)))
                         mstore(add(outPos, 32), and(keccak256(buffer, 65), notMask))
 
-                        mstore(currentSlot, mload(add(readPos, 64)))
-                        mstore(siblingSlot, mload(add(readPos, 160)))
+                        mstore(buf1, mload(add(readPos, 64)))
+                        mstore(buf33, mload(add(readPos, 160)))
                         mstore(add(outPos, 64), and(keccak256(buffer, 65), notMask))
 
-                        read := add(read, 2)
+                        nRead := add(nRead, 64)
                         readPos := add(readPos, 192)
                     }
                     default {
+                        let side := shl(5, and(node, 1))
+                        let currentSlot := add(buf1, side)
+                        let siblingSlot := sub(buf33, side)
+
                         mstore(currentSlot, mload(readPos))
                         mstore(siblingSlot, and(calldataload(p0), notMask))
                         mstore(outPos, and(keccak256(buffer, 65), notMask))
@@ -241,14 +244,14 @@ library LeanVmMerkle {
                         p0 := add(p0, 30)
                         p1 := add(p1, 30)
                         p2 := add(p2, 30)
-                        read := add(read, 1)
+                        nRead := nextRead
                         readPos := add(readPos, 96)
                     }
-                    mstore(add(nodeWords, shl(5, written)), shr(1, node))
-                    written := add(written, 1)
+                    mstore(nWrite, shr(1, node))
+                    nWrite := add(nWrite, 32)
                     outPos := add(outPos, 96)
                 }
-                live := written
+                live := shr(5, sub(nWrite, nodeWords))
             }
             proofCursor := sub(p0, proof.offset)
         }
