@@ -82,8 +82,21 @@ library KoalaBearExt5 {
         return _squarePacked(a);
     }
 
-    function cube(uint256 a) internal pure returns (uint256) {
-        return _cubePacked(a);
+    function cubeRadix40(uint256 a) internal pure returns (uint256) {
+        return _cubeRadix40(a);
+    }
+
+    function radix40ToPacked(uint256 a) internal pure returns (uint256 out) {
+        assembly ("memory-safe") {
+            let m32 := 0xffffffff
+            out := or(
+                or(
+                    or(shl(224, and(a, m32)), shl(192, and(shr(40, a), m32))),
+                    shl(160, and(shr(80, a), m32))
+                ),
+                or(shl(128, and(shr(120, a), m32)), shl(96, shr(160, a)))
+            )
+        }
     }
 
     function fromBase(uint256 value) internal pure returns (uint256) {
@@ -275,7 +288,7 @@ library KoalaBearExt5 {
         }
     }
 
-    function _cubePacked(uint256 a) private pure returns (uint256 out) {
+    function _cubeRadix40(uint256 a) private pure returns (uint256 out) {
         assembly ("memory-safe") {
             let M := 0x7f000001
             let mask := 0xffffffff00000000ffffffff00000000ffffffff
@@ -314,7 +327,7 @@ library KoalaBearExt5 {
                 so := or(shl(64, s1), s3)
             }
 
-            // Step 2: a^3 = (a^2) * a reusing (ae, ao, a0).
+            // Step 2: a^3 = (a^2) * a directly into radix-40 for zero-unpack mds16.
             let even := mul(se, ae)
             let odd := mul(so, ao)
             let cross := add(mul(se, ao), mul(so, ae))
@@ -330,13 +343,13 @@ library KoalaBearExt5 {
             let d58 := sub(add(bias, c5), c8)
             out := or(
                 or(
-                    or(shl(224, mod(add(c0, d58), M)), shl(192, mod(add(c1, c6), M))),
+                    or(mod(add(c0, d58), M), shl(40, mod(add(c1, c6), M))),
                     or(
-                        shl(160, mod(add(add(c2, c7), sub(bias2, d58)), M)),
-                        shl(128, mod(add(add(c3, sub(bias, c6)), c8), M))
+                        shl(80, mod(add(add(c2, c7), sub(bias2, d58)), M)),
+                        shl(120, mod(add(add(c3, sub(bias, c6)), c8), M))
                     )
                 ),
-                shl(96, mod(add(c4, sub(bias, c7)), M))
+                shl(160, mod(add(c4, sub(bias, c7)), M))
             )
         }
     }

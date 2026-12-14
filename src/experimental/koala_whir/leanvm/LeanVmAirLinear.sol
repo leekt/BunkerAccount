@@ -9,56 +9,30 @@ library LeanVmAirLinear {
     error MatrixConstantsLength();
 
     /// @dev MDS rows sum to 371, so each coefficient sum is bounded by 371*(p-1) < 2^40
-    /// and all five lanes fit in a single 200-bit word (radix-40).
-    function mds16(uint256[16] memory input, uint256[16] memory output) internal pure {
+    /// and all five lanes fit in a single 200-bit word (radix-40). Inputs are already radix-40.
+    function mds16Radix40(uint256[16] memory input40, uint256[16] memory output) internal pure {
         assembly ("memory-safe") {
-            let scratch := mload(0x40)
-            let m32 := 0xffffffff
-            for { let j := 0 } lt(j, 512) { j := add(j, 32) } {
-                let value := mload(add(input, j))
-                let packed40 :=
-                    or(
-                        or(shr(224, value), shl(40, and(shr(192, value), m32))),
-                        or(
-                            shl(80, and(shr(160, value), m32)),
-                            or(shl(120, and(shr(128, value), m32)), shl(160, and(shr(96, value), m32)))
-                        )
-                    )
-                mstore(add(scratch, j), packed40)
-            }
-            // Duplicated circulant first row in little-endian byte order:
-            // byte (15 - k) of mdsLo is firstRow[k], so for row i,
-            // column j uses firstRow[(j + 16 - i) & 15].
-            // Wait: original code extracted byte k = (j + 16 - i) & 15 from:
-            //   0x030d1643020f3f650102110b01330101
-            // where byte 0 (LSB, shr(0)) = 0x01, byte 1 (shr(8)) = 0x01, ..., byte 15 (shr(120)) = 0x03.
-            // Duplicate into 256 bits: (ROW << 128) | ROW.
-            // For row i, let rot := shr(shl(3, sub(16, i)), mds2):
-            // Wait: at i=0, we want k = j (0..15) at LSB bytes 0..15 -> rot = mds2 (shr 0).
-            // At i=1, k = (j + 15) & 15 -> j=0 gives byte 15, j=1 gives byte 0 -> shr(120, mds2)!
-            // General: shr(shl(3, and(sub(16, i), 15)), mds2) puts k=(j+16-i)&15 at byte j from LSB!
             let mds2 := 0x030d1643020f3f650102110b01330101030d1643020f3f650102110b01330101
             let mask40 := 0xffffffffff
             let p := 0x7f000001
             for { let i := 0 } lt(i, 16) { i := add(i, 1) } {
                 let rowWord := shr(shl(3, and(sub(16, i), 15)), mds2)
-                let a := 0
-                a := add(a, mul(byte(31, rowWord), mload(scratch)))
-                a := add(a, mul(byte(30, rowWord), mload(add(scratch, 32))))
-                a := add(a, mul(byte(29, rowWord), mload(add(scratch, 64))))
-                a := add(a, mul(byte(28, rowWord), mload(add(scratch, 96))))
-                a := add(a, mul(byte(27, rowWord), mload(add(scratch, 128))))
-                a := add(a, mul(byte(26, rowWord), mload(add(scratch, 160))))
-                a := add(a, mul(byte(25, rowWord), mload(add(scratch, 192))))
-                a := add(a, mul(byte(24, rowWord), mload(add(scratch, 224))))
-                a := add(a, mul(byte(23, rowWord), mload(add(scratch, 256))))
-                a := add(a, mul(byte(22, rowWord), mload(add(scratch, 288))))
-                a := add(a, mul(byte(21, rowWord), mload(add(scratch, 320))))
-                a := add(a, mul(byte(20, rowWord), mload(add(scratch, 352))))
-                a := add(a, mul(byte(19, rowWord), mload(add(scratch, 384))))
-                a := add(a, mul(byte(18, rowWord), mload(add(scratch, 416))))
-                a := add(a, mul(byte(17, rowWord), mload(add(scratch, 448))))
-                a := add(a, mul(byte(16, rowWord), mload(add(scratch, 480))))
+                let a := mul(byte(31, rowWord), mload(input40))
+                a := add(a, mul(byte(30, rowWord), mload(add(input40, 32))))
+                a := add(a, mul(byte(29, rowWord), mload(add(input40, 64))))
+                a := add(a, mul(byte(28, rowWord), mload(add(input40, 96))))
+                a := add(a, mul(byte(27, rowWord), mload(add(input40, 128))))
+                a := add(a, mul(byte(26, rowWord), mload(add(input40, 160))))
+                a := add(a, mul(byte(25, rowWord), mload(add(input40, 192))))
+                a := add(a, mul(byte(24, rowWord), mload(add(input40, 224))))
+                a := add(a, mul(byte(23, rowWord), mload(add(input40, 256))))
+                a := add(a, mul(byte(22, rowWord), mload(add(input40, 288))))
+                a := add(a, mul(byte(21, rowWord), mload(add(input40, 320))))
+                a := add(a, mul(byte(20, rowWord), mload(add(input40, 352))))
+                a := add(a, mul(byte(19, rowWord), mload(add(input40, 384))))
+                a := add(a, mul(byte(18, rowWord), mload(add(input40, 416))))
+                a := add(a, mul(byte(17, rowWord), mload(add(input40, 448))))
+                a := add(a, mul(byte(16, rowWord), mload(add(input40, 480))))
                 mstore(
                     add(output, shl(5, i)),
                     or(
