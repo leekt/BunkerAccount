@@ -211,16 +211,21 @@ library LeanVmGroupedLogUp {
         dens = new uint256[](count);
         uint256[] memory betaEq = c.betaEq;
         uint256 gamma = c.gamma;
+        uint256 b0 = betaEq[0];
+        uint256 b1 = betaEq[1];
         if (kind < 2) {
             uint256 busAddress = integerMle(point);
             unchecked {
+                uint256 mulB = kind == 0 ? b0 : betaEq[12];
+                uint256 acc0 = kind == 0
+                    ? gamma.sub(betaEq[15]).sub(mulB.mul(busAddress))
+                    : gamma.sub(betaEq[15].mulBase(2)).sub(mulB.mul(busAddress));
+                uint256 step = mulB.mulBase(uint256(1) << height);
                 for (uint256 i; i < 8; ++i) {
-                    uint256 indexedAddress = busAddress.add(EF.fromBase(i << height));
-                    uint256 fp = kind == 0
-                        ? betaEq[0].mul(indexedAddress).add(betaEq[1].mul(f[2 * i])).add(betaEq[15])
-                        : f[2 * i].add(betaEq[12].mul(indexedAddress)).add(betaEq[15].mulBase(2));
                     nums[i] = EF.sub(0, f[2 * i + 1]);
-                    dens[i] = gamma.sub(fp);
+                    uint256 v = f[2 * i];
+                    dens[i] = acc0.sub(kind == 0 ? b1.mul(v) : v);
+                    if (i < 7) acc0 = acc0.sub(step);
                 }
             }
             return (nums, dens);
@@ -228,42 +233,39 @@ library LeanVmGroupedLogUp {
         (uint256 numerator, uint256 vfp) = virtualBus(kind, f, betaEq);
         nums[0] = numerator;
         dens[0] = gamma.sub(vfp);
+        uint256 gammaMinusB15 = gamma.sub(betaEq[15]);
+        uint256 acc;
         unchecked {
             for (uint256 i = 1; i < count; ++i) {
                 nums[i] = ONE;
-                uint256 fp;
                 if (kind == 2 && i == 1) {
-                    fp = betaEq[12].mul(f[0]).add(betaEq[15].mulBase(2));
+                    uint256 fp = betaEq[12].mul(f[0]).add(betaEq[15].mulBase(2));
                     for (uint256 k; k < 12; ++k) {
                         fp = fp.add(betaEq[k].mul(f[8 + k]));
                     }
+                    dens[1] = gamma.sub(fp);
                 } else {
-                    uint256 busAddress;
                     uint256 value;
+                    uint256 baseIdx;
                     if (kind == 2) {
-                        busAddress = f[i];
+                        baseIdx = i;
                         value = f[i + 3];
                     } else if (kind == 3) {
-                        uint256 sectionIdx = (i - 1) / 5;
-                        uint256 k = (i - 1) % 5;
-                        busAddress = f[sectionIdx == 0 ? 6 : (sectionIdx == 1 ? 7 : 13)].add(EF.fromBase(k));
-                        value = f[14 + sectionIdx * 5 + k];
-                    } else if (i <= 4) {
-                        busAddress = f[7].add(EF.fromBase(i - 1));
-                        value = f[9 + i];
-                    } else if (i <= 8) {
-                        busAddress = f[8].add(EF.fromBase(i - 5));
-                        value = f[9 + i];
-                    } else if (i <= 16) {
-                        busAddress = f[1].add(EF.fromBase(i - 9));
-                        value = f[9 + i];
+                        if ((i - 1) % 5 == 0) {
+                            uint256 sectionIdx = (i - 1) / 5;
+                            baseIdx = sectionIdx == 0 ? 6 : (sectionIdx == 1 ? 7 : 13);
+                        }
+                        value = f[13 + i];
                     } else {
-                        busAddress = f[2].add(EF.fromBase(i - 17));
-                        value = f[77 + i];
+                        if (i == 1) baseIdx = 7;
+                        else if (i == 5) baseIdx = 8;
+                        else if (i == 9) baseIdx = 1;
+                        else if (i == 17) baseIdx = 2;
+                        value = f[i <= 16 ? 9 + i : 77 + i];
                     }
-                    fp = betaEq[0].mul(busAddress).add(betaEq[1].mul(value)).add(betaEq[15]);
+                    acc = baseIdx != 0 ? gammaMinusB15.sub(b0.mul(f[baseIdx])) : acc.sub(b0);
+                    dens[i] = acc.sub(b1.mul(value));
                 }
-                dens[i] = gamma.sub(fp);
             }
         }
     }
