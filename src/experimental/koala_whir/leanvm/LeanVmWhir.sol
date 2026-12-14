@@ -232,12 +232,83 @@ library LeanVmWhir {
         pure
         returns (uint256 sum)
     {
+        uint256 sLen = statements.length;
+        if (sLen == 0) return 0;
+        uint256 ae;
+        uint256 ao;
+        uint256 a0;
+        uint256 be;
+        uint256 bo;
+        uint256 b0;
+        assembly ("memory-safe") {
+            let mask := 0xffffffff00000000ffffffff00000000ffffffff
+            be := and(shr(96, gamma), mask)
+            bo := and(shr(128, gamma), mask)
+            b0 := shr(224, gamma)
+        }
+        bool hasVal;
         unchecked {
-            for (uint256 i = statements.length; i != 0; --i) {
+            for (uint256 i = sLen; i != 0; --i) {
                 uint256[] calldata values = statements[i - 1].values;
-                for (uint256 j = values.length; j != 0; --j) {
-                    sum = EF.add(Packed.mul(sum, gamma), values[j - 1]);
+                uint256 vLen = values.length;
+                if (vLen == 0) continue;
+                assembly ("memory-safe") {
+                    let M := 0x7f000001
+                    let mask := 0xffffffff00000000ffffffff00000000ffffffff
+                    let laneMask := 0xffffffffffffffff
+                    let m32 := 0xffffffff
+                    let bias := 0x3f800000800000000 // shl(35, M)
+                    let bias2 := 0x7f000001000000000 // shl(36, M)
+                    let base := values.offset
+                    let ptr := add(base, shl(5, vLen))
+
+                    if iszero(hasVal) {
+                        ptr := sub(ptr, 32)
+                        let first := calldataload(ptr)
+                        ae := and(shr(96, first), mask)
+                        ao := and(shr(128, first), mask)
+                        a0 := shr(224, first)
+                        hasVal := 1
+                    }
+                    for {} gt(ptr, base) {} {
+                        ptr := sub(ptr, 32)
+                        let addend := calldataload(ptr)
+                        let even := mul(ae, be)
+                        let odd := mul(ao, bo)
+                        let cross := add(mul(ae, bo), mul(ao, be))
+                        let c0 := add(mul(a0, b0), shr(224, addend))
+                        let c1 := add(shr(192, cross), and(shr(192, addend), m32))
+                        let c2 := add(add(shr(192, even), shr(128, odd)), and(shr(160, addend), m32))
+                        let c3 := add(and(shr(128, cross), laneMask), and(shr(128, addend), m32))
+                        let c4 :=
+                            add(add(and(shr(128, even), laneMask), and(shr(64, odd), laneMask)), and(shr(96, addend), m32))
+                        let c5 := and(shr(64, cross), laneMask)
+                        let c6 := add(and(shr(64, even), laneMask), and(odd, laneMask))
+                        let c7 := and(cross, laneMask)
+                        let c8 := and(even, laneMask)
+                        let d58 := sub(add(bias, c5), c8)
+                        let r0 := mod(add(c0, d58), M)
+                        let r1 := mod(add(c1, c6), M)
+                        let r2 := mod(add(add(c2, c7), sub(bias2, d58)), M)
+                        let r3 := mod(add(add(c3, sub(bias, c6)), c8), M)
+                        let r4 := mod(add(c4, sub(bias, c7)), M)
+                        ae := or(or(shl(128, r0), shl(64, r2)), r4)
+                        ao := or(shl(64, r1), r3)
+                        a0 := r0
+                    }
                 }
+            }
+        }
+        if (hasVal) {
+            assembly ("memory-safe") {
+                let m32 := 0xffffffff
+                sum := or(
+                    or(
+                        or(shl(224, a0), shl(192, shr(64, ao))),
+                        or(shl(160, and(shr(64, ae), m32)), shl(128, and(ao, m32)))
+                    ),
+                    shl(96, and(ae, m32))
+                )
             }
         }
     }
