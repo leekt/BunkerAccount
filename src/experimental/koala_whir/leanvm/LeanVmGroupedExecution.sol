@@ -21,9 +21,15 @@ library LeanVmGroupedExecution {
 
     function consecutive(uint256 start, uint256 count) private pure returns (uint256[] memory out) {
         out = new uint256[](count);
-        unchecked {
-            for (uint256 i; i < count; ++i) {
-                out[i] = start + i;
+        assembly ("memory-safe") {
+            let p := add(out, 32)
+            let pEnd := add(p, shl(5, count))
+            let v := start
+            for {} lt(p, pEnd) {
+                p := add(p, 32)
+                v := add(v, 1)
+            } {
+                mstore(p, v)
             }
         }
     }

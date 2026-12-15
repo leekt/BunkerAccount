@@ -66,7 +66,10 @@ library LeanVmTranscript {
         values = new uint256[](count);
         unchecked {
             for (uint256 i; i < count; ++i) {
-                values[i] = state.challenger.sampleExt5Packed();
+                uint256 v = state.challenger.sampleExt5Packed();
+                assembly ("memory-safe") {
+                    mstore(add(add(values, 32), shl(5, i)), v)
+                }
             }
         }
     }

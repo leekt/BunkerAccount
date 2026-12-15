@@ -495,12 +495,17 @@ library LeanVmWhir {
                 } else if (interleavedSelectorsCd(statement.selectors)) {
                     inner = interleavedWeight(context, point, firstSel, depth);
                 } else {
-                    inner = Weight.selector(context.selectorCache, point, statement.selectors[count - 1], depth);
+                    uint256 lastSel;
+                    assembly ("memory-safe") {
+                        lastSel := calldataload(add(sels.offset, shl(5, sub(count, 1))))
+                    }
+                    inner = Weight.selector(context.selectorCache, point, lastSel, depth);
                     for (uint256 j = count - 1; j != 0; --j) {
-                        inner = EF.add(
-                            Packed.mul(inner, gamma),
-                            Weight.selector(context.selectorCache, point, statement.selectors[j - 1], depth)
-                        );
+                        uint256 selJ;
+                        assembly ("memory-safe") {
+                            selJ := calldataload(add(sels.offset, shl(5, sub(j, 1))))
+                        }
+                        inner = EF.add(Packed.mul(inner, gamma), Weight.selector(context.selectorCache, point, selJ, depth));
                     }
                 }
                 uint256 term = Packed.mul(inner, sharedCommonCd(statement, point, context));
