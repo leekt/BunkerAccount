@@ -37,10 +37,23 @@ library LeanVmWhirWeight {
         }
         uint256 pLen = point.length;
         uint256[] memory omp = new uint256[](pLen);
-        unchecked {
-            for (uint256 i; i < pLen; ++i) {
-                omp[i] = EF.sub(ONE, point[i]);
+        assembly ("memory-safe") {
+            let src := add(point, 32)
+            let dst := add(omp, 32)
+            let end := add(src, shl(5, pLen))
+            let onePlusP := 0x7f0000027f0000017f0000017f0000017f000001000000000000000000000000
+            let bias := 0x00ffffff00ffffff00ffffff00ffffff00ffffff000000000000000000000000
+            let highBit := 0x8000000080000000800000008000000080000000000000000000000000000000
+            for {} lt(src, end) {
+                src := add(src, 32)
+                dst := add(dst, 32)
+            } {
+                let tmp := sub(onePlusP, mload(src))
+                let hb := and(add(tmp, bias), highBit)
+                mstore(dst, sub(tmp, mul(shr(31, hb), 0x7f000001)))
             }
+        }
+        unchecked {
             for (uint256 k; k < 8; ++k) {
                 cache.gammaSquaresMinusOne[k] = EF.sub(gammaSquares[k], ONE);
             }

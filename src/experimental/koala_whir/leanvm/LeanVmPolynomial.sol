@@ -297,7 +297,9 @@ library LeanVmPolynomial {
                     if (sum != target) revert InvalidPoly();
                     state.checkPow(transcript, powBits);
                     uint256 r = state.sample();
-                    point[i] = r;
+                    assembly ("memory-safe") {
+                        mstore(add(add(point, 32), shl(5, i)), r)
+                    }
                     target = EF.add(c0, Packed.mul(r, EF.add(c1, Packed.mul(r, c2))));
                 }
             }
@@ -310,7 +312,9 @@ library LeanVmPolynomial {
                 if (sum != target) revert InvalidPoly();
                 if (powBits != 0) state.checkPow(transcript, powBits);
                 uint256 r = state.sample();
-                point[i] = r;
+                assembly ("memory-safe") {
+                    mstore(add(add(point, 32), shl(5, i)), r)
+                }
                 target = horner(coeffs, r);
             }
         }

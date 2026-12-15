@@ -78,17 +78,10 @@ library LeanVmWhir {
         uint256 codec;
     }
 
-    struct SharedCommon {
-        bytes32 pointHash;
-        uint256 equality;
-        uint256 successor;
-        uint256 flags;
-    }
-
     struct SharedWeights {
         Weight.Cache selectorCache;
         uint256[8] gammaSquares;
-        SharedCommon[] common;
+        uint256[] common;
         uint256 commonCount;
     }
 
@@ -384,38 +377,56 @@ library LeanVmWhir {
     {
         uint256[] calldata claimPoint = statement.point;
         if (claimPoint.length == 0) return ONE;
-        bytes32 h;
+        uint256[] memory common = context.common;
+        uint256 count = context.commonCount;
+        uint256 entryPtr;
+        uint256 flags;
         assembly ("memory-safe") {
             let byteLen := shl(5, claimPoint.length)
             let scratch := mload(0x40)
             calldatacopy(scratch, claimPoint.offset, byteLen)
-            h := keccak256(scratch, byteLen)
-        }
-        uint256 index;
-        uint256 count = context.commonCount;
-        unchecked {
-            while (index < count && context.common[index].pointHash != h) {
-                ++index;
+            let h := keccak256(scratch, byteLen)
+
+            let base := add(common, 32)
+            let end := add(base, shl(7, count))
+            let p := base
+            for {} lt(p, end) { p := add(p, 128) } {
+                if eq(mload(p), h) { break }
             }
-            if (index == count) {
-                context.common[index].pointHash = h;
-                context.commonCount = count + 1;
+            if eq(p, end) {
+                mstore(p, h)
+                mstore(add(context, 96), add(count, 1))
             }
+            entryPtr := p
+            flags := mload(add(p, 96))
         }
-        SharedCommon memory entry = context.common[index];
         if (statement.isNext) {
-            if ((entry.flags & 2) == 0) {
-                (entry.successor, entry.equality) =
+            if ((flags & 2) == 0) {
+                (uint256 succ, uint256 eqVal) =
                     Poly.nextAndEqCalldata(claimPoint, point, point.length - claimPoint.length);
-                entry.flags = 3;
+                assembly ("memory-safe") {
+                    mstore(add(entryPtr, 32), eqVal)
+                    mstore(add(entryPtr, 64), succ)
+                    mstore(add(entryPtr, 96), 3)
+                }
+                return succ;
             }
-            return entry.successor;
+            assembly ("memory-safe") {
+                value := mload(add(entryPtr, 64))
+            }
+            return value;
         }
-        if ((entry.flags & 1) == 0) {
-            entry.equality = statementCommonCd(claimPoint, point);
-            entry.flags |= 1;
+        if ((flags & 1) == 0) {
+            value = statementCommonCd(claimPoint, point);
+            assembly ("memory-safe") {
+                mstore(add(entryPtr, 32), value)
+                mstore(add(entryPtr, 96), or(flags, 1))
+            }
+            return value;
         }
-        return entry.equality;
+        assembly ("memory-safe") {
+            value := mload(add(entryPtr, 32))
+        }
     }
 
     function interleavedSelectorsCd(uint256[] calldata selectors) private pure returns (bool ok) {
@@ -552,7 +563,7 @@ library LeanVmWhir {
             }
         }
         SharedWeights memory context;
-        context.common = new SharedCommon[](count);
+        context.common = new uint256[](count << 2);
         context.gammaSquares[0] = gamma;
         unchecked {
             for (uint256 k = 1; k < 8; ++k) {
