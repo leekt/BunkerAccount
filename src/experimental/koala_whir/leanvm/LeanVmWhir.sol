@@ -165,6 +165,22 @@ library LeanVmWhir {
         out = EF.add(target, Packed.mul(constraints.gamma, out));
     }
 
+    function _maxMerkleSiblings(uint256 qCount, uint256 height) private pure returns (uint256) {
+        unchecked {
+            uint256 internalUpper;
+            uint256 levelCap = 1;
+            for (uint256 k; k < height; ++k) {
+                if (levelCap >= qCount) {
+                    internalUpper += (height - k) * qCount;
+                    break;
+                }
+                internalUpper += levelCap;
+                levelCap <<= 1;
+            }
+            return internalUpper + 1 - qCount;
+        }
+    }
+
     function stirBatch(
         IKoalaWhirMerkleEngine merkleEngine,
         Transcript.State memory state,
@@ -189,7 +205,7 @@ library LeanVmWhir {
             }
         }
         uint256 baseOffset = cursor.offset;
-        uint256 maxBytes = qCount * ((width * 20) + height * 30);
+        uint256 maxBytes = qCount * (width * 20) + _maxMerkleSiblings(qCount, height) * 30;
         uint256 sliceEnd = baseOffset + maxBytes;
         if (sliceEnd > openings.length) sliceEnd = openings.length;
         uint256 consumed;
@@ -361,6 +377,7 @@ library LeanVmWhir {
         returns (uint256 value)
     {
         uint256[] calldata claimPoint = statement.point;
+        if (claimPoint.length == 0) return ONE;
         bytes32 h;
         assembly ("memory-safe") {
             let byteLen := shl(5, claimPoint.length)
@@ -508,7 +525,7 @@ library LeanVmWhir {
             for (uint256 k = 1; k < 8; ++k) {
                 context.gammaSquares[k] = EF.square(context.gammaSquares[k - 1]);
             }
-            context.selectorCache = Weight.initialize(depth > 7 ? 7 : depth, point, context.gammaSquares);
+            context.selectorCache = Weight.initialize(depth > 8 ? 8 : depth, point, context.gammaSquares);
             contribution = Packed.mul(thetaPower, groupWeightSharedCd(groups[0], gamma, point, context));
             thetaPower = Packed.mul(thetaPower, theta);
             contribution =
@@ -599,7 +616,7 @@ library LeanVmWhir {
             }
         }
         uint256 primaryOffset = cursor.offset;
-        uint256 maxThreeBytes = 3 * qCount * ((width << 2) + height * 30);
+        uint256 maxThreeBytes = 3 * (qCount * (width << 2) + _maxMerkleSiblings(qCount, height) * 30);
         uint256 sliceEnd = primaryOffset + maxThreeBytes;
         if (sliceEnd > openings.length) sliceEnd = openings.length;
         bytes32[3] memory roots = [commitments[0].root, commitments[1].root, commitments[2].root];
