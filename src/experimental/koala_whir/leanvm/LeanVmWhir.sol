@@ -191,7 +191,12 @@ library LeanVmWhir {
         uint256 height = Poly.log2(params.domainSize / width);
         state.checkPow(transcript, params.queryPow);
         uint256 qCount = params.queries;
-        uint256[] memory indices = new uint256[](qCount);
+        uint256[] memory indices;
+        assembly ("memory-safe") {
+            indices := mload(0x40)
+            mstore(indices, qCount)
+            mstore(0x40, add(add(indices, 32), shl(5, qCount)))
+        }
         unchecked {
             for (uint256 i; i < qCount; ++i) {
                 indices[i] = state.sampleIndex(height);
@@ -662,7 +667,12 @@ library LeanVmWhir {
         uint256 height = Poly.log2(params.domainSize / width);
         state.checkPow(transcript, params.queryPow);
         uint256 qCount = params.queries;
-        uint256[] memory indices = new uint256[](qCount);
+        uint256[] memory indices;
+        assembly ("memory-safe") {
+            indices := mload(0x40)
+            mstore(indices, qCount)
+            mstore(0x40, add(add(indices, 32), shl(5, qCount)))
+        }
         unchecked {
             for (uint256 i; i < qCount; ++i) {
                 indices[i] = state.sampleIndex(height);
@@ -755,7 +765,12 @@ library LeanVmWhir {
         if (!Poly.verifyHornerBaseBatch(coefficients, finalQueries.points, finalQueries.values)) revert WhirInvalid();
         (folding[numRounds + 1], target) = Poly.sumcheck(state, transcript, target, config.finalRounds, 2, 0);
 
-        uint256[] memory allPoint = new uint256[](vars);
+        uint256[] memory allPoint;
+        assembly ("memory-safe") {
+            allPoint := mload(0x40)
+            mstore(allPoint, vars)
+            mstore(0x40, add(add(allPoint, 32), shl(5, vars)))
+        }
         uint256 written;
         unchecked {
             for (uint256 i; i < folding.length; ++i) {

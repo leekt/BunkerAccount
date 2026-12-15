@@ -184,9 +184,15 @@ contract LeanSphincsClaimAggregator is IClaimAggregator {
         pure
     {
         uint256 count = claims.length;
-        uint256[] memory keys = new uint256[](count);
-        bytes32[] memory opHashes = new bytes32[](count);
+        uint256[] memory keys;
+        bytes32[] memory opHashes;
         assembly ("memory-safe") {
+            let byteLen := shl(5, count)
+            keys := mload(0x40)
+            mstore(keys, count)
+            opHashes := add(add(keys, 32), byteLen)
+            mstore(opHashes, count)
+            mstore(0x40, add(add(opHashes, 32), byteLen))
             let cPtr := claims.offset
             let kPtr := add(keys, 32)
             let hPtr := add(opHashes, 32)

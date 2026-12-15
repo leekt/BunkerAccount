@@ -271,7 +271,11 @@ library LeanVmPolynomial {
         uint256 degree,
         uint256 powBits
     ) internal pure returns (uint256[] memory point, uint256 finalValue) {
-        point = new uint256[](rounds);
+        assembly ("memory-safe") {
+            point := mload(0x40)
+            mstore(point, rounds)
+            mstore(0x40, add(add(point, 32), shl(5, rounds)))
+        }
         if (degree == 2) {
             unchecked {
                 for (uint256 i; i < rounds; ++i) {
@@ -314,7 +318,13 @@ library LeanVmPolynomial {
             }
             return (point, target);
         }
-        uint256[] memory coeffs = new uint256[](degree + 1);
+        uint256[] memory coeffs;
+        assembly ("memory-safe") {
+            let len := add(degree, 1)
+            coeffs := mload(0x40)
+            mstore(coeffs, len)
+            mstore(0x40, add(add(coeffs, 32), shl(5, len)))
+        }
         unchecked {
             for (uint256 i; i < rounds; ++i) {
                 uint256 sum = state.readExtensionSumInto(transcript, coeffs);
