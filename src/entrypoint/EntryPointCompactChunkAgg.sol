@@ -64,7 +64,10 @@ contract EntryPointCompactChunkAgg is EntryPoint {
 
     /// @dev Transient counter incremented on `setFastCredential` so `_executeCompactOps` can skip redundant
     /// `fastCredential` re-reads when no earlier op in the batch mutated any credential.
-    uint256 private transient _credMutationCount;
+    /// @notice Transient mutation counter bumped on `setFastCredential`, `depositFast`, or `withdrawFast`
+    /// so `_executeCompactOpsFlat` can skip both post-call `sload(stSlot)` and per-op credential re-reads
+    /// whenever no mid-batch mutation occurred.
+    uint256 private transient _fastMutationCount;
 
     error InvalidCompactBatch();
     error InvalidCompactRecord();
@@ -107,7 +110,7 @@ contract EntryPointCompactChunkAgg is EntryPoint {
         fastCredential[aggregator][msg.sender] =
             FastCredential({pkWord0: pkWord0, pkTail: pkTail, registered: isActive});
         unchecked {
-            ++_credMutationCount;
+            ++_fastMutationCount;
         }
         emit FastCredentialSet(msg.sender, aggregator, pkWord0, pkTail);
     }
@@ -118,6 +121,9 @@ contract EntryPointCompactChunkAgg is EntryPoint {
         FastAccountState storage st = fastAccount[account];
         uint192 nextDeposit = st.deposit + uint192(msg.value);
         st.deposit = nextDeposit;
+        unchecked {
+            ++_fastMutationCount;
+        }
         emit FastDeposited(account, nextDeposit);
     }
 
@@ -128,6 +134,7 @@ contract EntryPointCompactChunkAgg is EntryPoint {
         require(st.deposit >= amount, InsufficientFastDeposit(0, msg.sender));
         unchecked {
             st.deposit -= amount;
+            ++_fastMutationCount;
         }
         (bool ok,) = to.call{value: amount}("");
         require(ok, BeneficiaryTransferFailed());
@@ -609,7 +616,8 @@ contract EntryPointCompactChunkAgg is EntryPoint {
             baseCdOffset := compactOps.offset
         }
 
-        uint256 credMutAtDecode = _credMutationCount;
+        uint256 mutCount = _fastMutationCount;
+        bool credDirty = allowSkip;
         uint256 oPtr = opsBase;
         for (uint256 i; i < count;) {
             address sender;
@@ -649,7 +657,7 @@ contract EntryPointCompactChunkAgg is EntryPoint {
             uint64 currentSeq = uint64(packedState >> 192);
 
             bool credMatches = true;
-            if (allowSkip || (i != 0 && _credMutationCount != credMutAtDecode)) {
+            if (credDirty) {
                 FastCredential storage credSlot = fastCredential[aggregator][sender];
                 assembly ("memory-safe") {
                     let cPtr := add(claimsBase, mul(i, 96))
@@ -694,11 +702,17 @@ contract EntryPointCompactChunkAgg is EntryPoint {
             if (actualCost > maxCost) actualCost = maxCost;
 
             unchecked {
-                uint256 postState;
-                assembly ("memory-safe") {
-                    postState := sload(stSlot)
+                uint192 liveDep = dep;
+                uint256 newMut = _fastMutationCount;
+                if (newMut != mutCount) {
+                    mutCount = newMut;
+                    credDirty = true;
+                    uint256 postState;
+                    assembly ("memory-safe") {
+                        postState := sload(stSlot)
+                    }
+                    liveDep = uint192(postState);
                 }
-                uint192 liveDep = uint192(postState);
                 uint192 charge = actualCost > liveDep ? liveDep : uint192(actualCost);
                 uint256 nextPacked = (uint256(currentSeq + 1) << 192) | uint256(liveDep - charge);
                 assembly ("memory-safe") {
