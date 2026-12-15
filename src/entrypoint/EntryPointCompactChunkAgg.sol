@@ -206,7 +206,7 @@ contract EntryPointCompactChunkAgg is EntryPoint {
         uint256 claimsBase;
         uint256 opsBase;
         (count, callBuf, claimsBase, opsBase) = _decodeAndPrepareCompactOpsFlat(
-            header, authority, compactOps, gasPrice, !isChunk, isChunk ? aOff : 0, isChunk ? aLen : 0, mode == COMPACT_MODE_AGGREGATED ? aLen : 0
+            header, authority, compactOps, gasPrice, !isChunk, isChunk ? aOff : 0, isChunk ? aLen : 0
         );
 
         bytes32 batchHash;
@@ -275,7 +275,7 @@ contract EntryPointCompactChunkAgg is EntryPoint {
             bool ok;
             address sender;
             assembly ("memory-safe") {
-                let opPtr := add(opsBase, shl(8, i))
+                let opPtr := add(opsBase, shl(7, i))
                 sender := mload(opPtr)
                 let cPtr := add(claimsBase, mul(i, 96))
                 let w0 := mload(cPtr)
@@ -394,8 +394,7 @@ contract EntryPointCompactChunkAgg is EntryPoint {
         uint256 gasPrice,
         bool strictChecks,
         uint256 expOff,
-        uint256 expLen,
-        uint256 aggProofLen
+        uint256 expLen
     ) internal view returns (uint256 count, uint256 callBuf, uint256 claimsBase, uint256 opsBase) {
         uint256 len = compactOps.length;
         require(len >= 2, InvalidCompactBatch());
@@ -419,12 +418,10 @@ contract EntryPointCompactChunkAgg is EntryPoint {
         uint256 defaultMaxCost = (uint256(defaultCallGas) + uint256(defaultPvg) + 15_000) * gasPrice;
         assembly ("memory-safe") {
             baseCdOffset := compactOps.offset
-            callBuf := mload(0x40)
+            opsBase := mload(0x40)
+            callBuf := add(opsBase, shl(7, count))
             claimsBase := add(callBuf, 0x64)
-            let claimsBytes := mul(count, 96)
-            let paddedPr := and(add(aggProofLen, 31), not(31))
-            opsBase := add(add(claimsBase, claimsBytes), add(0x20, paddedPr))
-            hashBuf := add(opsBase, shl(8, count))
+            hashBuf := add(claimsBase, mul(count, 96))
             mstore(0x40, add(hashBuf, 0x140))
             mstore(hashBuf, typeHash)
             mstore(add(hashBuf, 0xc0), and(hdrMaxPrio, 0xffffffffffffffff))
@@ -569,18 +566,22 @@ contract EntryPointCompactChunkAgg is EntryPoint {
                 mstore(add(cPtr, 32), claimTail)
                 mstore(add(cPtr, 64), opHash)
 
+                let meta :=
+                    or(
+                        or(and(nonce, 0xffffffffffffffff), shl(64, and(callGasLimit, 0xffffffff))),
+                        or(
+                            shl(96, add(and(pvg, 0xffffffff), 6500)),
+                            or(shl(136, cdOffset), shl(168, cdLen))
+                        )
+                    )
                 mstore(oPtr, sender)
-                mstore(add(oPtr, 32), nonce)
+                mstore(add(oPtr, 32), meta)
                 mstore(add(oPtr, 64), maxCost)
-                mstore(add(oPtr, 96), callGasLimit)
-                mstore(add(oPtr, 128), add(pvg, 6500))
-                mstore(add(oPtr, 160), cdOffset)
-                mstore(add(oPtr, 192), cdLen)
-                mstore(add(oPtr, 224), stSlotOrZero)
+                mstore(add(oPtr, 96), stSlotOrZero)
             }
             unchecked {
                 cPtr += 96;
-                oPtr += 256;
+                oPtr += 128;
                 ++i;
             }
         }
@@ -610,7 +611,6 @@ contract EntryPointCompactChunkAgg is EntryPoint {
 
         uint256 credMutAtDecode = _credMutationCount;
         uint256 oPtr = opsBase;
-        uint256 cPtr = claimsBase;
         for (uint256 i; i < count;) {
             address sender;
             uint256 stSlot;
@@ -622,20 +622,20 @@ contract EntryPointCompactChunkAgg is EntryPoint {
             uint256 pvg;
             assembly ("memory-safe") {
                 sender := mload(oPtr)
-                nonce := mload(add(oPtr, 32))
+                let meta := mload(add(oPtr, 32))
                 maxCost := mload(add(oPtr, 64))
-                callGas := mload(add(oPtr, 96))
-                pvg := mload(add(oPtr, 128))
-                cdOff := mload(add(oPtr, 160))
-                cdLen := mload(add(oPtr, 192))
-                stSlot := mload(add(oPtr, 224))
+                stSlot := mload(add(oPtr, 96))
+                nonce := and(meta, 0xffffffffffffffff)
+                callGas := and(shr(64, meta), 0xffffffff)
+                pvg := and(shr(96, meta), 0xffffffffff)
+                cdOff := and(shr(136, meta), 0xffffffff)
+                cdLen := shr(168, meta)
             }
 
             if (stSlot == 0) {
                 skippedBitmap |= (uint256(1) << i);
                 unchecked {
-                    oPtr += 256;
-                    cPtr += 96;
+                    oPtr += 128;
                     ++i;
                 }
                 continue;
@@ -649,9 +649,10 @@ contract EntryPointCompactChunkAgg is EntryPoint {
             uint64 currentSeq = uint64(packedState >> 192);
 
             bool credMatches = true;
-            if (allowSkip || _credMutationCount != credMutAtDecode) {
+            if (allowSkip || (i != 0 && _credMutationCount != credMutAtDecode)) {
                 FastCredential storage credSlot = fastCredential[aggregator][sender];
                 assembly ("memory-safe") {
+                    let cPtr := add(claimsBase, mul(i, 96))
                     let s1 := sload(add(credSlot.slot, 1))
                     credMatches :=
                         and(
@@ -666,8 +667,7 @@ contract EntryPointCompactChunkAgg is EntryPoint {
                 if (allowSkip) {
                     skippedBitmap |= (uint256(1) << i);
                     unchecked {
-                        oPtr += 256;
-                        cPtr += 96;
+                        oPtr += 128;
                         ++i;
                     }
                     continue;
@@ -714,8 +714,7 @@ contract EntryPointCompactChunkAgg is EntryPoint {
                 emit CompactOpExecuted(sender, nonce, callSuccess, actualCost);
             }
             unchecked {
-                oPtr += 256;
-                cPtr += 96;
+                oPtr += 128;
                 ++i;
             }
         }
