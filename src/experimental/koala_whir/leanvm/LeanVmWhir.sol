@@ -230,10 +230,16 @@ library LeanVmWhir {
                 }
                 uint256 selectorVariables = variables - statement.point.length;
                 if (selectorVariables >= 256) return false;
-                uint256 selectorLimit = uint256(1) << selectorVariables;
-                for (uint256 j; j < vLen; ++j) {
-                    if (statement.selectors[j] >= selectorLimit) return false;
+                uint256[] calldata sels = statement.selectors;
+                uint256 orAcc;
+                assembly ("memory-safe") {
+                    let p := sels.offset
+                    let pEnd := add(p, shl(5, vLen))
+                    for {} lt(p, pEnd) { p := add(p, 32) } {
+                        orAcc := or(orAcc, calldataload(p))
+                    }
                 }
+                if ((orAcc >> selectorVariables) != 0) return false;
             }
         }
         return true;
@@ -457,10 +463,25 @@ library LeanVmWhir {
                 if (count != statement.values.length || count >= 256) revert WhirInvalid();
                 uint256 depth = point.length - statement.point.length;
                 uint256 inner;
+                uint256[] calldata sels = statement.selectors;
+                uint256 firstSel;
                 bool consecutive = count >= 4;
-                uint256 firstSel = statement.selectors[0];
-                for (uint256 j = 1; consecutive && j < count; ++j) {
-                    consecutive = statement.selectors[j] == firstSel + j;
+                assembly ("memory-safe") {
+                    let p := sels.offset
+                    firstSel := calldataload(p)
+                    if consecutive {
+                        let pEnd := add(p, shl(5, count))
+                        let expected := add(firstSel, 1)
+                        for { p := add(p, 32) } lt(p, pEnd) {
+                            p := add(p, 32)
+                            expected := add(expected, 1)
+                        } {
+                            if iszero(eq(calldataload(p), expected)) {
+                                consecutive := 0
+                                break
+                            }
+                        }
+                    }
                 }
                 if (consecutive) {
                     inner = Weight.rangeSum(context.selectorCache, point, firstSel, count, depth, context.gammaSquares);

@@ -55,7 +55,7 @@ library LeanVmPackedPolynomial {
     function evaluateBaseHypercube(uint256[] memory evaluations, uint256[] memory point)
         internal
         pure
-        returns (uint256)
+        returns (uint256 result)
     {
         uint256 size = evaluations.length;
         uint256 pLen = point.length;
@@ -63,10 +63,10 @@ library LeanVmPackedPolynomial {
         require(size == (uint256(1) << pLen), "DIM");
         if (size == 1) return EF.fromBase(evaluations[0]);
         size >>= 1;
-        uint256[] memory work = new uint256[](size);
         uint256 p0 = point[0];
         bool badScalar;
         uint256 badVal;
+        uint256 wBase;
         assembly ("memory-safe") {
             let M := 0x7f000001
             let m32 := 0xffffffff
@@ -78,7 +78,8 @@ library LeanVmPackedPolynomial {
             let halfBytes := shl(5, size)
             let ePtr := add(evaluations, 32)
             let eEnd := add(ePtr, halfBytes)
-            let wPtr := add(work, 32)
+            wBase := mload(0x40)
+            let wPtr := wBase
             for {} lt(ePtr, eEnd) {
                 ePtr := add(ePtr, 32)
                 wPtr := add(wPtr, 32)
@@ -122,7 +123,6 @@ library LeanVmPackedPolynomial {
                 let m32 := 0xffffffff
                 let bias := 0x3f800000800000000
                 let bias2 := 0x7f000001000000000
-                let wBase := add(work, 32)
                 let pPtr := add(point, 64) // &point[1]
                 let pEnd := add(add(point, 32), shl(5, pLen))
                 let halfBytes := shl(5, size)
@@ -180,8 +180,8 @@ library LeanVmPackedPolynomial {
                         }
                     }
                 }
+                result := mload(wBase)
             }
         }
-        return work[0];
     }
 }
