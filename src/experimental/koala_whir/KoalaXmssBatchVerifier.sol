@@ -115,9 +115,14 @@ contract KoalaXmssBatchVerifier is ILeanSphincsAggregateVerifier {
         pure
         returns (uint256[] memory pubMem)
     {
-        pubMem = new uint256[](regionLen);
         bytes4 invalidPkSel = InvalidPublicKey.selector;
         assembly ("memory-safe") {
+            pubMem := mload(0x40)
+            mstore(pubMem, regionLen)
+            let byteLen := shl(5, regionLen)
+            calldatacopy(add(pubMem, 32), calldatasize(), byteLen)
+            mstore(0x40, add(add(pubMem, 32), byteLen))
+
             let p := 2130706433
             let src := statement.offset
             let dst := add(add(pubMem, 32), 512) // 16 * 32 bytes
@@ -129,30 +134,22 @@ contract KoalaXmssBatchVerifier is ILeanSphincsAggregateVerifier {
                     revert(0x00, 0x04)
                 }
 
-                // Unpack 8 BE-u32 KoalaBear public key limbs and range-check each < MODULUS
-                let w0 := shr(224, pkWord)
-                let w1 := and(shr(192, pkWord), 0xffffffff)
-                let w2 := and(shr(160, pkWord), 0xffffffff)
-                let w3 := and(shr(128, pkWord), 0xffffffff)
-                let w4 := and(shr(96, pkWord), 0xffffffff)
-                let w5 := and(shr(64, pkWord), 0xffffffff)
-                let w6 := and(shr(32, pkWord), 0xffffffff)
-                let w7 := and(pkWord, 0xffffffff)
-                if or(
-                    or(or(iszero(lt(w0, p)), iszero(lt(w1, p))), or(iszero(lt(w2, p)), iszero(lt(w3, p)))),
-                    or(or(iszero(lt(w4, p)), iszero(lt(w5, p))), or(iszero(lt(w6, p)), iszero(lt(w7, p))))
-                ) {
+                // SWAR range-check all 8 BE-u32 KoalaBear public key limbs < MODULUS
+                let low31 := 0x7fffffff7fffffff7fffffff7fffffff7fffffff7fffffff7fffffff7fffffff
+                let bias := 0x00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff
+                let highBit := 0x8000000080000000800000008000000080000000800000008000000080000000
+                if and(or(pkWord, add(and(pkWord, low31), bias)), highBit) {
                     mstore(0x00, invalidPkSel)
                     revert(0x00, 0x04)
                 }
-                mstore(dst, w0)
-                mstore(add(dst, 32), w1)
-                mstore(add(dst, 64), w2)
-                mstore(add(dst, 96), w3)
-                mstore(add(dst, 128), w4)
-                mstore(add(dst, 160), w5)
-                mstore(add(dst, 192), w6)
-                mstore(add(dst, 224), w7)
+                mstore(dst, shr(224, pkWord))
+                mstore(add(dst, 32), and(shr(192, pkWord), 0xffffffff))
+                mstore(add(dst, 64), and(shr(160, pkWord), 0xffffffff))
+                mstore(add(dst, 96), and(shr(128, pkWord), 0xffffffff))
+                mstore(add(dst, 128), and(shr(96, pkWord), 0xffffffff))
+                mstore(add(dst, 160), and(shr(64, pkWord), 0xffffffff))
+                mstore(add(dst, 192), and(shr(32, pkWord), 0xffffffff))
+                mstore(add(dst, 224), and(pkWord, 0xffffffff))
 
                 // bswap256(digest) -> little-endian 256-bit integer matching Rust `xmss::encode_message`
                 let x := calldataload(add(src, 36))

@@ -7,7 +7,6 @@ import {LeanVmTranscript as Transcript} from "./LeanVmTranscript.sol";
 import {LeanVmPolynomial as Poly} from "./LeanVmPolynomial.sol";
 import {LeanVmWhirArithmetic as Arithmetic} from "./LeanVmWhirArithmetic.sol";
 import {LeanVmWhirWeight as Weight} from "./LeanVmWhirWeight.sol";
-import {LeanVmWhirFolding as Folding} from "./LeanVmWhirFolding.sol";
 import {IKoalaWhirMerkleEngine} from "../KoalaWhirMerkleEngine.sol";
 
 /// @dev Configuration is supplied by the application-selected verifier, never by the proof.
@@ -15,6 +14,8 @@ library LeanVmWhir {
     using Transcript for Transcript.State;
     uint256 internal constant ONE = uint256(1) << 224;
     uint256 internal constant MODULUS = 2_130_706_433;
+
+    error WhirInvalid();
 
     struct Round {
         uint256 variables;
@@ -77,17 +78,10 @@ library LeanVmWhir {
         uint256 codec;
     }
 
-    struct SharedCommon {
-        bytes32 pointHash;
-        uint256 equality;
-        uint256 successor;
-        uint256 flags;
-    }
-
     struct SharedWeights {
         Weight.Cache selectorCache;
         uint256[8] gammaSquares;
-        SharedCommon[] common;
+        uint256[] common;
         uint256 commonCount;
     }
 
@@ -139,18 +133,18 @@ library LeanVmWhir {
         state.duplex();
         uint256 gamma = state.sample();
         unchecked {
-            for (uint256 i = queryValues.length; i != 0; --i) {
-                out = EF.add(Packed.mul(out, gamma), queryValues[i - 1]);
+            if (queryValues.length != 0) {
+                out = Poly.horner(queryValues, gamma);
             }
             for (uint256 i = statements.length; i != 0; --i) {
                 Statement memory statement = statements[i - 1];
-                require(statement.selectors.length == statement.values.length, "STATEMENT_LENGTH");
+                if (statement.selectors.length != statement.values.length) revert WhirInvalid();
                 for (uint256 j = statement.values.length; j != 0; --j) {
                     out = EF.add(Packed.mul(out, gamma), statement.values[j - 1]);
                 }
             }
         }
-        out = EF.add(target, out);
+        if (target != 0) out = EF.add(target, out);
         constraints = Constraints(gamma, statements, new uint256[](0));
     }
 
@@ -164,14 +158,19 @@ library LeanVmWhir {
         out = EF.add(target, Packed.mul(constraints.gamma, out));
     }
 
-    function powBase(uint256 value, uint256 exponent) internal pure returns (uint256 result) {
-        assembly ("memory-safe") {
-            result := 1
-            let m := 0x7f000001
-            for {} gt(exponent, 0) { exponent := shr(1, exponent) } {
-                if and(exponent, 1) { result := mulmod(result, value, m) }
-                value := mulmod(value, value, m)
+    function _maxMerkleSiblings(uint256 qCount, uint256 height) private pure returns (uint256) {
+        unchecked {
+            uint256 internalUpper;
+            uint256 levelCap = 1;
+            for (uint256 k; k < height; ++k) {
+                if (levelCap >= qCount) {
+                    internalUpper += (height - k) * qCount;
+                    break;
+                }
+                internalUpper += levelCap;
+                levelCap <<= 1;
             }
+            return internalUpper + 1 - qCount;
         }
     }
 
@@ -185,40 +184,33 @@ library LeanVmWhir {
         Commitment memory commitment,
         uint256[] memory foldPoint
     ) private pure returns (Queries memory queries) {
-        require(params.fold == foldPoint.length && params.variables + params.fold == commitment.variables, "ROUND_DIM");
+        if (params.fold != foldPoint.length || params.variables + params.fold != commitment.variables) {
+            revert WhirInvalid();
+        }
         uint256 width = uint256(1) << params.fold;
         uint256 height = Poly.log2(params.domainSize / width);
         state.checkPow(transcript, params.queryPow);
         uint256 qCount = params.queries;
-        uint256[] memory indices = new uint256[](qCount);
+        uint256[] memory indices;
+        assembly ("memory-safe") {
+            indices := mload(0x40)
+            mstore(indices, qCount)
+            mstore(0x40, add(add(indices, 32), shl(5, qCount)))
+        }
         unchecked {
             for (uint256 i; i < qCount; ++i) {
                 indices[i] = state.sampleIndex(height);
             }
         }
-        queries.points = new uint256[](qCount);
-        queries.values = new uint256[](qCount);
-        uint256 weightsPtr;
-        if (params.fold == 4) weightsPtr = Folding.prepare16(foldPoint, false);
-        else if (params.fold == 5) weightsPtr = Folding.prepare32(foldPoint, false);
-
         uint256 baseOffset = cursor.offset;
-        (uint256[] memory relLeafOffsets, uint256 consumed) =
-            merkleEngine.openBatch(openings[baseOffset:], 0, width * 5, height, indices, commitment.root);
+        uint256 maxBytes = qCount * (width * 20) + _maxMerkleSiblings(qCount, height) * 30;
+        uint256 sliceEnd = baseOffset + maxBytes;
+        if (sliceEnd > openings.length) sliceEnd = openings.length;
+        uint256 consumed;
+        (queries.points, queries.values, consumed) = merkleEngine.openAndFoldBatch(
+            openings[baseOffset:sliceEnd], params.fold, height, params.generator, indices, commitment.root, foldPoint
+        );
         cursor.offset = baseOffset + consumed;
-
-        uint256 gen = params.generator;
-        unchecked {
-            for (uint256 i; i < qCount; ++i) {
-                queries.points[i] = powBase(gen, indices[i]);
-                uint256 off = baseOffset + relLeafOffsets[i];
-                if (width == 16) {
-                    queries.values[i] = Folding.fold16(openings, off, weightsPtr, false);
-                } else {
-                    queries.values[i] = Folding.fold32(openings, off, weightsPtr, false, foldPoint[0]);
-                }
-            }
-        }
     }
 
     function validInitialStatements(Statement[] calldata statements, uint256 variables) private pure returns (bool) {
@@ -236,10 +228,16 @@ library LeanVmWhir {
                 }
                 uint256 selectorVariables = variables - statement.point.length;
                 if (selectorVariables >= 256) return false;
-                uint256 selectorLimit = uint256(1) << selectorVariables;
-                for (uint256 j; j < vLen; ++j) {
-                    if (statement.selectors[j] >= selectorLimit) return false;
+                uint256[] calldata sels = statement.selectors;
+                uint256 orAcc;
+                assembly ("memory-safe") {
+                    let p := sels.offset
+                    let pEnd := add(p, shl(5, vLen))
+                    for {} lt(p, pEnd) { p := add(p, 32) } {
+                        orAcc := or(orAcc, calldataload(p))
+                    }
                 }
+                if ((orAcc >> selectorVariables) != 0) return false;
             }
         }
         return true;
@@ -250,12 +248,83 @@ library LeanVmWhir {
         pure
         returns (uint256 sum)
     {
+        uint256 sLen = statements.length;
+        if (sLen == 0) return 0;
+        uint256 ae;
+        uint256 ao;
+        uint256 a0;
+        uint256 be;
+        uint256 bo;
+        uint256 b0;
+        assembly ("memory-safe") {
+            let mask := 0xffffffff00000000ffffffff00000000ffffffff
+            be := and(shr(96, gamma), mask)
+            bo := and(shr(128, gamma), mask)
+            b0 := shr(224, gamma)
+        }
+        bool hasVal;
         unchecked {
-            for (uint256 i = statements.length; i != 0; --i) {
+            for (uint256 i = sLen; i != 0; --i) {
                 uint256[] calldata values = statements[i - 1].values;
-                for (uint256 j = values.length; j != 0; --j) {
-                    sum = EF.add(Packed.mul(sum, gamma), values[j - 1]);
+                uint256 vLen = values.length;
+                if (vLen == 0) continue;
+                assembly ("memory-safe") {
+                    let M := 0x7f000001
+                    let mask := 0xffffffff00000000ffffffff00000000ffffffff
+                    let laneMask := 0xffffffffffffffff
+                    let m32 := 0xffffffff
+                    let bias := 0x3f800000800000000 // shl(35, M)
+                    let bias2 := 0x7f000001000000000 // shl(36, M)
+                    let base := values.offset
+                    let ptr := add(base, shl(5, vLen))
+
+                    if iszero(hasVal) {
+                        ptr := sub(ptr, 32)
+                        let first := calldataload(ptr)
+                        ae := and(shr(96, first), mask)
+                        ao := and(shr(128, first), mask)
+                        a0 := shr(224, first)
+                        hasVal := 1
+                    }
+                    for {} gt(ptr, base) {} {
+                        ptr := sub(ptr, 32)
+                        let addend := calldataload(ptr)
+                        let even := mul(ae, be)
+                        let odd := mul(ao, bo)
+                        let cross := add(mul(ae, bo), mul(ao, be))
+                        let c0 := add(mul(a0, b0), shr(224, addend))
+                        let c1 := add(shr(192, cross), and(shr(192, addend), m32))
+                        let c2 := add(add(shr(192, even), shr(128, odd)), and(shr(160, addend), m32))
+                        let c3 := add(and(shr(128, cross), laneMask), and(shr(128, addend), m32))
+                        let c4 :=
+                            add(add(and(shr(128, even), laneMask), and(shr(64, odd), laneMask)), and(shr(96, addend), m32))
+                        let c5 := and(shr(64, cross), laneMask)
+                        let c6 := add(and(shr(64, even), laneMask), and(odd, laneMask))
+                        let c7 := and(cross, laneMask)
+                        let c8 := and(even, laneMask)
+                        let d58 := sub(add(bias, c5), c8)
+                        let r0 := mod(add(c0, d58), M)
+                        let r1 := mod(add(c1, c6), M)
+                        let r2 := mod(add(add(c2, c7), sub(bias2, d58)), M)
+                        let r3 := mod(add(add(c3, sub(bias, c6)), c8), M)
+                        let r4 := mod(add(c4, sub(bias, c7)), M)
+                        ae := or(or(shl(128, r0), shl(64, r2)), r4)
+                        ao := or(shl(64, r1), r3)
+                        a0 := r0
+                    }
                 }
+            }
+        }
+        if (hasVal) {
+            assembly ("memory-safe") {
+                let m32 := 0xffffffff
+                sum := or(
+                    or(
+                        or(shl(224, a0), shl(192, shr(64, ao))),
+                        or(shl(160, and(shr(64, ae), m32)), shl(128, and(ao, m32)))
+                    ),
+                    shl(96, and(ae, m32))
+                )
             }
         }
     }
@@ -267,21 +336,19 @@ library LeanVmWhir {
     {
         uint256 vars = allPoint.length - offset;
         unchecked {
-            if (constraints.basePoints.length != 0) {
+            uint256 bpLen = constraints.basePoints.length;
+            uint256 g = constraints.gamma;
+            if (bpLen != 0) {
                 uint256[] memory cache = Arithmetic.prepareBaseEq(allPoint, offset, vars);
-                uint256 g = constraints.gamma;
-                for (uint256 j = constraints.basePoints.length; j != 0; --j) {
-                    uint256 w = Arithmetic.evaluateBaseEq(cache, vars, constraints.basePoints[j - 1]);
-                    contribution = EF.add(Packed.mul(contribution, g), w);
-                }
+                contribution = Arithmetic.evaluateBaseEqHorner(cache, vars, constraints.basePoints, g);
             }
             for (uint256 j = constraints.statements.length; j != 0; --j) {
                 Statement memory st = constraints.statements[j - 1];
-                require(st.variables == vars, "WEIGHT_DIM");
+                if (st.variables != vars) revert WhirInvalid();
                 uint256 w = statementCommonMem(st, allPoint);
-                contribution = EF.add(Packed.mul(contribution, constraints.gamma), w);
+                contribution = EF.add(Packed.mul(contribution, g), w);
             }
-            contribution = Packed.mul(constraints.gamma, contribution);
+            contribution = Packed.mul(g, contribution);
         }
     }
 
@@ -295,14 +362,7 @@ library LeanVmWhir {
         if (statement.isNext) {
             return Poly.next(statement.point, Poly.slice(point, offset, sLen));
         }
-        if (sLen == 0) return ONE;
-        uint256[] memory sp = statement.point;
-        unchecked {
-            common = Packed.eq(sp[0], point[offset]);
-            for (uint256 k = 1; k < sLen; ++k) {
-                common = Packed.mul(common, Packed.eq(sp[k], point[offset + k]));
-            }
-        }
+        return Packed.eqProductMem(point, offset, statement.point, sLen);
     }
 
     function statementCommonCd(uint256[] calldata claimPoint, uint256[] memory point)
@@ -312,13 +372,7 @@ library LeanVmWhir {
     {
         uint256 sLen = claimPoint.length;
         if (sLen == 0) return ONE;
-        uint256 offset = point.length - sLen;
-        unchecked {
-            common = Packed.eq(claimPoint[0], point[offset]);
-            for (uint256 k = 1; k < sLen; ++k) {
-                common = Packed.mul(common, Packed.eq(claimPoint[k], point[offset + k]));
-            }
-        }
+        return Packed.eqProductCd(claimPoint, point, point.length - sLen);
     }
 
     function sharedCommonCd(Statement calldata statement, uint256[] memory point, SharedWeights memory context)
@@ -327,51 +381,77 @@ library LeanVmWhir {
         returns (uint256 value)
     {
         uint256[] calldata claimPoint = statement.point;
-        bytes32 h;
+        if (claimPoint.length == 0) return ONE;
+        uint256[] memory common = context.common;
+        uint256 count = context.commonCount;
+        uint256 entryPtr;
+        uint256 flags;
         assembly ("memory-safe") {
             let byteLen := shl(5, claimPoint.length)
             let scratch := mload(0x40)
             calldatacopy(scratch, claimPoint.offset, byteLen)
-            h := keccak256(scratch, byteLen)
-        }
-        uint256 index;
-        uint256 count = context.commonCount;
-        unchecked {
-            while (index < count && context.common[index].pointHash != h) {
-                ++index;
+            let h := keccak256(scratch, byteLen)
+
+            let base := add(common, 32)
+            let end := add(base, shl(7, count))
+            let p := base
+            for {} lt(p, end) { p := add(p, 128) } {
+                if eq(mload(p), h) { break }
             }
-            if (index == count) {
-                context.common[index].pointHash = h;
-                context.commonCount = count + 1;
+            if eq(p, end) {
+                mstore(p, h)
+                mstore(add(context, 96), add(count, 1))
             }
+            entryPtr := p
+            flags := mload(add(p, 96))
         }
-        SharedCommon memory entry = context.common[index];
         if (statement.isNext) {
-            if ((entry.flags & 2) == 0) {
-                (entry.successor, entry.equality) =
+            if ((flags & 2) == 0) {
+                (uint256 succ, uint256 eqVal) =
                     Poly.nextAndEqCalldata(claimPoint, point, point.length - claimPoint.length);
-                entry.flags = 3;
+                assembly ("memory-safe") {
+                    mstore(add(entryPtr, 32), eqVal)
+                    mstore(add(entryPtr, 64), succ)
+                    mstore(add(entryPtr, 96), 3)
+                }
+                return succ;
             }
-            return entry.successor;
+            assembly ("memory-safe") {
+                value := mload(add(entryPtr, 64))
+            }
+            return value;
         }
-        if ((entry.flags & 1) == 0) {
-            entry.equality = statementCommonCd(claimPoint, point);
-            entry.flags |= 1;
+        if ((flags & 1) == 0) {
+            value = statementCommonCd(claimPoint, point);
+            assembly ("memory-safe") {
+                mstore(add(entryPtr, 32), value)
+                mstore(add(entryPtr, 96), or(flags, 1))
+            }
+            return value;
         }
-        return entry.equality;
+        assembly ("memory-safe") {
+            value := mload(add(entryPtr, 32))
+        }
     }
 
-    function interleavedSelectorsCd(uint256[] calldata selectors) private pure returns (bool) {
-        if (selectors.length != 16 || (selectors[0] & 15) != 0) return false;
-        uint256 first = selectors[0];
-        unchecked {
-            for (uint256 i; i < 8; ++i) {
-                if (selectors[2 * i] != first + i || selectors[2 * i + 1] != first + 8 + i) {
-                    return false;
+    function interleavedSelectorsCd(uint256[] calldata selectors) private pure returns (bool ok) {
+        if (selectors.length != 16) return false;
+        assembly ("memory-safe") {
+            let p := selectors.offset
+            let first := calldataload(p)
+            ok := iszero(and(first, 15))
+            if ok {
+                for { let i := 0 } lt(i, 8) { i := add(i, 1) } {
+                    let s0 := calldataload(p)
+                    let s1 := calldataload(add(p, 32))
+                    if or(iszero(eq(s0, add(first, i))), iszero(eq(s1, add(add(first, 8), i)))) {
+                        ok := 0
+                        break
+                    }
+                    p := add(p, 64)
                 }
             }
         }
-        return true;
     }
 
     function interleavedWeight(SharedWeights memory context, uint256[] memory point, uint256 first, uint256 depth)
@@ -379,13 +459,13 @@ library LeanVmWhir {
         pure
         returns (uint256 value)
     {
-        require(depth >= 4, "SELECTOR");
+        if (depth < 4) revert WhirInvalid();
         value = Weight.selector(context.selectorCache, point, first >> 4, depth - 4);
         unchecked {
             for (uint256 i; i < 4; ++i) {
                 uint256 exponent = i == 0 ? 0 : 4 - i;
                 uint256 factor =
-                    EF.add(ONE, Packed.mul(point[depth - 4 + i], EF.sub(context.gammaSquares[exponent], ONE)));
+                    EF.add(ONE, Packed.mul(point[depth - 4 + i], context.selectorCache.gammaSquaresMinusOne[exponent]));
                 value = Packed.mul(value, factor);
             }
         }
@@ -403,34 +483,62 @@ library LeanVmWhir {
             for (uint256 i; i < sLen; ++i) {
                 Statement calldata statement = statements[i];
                 uint256 count = statement.selectors.length;
-                require(count == statement.values.length && count < 256, "STATEMENT_LENGTH");
+                if (count != statement.values.length || count >= 256) revert WhirInvalid();
                 uint256 depth = point.length - statement.point.length;
                 uint256 inner;
+                uint256[] calldata sels = statement.selectors;
+                uint256 firstSel;
                 bool consecutive = count >= 4;
-                uint256 firstSel = statement.selectors[0];
-                for (uint256 j = 1; consecutive && j < count; ++j) {
-                    consecutive = statement.selectors[j] == firstSel + j;
+                assembly ("memory-safe") {
+                    let p := sels.offset
+                    firstSel := calldataload(p)
+                    if consecutive {
+                        let pEnd := add(p, shl(5, count))
+                        let expected := add(firstSel, 1)
+                        for { p := add(p, 32) } lt(p, pEnd) {
+                            p := add(p, 32)
+                            expected := add(expected, 1)
+                        } {
+                            if iszero(eq(calldataload(p), expected)) {
+                                consecutive := 0
+                                break
+                            }
+                        }
+                    }
                 }
                 if (consecutive) {
                     inner = Weight.rangeSum(context.selectorCache, point, firstSel, count, depth, context.gammaSquares);
                 } else if (interleavedSelectorsCd(statement.selectors)) {
                     inner = interleavedWeight(context, point, firstSel, depth);
                 } else {
-                    for (uint256 j = count; j != 0; --j) {
-                        inner = EF.add(
-                            Packed.mul(inner, gamma),
-                            Weight.selector(context.selectorCache, point, statement.selectors[j - 1], depth)
-                        );
+                    uint256 lastSel;
+                    assembly ("memory-safe") {
+                        lastSel := calldataload(add(sels.offset, shl(5, sub(count, 1))))
+                    }
+                    inner = Weight.selector(context.selectorCache, point, lastSel, depth);
+                    for (uint256 j = count - 1; j != 0; --j) {
+                        uint256 selJ;
+                        assembly ("memory-safe") {
+                            selJ := calldataload(add(sels.offset, shl(5, sub(j, 1))))
+                        }
+                        inner = EF.add(Packed.mul(inner, gamma), Weight.selector(context.selectorCache, point, selJ, depth));
                     }
                 }
-                contribution = EF.add(
-                    contribution, Packed.mul(runningGamma, Packed.mul(inner, sharedCommonCd(statement, point, context)))
-                );
-                for (uint256 k; count != 0; ++k) {
-                    if ((count & 1) != 0) {
-                        runningGamma = Packed.mul(runningGamma, context.gammaSquares[k]);
+                uint256 term = Packed.mul(inner, sharedCommonCd(statement, point, context));
+                if (i == 0) {
+                    contribution = term;
+                } else {
+                    contribution = EF.add(contribution, Packed.mul(runningGamma, term));
+                }
+                if (i + 1 < sLen) {
+                    for (uint256 k; count != 0; ++k) {
+                        if ((count & 1) != 0) {
+                            runningGamma = i == 0 && runningGamma == ONE
+                                ? context.gammaSquares[k]
+                                : Packed.mul(runningGamma, context.gammaSquares[k]);
+                        }
+                        count >>= 1;
                     }
-                    count >>= 1;
                 }
             }
         }
@@ -452,7 +560,7 @@ library LeanVmWhir {
                 count += g.length;
                 for (uint256 i; i < g.length; ++i) {
                     Statement calldata statement = g[i];
-                    require(statement.variables == pLen && statement.point.length <= pLen, "WEIGHT_DIM");
+                    if (statement.variables != pLen || statement.point.length > pLen) revert WhirInvalid();
                     if (statement.values.length > 1 && pLen - statement.point.length > depth) {
                         depth = pLen - statement.point.length;
                     }
@@ -460,19 +568,29 @@ library LeanVmWhir {
             }
         }
         SharedWeights memory context;
-        context.selectorCache = Weight.initialize(depth > 10 ? 10 : depth);
-        context.common = new SharedCommon[](count);
+        uint256[] memory commonBuf;
+        assembly ("memory-safe") {
+            commonBuf := mload(0x40)
+            let words := shl(2, count)
+            let byteLen := shl(5, words)
+            mstore(commonBuf, words)
+            calldatacopy(add(commonBuf, 32), calldatasize(), byteLen)
+            mstore(0x40, add(add(commonBuf, 32), byteLen))
+        }
+        context.common = commonBuf;
         context.gammaSquares[0] = gamma;
         unchecked {
             for (uint256 k = 1; k < 8; ++k) {
-                context.gammaSquares[k] = Packed.mul(context.gammaSquares[k - 1], context.gammaSquares[k - 1]);
+                context.gammaSquares[k] = EF.square(context.gammaSquares[k - 1]);
             }
-            for (uint256 group; group < 3; ++group) {
-                contribution = EF.add(
-                    contribution, Packed.mul(thetaPower, groupWeightSharedCd(groups[group], gamma, point, context))
-                );
-                thetaPower = Packed.mul(thetaPower, theta);
-            }
+            context.selectorCache = Weight.initialize(depth > 8 ? 8 : depth, point, context.gammaSquares);
+            contribution = Packed.mul(thetaPower, groupWeightSharedCd(groups[0], gamma, point, context));
+            thetaPower = Packed.mul(thetaPower, theta);
+            contribution =
+                EF.add(contribution, Packed.mul(thetaPower, groupWeightSharedCd(groups[1], gamma, point, context)));
+            thetaPower = Packed.mul(thetaPower, theta);
+            contribution =
+                EF.add(contribution, Packed.mul(thetaPower, groupWeightSharedCd(groups[2], gamma, point, context)));
         }
     }
 
@@ -497,7 +615,7 @@ library LeanVmWhir {
         state.duplex();
         initial.polynomialRandomness = state.sample();
         uint256[3] memory scalars =
-            [ONE, initial.polynomialRandomness, Packed.mul(initial.polynomialRandomness, initial.polynomialRandomness)];
+            [ONE, initial.polynomialRandomness, EF.square(initial.polynomialRandomness)];
         state.duplex();
         uint256[] memory oodPoints = state.sampleMany(oodCount);
         uint256[] memory oodAnswers = state.readExtension(transcript, oodCount);
@@ -539,62 +657,44 @@ library LeanVmWhir {
         uint256[] memory foldPoint,
         uint256 polynomialRandomness
     ) internal pure returns (Queries memory queries) {
-        require(cursor.codec == 1 && params.fold == foldPoint.length, "ROUND_DIM");
+        if (cursor.codec != 1 || params.fold != foldPoint.length) revert WhirInvalid();
         unchecked {
             for (uint256 i; i < 3; ++i) {
-                require(params.variables + params.fold == commitments[i].variables, "ROUND_DIM");
+                if (params.variables + params.fold != commitments[i].variables) revert WhirInvalid();
             }
         }
         uint256 width = uint256(1) << params.fold;
         uint256 height = Poly.log2(params.domainSize / width);
         state.checkPow(transcript, params.queryPow);
         uint256 qCount = params.queries;
-        uint256[] memory indices = new uint256[](qCount);
+        uint256[] memory indices;
+        assembly ("memory-safe") {
+            indices := mload(0x40)
+            mstore(indices, qCount)
+            mstore(0x40, add(add(indices, 32), shl(5, qCount)))
+        }
         unchecked {
             for (uint256 i; i < qCount; ++i) {
                 indices[i] = state.sampleIndex(height);
             }
         }
-        uint256 weightsPtr;
-        if (params.fold == 4) weightsPtr = Folding.prepare16(foldPoint, true);
-        else if (params.fold == 5) weightsPtr = Folding.prepare32(foldPoint, true);
         uint256 primaryOffset = cursor.offset;
-        uint256[] memory rowNumbers;
-        uint256 batchBytes;
-        uint256 consumed;
+        uint256 maxThreeBytes = 3 * (qCount * (width << 2) + _maxMerkleSiblings(qCount, height) * 30);
+        uint256 sliceEnd = primaryOffset + maxThreeBytes;
+        if (sliceEnd > openings.length) sliceEnd = openings.length;
         bytes32[3] memory roots = [commitments[0].root, commitments[1].root, commitments[2].root];
-        (rowNumbers, batchBytes, consumed) =
-            merkleEngine.openThreeBatches(openings[primaryOffset:], 0, width, height, indices, roots);
+        uint256 consumed;
+        (queries.points, queries.values, consumed) = merkleEngine.openAndFoldThreeBatches(
+            openings[primaryOffset:sliceEnd],
+            params.fold,
+            height,
+            params.generator,
+            indices,
+            roots,
+            foldPoint,
+            polynomialRandomness
+        );
         cursor.offset = primaryOffset + consumed;
-
-        uint256 secondaryOffset = primaryOffset + batchBytes;
-        uint256 helperOffset = secondaryOffset + batchBytes;
-        queries.points = new uint256[](qCount);
-        queries.values = new uint256[](qCount);
-        uint256 lambdaSquared = Packed.mul(polynomialRandomness, polynomialRandomness);
-        uint256 gen = params.generator;
-        uint256 rowBytes = width << 2;
-        unchecked {
-            for (uint256 i; i < qCount; ++i) {
-                uint256 offset = rowNumbers[i] * rowBytes;
-                uint256 primary;
-                uint256 secondary;
-                uint256 helper;
-                if (width == 32) {
-                    primary = Folding.fold32(openings, primaryOffset + offset, weightsPtr, true, foldPoint[0]);
-                    secondary = Folding.fold32(openings, secondaryOffset + offset, weightsPtr, true, foldPoint[0]);
-                    helper = Folding.fold32(openings, helperOffset + offset, weightsPtr, true, foldPoint[0]);
-                } else {
-                    primary = Folding.fold16(openings, primaryOffset + offset, weightsPtr, true);
-                    secondary = Folding.fold16(openings, secondaryOffset + offset, weightsPtr, true);
-                    helper = Folding.fold16(openings, helperOffset + offset, weightsPtr, true);
-                }
-                queries.points[i] = powBase(gen, indices[i]);
-                queries.values[i] = EF.add(
-                    EF.add(primary, Packed.mul(polynomialRandomness, secondary)), Packed.mul(lambdaSquared, helper)
-                );
-            }
-        }
     }
 
     /// @dev Zero-copy calldata entry for 3-commitment WHIR verification.
@@ -609,14 +709,14 @@ library LeanVmWhir {
         Commitment[3] calldata commitments,
         Statement[][3] calldata groups
     ) internal pure {
-        require(config.openingsCodec == 1, "OPENINGS_CODEC");
+        if (config.openingsCodec != 1) revert WhirInvalid();
         uint256 numRounds = config.rounds.length;
-        require(numRounds != 0 && config.commitmentOod != 0, "THREE_COMMITMENT_CONFIG");
+        if (numRounds == 0 || config.commitmentOod == 0) revert WhirInvalid();
         uint256 vars = config.variables;
         unchecked {
             for (uint256 i; i < 3; ++i) {
-                require(commitments[i].variables == vars && commitments[i].ood.length == 0, "THREE_COMMITMENT_CONFIG");
-                require(validInitialStatements(groups[i], vars), "INITIAL_STATEMENT");
+                if (commitments[i].variables != vars || commitments[i].ood.length != 0) revert WhirInvalid();
+                if (!validInitialStatements(groups[i], vars)) revert WhirInvalid();
             }
         }
         cursor.codec = 1;
@@ -662,15 +762,15 @@ library LeanVmWhir {
         Queries memory finalQueries = stirBatch(
             merkleEngine, state, transcript, openings, cursor, config.finalRound, commitment, folding[numRounds]
         );
-        unchecked {
-            for (uint256 i; i < finalQueries.points.length; ++i) {
-                uint256 answer = Poly.hornerBase(coefficients, finalQueries.points[i]);
-                require(answer == finalQueries.values[i], "FINAL_STIR");
-            }
-        }
+        if (!Poly.verifyHornerBaseBatch(coefficients, finalQueries.points, finalQueries.values)) revert WhirInvalid();
         (folding[numRounds + 1], target) = Poly.sumcheck(state, transcript, target, config.finalRounds, 2, 0);
 
-        uint256[] memory allPoint = new uint256[](vars);
+        uint256[] memory allPoint;
+        assembly ("memory-safe") {
+            allPoint := mload(0x40)
+            mstore(allPoint, vars)
+            mstore(0x40, add(add(allPoint, 32), shl(5, vars)))
+        }
         uint256 written;
         unchecked {
             for (uint256 i; i < folding.length; ++i) {
@@ -680,7 +780,7 @@ library LeanVmWhir {
                 }
             }
         }
-        require(written == vars, "FOLDING_DIM");
+        if (written != vars) revert WhirInvalid();
 
         uint256 evaluatedWeights;
         {
@@ -694,7 +794,8 @@ library LeanVmWhir {
                 }
             }
             evaluatedWeights = EF.add(
-                evaluatedWeights, evaluateThreeGroupWeights(groups, initial.gamma, initial.theta, thetaPower, allPoint)
+                evaluatedWeights,
+                merkleEngine.evaluateThreeGroupWeights(groups, initial.gamma, initial.theta, thetaPower, allPoint)
             );
         }
         uint256 skipped = folding[0].length;
@@ -706,8 +807,8 @@ library LeanVmWhir {
             }
         }
         uint256 finalValue = Poly.coefficients(coefficients, Poly.reverse(folding[numRounds + 1]));
-        require(target == EF.mul(evaluatedWeights, finalValue), "WHIR_FINAL");
+        if (target != EF.mul(evaluatedWeights, finalValue)) revert WhirInvalid();
         state.finish(transcript);
-        require(cursor.offset == openings.length, "UNUSED_OPENINGS");
+        if (cursor.offset != openings.length) revert WhirInvalid();
     }
 }

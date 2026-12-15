@@ -110,17 +110,40 @@ contract LeanSphincsClaimValidator is IValidator {
         returns (uint256)
     {
         KeySlot storage slot = _keys[msg.sender];
-        if (msg.sender != op.sender || !slot.installed) return 1;
+        bytes32 pkWord0;
+        bytes4 pkTail;
+        bool installed;
+        assembly ("memory-safe") {
+            let s1 := sload(add(slot.slot, 1))
+            pkTail := shl(224, s1)
+            installed := iszero(iszero(and(shr(32, s1), 0xff)))
+        }
+        if (msg.sender != op.sender || !installed) return 1;
+        assembly ("memory-safe") {
+            pkWord0 := sload(slot.slot)
+        }
 
         uint8 nonceMode = uint8(op.nonce >> 248);
         if (op.signature.length == 0) {
             if (nonceMode != 0) return 1;
-            ENTRY_POINT.registerAggregationClaim(msg.sender, slot.pkWord0, slot.pkTail);
+            address ep = address(ENTRY_POINT);
+            bytes4 regSel = IEntryPointClaimAggregation.registerAggregationClaim.selector;
+            assembly ("memory-safe") {
+                let ptr := mload(0x40)
+                mstore(ptr, regSel)
+                mstore(add(ptr, 0x04), caller())
+                mstore(add(ptr, 0x24), pkWord0)
+                mstore(add(ptr, 0x44), pkTail)
+                if iszero(call(gas(), ep, 0, ptr, 0x64, 0, 0)) {
+                    returndatacopy(0, 0, returndatasize())
+                    revert(0, returndatasize())
+                }
+            }
             return uint256(uint160(CLAIM_AGGREGATOR));
         }
 
-        (uint8 mode, bytes32 pkWord0, bytes4 pkTail) = Encoding.decode(op.signature);
-        if (mode != Encoding.DIRECT || pkWord0 != slot.pkWord0 || pkTail != slot.pkTail) return 1;
+        (uint8 mode, bytes32 sigW0, bytes4 sigTail) = Encoding.decode(op.signature);
+        if (mode != Encoding.DIRECT || sigW0 != pkWord0 || sigTail != pkTail) return 1;
         if (nonceMode != 0 && nonceMode != 0x08) return 1;
         (bytes32 pWord, bytes32 rootWord) = Encoding.splitPublicKey(pkWord0, pkTail);
         return VERIFIER.verify(

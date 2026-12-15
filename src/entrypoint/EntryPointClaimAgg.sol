@@ -12,21 +12,26 @@ import {AuthenticatedClaim, IClaimAggregator, IEntryPointClaimAggregation} from 
 /// BEFORE executing any op—without forwarding or rehashing full `PackedUserOperation` structs.
 /// Stock `handleOps` and `handleAggregatedOps` remain untouched.
 contract EntryPointClaimAgg is EntryPoint, IEntryPointClaimAggregation {
-    bool private transient _inClaimAggregation;
-    address private transient _claimValidatingSender;
+    // Bit layout of `_claimState`:
+    //   bits 0..159:   validatingSender (non-zero only during active `_callValidateUserOp`)
+    //   bit  160:      inClaimAggregation
+    //   bit  161:      claimRegistered
+    //   bits 162..193: registeredClaimTail (32 bits, right-aligned)
+    uint256 private transient _claimState;
     bytes32 private transient _registeredClaimWord0;
-    bytes4 private transient _registeredClaimTail;
-    bool private transient _claimRegistered;
+
+    uint256 private constant CLAIM_IN_AGG_BIT = 1 << 160;
+    uint256 private constant CLAIM_REG_BIT = 1 << 161;
 
     /// @inheritdoc IEntryPointClaimAggregation
     function registerAggregationClaim(address expectedAccount, bytes32 pkWord0, bytes4 pkTail) external override {
-        if (expectedAccount == address(0) || expectedAccount != _claimValidatingSender) {
+        uint256 st = _claimState;
+        if (expectedAccount == address(0) || expectedAccount != address(uint160(st))) {
             revert ClaimRegistrationInactive();
         }
-        if (_claimRegistered) revert ClaimAlreadyRegistered();
+        if ((st & CLAIM_REG_BIT) != 0) revert ClaimAlreadyRegistered();
         _registeredClaimWord0 = pkWord0;
-        _registeredClaimTail = pkTail;
-        _claimRegistered = true;
+        _claimState = st | CLAIM_REG_BIT | (uint256(uint32(pkTail)) << 162);
     }
 
     /// @inheritdoc IEntryPointClaimAggregation
@@ -48,7 +53,7 @@ contract EntryPointClaimAgg is EntryPoint, IEntryPointClaimAggregation {
             AuthenticatedClaim[][] memory groupClaims = new AuthenticatedClaim[][](groupsLen);
 
             // Phase 1: Account & paymaster validation (computes `opInfo.userOpHash` ONCE per op and captures claims).
-            _inClaimAggregation = true;
+            _claimState = CLAIM_IN_AGG_BIT;
             uint256 opIndex = 0;
             for (uint256 g = 0; g < groupsLen; ++g) {
                 ClaimAggregatedOps calldata grp = groups[g];
@@ -67,19 +72,18 @@ contract EntryPointClaimAgg is EntryPoint, IEntryPointClaimAggregation {
                     _validateAccountAndPaymasterValidationData(opIndex, validationData, pmValidationData, agg);
 
                     if (agg != address(0)) {
-                        if (!_claimRegistered) revert ClaimNotRegistered(opIndex);
-                        claims[i] = AuthenticatedClaim({
-                            pkWord0: _registeredClaimWord0, pkTail: _registeredClaimTail, userOpHash: opInfo.userOpHash
-                        });
-                        _claimRegistered = false;
-                        _registeredClaimWord0 = bytes32(0);
-                        _registeredClaimTail = bytes4(0);
+                        uint256 st = _claimState;
+                        if ((st & CLAIM_REG_BIT) == 0) revert ClaimNotRegistered(opIndex);
+                        AuthenticatedClaim memory c = claims[i];
+                        c.pkWord0 = _registeredClaimWord0;
+                        c.pkTail = bytes4(uint32(st >> 162));
+                        c.userOpHash = opInfo.userOpHash;
                     }
                     ++opIndex;
                 }
                 groupClaims[g] = claims;
             }
-            _inClaimAggregation = false;
+            _claimState = 0;
 
             // Phase 2: Verify every group proof over EntryPoint-authenticated claims STRICTLY BEFORE execution.
             for (uint256 g = 0; g < groupsLen; ++g) {
@@ -118,14 +122,13 @@ contract EntryPointClaimAgg is EntryPoint, IEntryPointClaimAggregation {
         UserOpInfo memory opInfo,
         uint256 missingAccountFunds
     ) internal virtual override returns (uint256 validationData) {
-        if (!_inClaimAggregation) {
+        if ((_claimState & CLAIM_IN_AGG_BIT) == 0) {
             return super._callValidateUserOp(opIndex, op, opInfo, missingAccountFunds);
         }
-        _claimRegistered = false;
-        _registeredClaimWord0 = bytes32(0);
-        _registeredClaimTail = bytes4(0);
-        _claimValidatingSender = opInfo.mUserOp.sender;
+        // Reset claimRegistered + tail, set active validating sender in a single TSTORE.
+        _claimState = CLAIM_IN_AGG_BIT | uint256(uint160(opInfo.mUserOp.sender));
         validationData = super._callValidateUserOp(opIndex, op, opInfo, missingAccountFunds);
-        _claimValidatingSender = address(0);
+        // Clear active validating sender while preserving registered claim flag & tail for Phase 1 read.
+        _claimState &= ~uint256(type(uint160).max);
     }
 }

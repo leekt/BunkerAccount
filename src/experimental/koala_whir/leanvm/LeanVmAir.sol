@@ -10,7 +10,7 @@ import {LeanVmPoseidonAirConstants as C} from "./LeanVmPoseidonAirConstants.sol"
 /// @dev Every word uses KoalaBearExt5's packed encoding. Alpha powers are already
 /// sliced for the table, in constraint emission order. The bus equality vector has 16 entries.
 library LeanVmAir {
-    using {E.add, E.sub, E.square, E.mulBase, Packed.mul} for uint256;
+    using {E.add, E.sub, E.square, E.cubeRadix40, E.mulBase, Packed.mul} for uint256;
 
     uint256 internal constant ONE = uint256(1) << 224;
 
@@ -168,18 +168,20 @@ library LeanVmAir {
                 }
             }
             for (uint256 i; i < 16; ++i) {
-                state[i] = state[i].add(_constantPacked(constants, C.SPARSE_FIRST_RC + i));
+                state[i] = _addBaseConst(state[i], _constantScalar(constants, C.SPARSE_FIRST_RC + i));
             }
-            state = _matrix(state, constants, C.SPARSE_M_I);
+            uint256[30] memory r80Tail;
+            state[0] = Linear.matrix16ToRadix80(state, constants, C.SPARSE_M_I, r80Tail);
             for (uint256 r; r < 20; ++r) {
                 uint256 post = flat[58 + r];
-                _zero(e, state[0].square().mul(state[0]).sub(post));
-                state[0] = post;
+                _zero(e, E.radix40ToPacked(state[0].cubeRadix40()).sub(post));
+                uint256 s0 = post;
                 if (r < 19) {
-                    state[0] = state[0].add(_constantPacked(constants, C.SPARSE_SCALAR_RC + r));
+                    s0 = _addBaseConst(s0, _constantScalar(constants, C.SPARSE_SCALAR_RC + r));
                 }
-                Linear.sparseStep(state, state[0], constants, C.SPARSE_FIRST_ROW + r * 16, C.SPARSE_V + r * 16);
+                state[0] = Linear.sparseStepRadix80(r80Tail, s0, constants, C.SPARSE_FIRST_ROW + r * 16, C.SPARSE_V + r * 16);
             }
+            Linear.repackRadix80Tail(r80Tail, state);
             state = _fullRoundPair(state, constants, C.FINAL);
             for (uint256 i; i < 16; ++i) {
                 uint256 post = flat[78 + i];
@@ -298,9 +300,17 @@ library LeanVmAir {
         }
     }
 
-    function _constantPacked(bytes memory values, uint256 index) private pure returns (uint256 value) {
+    function _constantScalar(bytes memory values, uint256 index) private pure returns (uint256 value) {
         assembly ("memory-safe") {
-            value := shl(224, shr(224, mload(add(add(values, 32), shl(2, index)))))
+            value := shr(224, mload(add(add(values, 32), shl(2, index))))
+        }
+    }
+
+    function _addBaseConst(uint256 a, uint256 c) private pure returns (uint256 out) {
+        assembly ("memory-safe") {
+            let a0 := add(shr(224, a), c)
+            a0 := sub(a0, mul(iszero(lt(a0, 0x7f000001)), 0x7f000001))
+            out := or(shl(224, a0), and(a, 0x00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff))
         }
     }
 
@@ -314,20 +324,12 @@ library LeanVmAir {
                 uint256[16] memory sbox;
                 uint256 base = offset + (r << 4);
                 for (uint256 i; i < 16; ++i) {
-                    uint256 shifted = state[i].add(_constantPacked(constants, base + i));
-                    sbox[i] = shifted.square().mul(shifted);
+                    uint256 shifted = _addBaseConst(state[i], _constantScalar(constants, base + i));
+                    sbox[i] = shifted.cubeRadix40();
                 }
-                Linear.mds16(sbox, state);
+                Linear.mds16Radix40(sbox, state);
             }
         }
         return state;
-    }
-
-    function _matrix(uint256[16] memory state, bytes memory constants, uint256 offset)
-        private
-        pure
-        returns (uint256[16] memory result)
-    {
-        Linear.matrix16(state, constants, offset, result);
     }
 }
