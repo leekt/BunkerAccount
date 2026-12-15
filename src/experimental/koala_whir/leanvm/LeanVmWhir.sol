@@ -320,11 +320,7 @@ library LeanVmWhir {
             uint256 g = constraints.gamma;
             if (bpLen != 0) {
                 uint256[] memory cache = Arithmetic.prepareBaseEq(allPoint, offset, vars);
-                contribution = Arithmetic.evaluateBaseEq(cache, vars, constraints.basePoints[bpLen - 1]);
-                for (uint256 j = bpLen - 1; j != 0; --j) {
-                    uint256 w = Arithmetic.evaluateBaseEq(cache, vars, constraints.basePoints[j - 1]);
-                    contribution = EF.add(Packed.mul(contribution, g), w);
-                }
+                contribution = Arithmetic.evaluateBaseEqHorner(cache, vars, constraints.basePoints, g);
             }
             for (uint256 j = constraints.statements.length; j != 0; --j) {
                 Statement memory st = constraints.statements[j - 1];
