@@ -7,6 +7,8 @@ library LeanVmMerkle {
     uint256 internal constant MODULUS = 2_130_706_433;
     uint256 internal constant DIGEST_MASK = type(uint256).max << 16;
 
+    error InvalidMerkle();
+
     /// @dev The batch contains full rows at sorted unique query indices, followed
     /// by 30-byte sibling digests in bottom-up, left-to-right frontier order.
     function openBatch(
@@ -18,31 +20,13 @@ library LeanVmMerkle {
         bytes32 expectedRoot
     ) internal pure returns (uint256[] memory leafOffsets, uint256 nextOffset) {
         uint256 n = indices.length;
-        require(height < 31, "MERKLE_INDEX");
-        require(n != 0, "MERKLE_EMPTY");
-        require((uint256(expectedRoot) & 0xffff) == 0, "ROOT_DIGEST");
+        if (height >= 31 || n == 0 || (uint256(expectedRoot) & 0xffff) != 0) revert InvalidMerkle();
         leafOffsets = new uint256[](n);
         uint256 scratchStart;
         assembly ("memory-safe") { scratchStart := mload(0x40) }
-        (uint256[] memory sorted, uint256 unique) = _sortedUniqueCalldata(height, indices);
         uint256 rowBytes = leafScalars << 2;
-        assembly ("memory-safe") {
-            let sortedData := add(sorted, 32)
-            let outData := add(leafOffsets, 32)
-            let idxBase := indices.offset
-            for { let i := 0 } lt(i, n) { i := add(i, 1) } {
-                let target := calldataload(add(idxBase, shl(5, i)))
-                let low := 0
-                let high := unique
-                for {} lt(low, high) {} {
-                    let mid := shr(1, add(low, high))
-                    switch lt(mload(add(sortedData, shl(5, mid))), target)
-                    case 1 { low := add(mid, 1) }
-                    default { high := mid }
-                }
-                mstore(add(outData, shl(5, i)), add(offset, mul(low, rowBytes)))
-            }
-        }
+        (uint256[] memory sorted, uint256 unique) =
+            _sortedUniqueMapCalldata(height, indices, leafOffsets, offset, rowBytes);
         bytes32[] memory hashes = new bytes32[](unique);
         nextOffset = _openCanonicalBatch(proof, offset, leafScalars, height, sorted, hashes, unique, expectedRoot);
         assembly ("memory-safe") { mstore(0x40, scratchStart) }
@@ -58,13 +42,13 @@ library LeanVmMerkle {
         bytes32[3] calldata roots
     ) internal pure returns (uint256[] memory rowNumbers, uint256 batchBytes, uint256 nextOffset) {
         uint256 n = indices.length;
-        require(height < 31, "MERKLE_INDEX");
-        require(n != 0, "MERKLE_EMPTY");
-        require(((uint256(roots[0]) | uint256(roots[1]) | uint256(roots[2])) & 0xffff) == 0, "ROOT_DIGEST");
+        if (height >= 31 || n == 0 || ((uint256(roots[0]) | uint256(roots[1]) | uint256(roots[2])) & 0xffff) != 0) {
+            revert InvalidMerkle();
+        }
         rowNumbers = new uint256[](n);
         uint256 scratchStart;
         assembly ("memory-safe") { scratchStart := mload(0x40) }
-        (uint256[] memory nodes, uint256 unique) = _sortedUniqueCalldata(height, indices);
+        (uint256[] memory nodes, uint256 unique) = _sortedUniqueMapCalldata(height, indices, rowNumbers, 0, 1);
         uint256 internalNodes = height;
         assembly ("memory-safe") {
             let nodeData := add(nodes, 32)
@@ -93,27 +77,13 @@ library LeanVmMerkle {
                 if gt(x, 1) { highest := add(highest, 1) }
                 internalNodes := add(internalNodes, highest)
             }
-            let outData := add(rowNumbers, 32)
-            let idxBase := indices.offset
-            for { let i := 0 } lt(i, n) { i := add(i, 1) } {
-                let target := calldataload(add(idxBase, shl(5, i)))
-                let low := 0
-                let high := unique
-                for {} lt(low, high) {} {
-                    let mid := shr(1, add(low, high))
-                    switch lt(mload(add(nodeData, shl(5, mid))), target)
-                    case 1 { low := add(mid, 1) }
-                    default { high := mid }
-                }
-                mstore(add(outData, shl(5, i)), low)
-            }
         }
         uint256 rowBytes = leafScalars << 2;
         unchecked {
             batchBytes = unique * rowBytes + (internalNodes + 1 - unique) * 30;
             nextOffset = offset + 3 * batchBytes;
         }
-        require(nextOffset <= proof.length, "MERKLE_END");
+        if (nextOffset > proof.length) revert InvalidMerkle();
         _openCanonicalThree(proof, offset, leafScalars, height, nodes, unique, batchBytes, roots);
         assembly ("memory-safe") { mstore(0x40, scratchStart) }
     }
@@ -179,7 +149,7 @@ library LeanVmMerkle {
             }
             invalidFields := and(invalidFields, highMask)
         }
-        require(invalidFields == 0, "LEAF_SCALAR");
+        if (invalidFields != 0) revert InvalidMerkle();
 
         assembly ("memory-safe") {
             let nodeWords := add(nodes, 32)
@@ -255,19 +225,21 @@ library LeanVmMerkle {
             }
             proofCursor := sub(p0, proof.offset)
         }
-        require(proofCursor == offset + batchBytes, "MERKLE_END");
-        require(
-            live == 1 && nodes[0] == 0 && hashes[0] == roots[0] && hashes[1] == roots[1] && hashes[2] == roots[2],
-            "MERKLE_ROOT"
-        );
+        if (proofCursor != offset + batchBytes) revert InvalidMerkle();
+        if (live != 1 || nodes[0] != 0 || hashes[0] != roots[0] || hashes[1] != roots[1] || hashes[2] != roots[2]) {
+            revert InvalidMerkle();
+        }
     }
 
-    function _sortedUniqueCalldata(uint256 height, uint256[] calldata indices)
-        private
-        pure
-        returns (uint256[] memory sorted, uint256 unique)
-    {
+    function _sortedUniqueMapCalldata(
+        uint256 height,
+        uint256[] calldata indices,
+        uint256[] memory mapped,
+        uint256 baseOffset,
+        uint256 stride
+    ) private pure returns (uint256[] memory sorted, uint256 unique) {
         uint256 n = indices.length;
+        if (n > 0xffff) revert InvalidMerkle();
         sorted = new uint256[](n);
         uint256 limit = uint256(1) << height;
         bool badIndex;
@@ -280,30 +252,34 @@ library LeanVmMerkle {
                     badIndex := 1
                     break
                 }
+                let packed := or(shl(16, value), i)
                 let j := i
                 for {} gt(j, 0) {} {
                     let prev := mload(add(dst, shl(5, sub(j, 1))))
-                    if iszero(gt(prev, value)) { break }
+                    if iszero(gt(prev, packed)) { break }
                     mstore(add(dst, shl(5, j)), prev)
                     j := sub(j, 1)
                 }
-                mstore(add(dst, shl(5, j)), value)
+                mstore(add(dst, shl(5, j)), packed)
             }
             if iszero(badIndex) {
+                let mapData := add(mapped, 32)
+                let prevVal := not(0)
+                let curMapped := sub(baseOffset, stride)
                 for { let i := 0 } lt(i, n) { i := add(i, 1) } {
-                    let v := mload(add(dst, shl(5, i)))
-                    let keep := 1
-                    if gt(unique, 0) {
-                        keep := iszero(eq(v, mload(add(dst, shl(5, sub(unique, 1))))))
-                    }
-                    if keep {
+                    let packed := mload(add(dst, shl(5, i)))
+                    let v := shr(16, packed)
+                    if iszero(eq(v, prevVal)) {
                         mstore(add(dst, shl(5, unique)), v)
                         unique := add(unique, 1)
+                        prevVal := v
+                        curMapped := add(curMapped, stride)
                     }
+                    mstore(add(mapData, shl(5, and(packed, 0xffff))), curMapped)
                 }
             }
         }
-        require(!badIndex, "MERKLE_INDEX");
+        if (badIndex) revert InvalidMerkle();
     }
 
     function _openCanonicalBatch(
@@ -318,7 +294,7 @@ library LeanVmMerkle {
     ) private pure returns (uint256 nextOffset) {
         uint256 rowBytes = leafScalars << 2;
         nextOffset = offset + unique * rowBytes;
-        require(nextOffset <= proof.length, "MERKLE_END");
+        if (nextOffset > proof.length) revert InvalidMerkle();
         uint256 scratchStart;
         assembly ("memory-safe") { scratchStart := mload(0x40) }
         uint256 leafBytes = rowBytes + 1;
@@ -360,7 +336,7 @@ library LeanVmMerkle {
             }
             invalidFields := and(invalidFields, highMask)
         }
-        require(invalidFields == 0, "LEAF_SCALAR");
+        if (invalidFields != 0) revert InvalidMerkle();
 
         assembly ("memory-safe") {
             let nodeWords := add(nodes, 32)
@@ -372,40 +348,46 @@ library LeanVmMerkle {
             let pPtr := add(proof.offset, nextOffset)
             mstore8(buffer, 1)
             for { let level := 0 } lt(level, height) { level := add(level, 1) } {
-                let readPos := 0
-                let writePos := 0
-                let liveBytes := shl(5, live)
-                for {} lt(readPos, liveBytes) {} {
-                    let node := mload(add(nodeWords, readPos))
-                    let current := mload(add(digests, readPos))
+                let nRead := nodeWords
+                let nWrite := nodeWords
+                let nEnd := add(nodeWords, shl(5, live))
+                let dRead := digests
+                let dWrite := digests
+                for {} lt(nRead, nEnd) {} {
+                    let node := mload(nRead)
+                    let current := mload(dRead)
+                    let nextRead := add(nRead, 32)
                     let paired := 0
-                    let nextRead := add(readPos, 32)
-                    if and(iszero(and(node, 1)), lt(nextRead, liveBytes)) {
-                        paired := eq(mload(add(nodeWords, nextRead)), add(node, 1))
+                    if and(iszero(and(node, 1)), lt(nextRead, nEnd)) {
+                        paired := eq(mload(nextRead), add(node, 1))
                     }
                     switch paired
                     case 1 {
                         mstore(buf1, current)
-                        mstore(buf33, mload(add(digests, nextRead)))
-                        readPos := add(readPos, 64)
+                        mstore(buf33, mload(add(dRead, 32)))
+                        nRead := add(nRead, 64)
+                        dRead := add(dRead, 64)
                     }
                     default {
                         let side := shl(5, and(node, 1))
                         mstore(add(buf1, side), current)
                         mstore(sub(buf33, side), and(calldataload(pPtr), notMask))
                         pPtr := add(pPtr, 30)
-                        readPos := nextRead
+                        nRead := nextRead
+                        dRead := add(dRead, 32)
                     }
-                    mstore(add(nodeWords, writePos), shr(1, node))
-                    mstore(add(digests, writePos), and(keccak256(buffer, 65), notMask))
-                    writePos := add(writePos, 32)
+                    mstore(nWrite, shr(1, node))
+                    mstore(dWrite, and(keccak256(buffer, 65), notMask))
+                    nWrite := add(nWrite, 32)
+                    dWrite := add(dWrite, 32)
                 }
-                live := shr(5, writePos)
+                live := shr(5, sub(nWrite, nodeWords))
             }
             nextOffset := sub(pPtr, proof.offset)
         }
-        require(nextOffset <= proof.length, "MERKLE_END");
-        require(live == 1 && nodes[0] == 0 && hashes[0] == expectedRoot, "MERKLE_ROOT");
+        if (nextOffset > proof.length || live != 1 || nodes[0] != 0 || hashes[0] != expectedRoot) {
+            revert InvalidMerkle();
+        }
         assembly ("memory-safe") { mstore(0x40, scratchStart) }
     }
 }
