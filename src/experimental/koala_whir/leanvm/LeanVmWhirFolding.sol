@@ -148,32 +148,17 @@ library LeanVmWhirFolding {
     function _prepareRowWeights(uint256 packedPtr) internal pure returns (uint256 ptr) {
         assembly ("memory-safe") {
             ptr := mload(0x40)
-            mstore(0x40, add(ptr, 1536))
-            let halfMask := 0xffff000000001fffe000000003fffc000000007fff800000000ffff
-            let m32 := 0xffffffff
+            mstore(0x40, add(ptr, 1024))
+            let mask := 0xffffffff00000000ffffffff00000000ffffffff
             let dst := ptr
             let end := add(packedPtr, 512)
             for { let src := packedPtr } lt(src, end) {
                 src := add(src, 32)
-                dst := add(dst, 96)
+                dst := add(dst, 64)
             } {
-                let a := mload(src)
-                let u :=
-                    or(
-                        shr(224, a),
-                        or(
-                            shl(51, and(shr(192, a), m32)),
-                            or(
-                                shl(102, and(shr(160, a), m32)),
-                                or(shl(153, and(shr(128, a), m32)), shl(204, and(shr(96, a), m32)))
-                            )
-                        )
-                    )
-                let low := and(u, halfMask)
-                let high := and(shr(16, u), halfMask)
-                mstore(dst, low)
-                mstore(add(dst, 32), high)
-                mstore(add(dst, 64), add(low, high))
+                let w := mload(src)
+                mstore(dst, and(shr(96, w), mask))
+                mstore(add(dst, 32), and(shr(128, w), mask))
             }
         }
     }
@@ -258,148 +243,94 @@ library LeanVmWhirFolding {
             let src := add(blob.offset, offset)
             let srcEnd := add(src, 320)
             let w := weightsPtr
-            let mod51 := 0x800000000000000000000000000000000000003fffffffffffffffffffffffff
-            let halfMask := 0xffff000000001fffe000000003fffc000000007fff800000000ffff
-            let m32 := 0xffffffff
+            let mask := 0xffffffff00000000ffffffff00000000ffffffff
+            let m64 := 0x0000000000000000ffffffffffffffff0000000000000000ffffffffffffffff
 
-            // Peeled first element (i = 0) avoids 3 addmods from 0.
+            // Peeled i = 0 initializes accumulators directly.
             let a := calldataload(src)
-            let u :=
-                or(
-                    shr(224, a),
-                    or(
-                        shl(51, and(shr(192, a), m32)),
-                        or(
-                            shl(102, and(shr(160, a), m32)),
-                            or(shl(153, and(shr(128, a), m32)), shl(204, and(shr(96, a), m32)))
-                        )
-                    )
-                )
-            let low := and(u, halfMask)
-            let high := and(shr(16, u), halfMask)
-            let c0 := mulmod(low, mload(w), mod51)
-            let c1 := mulmod(high, mload(add(w, 32)), mod51)
-            let c2 := mulmod(add(low, high), mload(add(w, 64)), mod51)
+            let ae := and(shr(96, a), mask)
+            let ao := and(shr(128, a), mask)
+            let we := mload(w)
+            let wo := mload(add(w, 32))
+            let acc0 := mul(shr(224, a), shr(128, we))
+            let even := mul(ae, we)
+            let odd := mul(ao, wo)
+            let cross := add(mul(ae, wo), mul(ao, we))
+            let accEvenLo := add(and(even, m64), and(shl(64, odd), 0x0000000000000000ffffffffffffffff00000000000000000000000000000000))
+            let accEvenHi := add(and(shr(64, even), m64), and(odd, m64))
+            let accCrossLo := and(cross, m64)
+            let accCrossHi := and(shr(64, cross), m64)
 
-            // Second element (i = 1) to align remaining 14 elements for 2x unroll.
+            // Peeled i = 1 to align remaining 14 elements for 2x unroll.
             a := calldataload(add(src, 20))
-            u :=
-                or(
-                    shr(224, a),
-                    or(
-                        shl(51, and(shr(192, a), m32)),
-                        or(
-                            shl(102, and(shr(160, a), m32)),
-                            or(shl(153, and(shr(128, a), m32)), shl(204, and(shr(96, a), m32)))
-                        )
-                    )
-                )
-            low := and(u, halfMask)
-            high := and(shr(16, u), halfMask)
-            c0 := addmod(c0, mulmod(low, mload(add(w, 96)), mod51), mod51)
-            c1 := addmod(c1, mulmod(high, mload(add(w, 128)), mod51), mod51)
-            c2 := addmod(c2, mulmod(add(low, high), mload(add(w, 160)), mod51), mod51)
+            ae := and(shr(96, a), mask)
+            ao := and(shr(128, a), mask)
+            we := mload(add(w, 64))
+            wo := mload(add(w, 96))
+            acc0 := add(acc0, mul(shr(224, a), shr(128, we)))
+            even := mul(ae, we)
+            odd := mul(ao, wo)
+            cross := add(mul(ae, wo), mul(ao, we))
+            accEvenLo := add(accEvenLo, add(and(even, m64), and(shl(64, odd), 0x0000000000000000ffffffffffffffff00000000000000000000000000000000)))
+            accEvenHi := add(accEvenHi, add(and(shr(64, even), m64), and(odd, m64)))
+            accCrossLo := add(accCrossLo, and(cross, m64))
+            accCrossHi := add(accCrossHi, and(shr(64, cross), m64))
 
-            src := add(src, 40)
-            w := add(w, 192)
-            for {} lt(src, srcEnd) {
+            for {
                 src := add(src, 40)
-                w := add(w, 192)
+                w := add(w, 128)
+            } lt(src, srcEnd) {
+                src := add(src, 40)
+                w := add(w, 128)
             } {
                 a := calldataload(src)
-                u :=
-                    or(
-                        shr(224, a),
-                        or(
-                            shl(51, and(shr(192, a), m32)),
-                            or(
-                                shl(102, and(shr(160, a), m32)),
-                                or(shl(153, and(shr(128, a), m32)), shl(204, and(shr(96, a), m32)))
-                            )
-                        )
-                    )
-                low := and(u, halfMask)
-                high := and(shr(16, u), halfMask)
-                c0 := addmod(c0, mulmod(low, mload(w), mod51), mod51)
-                c1 := addmod(c1, mulmod(high, mload(add(w, 32)), mod51), mod51)
-                c2 := addmod(c2, mulmod(add(low, high), mload(add(w, 64)), mod51), mod51)
+                ae := and(shr(96, a), mask)
+                ao := and(shr(128, a), mask)
+                we := mload(w)
+                wo := mload(add(w, 32))
+                acc0 := add(acc0, mul(shr(224, a), shr(128, we)))
+                even := mul(ae, we)
+                odd := mul(ao, wo)
+                cross := add(mul(ae, wo), mul(ao, we))
+                accEvenLo := add(accEvenLo, add(and(even, m64), and(shl(64, odd), 0x0000000000000000ffffffffffffffff00000000000000000000000000000000)))
+                accEvenHi := add(accEvenHi, add(and(shr(64, even), m64), and(odd, m64)))
+                accCrossLo := add(accCrossLo, and(cross, m64))
+                accCrossHi := add(accCrossHi, and(shr(64, cross), m64))
 
                 a := calldataload(add(src, 20))
-                u :=
-                    or(
-                        shr(224, a),
-                        or(
-                            shl(51, and(shr(192, a), m32)),
-                            or(
-                                shl(102, and(shr(160, a), m32)),
-                                or(shl(153, and(shr(128, a), m32)), shl(204, and(shr(96, a), m32)))
-                            )
-                        )
-                    )
-                low := and(u, halfMask)
-                high := and(shr(16, u), halfMask)
-                c0 := addmod(c0, mulmod(low, mload(add(w, 96)), mod51), mod51)
-                c1 := addmod(c1, mulmod(high, mload(add(w, 128)), mod51), mod51)
-                c2 := addmod(c2, mulmod(add(low, high), mload(add(w, 160)), mod51), mod51)
+                ae := and(shr(96, a), mask)
+                ao := and(shr(128, a), mask)
+                we := mload(add(w, 64))
+                wo := mload(add(w, 96))
+                acc0 := add(acc0, mul(shr(224, a), shr(128, we)))
+                even := mul(ae, we)
+                odd := mul(ao, wo)
+                cross := add(mul(ae, wo), mul(ao, we))
+                accEvenLo := add(accEvenLo, add(and(even, m64), and(shl(64, odd), 0x0000000000000000ffffffffffffffff00000000000000000000000000000000)))
+                accEvenHi := add(accEvenHi, add(and(shr(64, even), m64), and(odd, m64)))
+                accCrossLo := add(accCrossLo, and(cross, m64))
+                accCrossHi := add(accCrossHi, and(shr(64, cross), m64))
             }
-            let shiftBias := 0x40000000000008000000000001000000000000200000000000040000000000
-            c0 := addmod(c0, shiftBias, mod51)
-            c1 := addmod(c1, shiftBias, mod51)
-            c2 := addmod(c2, shiftBias, mod51)
+
             let M := 0x7f000001
-            let mask51 := 0x7ffffffffffff
-            let reduceBias := 0x7efffc0103fffc0000000000
-            let l0 := and(c0, mask51)
-            let h0 := and(c1, mask51)
-            let r0 :=
-                mod(
-                    sub(
-                        add(add(add(l0, shl(16, and(c2, mask51))), shl(32, h0)), reduceBias),
-                        shl(16, add(l0, h0))
-                    ),
-                    M
-                )
-            let l1 := and(shr(51, c0), mask51)
-            let h1 := and(shr(51, c1), mask51)
-            let r1 :=
-                mod(
-                    sub(
-                        add(add(add(l1, shl(16, and(shr(51, c2), mask51))), shl(32, h1)), reduceBias),
-                        shl(16, add(l1, h1))
-                    ),
-                    M
-                )
-            let l2 := and(shr(102, c0), mask51)
-            let h2 := and(shr(102, c1), mask51)
-            let r2 :=
-                mod(
-                    sub(
-                        add(add(add(l2, shl(16, and(shr(102, c2), mask51))), shl(32, h2)), reduceBias),
-                        shl(16, add(l2, h2))
-                    ),
-                    M
-                )
-            let l3 := and(shr(153, c0), mask51)
-            let h3 := and(shr(153, c1), mask51)
-            let r3 :=
-                mod(
-                    sub(
-                        add(add(add(l3, shl(16, and(shr(153, c2), mask51))), shl(32, h3)), reduceBias),
-                        shl(16, add(l3, h3))
-                    ),
-                    M
-                )
-            let l4 := and(shr(204, c0), mask51)
-            let h4 := and(shr(204, c1), mask51)
-            let r4 :=
-                mod(
-                    sub(
-                        add(add(add(l4, shl(16, and(shr(204, c2), mask51))), shl(32, h4)), reduceBias),
-                        shl(16, add(l4, h4))
-                    ),
-                    M
-                )
-            out := or(shl(224, r0), or(shl(192, r1), or(shl(160, r2), or(shl(128, r3), shl(96, r4)))))
+            let l128 := 0xffffffffffffffffffffffffffffffff
+            let bias := 0x7f0000010000000000
+            let bias2 := 0xfe0000020000000000
+            let c8 := and(accEvenLo, l128)
+            let c4 := shr(128, accEvenLo)
+            let c6 := and(accEvenHi, l128)
+            let c2 := shr(128, accEvenHi)
+            let c7 := and(accCrossLo, l128)
+            let c3 := shr(128, accCrossLo)
+            let c5 := and(accCrossHi, l128)
+            let c1 := shr(128, accCrossHi)
+            let d58 := sub(add(bias, c5), c8)
+            let r0 := mod(add(acc0, d58), M)
+            let r1 := mod(add(c1, c6), M)
+            let r2 := mod(add(add(c2, c7), sub(bias2, d58)), M)
+            let r3 := mod(add(add(c3, sub(bias, c6)), c8), M)
+            let r4 := mod(add(c4, sub(bias, c7)), M)
+            out := or(or(or(shl(224, r0), shl(192, r1)), or(shl(160, r2), shl(128, r3))), shl(96, r4))
         }
     }
 }
