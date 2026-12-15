@@ -212,7 +212,8 @@ contract EntryPointCompactChunkAgg is EntryPoint {
         uint256 callBuf;
         uint256 claimsBase;
         uint256 opsBase;
-        (count, callBuf, claimsBase, opsBase) = _decodeAndPrepareCompactOpsFlat(
+        uint256 firstPackedState;
+        (count, callBuf, claimsBase, opsBase, firstPackedState) = _decodeAndPrepareCompactOpsFlat(
             header, authority, compactOps, gasPrice, !isChunk, isChunk ? aOff : 0, isChunk ? aLen : 0
         );
 
@@ -256,7 +257,7 @@ contract EntryPointCompactChunkAgg is EntryPoint {
         }
 
         (uint256 collected, uint256 successBitmap, uint256 skippedBitmap) =
-            _executeCompactOpsFlat(header, authority, compactOps, opsBase, claimsBase, count, gasPrice, isChunk);
+            _executeCompactOpsFlat(header, authority, opsBase, claimsBase, count, gasPrice, isChunk, firstPackedState);
 
         if (collected != 0) {
             (bool paid,) = beneficiary.call{value: collected}("");
@@ -402,7 +403,11 @@ contract EntryPointCompactChunkAgg is EntryPoint {
         bool strictChecks,
         uint256 expOff,
         uint256 expLen
-    ) internal view returns (uint256 count, uint256 callBuf, uint256 claimsBase, uint256 opsBase) {
+    )
+        internal
+        view
+        returns (uint256 count, uint256 callBuf, uint256 claimsBase, uint256 opsBase, uint256 firstPackedState)
+    {
         uint256 len = compactOps.length;
         require(len >= 2, InvalidCompactBatch());
 
@@ -464,12 +469,22 @@ contract EntryPointCompactChunkAgg is EntryPoint {
 
             uint256 stSlot;
             uint256 packedState;
+            bytes32 activeW0;
+            bytes4 activeTail;
+            bool activeReg;
             assembly ("memory-safe") {
                 mstore(0x00, sender)
                 mstore(0x20, fastAccMapSlot)
                 stSlot := keccak256(0x00, 0x40)
                 packedState := sload(stSlot)
+                mstore(0x20, credOuterSlot)
+                let cSlot := keccak256(0x00, 0x40)
+                activeW0 := sload(cSlot)
+                let slot1 := sload(add(cSlot, 1))
+                activeTail := shl(224, slot1)
+                activeReg := iszero(iszero(and(shr(32, slot1), 0xff)))
             }
+            if (i == 0) firstPackedState = packedState;
             uint192 dep = uint192(packedState);
             uint64 currentSeq = uint64(packedState >> 192);
 
@@ -510,17 +525,18 @@ contract EntryPointCompactChunkAgg is EntryPoint {
             assembly ("memory-safe") {
                 cdLen := shr(240, calldataload(add(baseCdOffset, cursor)))
             }
-            uint256 cdOffset;
+            uint256 absCdOff;
             unchecked {
                 if (cursor + 2 > len || cursor + 2 + cdLen > len) revert InvalidCompactRecord();
-                cdOffset = cursor + 2;
+                uint256 cdOffset = cursor + 2;
+                absCdOff = baseCdOffset + cdOffset;
                 cursor = cdOffset + cdLen;
             }
 
             bytes32 opHash;
             assembly ("memory-safe") {
                 let ptr := mload(0x40)
-                calldatacopy(ptr, add(baseCdOffset, cdOffset), cdLen)
+                calldatacopy(ptr, absCdOff, cdLen)
                 let callDataHash := keccak256(ptr, cdLen)
                 mstore(add(hashBuf, 0x20), sender)
                 mstore(add(hashBuf, 0x40), nonce)
@@ -528,20 +544,6 @@ contract EntryPointCompactChunkAgg is EntryPoint {
                 mstore(add(hashBuf, 0x80), and(callGasLimit, 0xffffffff))
                 mstore(add(hashBuf, 0xa0), and(pvg, 0xffffffff))
                 opHash := keccak256(hashBuf, 0x140)
-            }
-
-            // Layer 2: Read registered 36-byte credential for (aggregator, sender) using hoisted outer mapping slot.
-            bytes32 activeW0;
-            bytes4 activeTail;
-            bool activeReg;
-            assembly ("memory-safe") {
-                mstore(0x00, sender)
-                mstore(0x20, credOuterSlot)
-                let cSlot := keccak256(0x00, 0x40)
-                activeW0 := sload(cSlot)
-                let slot1 := sload(add(cSlot, 1))
-                activeTail := shl(224, slot1)
-                activeReg := iszero(iszero(and(shr(32, slot1), 0xff)))
             }
 
             bytes32 claimW0 = activeW0;
@@ -578,7 +580,7 @@ contract EntryPointCompactChunkAgg is EntryPoint {
                         or(and(nonce, 0xffffffffffffffff), shl(64, and(callGasLimit, 0xffffffff))),
                         or(
                             shl(96, add(and(pvg, 0xffffffff), 6500)),
-                            or(shl(136, cdOffset), shl(168, cdLen))
+                            or(shl(136, absCdOff), shl(168, cdLen))
                         )
                     )
                 mstore(oPtr, sender)
@@ -602,19 +604,14 @@ contract EntryPointCompactChunkAgg is EntryPoint {
     function _executeCompactOpsFlat(
         CompactBatchHeader calldata header,
         address aggregator,
-        bytes calldata compactOps,
         uint256 opsBase,
         uint256 claimsBase,
         uint256 count,
         uint256 gasPrice,
-        bool allowSkip
+        bool allowSkip,
+        uint256 firstPackedState
     ) internal returns (uint256 totalCollected, uint256 successBitmap, uint256 skippedBitmap) {
         bool emitPerOp = (header.batchFlags & BATCH_FLAG_EMIT_PER_OP_EVENTS) != 0;
-
-        uint256 baseCdOffset;
-        assembly ("memory-safe") {
-            baseCdOffset := compactOps.offset
-        }
 
         uint256 mutCount = _fastMutationCount;
         bool credDirty = allowSkip;
@@ -622,7 +619,7 @@ contract EntryPointCompactChunkAgg is EntryPoint {
         for (uint256 i; i < count;) {
             address sender;
             uint256 stSlot;
-            uint256 cdOff;
+            uint256 absCdOff;
             uint256 cdLen;
             uint256 callGas;
             uint256 nonce;
@@ -636,7 +633,7 @@ contract EntryPointCompactChunkAgg is EntryPoint {
                 nonce := and(meta, 0xffffffffffffffff)
                 callGas := and(shr(64, meta), 0xffffffff)
                 pvg := and(shr(96, meta), 0xffffffffff)
-                cdOff := and(shr(136, meta), 0xffffffff)
+                absCdOff := and(shr(136, meta), 0xffffffff)
                 cdLen := shr(168, meta)
             }
 
@@ -650,8 +647,12 @@ contract EntryPointCompactChunkAgg is EntryPoint {
             }
 
             uint256 packedState;
-            assembly ("memory-safe") {
-                packedState := sload(stSlot)
+            if (i == 0) {
+                packedState = firstPackedState;
+            } else {
+                assembly ("memory-safe") {
+                    packedState := sload(stSlot)
+                }
             }
             uint192 dep = uint192(packedState);
             uint64 currentSeq = uint64(packedState >> 192);
@@ -690,18 +691,16 @@ contract EntryPointCompactChunkAgg is EntryPoint {
             bool callSuccess;
             assembly ("memory-safe") {
                 let ptr := mload(0x40)
-                calldatacopy(ptr, add(baseCdOffset, cdOff), cdLen)
+                calldatacopy(ptr, absCdOff, cdLen)
                 callSuccess := call(callGas, sender, 0, ptr, cdLen, 0, 0)
             }
-            uint256 execGasUsed;
-            unchecked {
-                execGasUsed = preGas - gasleft();
-            }
 
-            uint256 actualCost = (execGasUsed + pvg) * gasPrice;
-            if (actualCost > maxCost) actualCost = maxCost;
-
+            uint256 actualCost;
             unchecked {
+                uint256 execGasUsed = preGas - gasleft();
+                actualCost = (execGasUsed + pvg) * gasPrice;
+                if (actualCost > maxCost) actualCost = maxCost;
+
                 uint192 liveDep = dep;
                 uint256 newMut = _fastMutationCount;
                 if (newMut != mutCount) {
@@ -760,14 +759,16 @@ contract EntryPointCompactChunkAgg is EntryPoint {
             let p := mload(0x40)
             let dst := p
             let src := claimsBase
-            for { let i := 0 } lt(i, count) { i := add(i, 1) } {
+            let srcEnd := add(claimsBase, mul(count, 96))
+            for {} lt(src, srcEnd) {
+                src := add(src, 96)
+                dst := add(dst, 68)
+            } {
                 mstore(dst, mload(src))
                 mstore(add(dst, 32), mload(add(src, 32)))
                 mstore(add(dst, 36), mload(add(src, 64)))
-                dst := add(dst, 68)
-                src := add(src, 96)
             }
-            h := keccak256(p, mul(count, 68))
+            h := keccak256(p, sub(dst, p))
         }
     }
 }

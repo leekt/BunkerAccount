@@ -151,13 +151,8 @@ contract PlonkKzgClaimAggregator is IClaimAggregator {
             wX := calldataload(add(p, 128))
             wY := calldataload(add(p, 160))
             evalA := calldataload(add(p, 192))
-            bad := or(
-                or(
-                    or(iszero(lt(c1X, PRIME_Q)), iszero(lt(c1Y, PRIME_Q))),
-                    or(iszero(lt(c2X, PRIME_Q)), iszero(lt(c2Y, PRIME_Q)))
-                ),
-                or(or(iszero(lt(wX, PRIME_Q)), iszero(lt(wY, PRIME_Q))), iszero(lt(evalA, SNARK_SCALAR_FIELD)))
-            )
+            // C1, C2, W coordinates are strictly validated (< PRIME_Q and on BN254) by EIP-196 ecMul (0x07).
+            bad := iszero(lt(evalA, SNARK_SCALAR_FIELD))
         }
         if (bad) revert InvalidProof();
 
