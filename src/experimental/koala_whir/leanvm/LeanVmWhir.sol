@@ -563,7 +563,16 @@ library LeanVmWhir {
             }
         }
         SharedWeights memory context;
-        context.common = new uint256[](count << 2);
+        uint256[] memory commonBuf;
+        assembly ("memory-safe") {
+            commonBuf := mload(0x40)
+            let words := shl(2, count)
+            let byteLen := shl(5, words)
+            mstore(commonBuf, words)
+            calldatacopy(add(commonBuf, 32), calldatasize(), byteLen)
+            mstore(0x40, add(add(commonBuf, 32), byteLen))
+        }
+        context.common = commonBuf;
         context.gammaSquares[0] = gamma;
         unchecked {
             for (uint256 k = 1; k < 8; ++k) {

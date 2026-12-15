@@ -17,19 +17,25 @@ library LeanVmPolynomial {
         returns (uint256[] memory out)
     {
         if (start + length > values.length) revert InvalidPoly();
-        out = new uint256[](length);
         assembly ("memory-safe") {
-            mcopy(add(out, 32), add(add(values, 32), shl(5, start)), shl(5, length))
+            out := mload(0x40)
+            let byteLen := shl(5, length)
+            mstore(out, length)
+            mstore(0x40, add(add(out, 32), byteLen))
+            mcopy(add(out, 32), add(add(values, 32), shl(5, start)), byteLen)
         }
     }
 
     function reverse(uint256[] memory values) internal pure returns (uint256[] memory out) {
         uint256 n = values.length;
-        out = new uint256[](n);
         assembly ("memory-safe") {
-            let src := add(add(values, 32), shl(5, n))
+            out := mload(0x40)
+            let byteLen := shl(5, n)
+            mstore(out, n)
             let dst := add(out, 32)
-            let dstEnd := add(dst, shl(5, n))
+            let dstEnd := add(dst, byteLen)
+            mstore(0x40, dstEnd)
+            let src := add(add(values, 32), byteLen)
             for {} lt(dst, dstEnd) { dst := add(dst, 32) } {
                 src := sub(src, 32)
                 mstore(dst, mload(src))
@@ -40,9 +46,12 @@ library LeanVmPolynomial {
     /// @dev Fused Yul repeated squaring: keeps `(ae, ao, a0)` in registers across all `count - 1`
     /// squarings and skips the dead trailing squaring on the last coordinate.
     function expand(uint256 value, uint256 count) internal pure returns (uint256[] memory point) {
-        point = new uint256[](count);
-        if (count == 0) return point;
+        if (count == 0) return new uint256[](0);
         assembly ("memory-safe") {
+            point := mload(0x40)
+            let byteLen := shl(5, count)
+            mstore(point, count)
+            mstore(0x40, add(add(point, 32), byteLen))
             let M := 0x7f000001
             let mask := 0xffffffff00000000ffffffff00000000ffffffff
             let laneMask := 0xffffffffffffffff

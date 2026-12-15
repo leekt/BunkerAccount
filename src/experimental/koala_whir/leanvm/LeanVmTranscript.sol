@@ -63,7 +63,11 @@ library LeanVmTranscript {
     }
 
     function sampleMany(State memory state, uint256 count) internal pure returns (uint256[] memory values) {
-        values = new uint256[](count);
+        assembly ("memory-safe") {
+            values := mload(0x40)
+            mstore(values, count)
+            mstore(0x40, add(add(values, 32), shl(5, count)))
+        }
         unchecked {
             for (uint256 i; i < count; ++i) {
                 uint256 v = state.challenger.sampleExt5Packed();
@@ -87,10 +91,12 @@ library LeanVmTranscript {
         uint256 start = state.offset;
         uint256 end = start + (paddedCount << 2);
         if (end > transcript.length) revert InvalidTranscript();
-        values = new uint256[](count);
         bool badRange;
         bool badPad;
         assembly ("memory-safe") {
+            values := mload(0x40)
+            mstore(values, count)
+            mstore(0x40, add(add(values, 32), shl(5, count)))
             let src := add(transcript.offset, start)
             let dst := add(values, 32)
             let M := 0x7f000001
@@ -129,10 +135,12 @@ library LeanVmTranscript {
         uint256 start = state.offset;
         uint256 end = start + (paddedCount << 2);
         if (end > transcript.length) revert InvalidTranscript();
-        values = new uint256[](count);
         bool badExt;
         bool badPad;
         assembly ("memory-safe") {
+            values := mload(0x40)
+            mstore(values, count)
+            mstore(0x40, add(add(values, 32), shl(5, count)))
             let src := add(transcript.offset, start)
             let dst := add(values, 32)
             let evenBytes := 0x00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff

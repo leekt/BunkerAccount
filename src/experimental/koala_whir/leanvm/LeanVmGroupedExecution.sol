@@ -20,10 +20,13 @@ library LeanVmGroupedExecution {
     error InvalidGroupedExecution();
 
     function consecutive(uint256 start, uint256 count) private pure returns (uint256[] memory out) {
-        out = new uint256[](count);
         assembly ("memory-safe") {
+            out := mload(0x40)
+            let byteLen := shl(5, count)
+            mstore(out, count)
             let p := add(out, 32)
-            let pEnd := add(p, shl(5, count))
+            let pEnd := add(p, byteLen)
+            mstore(0x40, pEnd)
             let v := start
             for {} lt(p, pEnd) {
                 p := add(p, 32)

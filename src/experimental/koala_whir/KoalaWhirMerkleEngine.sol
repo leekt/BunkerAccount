@@ -93,8 +93,14 @@ contract KoalaWhirMerkleEngine is IKoalaWhirMerkleEngine {
         (rowNumbers, batchBytes, consumed) = LeanVmMerkle.openThreeBatches(proof, 0, width, height, indices, roots);
 
         uint256 qCount = indices.length;
-        points = new uint256[](qCount);
-        values = new uint256[](qCount);
+        assembly ("memory-safe") {
+            let byteLen := shl(5, qCount)
+            points := mload(0x40)
+            mstore(points, qCount)
+            values := add(add(points, 32), byteLen)
+            mstore(values, qCount)
+            mstore(0x40, add(add(values, 32), byteLen))
+        }
         uint256 powTable = _preparePow16Table(generator, height);
         uint256 rowBytes = width << 2;
         unchecked {
@@ -136,8 +142,14 @@ contract KoalaWhirMerkleEngine is IKoalaWhirMerkleEngine {
         (relLeafOffsets, consumed) = LeanVmMerkle.openBatch(proof, 0, width * 5, height, indices, expectedRoot);
 
         uint256 qCount = indices.length;
-        points = new uint256[](qCount);
-        values = new uint256[](qCount);
+        assembly ("memory-safe") {
+            let byteLen := shl(5, qCount)
+            points := mload(0x40)
+            mstore(points, qCount)
+            values := add(add(points, 32), byteLen)
+            mstore(values, qCount)
+            mstore(0x40, add(add(values, 32), byteLen))
+        }
         uint256 powTable = _preparePow16Table(generator, height);
         unchecked {
             for (uint256 i; i < qCount; ++i) {

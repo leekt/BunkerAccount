@@ -32,15 +32,28 @@ library LeanVmWhirWeight {
         if (depth == 0) {
             cache.nodes = new uint256[](0);
         } else {
-            cache.nodes = new uint256[](uint256(1) << (depth + 1));
-            cache.nodes[1] = ONE | 1;
+            uint256 nodeCount = uint256(1) << (depth + 1);
+            uint256[] memory nodes;
+            assembly ("memory-safe") {
+                nodes := mload(0x40)
+                mstore(nodes, nodeCount)
+                let byteLen := shl(5, nodeCount)
+                calldatacopy(add(nodes, 32), calldatasize(), byteLen)
+                mstore(add(nodes, 64), or(shl(224, 1), 1))
+                mstore(0x40, add(add(nodes, 32), byteLen))
+            }
+            cache.nodes = nodes;
         }
         uint256 pLen = point.length;
-        uint256[] memory omp = new uint256[](pLen);
+        uint256[] memory omp;
         assembly ("memory-safe") {
+            omp := mload(0x40)
+            mstore(omp, pLen)
+            let byteLen := shl(5, pLen)
+            mstore(0x40, add(add(omp, 32), byteLen))
             let src := add(point, 32)
             let dst := add(omp, 32)
-            let end := add(src, shl(5, pLen))
+            let end := add(src, byteLen)
             let onePlusP := 0x7f0000027f0000017f0000017f0000017f000001000000000000000000000000
             let bias := 0x00ffffff00ffffff00ffffff00ffffff00ffffff000000000000000000000000
             let highBit := 0x8000000080000000800000008000000080000000000000000000000000000000

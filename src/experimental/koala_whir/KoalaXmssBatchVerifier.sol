@@ -115,9 +115,14 @@ contract KoalaXmssBatchVerifier is ILeanSphincsAggregateVerifier {
         pure
         returns (uint256[] memory pubMem)
     {
-        pubMem = new uint256[](regionLen);
         bytes4 invalidPkSel = InvalidPublicKey.selector;
         assembly ("memory-safe") {
+            pubMem := mload(0x40)
+            mstore(pubMem, regionLen)
+            let byteLen := shl(5, regionLen)
+            calldatacopy(add(pubMem, 32), calldatasize(), byteLen)
+            mstore(0x40, add(add(pubMem, 32), byteLen))
+
             let p := 2130706433
             let src := statement.offset
             let dst := add(add(pubMem, 32), 512) // 16 * 32 bytes

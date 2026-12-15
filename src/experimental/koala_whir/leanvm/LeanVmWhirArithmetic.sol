@@ -19,7 +19,12 @@ library LeanVmWhirArithmetic {
         if (offset + variables > point.length) revert InvalidEq();
         uint256 pairs = variables >> 1;
         uint256 isOdd = variables & 1;
-        cache = new uint256[](5 * pairs + (isOdd != 0 ? 3 : 0));
+        uint256 cacheLen = 5 * pairs + (isOdd != 0 ? 3 : 0);
+        assembly ("memory-safe") {
+            cache := mload(0x40)
+            mstore(cache, cacheLen)
+            mstore(0x40, add(add(cache, 32), shl(5, cacheLen)))
+        }
         unchecked {
             for (uint256 i; i < pairs; ++i) {
                 uint256 r = point[offset + (i << 1)];
