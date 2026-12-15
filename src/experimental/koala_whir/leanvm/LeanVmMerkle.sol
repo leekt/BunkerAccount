@@ -120,31 +120,56 @@ library LeanVmMerkle {
 
             // Domain separator 0x00 for leaf hashing, written once.
             mstore8(buffer, 0)
+            let is128 := eq(rowBytes, 128)
             for { let tree := 0 } lt(tree, 3) { tree := add(tree, 1) } {
                 let rowPtr := add(baseProof, mul(tree, batchBytes))
                 let outPtr := add(digests, shl(5, tree))
-                for { let i := 0 } lt(i, unique) {
-                    i := add(i, 1)
-                    rowPtr := add(rowPtr, rowBytes)
-                    outPtr := add(outPtr, 96)
-                } {
-                    for { let off := 0 } lt(off, fullWordsBytes) { off := add(off, 32) } {
-                        let word := calldataload(add(rowPtr, off))
-                        mstore(add(buf1, off), word)
-                        invalidFields := or(invalidFields, or(word, add(and(word, low31Mask), biasMask)))
+                switch is128
+                case 1 {
+                    for { let i := 0 } lt(i, unique) {
+                        i := add(i, 1)
+                        rowPtr := add(rowPtr, 128)
+                        outPtr := add(outPtr, 96)
+                    } {
+                        let w0 := calldataload(rowPtr)
+                        mstore(buf1, w0)
+                        invalidFields := or(invalidFields, or(w0, add(and(w0, low31Mask), biasMask)))
+                        let w1 := calldataload(add(rowPtr, 32))
+                        mstore(add(buf1, 32), w1)
+                        invalidFields := or(invalidFields, or(w1, add(and(w1, low31Mask), biasMask)))
+                        let w2 := calldataload(add(rowPtr, 64))
+                        mstore(add(buf1, 64), w2)
+                        invalidFields := or(invalidFields, or(w2, add(and(w2, low31Mask), biasMask)))
+                        let w3 := calldataload(add(rowPtr, 96))
+                        mstore(add(buf1, 96), w3)
+                        invalidFields := or(invalidFields, or(w3, add(and(w3, low31Mask), biasMask)))
+                        mstore(outPtr, and(keccak256(buffer, 129), notMask))
                     }
-                    if lt(tailStart, leafScalars) {
-                        for { let j := tailStart } lt(j, leafScalars) { j := add(j, 1) } {
-                            let w := calldataload(add(rowPtr, shl(2, j)))
-                            invalidFields := or(invalidFields, shl(31, iszero(lt(shr(224, w), 0x7f000001))))
+                }
+                default {
+                    for { let i := 0 } lt(i, unique) {
+                        i := add(i, 1)
+                        rowPtr := add(rowPtr, rowBytes)
+                        outPtr := add(outPtr, 96)
+                    } {
+                        for { let off := 0 } lt(off, fullWordsBytes) { off := add(off, 32) } {
+                            let word := calldataload(add(rowPtr, off))
+                            mstore(add(buf1, off), word)
+                            invalidFields := or(invalidFields, or(word, add(and(word, low31Mask), biasMask)))
                         }
-                        calldatacopy(
-                            add(buf1, fullWordsBytes),
-                            add(rowPtr, fullWordsBytes),
-                            sub(rowBytes, fullWordsBytes)
-                        )
+                        if lt(tailStart, leafScalars) {
+                            for { let j := tailStart } lt(j, leafScalars) { j := add(j, 1) } {
+                                let w := calldataload(add(rowPtr, shl(2, j)))
+                                invalidFields := or(invalidFields, shl(31, iszero(lt(shr(224, w), 0x7f000001))))
+                            }
+                            calldatacopy(
+                                add(buf1, fullWordsBytes),
+                                add(rowPtr, fullWordsBytes),
+                                sub(rowBytes, fullWordsBytes)
+                            )
+                        }
+                        mstore(outPtr, and(keccak256(buffer, leafBytes), notMask))
                     }
-                    mstore(outPtr, and(keccak256(buffer, leafBytes), notMask))
                 }
             }
             invalidFields := and(invalidFields, highMask)
@@ -246,37 +271,45 @@ library LeanVmMerkle {
         assembly ("memory-safe") {
             let dst := add(sorted, 32)
             let idxBase := indices.offset
-            for { let i := 0 } lt(i, n) { i := add(i, 1) } {
+            let endDst := add(dst, shl(5, n))
+            let curDst := dst
+            for { let i := 0 } lt(curDst, endDst) {
+                i := add(i, 1)
+                curDst := add(curDst, 32)
+            } {
                 let value := calldataload(add(idxBase, shl(5, i)))
                 if iszero(lt(value, limit)) {
                     badIndex := 1
                     break
                 }
                 let packed := or(shl(16, value), i)
-                let j := i
-                for {} gt(j, 0) {} {
-                    let prev := mload(add(dst, shl(5, sub(j, 1))))
+                let p := curDst
+                for {} gt(p, dst) {} {
+                    let prevP := sub(p, 32)
+                    let prev := mload(prevP)
                     if iszero(gt(prev, packed)) { break }
-                    mstore(add(dst, shl(5, j)), prev)
-                    j := sub(j, 1)
+                    mstore(p, prev)
+                    p := prevP
                 }
-                mstore(add(dst, shl(5, j)), packed)
+                mstore(p, packed)
             }
             if iszero(badIndex) {
                 let mapData := add(mapped, 32)
                 let prevVal := not(0)
                 let curMapped := sub(baseOffset, stride)
-                for { let i := 0 } lt(i, n) { i := add(i, 1) } {
-                    let packed := mload(add(dst, shl(5, i)))
+                let uPtr := dst
+                for { let p := dst } lt(p, endDst) { p := add(p, 32) } {
+                    let packed := mload(p)
                     let v := shr(16, packed)
                     if iszero(eq(v, prevVal)) {
-                        mstore(add(dst, shl(5, unique)), v)
-                        unique := add(unique, 1)
+                        mstore(uPtr, v)
+                        uPtr := add(uPtr, 32)
                         prevVal := v
                         curMapped := add(curMapped, stride)
                     }
                     mstore(add(mapData, shl(5, and(packed, 0xffff))), curMapped)
                 }
+                unique := shr(5, sub(uPtr, dst))
             }
         }
         if (badIndex) revert InvalidMerkle();
@@ -315,24 +348,68 @@ library LeanVmMerkle {
             let outPtr := digests
 
             mstore8(buffer, 0)
-            for { let i := 0 } lt(i, unique) {
-                i := add(i, 1)
-                rowPtr := add(rowPtr, rowBytes)
-                outPtr := add(outPtr, 32)
-            } {
-                for { let off := 0 } lt(off, fullWordsBytes) { off := add(off, 32) } {
-                    let word := calldataload(add(rowPtr, off))
-                    mstore(add(buf1, off), word)
-                    invalidFields := or(invalidFields, or(word, add(and(word, low31Mask), biasMask)))
+            switch eq(rowBytes, 320)
+            case 1 {
+                for { let i := 0 } lt(i, unique) {
+                    i := add(i, 1)
+                    rowPtr := add(rowPtr, 320)
+                    outPtr := add(outPtr, 32)
+                } {
+                    let w := calldataload(rowPtr)
+                    mstore(buf1, w)
+                    invalidFields := or(invalidFields, or(w, add(and(w, low31Mask), biasMask)))
+                    w := calldataload(add(rowPtr, 32))
+                    mstore(add(buf1, 32), w)
+                    invalidFields := or(invalidFields, or(w, add(and(w, low31Mask), biasMask)))
+                    w := calldataload(add(rowPtr, 64))
+                    mstore(add(buf1, 64), w)
+                    invalidFields := or(invalidFields, or(w, add(and(w, low31Mask), biasMask)))
+                    w := calldataload(add(rowPtr, 96))
+                    mstore(add(buf1, 96), w)
+                    invalidFields := or(invalidFields, or(w, add(and(w, low31Mask), biasMask)))
+                    w := calldataload(add(rowPtr, 128))
+                    mstore(add(buf1, 128), w)
+                    invalidFields := or(invalidFields, or(w, add(and(w, low31Mask), biasMask)))
+                    w := calldataload(add(rowPtr, 160))
+                    mstore(add(buf1, 160), w)
+                    invalidFields := or(invalidFields, or(w, add(and(w, low31Mask), biasMask)))
+                    w := calldataload(add(rowPtr, 192))
+                    mstore(add(buf1, 192), w)
+                    invalidFields := or(invalidFields, or(w, add(and(w, low31Mask), biasMask)))
+                    w := calldataload(add(rowPtr, 224))
+                    mstore(add(buf1, 224), w)
+                    invalidFields := or(invalidFields, or(w, add(and(w, low31Mask), biasMask)))
+                    w := calldataload(add(rowPtr, 256))
+                    mstore(add(buf1, 256), w)
+                    invalidFields := or(invalidFields, or(w, add(and(w, low31Mask), biasMask)))
+                    w := calldataload(add(rowPtr, 288))
+                    mstore(add(buf1, 288), w)
+                    invalidFields := or(invalidFields, or(w, add(and(w, low31Mask), biasMask)))
+                    mstore(outPtr, and(keccak256(buffer, 321), notMask))
                 }
-                if lt(tailStart, leafScalars) {
-                    for { let j := tailStart } lt(j, leafScalars) { j := add(j, 1) } {
-                        let w := calldataload(add(rowPtr, shl(2, j)))
-                        invalidFields := or(invalidFields, shl(31, iszero(lt(shr(224, w), 0x7f000001))))
+            }
+            default {
+                for { let i := 0 } lt(i, unique) {
+                    i := add(i, 1)
+                    rowPtr := add(rowPtr, rowBytes)
+                    outPtr := add(outPtr, 32)
+                } {
+                    for { let off := 0 } lt(off, fullWordsBytes) { off := add(off, 32) } {
+                        let word := calldataload(add(rowPtr, off))
+                        mstore(add(buf1, off), word)
+                        invalidFields := or(invalidFields, or(word, add(and(word, low31Mask), biasMask)))
                     }
-                    calldatacopy(add(buf1, fullWordsBytes), add(rowPtr, fullWordsBytes), sub(rowBytes, fullWordsBytes))
+                    if lt(tailStart, leafScalars) {
+                        for { let j := tailStart } lt(j, leafScalars) { j := add(j, 1) } {
+                            let w := calldataload(add(rowPtr, shl(2, j)))
+                            invalidFields := or(invalidFields, shl(31, iszero(lt(shr(224, w), 0x7f000001))))
+                        }
+                        calldatacopy(
+                            add(buf1, fullWordsBytes), add(rowPtr, fullWordsBytes), sub(rowBytes, fullWordsBytes)
+                        )
+                    }
+                    mstore(outPtr, and(keccak256(buffer, leafBytes), notMask))
                 }
-                mstore(outPtr, and(keccak256(buffer, leafBytes), notMask))
             }
             invalidFields := and(invalidFields, highMask)
         }
