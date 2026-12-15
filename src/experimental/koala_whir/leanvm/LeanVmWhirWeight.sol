@@ -82,7 +82,13 @@ library LeanVmWhirWeight {
                 while (depth < cached) {
                     uint256 bit = (index >> (count - depth - 1)) & 1;
                     key = (key << 1) | bit;
-                    uint256 factor = bit == 0 ? oneMinusPoint[depth] : point[depth];
+                    uint256 factor;
+                    assembly ("memory-safe") {
+                        let off := add(32, shl(5, depth))
+                        switch bit
+                        case 0 { factor := mload(add(oneMinusPoint, off)) }
+                        default { factor := mload(add(point, off)) }
+                    }
                     out = depth == 0 ? factor : Packed.mul(out, factor);
                     uint256 stored = out | 1;
                     assembly ("memory-safe") { mstore(add(nodesPtr, shl(5, key)), stored) }

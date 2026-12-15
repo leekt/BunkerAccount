@@ -418,17 +418,24 @@ library LeanVmWhir {
         return entry.equality;
     }
 
-    function interleavedSelectorsCd(uint256[] calldata selectors) private pure returns (bool) {
-        if (selectors.length != 16 || (selectors[0] & 15) != 0) return false;
-        uint256 first = selectors[0];
-        unchecked {
-            for (uint256 i; i < 8; ++i) {
-                if (selectors[2 * i] != first + i || selectors[2 * i + 1] != first + 8 + i) {
-                    return false;
+    function interleavedSelectorsCd(uint256[] calldata selectors) private pure returns (bool ok) {
+        if (selectors.length != 16) return false;
+        assembly ("memory-safe") {
+            let p := selectors.offset
+            let first := calldataload(p)
+            ok := iszero(and(first, 15))
+            if ok {
+                for { let i := 0 } lt(i, 8) { i := add(i, 1) } {
+                    let s0 := calldataload(p)
+                    let s1 := calldataload(add(p, 32))
+                    if or(iszero(eq(s0, add(first, i))), iszero(eq(s1, add(add(first, 8), i)))) {
+                        ok := 0
+                        break
+                    }
+                    p := add(p, 64)
                 }
             }
         }
-        return true;
     }
 
     function interleavedWeight(SharedWeights memory context, uint256[] memory point, uint256 first, uint256 depth)

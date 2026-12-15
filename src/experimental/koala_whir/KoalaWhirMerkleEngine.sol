@@ -99,9 +99,20 @@ contract KoalaWhirMerkleEngine is IKoalaWhirMerkleEngine {
         uint256 rowBytes = width << 2;
         unchecked {
             for (uint256 i; i < qCount; ++i) {
-                uint256 off = rowNumbers[i] * rowBytes;
-                points[i] = _pow16Table(powTable, indices[i]);
-                values[i] = Folding.foldThreeBaseUnchecked(proof, off, batchBytes, weightsPtr, rowBytes);
+                uint256 off;
+                uint256 idx;
+                assembly ("memory-safe") {
+                    let sh := shl(5, i)
+                    off := mul(mload(add(add(rowNumbers, 32), sh)), rowBytes)
+                    idx := calldataload(add(indices.offset, sh))
+                }
+                uint256 pt = _pow16Table(powTable, idx);
+                uint256 val = Folding.foldThreeBaseUnchecked(proof, off, batchBytes, weightsPtr, rowBytes);
+                assembly ("memory-safe") {
+                    let sh := shl(5, i)
+                    mstore(add(add(points, 32), sh), pt)
+                    mstore(add(add(values, 32), sh), val)
+                }
             }
         }
     }
@@ -130,12 +141,21 @@ contract KoalaWhirMerkleEngine is IKoalaWhirMerkleEngine {
         uint256 powTable = _preparePow16Table(generator, height);
         unchecked {
             for (uint256 i; i < qCount; ++i) {
-                points[i] = _pow16Table(powTable, indices[i]);
-                uint256 off = relLeafOffsets[i];
-                if (width == 16) {
-                    values[i] = Folding.fold16ExtUnchecked(proof, off, weightsPtr);
-                } else {
-                    values[i] = Folding.fold32ExtUnchecked(proof, off, weightsPtr, fp[0]);
+                uint256 idx;
+                uint256 off;
+                assembly ("memory-safe") {
+                    let sh := shl(5, i)
+                    idx := calldataload(add(indices.offset, sh))
+                    off := mload(add(add(relLeafOffsets, 32), sh))
+                }
+                uint256 pt = _pow16Table(powTable, idx);
+                uint256 val = width == 16
+                    ? Folding.fold16ExtUnchecked(proof, off, weightsPtr)
+                    : Folding.fold32ExtUnchecked(proof, off, weightsPtr, fp[0]);
+                assembly ("memory-safe") {
+                    let sh := shl(5, i)
+                    mstore(add(add(points, 32), sh), pt)
+                    mstore(add(add(values, 32), sh), val)
                 }
             }
         }

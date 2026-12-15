@@ -372,15 +372,28 @@ library LeanVmPolynomial {
         if (offset > y.length || n != y.length - offset) revert InvalidPoly();
         if (n == 0) return (ONE, ONE);
         unchecked {
-            uint256 x0 = x[0];
-            uint256 y0 = y[offset];
+            uint256 x0;
+            uint256 y0;
+            uint256 xBase;
+            uint256 yBase;
+            assembly ("memory-safe") {
+                xBase := x.offset
+                yBase := add(add(y, 32), shl(5, offset))
+                x0 := calldataload(xBase)
+                y0 := mload(yBase)
+            }
             uint256 product = Packed.mul(x0, y0);
             uint256 xOnly0 = EF.sub(x0, product);
             out = EF.sub(y0, product);
             equality = EF.sub(ONE, EF.add(xOnly0, out));
             for (uint256 i = 1; i < n; ++i) {
-                uint256 xi = x[i];
-                uint256 yi = y[offset + i];
+                uint256 xi;
+                uint256 yi;
+                assembly ("memory-safe") {
+                    let off := shl(5, i)
+                    xi := calldataload(add(xBase, off))
+                    yi := mload(add(yBase, off))
+                }
                 uint256 xy = Packed.mul(xi, yi);
                 uint256 xOnly = EF.sub(xi, xy);
                 uint256 yOnly = EF.sub(yi, xy);
