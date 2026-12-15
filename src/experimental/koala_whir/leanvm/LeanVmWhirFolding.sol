@@ -10,6 +10,189 @@ import {KoalaBearPackedField as Packed} from "../field/KoalaBearPackedField.sol"
 library LeanVmWhirFolding {
     error InvalidFold();
 
+    function prepareThreeBase(uint256[] memory point, uint256 lambda) internal pure returns (uint256 ptr) {
+        uint256 pLen = point.length;
+        uint256 packedPtr;
+        uint256 count;
+        if (pLen == 4) {
+            packedPtr = _computeDim4EqWeights(point[0], point[1], point[2], point[3]);
+            count = 16;
+        } else if (pLen == 5) {
+            uint256 basePtr = _computeDim4EqWeights(point[1], point[2], point[3], point[4]);
+            uint256 p0 = point[0];
+            assembly ("memory-safe") {
+                packedPtr := mload(0x40)
+                mstore(0x40, add(packedPtr, 0x400))
+            }
+            unchecked {
+                for (uint256 i; i < 16; ++i) {
+                    uint256 baseW;
+                    assembly ("memory-safe") {
+                        baseW := mload(add(basePtr, shl(5, i)))
+                    }
+                    uint256 rightW = Packed.mul(baseW, p0);
+                    uint256 leftW = EF.sub(baseW, rightW);
+                    assembly ("memory-safe") {
+                        mstore(add(packedPtr, shl(5, i)), leftW)
+                        mstore(add(packedPtr, add(0x200, shl(5, i))), rightW)
+                    }
+                }
+            }
+            count = 32;
+        } else {
+            revert InvalidFold();
+        }
+
+        uint256 lambda2 = EF.square(lambda);
+        assembly ("memory-safe") {
+            let blockBytes := shl(6, count)
+            ptr := mload(0x40)
+            mstore(0x40, add(ptr, mul(3, blockBytes)))
+
+            let M := 0x7f000001
+            let mask := 0xffffffff00000000ffffffff00000000ffffffff
+            let laneMask := 0xffffffffffffffff
+            let m32 := 0xffffffff
+            let bias := 0x3f800000800000000
+            let bias2 := 0x7f000001000000000
+
+            let le := and(shr(96, lambda), mask)
+            let lo := and(shr(128, lambda), mask)
+            let l0 := shr(224, lambda)
+            let l2e := and(shr(96, lambda2), mask)
+            let l2o := and(shr(128, lambda2), mask)
+            let l20 := shr(224, lambda2)
+
+            let src := packedPtr
+            let end := add(packedPtr, shl(5, count))
+            let dst0 := ptr
+            let dst1 := add(ptr, blockBytes)
+            let dst2 := add(dst1, blockBytes)
+
+            for {} lt(src, end) {
+                src := add(src, 32)
+                dst0 := add(dst0, 64)
+                dst1 := add(dst1, 64)
+                dst2 := add(dst2, 64)
+            } {
+                let w := mload(src)
+                mstore(dst0, or(or(shr(224, w), shl(80, and(shr(192, w), m32))), shl(160, and(shr(160, w), m32))))
+                mstore(add(dst0, 32), or(and(shr(128, w), m32), shl(80, and(shr(96, w), m32))))
+
+                let ae := and(shr(96, w), mask)
+                let ao := and(shr(128, w), mask)
+                let a0 := shr(224, w)
+
+                // w * lambda -> dst1 in radix-80
+                {
+                    let even := mul(ae, le)
+                    let odd := mul(ao, lo)
+                    let cross := add(mul(ae, lo), mul(ao, le))
+                    let c0 := mul(a0, l0)
+                    let c1 := shr(192, cross)
+                    let c2 := add(shr(192, even), shr(128, odd))
+                    let c3 := and(shr(128, cross), laneMask)
+                    let c4 := add(and(shr(128, even), laneMask), and(shr(64, odd), laneMask))
+                    let c5 := and(shr(64, cross), laneMask)
+                    let c6 := add(and(shr(64, even), laneMask), and(odd, laneMask))
+                    let c7 := and(cross, laneMask)
+                    let c8 := and(even, laneMask)
+                    let d58 := sub(add(bias, c5), c8)
+                    let r0 := mod(add(c0, d58), M)
+                    let r1 := mod(add(c1, c6), M)
+                    let r2 := mod(add(add(c2, c7), sub(bias2, d58)), M)
+                    let r3 := mod(add(add(c3, sub(bias, c6)), c8), M)
+                    let r4 := mod(add(c4, sub(bias, c7)), M)
+                    mstore(dst1, or(or(r0, shl(80, r1)), shl(160, r2)))
+                    mstore(add(dst1, 32), or(r3, shl(80, r4)))
+                }
+
+                // w * lambda^2 -> dst2 in radix-80
+                {
+                    let even := mul(ae, l2e)
+                    let odd := mul(ao, l2o)
+                    let cross := add(mul(ae, l2o), mul(ao, l2e))
+                    let c0 := mul(a0, l20)
+                    let c1 := shr(192, cross)
+                    let c2 := add(shr(192, even), shr(128, odd))
+                    let c3 := and(shr(128, cross), laneMask)
+                    let c4 := add(and(shr(128, even), laneMask), and(shr(64, odd), laneMask))
+                    let c5 := and(shr(64, cross), laneMask)
+                    let c6 := add(and(shr(64, even), laneMask), and(odd, laneMask))
+                    let c7 := and(cross, laneMask)
+                    let c8 := and(even, laneMask)
+                    let d58 := sub(add(bias, c5), c8)
+                    let r0 := mod(add(c0, d58), M)
+                    let r1 := mod(add(c1, c6), M)
+                    let r2 := mod(add(add(c2, c7), sub(bias2, d58)), M)
+                    let r3 := mod(add(add(c3, sub(bias, c6)), c8), M)
+                    let r4 := mod(add(c4, sub(bias, c7)), M)
+                    mstore(dst2, or(or(r0, shl(80, r1)), shl(160, r2)))
+                    mstore(add(dst2, 32), or(r3, shl(80, r4)))
+                }
+            }
+        }
+    }
+
+    /// @dev Fused dot product: dot(row0, w0) + dot(row1, lambda*w0) + dot(row2, lambda^2*w0)
+    /// into a single radix-80 accumulator pair (<= 96*p^2 < 2^69 << 2^80).
+    function foldThreeBaseUnchecked(
+        bytes calldata row,
+        uint256 offset,
+        uint256 batchBytes,
+        uint256 weightsPtr,
+        uint256 byteLen
+    ) internal pure returns (uint256 out) {
+        assembly ("memory-safe") {
+            let a := 0
+            let b := 0
+            let m32 := 0xffffffff
+            let wPtr := weightsPtr
+            let base := add(row.offset, offset)
+            let baseEnd := add(base, mul(3, batchBytes))
+            for {} lt(base, baseEnd) { base := add(base, batchBytes) } {
+                let srcEnd := add(base, byteLen)
+                for { let src := base } lt(src, srcEnd) { src := add(src, 32) } {
+                    let word := calldataload(src)
+                    let s := shr(224, word)
+                    a := add(a, mul(s, mload(wPtr)))
+                    b := add(b, mul(s, mload(add(wPtr, 32))))
+                    s := and(shr(192, word), m32)
+                    a := add(a, mul(s, mload(add(wPtr, 64))))
+                    b := add(b, mul(s, mload(add(wPtr, 96))))
+                    s := and(shr(160, word), m32)
+                    a := add(a, mul(s, mload(add(wPtr, 128))))
+                    b := add(b, mul(s, mload(add(wPtr, 160))))
+                    s := and(shr(128, word), m32)
+                    a := add(a, mul(s, mload(add(wPtr, 192))))
+                    b := add(b, mul(s, mload(add(wPtr, 224))))
+                    s := and(shr(96, word), m32)
+                    a := add(a, mul(s, mload(add(wPtr, 256))))
+                    b := add(b, mul(s, mload(add(wPtr, 288))))
+                    s := and(shr(64, word), m32)
+                    a := add(a, mul(s, mload(add(wPtr, 320))))
+                    b := add(b, mul(s, mload(add(wPtr, 352))))
+                    s := and(shr(32, word), m32)
+                    a := add(a, mul(s, mload(add(wPtr, 384))))
+                    b := add(b, mul(s, mload(add(wPtr, 416))))
+                    s := and(word, m32)
+                    a := add(a, mul(s, mload(add(wPtr, 448))))
+                    b := add(b, mul(s, mload(add(wPtr, 480))))
+                    wPtr := add(wPtr, 512)
+                }
+            }
+            let M := 0x7f000001
+            let mask80 := 0xffffffffffffffffffff
+            out := or(
+                or(
+                    or(shl(224, mod(and(a, mask80), M)), shl(192, mod(and(shr(80, a), mask80), M))),
+                    shl(160, mod(shr(160, a), M))
+                ),
+                or(shl(128, mod(and(b, mask80), M)), shl(96, mod(shr(80, b), M)))
+            )
+        }
+    }
+
     function prepare16(uint256[] memory point, bool baseLeaf) internal pure returns (uint256 ptr) {
         if (point.length != 4) revert InvalidFold();
         uint256 packedPtr = _computeDim4EqWeights(point[0], point[1], point[2], point[3]);

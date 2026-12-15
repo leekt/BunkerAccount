@@ -86,9 +86,7 @@ contract KoalaWhirMerkleEngine is IKoalaWhirMerkleEngine {
     ) external pure override returns (uint256[] memory points, uint256[] memory values, uint256 consumed) {
         uint256 width = uint256(1) << fold;
         uint256[] memory fp = foldPoint;
-        uint256 weightsPtr;
-        if (fold == 4) weightsPtr = Folding.prepare16(fp, true);
-        else if (fold == 5) weightsPtr = Folding.prepare32(fp, true);
+        uint256 weightsPtr = Folding.prepareThreeBase(fp, polynomialRandomness);
 
         uint256[] memory rowNumbers;
         uint256 batchBytes;
@@ -99,18 +97,11 @@ contract KoalaWhirMerkleEngine is IKoalaWhirMerkleEngine {
         values = new uint256[](qCount);
         uint256 powTable = _preparePow16Table(generator, height);
         uint256 rowBytes = width << 2;
-        uint256 helperOffset = batchBytes << 1;
         unchecked {
             for (uint256 i; i < qCount; ++i) {
                 uint256 off = rowNumbers[i] * rowBytes;
-                uint256 primary = Folding.foldBaseUnchecked(proof, off, weightsPtr, rowBytes);
-                uint256 secondary = Folding.foldBaseUnchecked(proof, batchBytes + off, weightsPtr, rowBytes);
-                uint256 helper = Folding.foldBaseUnchecked(proof, helperOffset + off, weightsPtr, rowBytes);
                 points[i] = _pow16Table(powTable, indices[i]);
-                values[i] = EF.add(
-                    primary,
-                    Packed.mul(polynomialRandomness, EF.add(secondary, Packed.mul(polynomialRandomness, helper)))
-                );
+                values[i] = Folding.foldThreeBaseUnchecked(proof, off, batchBytes, weightsPtr, rowBytes);
             }
         }
     }
