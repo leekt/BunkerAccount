@@ -192,7 +192,44 @@ library LeanVmPolynomial {
                 let ptr := lastPair
                 let even := mload(ptr)
                 let odd := mload(add(ptr, 32))
+                for { let rem := and(sub(n, 1), 3) } gt(rem, 0) { rem := sub(rem, 1) } {
+                    ptr := sub(ptr, 64)
+                    even := add(mul(even, value), mload(ptr))
+                    odd := add(mul(odd, value), mload(add(ptr, 32)))
+                    even := or(
+                        or(shl(128, mod(shr(128, even), M)), shl(64, mod(and(shr(64, even), laneMask), M))),
+                        mod(and(even, laneMask), M)
+                    )
+                    odd := or(shl(64, mod(shr(64, odd), M)), mod(and(odd, laneMask), M))
+                }
                 for {} gt(ptr, scratch) {} {
+                    ptr := sub(ptr, 64)
+                    even := add(mul(even, value), mload(ptr))
+                    odd := add(mul(odd, value), mload(add(ptr, 32)))
+                    even := or(
+                        or(shl(128, mod(shr(128, even), M)), shl(64, mod(and(shr(64, even), laneMask), M))),
+                        mod(and(even, laneMask), M)
+                    )
+                    odd := or(shl(64, mod(shr(64, odd), M)), mod(and(odd, laneMask), M))
+
+                    ptr := sub(ptr, 64)
+                    even := add(mul(even, value), mload(ptr))
+                    odd := add(mul(odd, value), mload(add(ptr, 32)))
+                    even := or(
+                        or(shl(128, mod(shr(128, even), M)), shl(64, mod(and(shr(64, even), laneMask), M))),
+                        mod(and(even, laneMask), M)
+                    )
+                    odd := or(shl(64, mod(shr(64, odd), M)), mod(and(odd, laneMask), M))
+
+                    ptr := sub(ptr, 64)
+                    even := add(mul(even, value), mload(ptr))
+                    odd := add(mul(odd, value), mload(add(ptr, 32)))
+                    even := or(
+                        or(shl(128, mod(shr(128, even), M)), shl(64, mod(and(shr(64, even), laneMask), M))),
+                        mod(and(even, laneMask), M)
+                    )
+                    odd := or(shl(64, mod(shr(64, odd), M)), mod(and(odd, laneMask), M))
+
                     ptr := sub(ptr, 64)
                     even := add(mul(even, value), mload(ptr))
                     odd := add(mul(odd, value), mload(add(ptr, 32)))
@@ -266,38 +303,12 @@ library LeanVmPolynomial {
             }
             return (point, target);
         }
+        uint256[] memory coeffs = new uint256[](degree + 1);
         unchecked {
             for (uint256 i; i < rounds; ++i) {
-                uint256[] memory coeffs = state.readExtension(transcript, degree + 1);
-                uint256 sum;
-                assembly ("memory-safe") {
-                    let M := 0x7f000001
-                    let maskE := 0xffffffff00000000ffffffff00000000ffffffff
-                    let maskO := 0xffffffff00000000ffffffff
-                    let laneMask := 0xffffffffffffffff
-                    let base := add(coeffs, 32)
-                    let end := add(base, shl(5, mload(coeffs)))
-                    let c0 := mload(base)
-                    let sumE := shl(1, and(shr(96, c0), maskE))
-                    let sumO := shl(1, and(shr(128, c0), maskO))
-                    for { let ptr := add(base, 32) } lt(ptr, end) { ptr := add(ptr, 32) } {
-                        let c := mload(ptr)
-                        sumE := add(sumE, and(shr(96, c), maskE))
-                        sumO := add(sumO, and(shr(128, c), maskO))
-                    }
-                    sum := or(
-                        or(
-                            or(shl(224, mod(shr(128, sumE), M)), shl(192, mod(shr(64, sumO), M))),
-                            or(
-                                shl(160, mod(and(shr(64, sumE), laneMask), M)),
-                                shl(128, mod(and(sumO, laneMask), M))
-                            )
-                        ),
-                        shl(96, mod(and(sumE, laneMask), M))
-                    )
-                }
+                uint256 sum = state.readExtensionSumInto(transcript, coeffs);
                 if (sum != target) revert InvalidPoly();
-                state.checkPow(transcript, powBits);
+                if (powBits != 0) state.checkPow(transcript, powBits);
                 uint256 r = state.sample();
                 point[i] = r;
                 target = horner(coeffs, r);

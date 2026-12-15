@@ -163,6 +163,82 @@ library LeanVmTranscript {
         state.offset = end;
     }
 
+    /// @dev Reads `values.length` packed Ext5 elements into a caller-owned buffer and returns
+    /// `2 * values[0] + values[1] + ... + values[n-1]` in a single pass (zero allocation per round).
+    function readExtensionSumInto(State memory state, bytes calldata transcript, uint256[] memory values)
+        internal
+        pure
+        returns (uint256 sum)
+    {
+        uint256 count = values.length;
+        uint256 fieldCount = count * 5;
+        uint256 paddedCount = (fieldCount + 7) & ~uint256(7);
+        uint256 start = state.offset;
+        uint256 end = start + (paddedCount << 2);
+        if (end > transcript.length) revert InvalidTranscript();
+        bool badExt;
+        bool badPad;
+        assembly ("memory-safe") {
+            let src := add(transcript.offset, start)
+            let dst := add(values, 32)
+            let evenBytes := 0x00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff
+            let loHalf := 0x0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff
+            let extMask := 0xffffffffffffffffffffffffffffffffffffffff000000000000000000000000
+            let highBit := 0x8000000080000000800000008000000080000000000000000000000000000000
+            let low31 := 0x7fffffff7fffffff7fffffff7fffffff7fffffff000000000000000000000000
+            let bias := 0x00ffffff00ffffff00ffffff00ffffff00ffffff000000000000000000000000
+            let maskE := 0xffffffff00000000ffffffff00000000ffffffff
+            let maskO := 0xffffffff00000000ffffffff
+
+            let p := src
+            let pEnd := add(src, mul(count, 20))
+            let badBits := 0
+            let sumE := 0
+            let sumO := 0
+            if lt(p, pEnd) {
+                // Peeled c0 contributes 2 * c0 to sumcheck target sum.
+                let raw := calldataload(p)
+                let pairs := or(shl(8, and(raw, evenBytes)), and(shr(8, raw), evenBytes))
+                let packed := and(or(shl(16, and(pairs, loHalf)), and(shr(16, pairs), loHalf)), extMask)
+                badBits := or(packed, add(and(packed, low31), bias))
+                mstore(dst, packed)
+                sumE := shl(1, and(shr(96, packed), maskE))
+                sumO := shl(1, and(shr(128, packed), maskO))
+                p := add(p, 20)
+                dst := add(dst, 32)
+            }
+            for {} lt(p, pEnd) {
+                p := add(p, 20)
+                dst := add(dst, 32)
+            } {
+                let raw := calldataload(p)
+                let pairs := or(shl(8, and(raw, evenBytes)), and(shr(8, raw), evenBytes))
+                let packed := and(or(shl(16, and(pairs, loHalf)), and(shr(16, pairs), loHalf)), extMask)
+                badBits := or(badBits, or(packed, add(and(packed, low31), bias)))
+                mstore(dst, packed)
+                sumE := add(sumE, and(shr(96, packed), maskE))
+                sumO := add(sumO, and(shr(128, packed), maskO))
+            }
+            badExt := iszero(iszero(and(badBits, highBit)))
+            let padBytes := sub(end, add(start, shl(2, fieldCount)))
+            if padBytes {
+                badPad := iszero(iszero(shr(sub(256, shl(3, padBytes)), calldataload(pEnd))))
+            }
+            let M := 0x7f000001
+            let laneMask := 0xffffffffffffffff
+            sum := or(
+                or(
+                    or(shl(224, mod(shr(128, sumE), M)), shl(192, mod(shr(64, sumO), M))),
+                    or(shl(160, mod(and(shr(64, sumE), laneMask), M)), shl(128, mod(and(sumO, laneMask), M)))
+                ),
+                shl(96, mod(and(sumE, laneMask), M))
+            )
+        }
+        if (badExt || badPad) revert InvalidTranscript();
+        if (count != 0) state.challenger.observeBytesCalldata(transcript, start, fieldCount << 2);
+        state.offset = end;
+    }
+
     /// @dev Zero-allocation read of 3 packed Ext5 coefficients (used by degree-2 WHIR sumcheck).
     function readThreeExtensions(State memory state, bytes calldata transcript)
         internal
