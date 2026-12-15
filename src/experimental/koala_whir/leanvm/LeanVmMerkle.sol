@@ -25,10 +25,9 @@ library LeanVmMerkle {
         uint256 scratchStart;
         assembly ("memory-safe") { scratchStart := mload(0x40) }
         uint256 rowBytes = leafScalars << 2;
-        (uint256[] memory sorted, uint256 unique) =
+        (uint256 sortedPtr, uint256 unique) =
             _sortedUniqueMapCalldata(height, indices, leafOffsets, offset, rowBytes);
-        bytes32[] memory hashes = new bytes32[](unique);
-        nextOffset = _openCanonicalBatch(proof, offset, leafScalars, height, sorted, hashes, unique, expectedRoot);
+        nextOffset = _openCanonicalBatch(proof, offset, leafScalars, height, sortedPtr, unique, expectedRoot);
         assembly ("memory-safe") { mstore(0x40, scratchStart) }
     }
 
@@ -48,13 +47,13 @@ library LeanVmMerkle {
         rowNumbers = new uint256[](n);
         uint256 scratchStart;
         assembly ("memory-safe") { scratchStart := mload(0x40) }
-        (uint256[] memory nodes, uint256 unique) = _sortedUniqueMapCalldata(height, indices, rowNumbers, 0, 1);
+        (uint256 nodesPtr, uint256 unique) = _sortedUniqueMapCalldata(height, indices, rowNumbers, 0, 1);
         uint256 internalNodes = height;
         assembly ("memory-safe") {
-            let nodeData := add(nodes, 32)
-            let prev := mload(nodeData)
-            for { let i := 1 } lt(i, unique) { i := add(i, 1) } {
-                let cur := mload(add(nodeData, shl(5, i)))
+            let prev := mload(nodesPtr)
+            let pEnd := add(nodesPtr, shl(5, unique))
+            for { let p := add(nodesPtr, 32) } lt(p, pEnd) { p := add(p, 32) } {
+                let cur := mload(p)
                 let x := xor(cur, prev)
                 prev := cur
                 let highest := 0
@@ -84,7 +83,7 @@ library LeanVmMerkle {
             nextOffset = offset + 3 * batchBytes;
         }
         if (nextOffset > proof.length) revert InvalidMerkle();
-        _openCanonicalThree(proof, offset, leafScalars, height, nodes, unique, batchBytes, roots);
+        _openCanonicalThree(proof, offset, leafScalars, height, nodesPtr, unique, batchBytes, roots);
         assembly ("memory-safe") { mstore(0x40, scratchStart) }
     }
 
@@ -93,23 +92,24 @@ library LeanVmMerkle {
         uint256 offset,
         uint256 leafScalars,
         uint256 height,
-        uint256[] memory nodes,
+        uint256 nodeWords,
         uint256 unique,
         uint256 batchBytes,
         bytes32[3] calldata roots
     ) private pure {
         uint256 rowBytes = leafScalars << 2;
         uint256 leafBytes = rowBytes + 1;
-        // Allocate enough for leafBytes rounded up to 32 + 32 slack for full-word writes.
-        bytes memory scratch = new bytes((leafBytes > 65 ? leafBytes : 65) + 32);
-        bytes32[] memory hashes = new bytes32[](3 * unique);
         uint256 invalidFields;
         uint256 proofCursor = offset + unique * rowBytes;
         uint256 live = unique;
+        uint256 buffer;
+        uint256 digests;
         assembly ("memory-safe") {
-            let buffer := add(scratch, 32)
+            buffer := mload(0x40)
+            let bufSize := leafBytes
+            if lt(bufSize, 65) { bufSize := 65 }
+            digests := add(buffer, and(add(bufSize, 63), not(31)))
             let buf1 := add(buffer, 1)
-            let digests := add(hashes, 32)
             let highMask := 0x8000000080000000800000008000000080000000800000008000000080000000
             let low31Mask := 0x7fffffff7fffffff7fffffff7fffffff7fffffff7fffffff7fffffff7fffffff
             let biasMask := 0x00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff
@@ -176,10 +176,8 @@ library LeanVmMerkle {
         }
         if (invalidFields != 0) revert InvalidMerkle();
 
+        bool rootOk;
         assembly ("memory-safe") {
-            let nodeWords := add(nodes, 32)
-            let digests := add(hashes, 32)
-            let buffer := add(scratch, 32)
             let buf1 := add(buffer, 1)
             let buf33 := add(buffer, 33)
             let notMask := not(0xffff)
@@ -266,11 +264,15 @@ library LeanVmMerkle {
                 live := shr(5, sub(nWrite, nodeWords))
             }
             proofCursor := sub(p0, proof.offset)
+            rootOk := and(
+                and(eq(live, 1), iszero(mload(nodeWords))),
+                and(
+                    and(eq(mload(digests), calldataload(roots)), eq(mload(add(digests, 32)), calldataload(add(roots, 32)))),
+                    eq(mload(add(digests, 64)), calldataload(add(roots, 64)))
+                )
+            )
         }
-        if (proofCursor != offset + batchBytes) revert InvalidMerkle();
-        if (live != 1 || nodes[0] != 0 || hashes[0] != roots[0] || hashes[1] != roots[1] || hashes[2] != roots[2]) {
-            revert InvalidMerkle();
-        }
+        if (proofCursor != offset + batchBytes || !rootOk) revert InvalidMerkle();
     }
 
     function _sortedUniqueMapCalldata(
@@ -279,16 +281,16 @@ library LeanVmMerkle {
         uint256[] memory mapped,
         uint256 baseOffset,
         uint256 stride
-    ) private pure returns (uint256[] memory sorted, uint256 unique) {
+    ) private pure returns (uint256 dst, uint256 unique) {
         uint256 n = indices.length;
         if (n > 0xffff) revert InvalidMerkle();
-        sorted = new uint256[](n);
         uint256 limit = uint256(1) << height;
         bool badIndex;
         assembly ("memory-safe") {
-            let dst := add(sorted, 32)
-            let idxBase := indices.offset
+            dst := mload(0x40)
             let endDst := add(dst, shl(5, n))
+            mstore(0x40, endDst)
+            let idxBase := indices.offset
             let curDst := dst
             for { let i := 0 } lt(curDst, endDst) {
                 i := add(i, 1)
@@ -337,24 +339,24 @@ library LeanVmMerkle {
         uint256 offset,
         uint256 leafScalars,
         uint256 height,
-        uint256[] memory nodes,
-        bytes32[] memory hashes,
+        uint256 nodeWords,
         uint256 unique,
         bytes32 expectedRoot
     ) private pure returns (uint256 nextOffset) {
         uint256 rowBytes = leafScalars << 2;
         nextOffset = offset + unique * rowBytes;
         if (nextOffset > proof.length) revert InvalidMerkle();
-        uint256 scratchStart;
-        assembly ("memory-safe") { scratchStart := mload(0x40) }
         uint256 leafBytes = rowBytes + 1;
-        bytes memory scratch = new bytes((leafBytes > 65 ? leafBytes : 65) + 32);
         uint256 invalidFields;
         uint256 live = unique;
+        uint256 buffer;
+        uint256 digests;
         assembly ("memory-safe") {
-            let buffer := add(scratch, 32)
+            buffer := mload(0x40)
+            let bufSize := leafBytes
+            if lt(bufSize, 65) { bufSize := 65 }
+            digests := add(buffer, and(add(bufSize, 63), not(31)))
             let buf1 := add(buffer, 1)
-            let digests := add(hashes, 32)
             let highMask := 0x8000000080000000800000008000000080000000800000008000000080000000
             let low31Mask := 0x7fffffff7fffffff7fffffff7fffffff7fffffff7fffffff7fffffff7fffffff
             let biasMask := 0x00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff
@@ -432,10 +434,8 @@ library LeanVmMerkle {
         }
         if (invalidFields != 0) revert InvalidMerkle();
 
+        bool rootOk;
         assembly ("memory-safe") {
-            let nodeWords := add(nodes, 32)
-            let digests := add(hashes, 32)
-            let buffer := add(scratch, 32)
             let buf1 := add(buffer, 1)
             let buf33 := add(buffer, 33)
             let notMask := not(0xffff)
@@ -486,10 +486,8 @@ library LeanVmMerkle {
                 live := shr(5, sub(nWrite, nodeWords))
             }
             nextOffset := sub(pPtr, proof.offset)
+            rootOk := and(and(eq(live, 1), iszero(mload(nodeWords))), eq(mload(digests), expectedRoot))
         }
-        if (nextOffset > proof.length || live != 1 || nodes[0] != 0 || hashes[0] != expectedRoot) {
-            revert InvalidMerkle();
-        }
-        assembly ("memory-safe") { mstore(0x40, scratchStart) }
+        if (nextOffset > proof.length || !rootOk) revert InvalidMerkle();
     }
 }
