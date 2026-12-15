@@ -197,43 +197,18 @@ library LeanVmMerkle {
                 for {} lt(nRead, nEnd) {} {
                     let node := mload(nRead)
                     let nextRead := add(nRead, 32)
-                    let paired := 0
-                    if and(iszero(and(node, 1)), lt(nextRead, nEnd)) {
-                        paired := eq(mload(nextRead), add(node, 1))
-                    }
-
-                    switch paired
+                    switch and(node, 1)
                     case 1 {
-                        mstore(buf1, mload(readPos))
-                        mstore(buf33, mload(add(readPos, 96)))
+                        mstore(buf1, and(calldataload(p0), notMask))
+                        mstore(buf33, mload(readPos))
                         mstore(outPos, and(keccak256(buffer, 65), notMask))
 
-                        mstore(buf1, mload(add(readPos, 32)))
-                        mstore(buf33, mload(add(readPos, 128)))
+                        mstore(buf1, and(calldataload(p1), notMask))
+                        mstore(buf33, mload(add(readPos, 32)))
                         mstore(add(outPos, 32), and(keccak256(buffer, 65), notMask))
 
-                        mstore(buf1, mload(add(readPos, 64)))
-                        mstore(buf33, mload(add(readPos, 160)))
-                        mstore(add(outPos, 64), and(keccak256(buffer, 65), notMask))
-
-                        nRead := add(nRead, 64)
-                        readPos := add(readPos, 192)
-                    }
-                    default {
-                        let side := shl(5, and(node, 1))
-                        let currentSlot := add(buf1, side)
-                        let siblingSlot := sub(buf33, side)
-
-                        mstore(currentSlot, mload(readPos))
-                        mstore(siblingSlot, and(calldataload(p0), notMask))
-                        mstore(outPos, and(keccak256(buffer, 65), notMask))
-
-                        mstore(currentSlot, mload(add(readPos, 32)))
-                        mstore(siblingSlot, and(calldataload(p1), notMask))
-                        mstore(add(outPos, 32), and(keccak256(buffer, 65), notMask))
-
-                        mstore(currentSlot, mload(add(readPos, 64)))
-                        mstore(siblingSlot, and(calldataload(p2), notMask))
+                        mstore(buf1, and(calldataload(p2), notMask))
+                        mstore(buf33, mload(add(readPos, 64)))
                         mstore(add(outPos, 64), and(keccak256(buffer, 65), notMask))
 
                         p0 := add(p0, 30)
@@ -241,6 +216,48 @@ library LeanVmMerkle {
                         p2 := add(p2, 30)
                         nRead := nextRead
                         readPos := add(readPos, 96)
+                    }
+                    default {
+                        let paired := 0
+                        if lt(nextRead, nEnd) {
+                            paired := eq(mload(nextRead), add(node, 1))
+                        }
+                        switch paired
+                        case 1 {
+                            mstore(buf1, mload(readPos))
+                            mstore(buf33, mload(add(readPos, 96)))
+                            mstore(outPos, and(keccak256(buffer, 65), notMask))
+
+                            mstore(buf1, mload(add(readPos, 32)))
+                            mstore(buf33, mload(add(readPos, 128)))
+                            mstore(add(outPos, 32), and(keccak256(buffer, 65), notMask))
+
+                            mstore(buf1, mload(add(readPos, 64)))
+                            mstore(buf33, mload(add(readPos, 160)))
+                            mstore(add(outPos, 64), and(keccak256(buffer, 65), notMask))
+
+                            nRead := add(nRead, 64)
+                            readPos := add(readPos, 192)
+                        }
+                        default {
+                            mstore(buf1, mload(readPos))
+                            mstore(buf33, and(calldataload(p0), notMask))
+                            mstore(outPos, and(keccak256(buffer, 65), notMask))
+
+                            mstore(buf1, mload(add(readPos, 32)))
+                            mstore(buf33, and(calldataload(p1), notMask))
+                            mstore(add(outPos, 32), and(keccak256(buffer, 65), notMask))
+
+                            mstore(buf1, mload(add(readPos, 64)))
+                            mstore(buf33, and(calldataload(p2), notMask))
+                            mstore(add(outPos, 64), and(keccak256(buffer, 65), notMask))
+
+                            p0 := add(p0, 30)
+                            p1 := add(p1, 30)
+                            p2 := add(p2, 30)
+                            nRead := nextRead
+                            readPos := add(readPos, 96)
+                        }
                     }
                     mstore(nWrite, shr(1, node))
                     nWrite := add(nWrite, 32)
@@ -434,24 +451,32 @@ library LeanVmMerkle {
                     let node := mload(nRead)
                     let current := mload(dRead)
                     let nextRead := add(nRead, 32)
-                    let paired := 0
-                    if and(iszero(and(node, 1)), lt(nextRead, nEnd)) {
-                        paired := eq(mload(nextRead), add(node, 1))
-                    }
-                    switch paired
+                    switch and(node, 1)
                     case 1 {
-                        mstore(buf1, current)
-                        mstore(buf33, mload(add(dRead, 32)))
-                        nRead := add(nRead, 64)
-                        dRead := add(dRead, 64)
-                    }
-                    default {
-                        let side := shl(5, and(node, 1))
-                        mstore(add(buf1, side), current)
-                        mstore(sub(buf33, side), and(calldataload(pPtr), notMask))
+                        mstore(buf1, and(calldataload(pPtr), notMask))
+                        mstore(buf33, current)
                         pPtr := add(pPtr, 30)
                         nRead := nextRead
                         dRead := add(dRead, 32)
+                    }
+                    default {
+                        let paired := 0
+                        if lt(nextRead, nEnd) {
+                            paired := eq(mload(nextRead), add(node, 1))
+                        }
+                        mstore(buf1, current)
+                        switch paired
+                        case 1 {
+                            mstore(buf33, mload(add(dRead, 32)))
+                            nRead := add(nRead, 64)
+                            dRead := add(dRead, 64)
+                        }
+                        default {
+                            mstore(buf33, and(calldataload(pPtr), notMask))
+                            pPtr := add(pPtr, 30)
+                            nRead := nextRead
+                            dRead := add(dRead, 32)
+                        }
                     }
                     mstore(nWrite, shr(1, node))
                     mstore(dWrite, and(keccak256(buffer, 65), notMask))
