@@ -19,7 +19,7 @@ library LeanVmWhirArithmetic {
         if (offset + variables > point.length) revert InvalidEq();
         uint256 pairs = variables >> 1;
         uint256 isOdd = variables & 1;
-        cache = new uint256[](5 * pairs + (isOdd != 0 ? 2 : 0));
+        cache = new uint256[](5 * pairs + (isOdd != 0 ? 3 : 0));
         unchecked {
             for (uint256 i; i < pairs; ++i) {
                 uint256 r = point[offset + (i << 1)];
@@ -74,28 +74,54 @@ library LeanVmWhirArithmetic {
             }
             if (isOdd != 0) {
                 uint256 r = point[offset + variables - 1];
-                cache[5 * pairs] = EF.sub(ONE, r);
-                cache[5 * pairs + 1] = EF.sub(EF.add(r, r), ONE);
+                uint256 a = EF.sub(ONE, r);
+                uint256 b = EF.sub(EF.add(r, r), ONE);
+                assembly ("memory-safe") {
+                    let ptr := add(add(cache, 32), mul(pairs, 160))
+                    let m32 := 0xffffffff
+                    mstore(
+                        ptr,
+                        or(
+                            or(shr(224, a), shl(64, and(shr(192, a), m32))),
+                            or(shl(128, and(shr(160, a), m32)), shl(192, and(shr(128, a), m32)))
+                        )
+                    )
+                    mstore(
+                        add(ptr, 32),
+                        or(
+                            or(shr(224, b), shl(64, and(shr(192, b), m32))),
+                            or(shl(128, and(shr(160, b), m32)), shl(192, and(shr(128, b), m32)))
+                        )
+                    )
+                    mstore(add(ptr, 64), or(and(shr(96, a), m32), shl(64, and(shr(96, b), m32))))
+                }
             }
         }
     }
 
     /// @dev Fused Yul evaluation of eq([x, x^2, ...], point) eliminating per-pair JUMPs,
-    /// peeling the first pair, and using precomputed odd-tail coefficients.
+    /// peeling the first pair, and fusing the odd-tail factor in the same register file.
     function evaluateBaseEq(uint256[] memory cache, uint256 variables, uint256 x) internal pure returns (uint256 out) {
         uint256 pairs = variables >> 1;
         uint256 isOdd = variables & 1;
-        if (x >= MODULUS || cache.length != 5 * pairs + (isOdd != 0 ? 2 : 0)) revert InvalidEq();
-        uint256 current = x;
-        if (pairs != 0) {
-            assembly ("memory-safe") {
-                let M := 0x7f000001
-                let laneMask := 0xffffffffffffffff
-                let bias := 0x3f800000800000000 // shl(35, M)
-                let bias2 := 0x7f000001000000000 // shl(36, M)
-                let ptr := add(cache, 32)
-                let ptrEnd := add(ptr, mul(pairs, 160))
+        if (x >= MODULUS || cache.length != 5 * pairs + (isOdd != 0 ? 3 : 0)) revert InvalidEq();
+        assembly ("memory-safe") {
+            let M := 0x7f000001
+            let laneMask := 0xffffffffffffffff
+            let bias := 0x3f800000800000000 // shl(35, M)
+            let bias2 := 0x7f000001000000000 // shl(36, M)
+            let ptr := add(cache, 32)
+            let ptrEnd := add(ptr, mul(pairs, 160))
+            let current := x
+            let r0
+            let r1
+            let r2
+            let r3
+            let r4
+            let ae
+            let ao
 
+            if pairs {
                 // Peeled first pair
                 let x2 := mulmod(current, current, M)
                 let x3 := mulmod(x2, current, M)
@@ -107,13 +133,13 @@ library LeanVmWhirArithmetic {
                     )
                 let last :=
                     shr(192, mul(mload(add(ptr, 128)), or(or(x3, shl(64, x2)), or(shl(128, current), shl(192, 1)))))
-                let r0 := mod(and(low, laneMask), M)
-                let r1 := mod(and(shr(64, low), laneMask), M)
-                let r2 := mod(and(shr(128, low), laneMask), M)
-                let r3 := mod(shr(192, low), M)
-                let r4 := mod(last, M)
-                let ae := or(or(shl(128, r0), shl(64, r2)), r4)
-                let ao := or(shl(64, r1), r3)
+                r0 := mod(and(low, laneMask), M)
+                r1 := mod(and(shr(64, low), laneMask), M)
+                r2 := mod(and(shr(128, low), laneMask), M)
+                r3 := mod(shr(192, low), M)
+                r4 := mod(last, M)
+                ae := or(or(shl(128, r0), shl(64, r2)), r4)
+                ao := or(shl(64, r1), r3)
                 current := next
                 ptr := add(ptr, 160)
 
@@ -161,13 +187,51 @@ library LeanVmWhirArithmetic {
                     ae := or(or(shl(128, r0), shl(64, r2)), r4)
                     ao := or(shl(64, r1), r3)
                 }
+            }
 
+            if isOdd {
+                let low := add(mload(ptrEnd), mul(mload(add(ptrEnd, 32)), current))
+                let ab4 := mload(add(ptrEnd, 64))
+                let o0 := mod(and(low, laneMask), M)
+                let o1 := mod(and(shr(64, low), laneMask), M)
+                let o2 := mod(and(shr(128, low), laneMask), M)
+                let o3 := mod(shr(192, low), M)
+                let o4 := mod(add(and(ab4, laneMask), mul(shr(64, ab4), current)), M)
+                switch pairs
+                case 0 {
+                    r0 := o0
+                    r1 := o1
+                    r2 := o2
+                    r3 := o3
+                    r4 := o4
+                }
+                default {
+                    let be := or(or(shl(128, o0), shl(64, o2)), o4)
+                    let bo := or(shl(64, o1), o3)
+                    let even := mul(ae, be)
+                    let odd := mul(ao, bo)
+                    let cross := add(mul(ae, bo), mul(ao, be))
+                    let c0 := mul(r0, o0)
+                    let c1 := shr(192, cross)
+                    let c2 := add(shr(192, even), shr(128, odd))
+                    let c3 := and(shr(128, cross), laneMask)
+                    let c4 := add(and(shr(128, even), laneMask), and(shr(64, odd), laneMask))
+                    let c5 := and(shr(64, cross), laneMask)
+                    let c6 := add(and(shr(64, even), laneMask), and(odd, laneMask))
+                    let c7 := and(cross, laneMask)
+                    let c8 := and(even, laneMask)
+                    let d58 := sub(add(bias, c5), c8)
+                    r0 := mod(add(c0, d58), M)
+                    r1 := mod(add(c1, c6), M)
+                    r2 := mod(add(add(c2, c7), sub(bias2, d58)), M)
+                    r3 := mod(add(add(c3, sub(bias, c6)), c8), M)
+                    r4 := mod(add(c4, sub(bias, c7)), M)
+                }
+            }
+
+            if or(pairs, isOdd) {
                 out := or(or(or(shl(224, r0), shl(192, r1)), or(shl(160, r2), shl(128, r3))), shl(96, r4))
             }
-        }
-        if (isOdd != 0) {
-            uint256 term = EF.add(cache[5 * pairs], EF.mulBaseUnchecked(cache[5 * pairs + 1], current));
-            out = pairs == 0 ? term : Packed.mul(out, term);
         }
     }
 }
